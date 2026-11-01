@@ -13,6 +13,8 @@ dist-ssr
 *.local
 *.tsbuildinfo
 .playwright-mcp/
+test-results/
+tests/temp_downloads/
 
 # Editor directories and files
 .vscode/*

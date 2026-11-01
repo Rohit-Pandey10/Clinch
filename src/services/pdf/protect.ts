@@ -1,6 +1,4 @@
-import { pdfjsLib } from './pdfjsConfig';
-import { PDFDocument } from 'pdf-lib';
-import { getIsolatedPdfBytes } from '../../utils/readFile';
+import { readFileBytes } from '../../utils/readFile';
 
 export interface DecryptionResult {
   success: boolean;
@@ -8,72 +6,79 @@ export interface DecryptionResult {
   error?: string;
 }
 
+let cachedToolkit: any = null;
+
+export async function getPdfToolkit() {
+  if (!cachedToolkit) {
+    const { createPdfToolkit } = await import('pdfstudio');
+    cachedToolkit = await createPdfToolkit({ wasmUrl: '/qpdf.wasm' });
+  }
+  return cachedToolkit;
+}
+
 /**
- * Attempts to decrypt a password-protected PDF with the user-provided password using PDF.js
- * and reconstructs an unlocked document.
+ * Client-side PDF decryption using qpdf WASM (Apache-2.0).
+ * Preserves 100% of vector page content, fonts, and selectable text without rasterization.
  */
 export async function unlockPasswordProtectedPDF(
   fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array,
   password: string,
   onProgress?: (current: number, total: number) => void
 ): Promise<DecryptionResult> {
-  const bytes = await getIsolatedPdfBytes(fileOrBuffer);
+  const bytes = await readFileBytes(fileOrBuffer);
 
   try {
-    const loadingTask = pdfjsLib.getDocument({
-      data: bytes,
-      password: password,
-      cMapPacked: true,
-    });
+    if (onProgress) onProgress(25, 100);
+    const pdf = await getPdfToolkit();
+    if (onProgress) onProgress(60, 100);
 
-    const doc = await loadingTask.promise;
-    try {
-      const total = doc.numPages;
-      const newDoc = await PDFDocument.create();
+    const unlocked = await pdf.unlock(bytes, { password });
+    if (onProgress) onProgress(100, 100);
 
-      for (let i = 1; i <= total; i++) {
-        const page = await doc.getPage(i);
-        const viewport = page.getViewport({ scale: 1.5 });
-
-        const canvas = document.createElement('canvas');
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        const ctx = canvas.getContext('2d');
-
-        if (!ctx) continue;
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        await page.render({ canvasContext: ctx, viewport }).promise;
-
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
-        const base64 = dataUrl.split(',')[1];
-        const imgBytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
-        const embeddedImg = await newDoc.embedJpg(imgBytes);
-
-        const originalViewport = page.getViewport({ scale: 1.0 });
-        const newPage = newDoc.addPage([originalViewport.width, originalViewport.height]);
-        newPage.drawImage(embeddedImg, {
-          x: 0,
-          y: 0,
-          width: originalViewport.width,
-          height: originalViewport.height,
-        });
-
-        if (onProgress) {
-          onProgress(i, total);
-        }
-      }
-
-      const unlockedBytes = await newDoc.save({ useObjectStreams: true });
-      return { success: true, unlockedPdfBytes: unlockedBytes };
-    } finally {
-      doc.destroy();
-    }
+    return {
+      success: true,
+      unlockedPdfBytes: unlocked,
+    };
   } catch (err: any) {
-    if (err.name === 'PasswordException' || err.message?.includes('password') || err.message?.includes('Password')) {
+    const errMsg = err?.message || String(err);
+    if (
+      errMsg.includes('invalid password') ||
+      errMsg.includes('password') ||
+      errMsg.includes('Password') ||
+      err?.name === 'PdfPasswordError'
+    ) {
       return { success: false, error: 'Incorrect password. Please verify and try again.' };
     }
-    return { success: false, error: err.message || 'Failed to decrypt document.' };
+    return { success: false, error: errMsg || 'Failed to decrypt document.' };
   }
+}
+
+/**
+ * Client-side standard AES-256 PDF encryption using qpdf WASM (Apache-2.0).
+ * Offline, zero server calls, compatible with Adobe Acrobat, Chrome, and Apple Preview.
+ */
+export async function protectPDF(
+  fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array,
+  userPassword: string,
+  ownerPassword?: string,
+  onProgress?: (current: number, total: number) => void
+): Promise<Uint8Array> {
+  if (!userPassword) {
+    throw new Error('A password is required to encrypt the document.');
+  }
+
+  const bytes = await readFileBytes(fileOrBuffer);
+
+  if (onProgress) onProgress(20, 100);
+  const pdf = await getPdfToolkit();
+  if (onProgress) onProgress(60, 100);
+
+  const locked = await pdf.lock(bytes, {
+    userPassword,
+    ownerPassword: ownerPassword || userPassword,
+    keyLength: 256,
+  });
+
+  if (onProgress) onProgress(100, 100);
+  return locked;
 }

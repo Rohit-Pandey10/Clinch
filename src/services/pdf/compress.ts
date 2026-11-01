@@ -1,7 +1,8 @@
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFRawStream, PDFNumber } from 'pdf-lib';
 import { getPDFDocument } from './thumbnail';
 import { readFileBytes } from '../../utils/readFile';
 
+export type CompressionMode = 'keep_text' | 'maximum';
 export type CompressionLevel = 'low' | 'recommended' | 'extreme';
 
 export interface CompressionResult {
@@ -14,16 +15,93 @@ export interface CompressionResult {
 }
 
 export interface CompressOptions {
-  level: CompressionLevel;
+  mode?: CompressionMode;
+  level?: CompressionLevel;
   onProgress?: (current: number, total: number) => void;
   signal?: AbortSignal;
+}
+
+/**
+ * Attempts to recompress an individual image stream (e.g. JPEG) in-memory
+ * without modifying the enclosing PDF document or any text streams.
+ */
+async function recompressImageStream(rawBytes: Uint8Array, quality: number = 0.65): Promise<Uint8Array | null> {
+  if (rawBytes.length < 1000) return null; // Skip tiny thumbnails/glyphs
+
+  try {
+    if (typeof createImageBitmap !== 'undefined') {
+      const blob = new Blob([rawBytes as any]);
+      const bitmap = await createImageBitmap(blob);
+      const canvas = typeof OffscreenCanvas !== 'undefined'
+        ? new OffscreenCanvas(bitmap.width, bitmap.height)
+        : document.createElement('canvas');
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        bitmap.close();
+        return null;
+      }
+      ctx.drawImage(bitmap, 0, 0);
+      bitmap.close();
+
+      let recompressed: Uint8Array;
+      if ('convertToBlob' in canvas) {
+        const outBlob = await (canvas as OffscreenCanvas).convertToBlob({ type: 'image/jpeg', quality });
+        recompressed = await readFileBytes(outBlob);
+      } else {
+        const dataUrl = (canvas as HTMLCanvasElement).toDataURL('image/jpeg', quality);
+        const base64 = dataUrl.split(',')[1];
+        recompressed = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+      }
+
+      if (recompressed.byteLength < rawBytes.byteLength) {
+        return recompressed;
+      }
+    }
+  } catch {
+    // Unsupported image format or decode error, safely keep original stream
+  }
+  return null;
+}
+
+/**
+ * Analyzes whether a document is text-heavy to warn users if rasterizing would discard selectable text.
+ */
+export async function detectTextHeavy(
+  fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array
+): Promise<{ isTextHeavy: boolean; charCount: number }> {
+  try {
+    const doc = await getPDFDocument(fileOrBuffer);
+    try {
+      const pagesToScan = Math.min(doc.numPages, 3);
+      let charCount = 0;
+      for (let i = 1; i <= pagesToScan; i++) {
+        const page = await doc.getPage(i);
+        const textContent = await page.getTextContent();
+        for (const item of textContent.items) {
+          if ('str' in item) {
+            charCount += (item as any).str.trim().length;
+          }
+        }
+      }
+      return {
+        isTextHeavy: charCount > 120,
+        charCount,
+      };
+    } finally {
+      doc.destroy();
+    }
+  } catch {
+    return { isTextHeavy: false, charCount: 0 };
+  }
 }
 
 export async function compressPDF(
   fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array,
   options: CompressOptions
 ): Promise<CompressionResult> {
-  const { level = 'recommended', onProgress, signal } = options;
+  const { mode = 'keep_text', level = 'recommended', onProgress, signal } = options;
   const originalBytes = await readFileBytes(fileOrBuffer);
   const originalSize = originalBytes.byteLength;
 
@@ -31,10 +109,64 @@ export async function compressPDF(
     throw new Error('Operation cancelled by user.');
   }
 
-  // Exact presets per Step 2:
-  // Low: scale 1.5, JPEG 0.8
-  // Recommended: scale 1.25, JPEG 0.6
-  // Extreme: scale 1.0, JPEG 0.4
+  // MODE A: "Keep text selectable" (Lossless stream & image recompression without rasterizing pages)
+  if (mode === 'keep_text') {
+    if (onProgress) onProgress(20, 100);
+
+    const pdfDoc = await PDFDocument.load(originalBytes, { ignoreEncryption: true });
+    let imagesRecompressed = 0;
+
+    for (const [, obj] of pdfDoc.context.enumerateIndirectObjects()) {
+      if (signal?.aborted) throw new Error('Operation cancelled by user.');
+
+      if (obj instanceof PDFRawStream) {
+        const subtype = obj.dict.get(PDFName.of('Subtype'));
+        if (subtype === PDFName.of('Image')) {
+          const recompressed = await recompressImageStream(obj.contents, 0.65);
+          if (recompressed && recompressed.byteLength < obj.contents.byteLength) {
+            (obj as any).contents = recompressed;
+            obj.dict.set(PDFName.of('Filter'), PDFName.of('DCTDecode'));
+            obj.dict.set(PDFName.of('Length'), PDFNumber.of(recompressed.byteLength));
+            imagesRecompressed++;
+          }
+        }
+      }
+    }
+
+    if (onProgress) onProgress(70, 100);
+    let generatedBytes = await pdfDoc.save({ useObjectStreams: true });
+
+    // Try additional qpdf lossless object stream compression if available
+    try {
+      const { getPdfToolkit } = await import('./protect');
+      const toolkit = await getPdfToolkit();
+      const qpdfOptimized = await toolkit.compress(generatedBytes);
+      if (qpdfOptimized.byteLength < generatedBytes.byteLength) {
+        generatedBytes = qpdfOptimized;
+      }
+    } catch {
+      // Use pdf-lib object stream output
+    }
+
+    if (onProgress) onProgress(100, 100);
+
+    const newSize = generatedBytes.byteLength;
+    const isReduced = newSize < originalSize;
+    const reductionRatio = isReduced ? ((originalSize - newSize) / originalSize) * 100 : 0;
+
+    return {
+      pdfBytes: isReduced ? generatedBytes : originalBytes,
+      originalSize,
+      newSize: isReduced ? newSize : originalSize,
+      reductionRatio: Math.max(0, parseFloat(reductionRatio.toFixed(1))),
+      isReduced,
+      notes: isReduced
+        ? `Preserved 100% of selectable text and fonts. Recompressed ${imagesRecompressed} image(s) and packed object streams. Saved ${parseFloat(reductionRatio.toFixed(1))}% of original size.`
+        : 'This document contains mostly vector text or already-optimized data. Recompressing streams without converting text to images did not reduce file size. The original file has been preserved to avoid unnecessary bloat.',
+    };
+  }
+
+  // MODE B: "Maximum compression (scanned documents)" (Full-page canvas rasterization)
   const presets: Record<CompressionLevel, { scale: number; quality: number; label: string }> = {
     low: { scale: 1.5, quality: 0.80, label: 'Low (1.5x scale, 80% JPEG)' },
     recommended: { scale: 1.25, quality: 0.60, label: 'Recommended (1.25x scale, 60% JPEG)' },
@@ -56,7 +188,6 @@ export async function compressPDF(
       const page = await doc.getPage(i);
       const viewport = page.getViewport({ scale });
 
-      // Use OffscreenCanvas where supported for performance, fallback to document.createElement
       const canvas = typeof OffscreenCanvas !== 'undefined'
         ? new OffscreenCanvas(Math.max(1, Math.round(viewport.width)), Math.max(1, Math.round(viewport.height)))
         : document.createElement('canvas');
@@ -81,8 +212,7 @@ export async function compressPDF(
           type: 'image/jpeg',
           quality,
         });
-        const arrayBuffer = await blob.arrayBuffer();
-        imageBytes = new Uint8Array(arrayBuffer);
+        imageBytes = await readFileBytes(blob);
       } else {
         const dataUrl = (canvas as HTMLCanvasElement).toDataURL('image/jpeg', quality);
         const base64 = dataUrl.split(',')[1];
@@ -119,7 +249,7 @@ export async function compressPDF(
       reductionRatio: Math.max(0, parseFloat(reductionRatio.toFixed(1))),
       isReduced,
       notes: isReduced
-        ? `Compressed ${total} page(s) using ${label}. Saved ${parseFloat(reductionRatio.toFixed(1))}% of original size.`
+        ? `Compressed ${total} page(s) using ${label}. Saved ${parseFloat(reductionRatio.toFixed(1))}% of original size. (Pages are converted to images; text is not selectable).`
         : 'The re-compressed output was larger than the original document. The original file has been preserved to avoid unnecessary bloat.',
     };
   } finally {

@@ -2,6 +2,7 @@ import { Document, Paragraph, TextRun, Packer, HeadingLevel } from 'docx';
 import mammoth from 'mammoth';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { getPDFDocument } from './thumbnail';
+import { readFileBytes } from '../../utils/readFile';
 
 /**
  * Extracts text content from each page of a PDF and packages it into a styled DOCX.
@@ -109,7 +110,8 @@ export async function convertWordToPDF(
   file: File,
   onProgress?: (percent: number) => void
 ): Promise<Uint8Array> {
-  const arrayBuffer = await file.arrayBuffer();
+  const bytes = await readFileBytes(file);
+  const arrayBuffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
 
   if (onProgress) onProgress(20);
   const result = await mammoth.extractRawText({ arrayBuffer });

@@ -1,6 +1,7 @@
 import { PDFDocument, PageSizes } from 'pdf-lib';
 import JSZip from 'jszip';
 import { getPDFDocument } from './thumbnail';
+import { readFileBytes } from '../../utils/readFile';
 
 export interface ImageToPDFOptions {
   orientation: 'portrait' | 'landscape';
@@ -13,12 +14,12 @@ export interface ImageToPDFOptions {
  */
 async function getImageDataAndType(file: File): Promise<{ data: Uint8Array; type: 'jpg' | 'png' }> {
   if (file.type === 'image/jpeg' || file.name.toLowerCase().endsWith('.jpg') || file.name.toLowerCase().endsWith('.jpeg')) {
-    const buf = await file.arrayBuffer();
-    return { data: new Uint8Array(buf), type: 'jpg' };
+    const bytes = await readFileBytes(file);
+    return { data: bytes, type: 'jpg' };
   }
   if (file.type === 'image/png' || file.name.toLowerCase().endsWith('.png')) {
-    const buf = await file.arrayBuffer();
-    return { data: new Uint8Array(buf), type: 'png' };
+    const bytes = await readFileBytes(file);
+    return { data: bytes, type: 'png' };
   }
 
   // Convert WebP, BMP, GIF, etc. via canvas
@@ -38,8 +39,8 @@ async function getImageDataAndType(file: File): Promise<{ data: Uint8Array; type
       URL.revokeObjectURL(url);
       canvas.toBlob(async (blob) => {
         if (!blob) return reject(new Error('Failed to convert image'));
-        const buf = await blob.arrayBuffer();
-        resolve({ data: new Uint8Array(buf), type: 'jpg' });
+        const bytes = await readFileBytes(blob);
+        resolve({ data: bytes, type: 'jpg' });
       }, 'image/jpeg', 0.92);
     };
     img.onerror = () => {
@@ -127,53 +128,56 @@ export interface RenderedPageImage {
 }
 
 export async function convertPDFToImages(
-  fileOrBuffer: File | ArrayBuffer,
+  fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array,
   format: 'image/jpeg' | 'image/png' = 'image/jpeg',
   quality: number = 0.9,
   scale: number = 1.5,
   onProgress?: (current: number, total: number) => void
 ): Promise<RenderedPageImage[]> {
   const doc = await getPDFDocument(fileOrBuffer);
-  const total = doc.numPages;
-  const results: RenderedPageImage[] = [];
+  try {
+    const total = doc.numPages;
+    const results: RenderedPageImage[] = [];
 
-  for (let i = 1; i <= total; i++) {
-    const page = await doc.getPage(i);
-    const viewport = page.getViewport({ scale });
+    for (let i = 1; i <= total; i++) {
+      const page = await doc.getPage(i);
+      const viewport = page.getViewport({ scale });
 
-    const canvas = document.createElement('canvas');
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
-    const ctx = canvas.getContext('2d');
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      const ctx = canvas.getContext('2d');
 
-    if (!ctx) throw new Error('Canvas 2D context not available');
+      if (!ctx) throw new Error('Canvas 2D context not available');
 
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    await page.render({
-      canvasContext: ctx,
-      viewport,
-    }).promise;
+      await page.render({
+        canvasContext: ctx,
+        viewport,
+      }).promise;
 
-    const dataUrl = canvas.toDataURL(format, quality);
-    const blob = await new Promise<Blob>((resolve) => {
-      canvas.toBlob((b) => resolve(b || new Blob()), format, quality);
-    });
+      const dataUrl = canvas.toDataURL(format, quality);
+      const blob = await new Promise<Blob>((resolve) => {
+        canvas.toBlob((b) => resolve(b || new Blob()), format, quality);
+      });
 
-    results.push({
-      pageNumber: i,
-      blob,
-      dataUrl,
-    });
+      results.push({
+        pageNumber: i,
+        blob,
+        dataUrl,
+      });
 
-    if (onProgress) {
-      onProgress(i, total);
+      if (onProgress) {
+        onProgress(i, total);
+      }
     }
-  }
 
-  doc.destroy();
-  return results;
+    return results;
+  } finally {
+    doc.destroy();
+  }
 }
 
 export async function packageImagesAsZip(
@@ -188,4 +192,3 @@ export async function packageImagesAsZip(
   });
   return await zip.generateAsync({ type: 'blob' });
 }
-

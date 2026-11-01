@@ -193,7 +193,7 @@ export const TOOLS: ToolDefinition[] = [
   {
     id: 'unlock-pdf',
     name: 'Unlock PDF',
-    description: 'Decrypt and remove password restrictions with authorized user access.',
+    description: 'Decrypt and remove password restrictions while preserving original text and vectors.',
     path: '/unlock-pdf',
     category: 'advanced',
     iconName: 'Unlock',
@@ -202,11 +202,10 @@ export const TOOLS: ToolDefinition[] = [
   {
     id: 'protect-pdf',
     name: 'Protect PDF',
-    description: 'Client-side ISO 32000 Revision 6 binary AES encryption status disclosure.',
+    description: 'Encrypt any PDF with industry-standard AES-256 password protection entirely in your browser.',
     path: '/protect-pdf',
     category: 'advanced',
     iconName: 'Lock',
-    badge: 'Unsupported',
-    status: 'unsupported',
+    status: 'ready',
   },
 ];
