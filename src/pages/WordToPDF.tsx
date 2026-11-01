@@ -1,0 +1,142 @@
+import React, { useState } from 'react';
+import { FileType2, Download, Info } from 'lucide-react';
+import { ToolLayout } from '../components/tools/ToolLayout';
+import { FileDropzone } from '../components/upload/FileDropzone';
+import { Button } from '../components/common/Button';
+import { ProcessingIndicator } from '../components/processing/ProcessingIndicator';
+import { ProcessingSuccess } from '../components/processing/ProcessingSuccess';
+import { ProcessingError } from '../components/processing/ProcessingError';
+import { convertWordToPDF } from '../services/pdf/conversion';
+import { validateDocxFile } from '../utils/fileValidation';
+import { downloadFile } from '../utils/download';
+
+export const WordToPDF: React.FC = () => {
+  const [file, setFile] = useState<File | null>(null);
+  const [status, setStatus] = useState<'idle' | 'processing' | 'success' | 'error'>('idle');
+  const [progress, setProgress] = useState(0);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
+
+  const handleFileSelected = (files: File[]) => {
+    if (files.length === 0) return;
+    const selected = files[0];
+    const val = validateDocxFile(selected);
+    if (!val.valid) {
+      setErrorMessage(val.error || 'Please select a valid .docx file.');
+      setStatus('error');
+      return;
+    }
+    setFile(selected);
+  };
+
+  const handleConvert = async () => {
+    if (!file) return;
+
+    setStatus('processing');
+    setProgress(20);
+
+    try {
+      const result = await convertWordToPDF(file, (p) => setProgress(p));
+      setPdfBytes(result);
+      setStatus('success');
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Failed to convert Word document to PDF.');
+      setStatus('error');
+    }
+  };
+
+  const handleDownload = () => {
+    if (!pdfBytes || !file) return;
+    const baseName = file.name.replace(/\.docx$/i, '');
+    downloadFile(pdfBytes, `${baseName}.pdf`);
+  };
+
+  const handleReset = () => {
+    setFile(null);
+    setPdfBytes(null);
+    setStatus('idle');
+  };
+
+  return (
+    <ToolLayout
+      title="Word to PDF"
+      description="Convert Microsoft Word (.docx) documents into paginated, readable PDF files directly in your browser."
+      iconName="FileType2"
+    >
+      {status === 'processing' && (
+        <ProcessingIndicator
+          progress={progress}
+          statusText="Parsing DOCX and formatting pages..."
+          subText="Unpacking XML hierarchies, calculating line wrap geometries, and typesetting PDF pages."
+        />
+      )}
+
+      {status === 'success' && (
+        <ProcessingSuccess
+          filename={`${file?.name.replace(/\.docx$/i, '')}.pdf`}
+          outputSize={pdfBytes?.byteLength}
+          onDownload={handleDownload}
+          onReset={handleReset}
+          downloadLabel="Download Converted PDF"
+        />
+      )}
+
+      {status === 'error' && (
+        <ProcessingError
+          message={errorMessage}
+          onRetry={handleConvert}
+          onReset={handleReset}
+        />
+      )}
+
+      {status === 'idle' && !file && (
+        <FileDropzone
+          onFilesSelected={handleFileSelected}
+          accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          multiple={false}
+          title="Select a Word (.docx) document"
+          description="Drop any modern DOCX file here to convert to PDF without cloud servers."
+        />
+      )}
+
+      {status === 'idle' && file && (
+        <div className="space-y-6">
+          <div className="bg-surface rounded-card border border-border p-6 space-y-4 shadow-subtle">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-semibold text-primary">{file.name}</h3>
+                <p className="text-xs text-secondary mt-0.5">Word document ready for local typesetting</p>
+              </div>
+
+              <Button variant="ghost" size="sm" onClick={() => setFile(null)}>
+                Change File
+              </Button>
+            </div>
+
+            <div className="p-4 bg-surface-muted rounded-btn border border-border flex items-start gap-3 text-xs text-secondary leading-relaxed">
+              <Info className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+              <div>
+                <strong className="text-primary block mb-0.5">Client-Side Engine Notice:</strong>
+                This feature uses browser-based Mammoth.js text and structure parsing and pdf-lib vector typography. Text content, headings, and paragraphs are accurately rendered. Proprietary Office themes, complex VBA macros, or WordArt shapes are omitted.
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-border flex items-center justify-between">
+            <Button variant="ghost" size="sm" onClick={handleReset}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              size="lg"
+              onClick={handleConvert}
+              leftIcon={<FileType2 className="w-4 h-4" />}
+            >
+              Generate PDF
+            </Button>
+          </div>
+        </div>
+      )}
+    </ToolLayout>
+  );
+};
