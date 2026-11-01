@@ -105,3 +105,4 @@ PaperForge is preconfigured for zero-config deployment on Vercel:
 ## License
 
 MIT License. Free and open source for personal and commercial use.
+

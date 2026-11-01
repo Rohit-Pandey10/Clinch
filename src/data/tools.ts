@@ -25,7 +25,7 @@ export const TOOLS: ToolDefinition[] = [
   {
     id: 'compress-pdf',
     name: 'Compress PDF',
-    description: 'Reduce file size while maintaining document readability with real-time analytics.',
+    description: 'Reduce file size while maintaining readability using client-side image re-encoding.',
     path: '/compress-pdf',
     category: 'popular',
     iconName: 'Minimize2',
@@ -35,7 +35,7 @@ export const TOOLS: ToolDefinition[] = [
   {
     id: 'pdf-to-jpg',
     name: 'PDF to JPG',
-    description: 'Convert every PDF page into high-resolution JPG images or download as ZIP.',
+    description: 'Convert every PDF page into high-resolution JPG or PNG images or download as ZIP.',
     path: '/pdf-to-jpg',
     category: 'popular',
     iconName: 'FileImage',
@@ -45,7 +45,7 @@ export const TOOLS: ToolDefinition[] = [
   {
     id: 'jpg-to-pdf',
     name: 'JPG to PDF',
-    description: 'Convert JPG and PNG images into a clean PDF with custom margins and sizing.',
+    description: 'Convert JPG, PNG, and WebP images into a clean PDF with custom margins and sizing.',
     path: '/jpg-to-pdf',
     category: 'popular',
     iconName: 'Image',
@@ -105,20 +105,42 @@ export const TOOLS: ToolDefinition[] = [
   {
     id: 'pdf-to-word',
     name: 'PDF to Word',
-    description: 'Extract structured text and paragraphs into an editable DOCX Word document.',
+    description: 'Client-side text and paragraph extraction into an editable DOCX Word document.',
     path: '/pdf-to-word',
     category: 'convert',
     iconName: 'FileText',
-    status: 'ready',
+    badge: 'Experimental',
+    status: 'beta',
   },
   {
     id: 'word-to-pdf',
     name: 'Word to PDF',
-    description: 'Client-side conversion of DOCX files into paginated, readable PDFs.',
+    description: 'Client-side typesetting of DOCX files into paginated, readable PDFs.',
     path: '/word-to-pdf',
     category: 'convert',
     iconName: 'FileType2',
-    status: 'ready',
+    badge: 'Experimental',
+    status: 'beta',
+  },
+  {
+    id: 'excel-to-pdf',
+    name: 'Excel to PDF',
+    description: 'Spreadsheet rendering to PDF without cloud services is unsupported in-browser.',
+    path: '/excel-to-pdf',
+    category: 'convert',
+    iconName: 'FileText',
+    badge: 'Unsupported',
+    status: 'unsupported',
+  },
+  {
+    id: 'powerpoint-to-pdf',
+    name: 'PowerPoint to PDF',
+    description: 'Presentation slide rendering to PDF without cloud services is unsupported in-browser.',
+    path: '/powerpoint-to-pdf',
+    category: 'convert',
+    iconName: 'FileText',
+    badge: 'Unsupported',
+    status: 'unsupported',
   },
 
   // Edit & Advanced
@@ -161,7 +183,7 @@ export const TOOLS: ToolDefinition[] = [
   {
     id: 'ocr-pdf',
     name: 'OCR Scanned PDF',
-    description: 'Extract searchable text from scanned PDFs in-browser via Tesseract.',
+    description: 'Extract searchable text from scanned PDFs in-browser via Tesseract neural net.',
     path: '/ocr-pdf',
     category: 'advanced',
     iconName: 'ScanText',
@@ -171,7 +193,7 @@ export const TOOLS: ToolDefinition[] = [
   {
     id: 'unlock-pdf',
     name: 'Unlock PDF',
-    description: 'Decrypt and remove password restrictions with authorized access.',
+    description: 'Decrypt and remove password restrictions with authorized user access.',
     path: '/unlock-pdf',
     category: 'advanced',
     iconName: 'Unlock',
@@ -180,11 +202,11 @@ export const TOOLS: ToolDefinition[] = [
   {
     id: 'protect-pdf',
     name: 'Protect PDF',
-    description: 'Encrypt documents with client-side password protections.',
+    description: 'Client-side ISO 32000 Revision 6 binary AES encryption status disclosure.',
     path: '/protect-pdf',
     category: 'advanced',
     iconName: 'Lock',
+    badge: 'Unsupported',
     status: 'unsupported',
   },
 ];
-

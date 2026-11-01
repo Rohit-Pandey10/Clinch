@@ -1,4 +1,5 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { readFileBytes } from '../../utils/readFile';
 
 export interface PageNumberOptions {
   position: 'top' | 'bottom';
@@ -11,11 +12,11 @@ export interface PageNumberOptions {
 }
 
 export async function addPageNumbersToPDF(
-  fileOrBuffer: File | ArrayBuffer,
+  fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array,
   options: PageNumberOptions
 ): Promise<Uint8Array> {
-  const arrayBuffer = fileOrBuffer instanceof File ? await fileOrBuffer.arrayBuffer() : fileOrBuffer;
-  const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+  const bytes = await readFileBytes(fileOrBuffer);
+  const pdfDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
   const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
   const color = rgb(0.2, 0.2, 0.2); // subtle dark gray
 
@@ -73,4 +74,3 @@ export async function addPageNumbersToPDF(
 
   return await pdfDoc.save({ useObjectStreams: true });
 }
-

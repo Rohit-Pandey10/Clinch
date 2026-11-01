@@ -197,7 +197,7 @@ export const MergePDF: React.FC = () => {
                 showOrderControls={true}
               />
 
-              <div className="pt-4 border-t border-border flex items-center justify-between gap-4">
+              <div className="sticky bottom-0 z-20 bg-bg/95 backdrop-blur-md -mx-4 px-4 py-3 sm:mx-0 sm:px-0 sm:py-4 sm:static sm:bg-transparent border-t border-border flex items-center justify-between gap-4 shadow-card sm:shadow-none">
                 <Button
                   variant="ghost"
                   size="sm"

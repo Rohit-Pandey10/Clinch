@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Minimize2, Download, AlertCircle, CheckCircle, Info } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Minimize2, Download, Info, AlertTriangle, ArrowLeft, RefreshCw, XCircle } from 'lucide-react';
 import { ToolLayout } from '../components/tools/ToolLayout';
 import { FileDropzone } from '../components/upload/FileDropzone';
 import { Button } from '../components/common/Button';
@@ -14,32 +14,68 @@ export const CompressPDF: React.FC = () => {
   const [file, setFile] = useState<File | null>(null);
   const [level, setLevel] = useState<CompressionLevel>('recommended');
 
-  const [status, setStatus] = useState<'idle' | 'processing' | 'success' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'processing' | 'success' | 'not_reduced' | 'error'>('idle');
   const [progress, setProgress] = useState(0);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
   const [errorMessage, setErrorMessage] = useState('');
   const [result, setResult] = useState<CompressionResult | null>(null);
+
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const handleFileSelected = (files: File[]) => {
     if (files.length === 0) return;
     setFile(files[0]);
+    setStatus('idle');
+    setResult(null);
   };
 
   const handleCompress = async () => {
     if (!file) return;
 
     setStatus('processing');
-    setProgress(15);
+    setProgress(0);
+    setCurrentPage(0);
+    setTotalPages(0);
+    setErrorMessage('');
+
+    const abortController = new AbortController();
+    abortControllerRef.current = abortController;
 
     try {
-      const compressionResult = await compressPDF(file, level, (curr, tot) => {
-        setProgress(Math.round((curr / tot) * 100));
+      const compressionResult = await compressPDF(file, {
+        level,
+        signal: abortController.signal,
+        onProgress: (curr, tot) => {
+          setCurrentPage(curr);
+          setTotalPages(tot);
+          setProgress(Math.round((curr / tot) * 100));
+        },
       });
 
       setResult(compressionResult);
-      setStatus('success');
+
+      if (compressionResult.isReduced) {
+        setStatus('success');
+      } else {
+        // Output was not smaller - honest feedback, do not show false success
+        setStatus('not_reduced');
+      }
     } catch (err: any) {
+      if (err.message?.includes('cancelled')) {
+        setStatus('idle');
+        return;
+      }
       setErrorMessage(err.message || 'Failed to compress PDF.');
       setStatus('error');
+    } finally {
+      abortControllerRef.current = null;
+    }
+  };
+
+  const handleCancel = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
     }
   };
 
@@ -49,24 +85,43 @@ export const CompressPDF: React.FC = () => {
     downloadFile(result.pdfBytes, `${baseName}_compressed.pdf`);
   };
 
+  const handleDownloadOriginal = () => {
+    if (!file) return;
+    downloadFile(file, file.name);
+  };
+
   const handleReset = () => {
+    handleCancel();
     setFile(null);
     setResult(null);
     setStatus('idle');
+    setProgress(0);
   };
 
   return (
     <ToolLayout
       title="Compress PDF"
-      description="Reduce PDF file size for sharing or uploading while maintaining sharp readability. 100% private, client-side optimization."
+      description="Reduce PDF file size for web, email, or sharing through client-side raster optimization."
       iconName="Minimize2"
     >
       {status === 'processing' && (
-        <ProcessingIndicator
-          progress={progress}
-          statusText="Optimizing PDF content & images..."
-          subText="Analyzing stream tables and recompressing image data in memory."
-        />
+        <div className="space-y-4">
+          <ProcessingIndicator
+            progress={progress}
+            statusText={`Compressing page ${currentPage} of ${totalPages || '...'}`}
+            subText="Rendering pages via HTML5 OffscreenCanvas and compressing image streams in-memory."
+          />
+          <div className="text-center">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleCancel}
+              leftIcon={<XCircle className="w-4 h-4 text-secondary" />}
+            >
+              Cancel Compression
+            </Button>
+          </div>
+        </div>
       )}
 
       {status === 'success' && result && (
@@ -77,8 +132,51 @@ export const CompressPDF: React.FC = () => {
           reductionNotes={result.notes}
           onDownload={handleDownload}
           onReset={handleReset}
-          downloadLabel="Download Optimized PDF"
+          downloadLabel="Download Compressed PDF"
         />
+      )}
+
+      {/* Honest Handling: When document cannot be reduced */}
+      {status === 'not_reduced' && result && (
+        <div className="bg-surface rounded-card border border-amber-200 p-8 text-center max-w-lg mx-auto shadow-card space-y-4">
+          <div className="w-14 h-14 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto border border-amber-200">
+            <AlertTriangle className="w-7 h-7" />
+          </div>
+
+          <h3 className="text-lg font-bold text-primary">
+            No File Size Reduction Achieved
+          </h3>
+
+          <p className="text-xs text-secondary leading-relaxed">
+            Your document is already tightly optimized or contains mostly vector text. Rasterizing and re-encoding it at this preset resulted in a file of <strong>{formatFileSize(result.newSize)}</strong>, which is not smaller than the original (<strong>{formatFileSize(result.originalSize)}</strong>).
+          </p>
+
+          <p className="text-[11px] text-secondary bg-surface-muted p-3 rounded-btn border border-border text-left leading-relaxed">
+            PaperForge never displays false savings or delivers bloated files. You can download the original file as-is or try the <strong>Extreme</strong> compression preset.
+          </p>
+
+          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={handleDownloadOriginal}
+              leftIcon={<Download className="w-4 h-4" />}
+            >
+              Download Original ({formatFileSize(result.originalSize)})
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => {
+                setLevel('extreme');
+                setStatus('idle');
+              }}
+              leftIcon={<RefreshCw className="w-4 h-4" />}
+            >
+              Try Extreme Preset
+            </Button>
+          </div>
+        </div>
       )}
 
       {status === 'error' && (
@@ -94,7 +192,7 @@ export const CompressPDF: React.FC = () => {
           onFilesSelected={handleFileSelected}
           multiple={false}
           title="Select a PDF to compress"
-          description="Drop any document to reduce file size with real-time analytics."
+          description="Drop any document to reduce its file size locally in your browser."
         />
       )}
 
@@ -107,7 +205,7 @@ export const CompressPDF: React.FC = () => {
                 {file.name}
               </div>
               <div className="text-xs text-secondary mt-0.5">
-                Current Size: <span className="font-semibold text-primary">{formatFileSize(file.size)}</span>
+                Original Size: <span className="font-semibold text-primary">{formatFileSize(file.size)}</span>
               </div>
             </div>
 
@@ -119,31 +217,31 @@ export const CompressPDF: React.FC = () => {
           {/* Compression Level Selector */}
           <div className="space-y-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-secondary">
-              Select Compression Profile
+              Select Compression Preset
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {/* Profile 1: Lossless */}
+              {/* Preset 1: Low */}
               <div
-                onClick={() => setLevel('lossless')}
+                onClick={() => setLevel('low')}
                 className={`p-4 rounded-card border cursor-pointer transition-all ${
-                  level === 'lossless'
+                  level === 'low'
                     ? 'border-accent bg-accent-subtle/30 ring-1 ring-accent'
                     : 'border-border bg-surface hover:border-border-strong'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="font-semibold text-sm text-primary">Lossless Clean</span>
+                  <span className="font-semibold text-sm text-primary">Low Compression</span>
                   <span className="text-[10px] bg-surface border border-border px-1.5 py-0.5 rounded text-secondary font-mono">
-                    100% Quality
+                    High Quality
                   </span>
                 </div>
                 <p className="text-xs text-secondary leading-relaxed">
-                  Repacks object streams and strips unreferenced metadata. Zero image quality alteration.
+                  1.5x resolution scale, 80% JPEG quality. Minimal compression with maximal visual fidelity.
                 </p>
               </div>
 
-              {/* Profile 2: Recommended */}
+              {/* Preset 2: Recommended */}
               <div
                 onClick={() => setLevel('recommended')}
                 className={`p-4 rounded-card border cursor-pointer transition-all ${
@@ -159,11 +257,11 @@ export const CompressPDF: React.FC = () => {
                   </span>
                 </div>
                 <p className="text-xs text-secondary leading-relaxed">
-                  Re-encodes image streams with balanced quality. Ideal for scanned documents and email attachments.
+                  1.25x resolution scale, 60% JPEG quality. Optimal balance between noticeable size savings and clarity.
                 </p>
               </div>
 
-              {/* Profile 3: Extreme */}
+              {/* Preset 3: Extreme */}
               <div
                 onClick={() => setLevel('extreme')}
                 className={`p-4 rounded-card border cursor-pointer transition-all ${
@@ -173,28 +271,28 @@ export const CompressPDF: React.FC = () => {
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="font-semibold text-sm text-primary">Strong Compression</span>
+                  <span className="font-semibold text-sm text-primary">Extreme Compression</span>
                   <span className="text-[10px] bg-surface border border-border px-1.5 py-0.5 rounded text-secondary font-mono">
-                    Max Size Cut
+                    Smallest Size
                   </span>
                 </div>
                 <p className="text-xs text-secondary leading-relaxed">
-                  Aggressive downscaling for large, photo-heavy PDFs where compact file size is top priority.
+                  1.0x resolution scale, 40% JPEG quality. Aggressive reduction for documents where small file size is critical.
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Technical Note on Client-Side Optimization */}
-          <div className="flex items-start gap-2.5 p-3.5 bg-surface-muted rounded-btn border border-border text-xs text-secondary">
+          {/* Mandatory Technical Requirement Note */}
+          <div className="flex items-start gap-2.5 p-3.5 bg-surface-muted rounded-btn border border-border text-xs text-secondary leading-relaxed">
             <Info className="w-4 h-4 text-accent shrink-0 mt-0.5" />
-            <p className="leading-relaxed">
-              <strong>Transparent Compression Guarantee:</strong> Pure text/vector documents cannot be compressed further without rasterization. PaperForge will accurately report true byte savings and never generate corrupted or bloated output.
-            </p>
+            <div>
+              <strong>Image Re-encoding Notice:</strong> Pages are converted to images; text will not be selectable. PaperForge will accurately calculate before and after sizes. If the result is not smaller, the original file is preserved.
+            </div>
           </div>
 
           {/* Action Footer */}
-          <div className="pt-4 border-t border-border flex items-center justify-between">
+          <div className="sticky bottom-0 z-20 bg-bg/95 backdrop-blur-md -mx-4 px-4 py-3 sm:mx-0 sm:px-0 sm:py-4 sm:static sm:bg-transparent border-t border-border flex items-center justify-between shadow-card sm:shadow-none">
             <Button variant="ghost" size="sm" onClick={handleReset}>
               Cancel
             </Button>
@@ -212,4 +310,3 @@ export const CompressPDF: React.FC = () => {
     </ToolLayout>
   );
 };
-

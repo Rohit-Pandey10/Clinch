@@ -219,7 +219,7 @@ export const RotatePDF: React.FC = () => {
           />
 
           {/* Bottom Toolbar */}
-          <div className="pt-4 border-t border-border flex items-center justify-between">
+          <div className="sticky bottom-0 z-20 bg-bg/95 backdrop-blur-md -mx-4 px-4 py-3 sm:mx-0 sm:px-0 sm:py-4 sm:static sm:bg-transparent border-t border-border flex items-center justify-between shadow-card sm:shadow-none">
             <Button variant="ghost" size="sm" onClick={handleReset}>
               Choose Another File
             </Button>

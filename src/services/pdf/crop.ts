@@ -1,4 +1,5 @@
 import { PDFDocument } from 'pdf-lib';
+import { readFileBytes } from '../../utils/readFile';
 
 export interface CropMargins {
   top: number;
@@ -9,11 +10,11 @@ export interface CropMargins {
 }
 
 export async function cropPDFPages(
-  fileOrBuffer: File | ArrayBuffer,
+  fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array,
   margins: CropMargins
 ): Promise<Uint8Array> {
-  const arrayBuffer = fileOrBuffer instanceof File ? await fileOrBuffer.arrayBuffer() : fileOrBuffer;
-  const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+  const bytes = await readFileBytes(fileOrBuffer);
+  const pdfDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
   const pages = pdfDoc.getPages();
 
   const targetIndices = new Set(
@@ -36,4 +37,3 @@ export async function cropPDFPages(
 
   return await pdfDoc.save({ useObjectStreams: true });
 }
-

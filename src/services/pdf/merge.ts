@@ -1,7 +1,8 @@
 import { PDFDocument } from 'pdf-lib';
+import { readFileBytes } from '../../utils/readFile';
 
 export async function mergePDFs(
-  files: (File | ArrayBuffer)[],
+  files: (File | Blob | ArrayBuffer | Uint8Array)[],
   onProgress?: (current: number, total: number) => void
 ): Promise<Uint8Array> {
   if (files.length < 2) {
@@ -12,10 +13,8 @@ export async function mergePDFs(
   const totalFiles = files.length;
 
   for (let i = 0; i < totalFiles; i++) {
-    const file = files[i];
-    const arrayBuffer = file instanceof File ? await file.arrayBuffer() : file;
-
-    const pdf = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+    const bytes = await readFileBytes(files[i]);
+    const pdf = await PDFDocument.load(bytes, { ignoreEncryption: true });
     const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
 
     for (const page of copiedPages) {
@@ -29,4 +28,3 @@ export async function mergePDFs(
 
   return await mergedPdf.save({ useObjectStreams: true });
 }
-

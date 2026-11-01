@@ -91,7 +91,7 @@ export const UnlockPDF: React.FC = () => {
       {status === 'error' && (
         <ProcessingError
           message={errorMessage}
-          onRetry={handleUnlock}
+          onRetry={() => setStatus('idle')}
           onReset={handleReset}
         />
       )}

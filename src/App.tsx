@@ -25,6 +25,7 @@ const PDFMetadata = lazy(() => import('./pages/PDFMetadata').then(m => ({ defaul
 const OCRPDF = lazy(() => import('./pages/OCRPDF').then(m => ({ default: m.OCRPDF })));
 const UnlockPDF = lazy(() => import('./pages/UnlockPDF').then(m => ({ default: m.UnlockPDF })));
 const ProtectPDF = lazy(() => import('./pages/ProtectPDF').then(m => ({ default: m.ProtectPDF })));
+const UnsupportedOffice = lazy(() => import('./pages/UnsupportedOffice').then(m => ({ default: m.UnsupportedOffice })));
 const Privacy = lazy(() => import('./pages/Privacy').then(m => ({ default: m.Privacy })));
 
 function ScrollToTop() {
@@ -73,6 +74,8 @@ export function App() {
               <Route path="/ocr-pdf" element={<OCRPDF />} />
               <Route path="/unlock-pdf" element={<UnlockPDF />} />
               <Route path="/protect-pdf" element={<ProtectPDF />} />
+              <Route path="/excel-to-pdf" element={<UnsupportedOffice />} />
+              <Route path="/powerpoint-to-pdf" element={<UnsupportedOffice />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

@@ -1,7 +1,8 @@
 import { PDFDocument } from 'pdf-lib';
 import { getPDFDocument } from './thumbnail';
+import { readFileBytes } from '../../utils/readFile';
 
-export type CompressionLevel = 'lossless' | 'low' | 'recommended' | 'extreme';
+export type CompressionLevel = 'low' | 'recommended' | 'extreme';
 
 export interface CompressionResult {
   pdfBytes: Uint8Array;
@@ -12,101 +13,116 @@ export interface CompressionResult {
   notes: string;
 }
 
-export async function compressPDF(
-  file: File,
-  level: CompressionLevel = 'recommended',
-  onProgress?: (current: number, total: number) => void
-): Promise<CompressionResult> {
-  const originalSize = file.size;
-  const originalBuffer = await file.arrayBuffer();
-  const fallbackBytes = new Uint8Array(originalBuffer.slice(0));
+export interface CompressOptions {
+  level: CompressionLevel;
+  onProgress?: (current: number, total: number) => void;
+  signal?: AbortSignal;
+}
 
-  if (level === 'lossless') {
-    // Lossless stream compression via pdf-lib object stream packing
-    const pdfDoc = await PDFDocument.load(originalBuffer.slice(0), { ignoreEncryption: true });
-    const pdfBytes = await pdfDoc.save({ useObjectStreams: true });
-    const newSize = pdfBytes.byteLength;
+export async function compressPDF(
+  fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array,
+  options: CompressOptions
+): Promise<CompressionResult> {
+  const { level = 'recommended', onProgress, signal } = options;
+  const originalBytes = await readFileBytes(fileOrBuffer);
+  const originalSize = originalBytes.byteLength;
+
+  if (signal?.aborted) {
+    throw new Error('Operation cancelled by user.');
+  }
+
+  // Exact presets per Step 2:
+  // Low: scale 1.5, JPEG 0.8
+  // Recommended: scale 1.25, JPEG 0.6
+  // Extreme: scale 1.0, JPEG 0.4
+  const presets: Record<CompressionLevel, { scale: number; quality: number; label: string }> = {
+    low: { scale: 1.5, quality: 0.80, label: 'Low (1.5x scale, 80% JPEG)' },
+    recommended: { scale: 1.25, quality: 0.60, label: 'Recommended (1.25x scale, 60% JPEG)' },
+    extreme: { scale: 1.0, quality: 0.40, label: 'Extreme (1.0x scale, 40% JPEG)' },
+  };
+
+  const { scale, quality, label } = presets[level];
+  const doc = await getPDFDocument(originalBytes);
+
+  try {
+    const total = doc.numPages;
+    const newDoc = await PDFDocument.create();
+
+    for (let i = 1; i <= total; i++) {
+      if (signal?.aborted) {
+        throw new Error('Compression cancelled by user.');
+      }
+
+      const page = await doc.getPage(i);
+      const viewport = page.getViewport({ scale });
+
+      // Use OffscreenCanvas where supported for performance, fallback to document.createElement
+      const canvas = typeof OffscreenCanvas !== 'undefined'
+        ? new OffscreenCanvas(Math.max(1, Math.round(viewport.width)), Math.max(1, Math.round(viewport.height)))
+        : document.createElement('canvas');
+
+      canvas.width = Math.max(1, Math.round(viewport.width));
+      canvas.height = Math.max(1, Math.round(viewport.height));
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas 2D context not available for compression');
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      await page.render({
+        canvasContext: ctx as any,
+        viewport,
+      }).promise;
+
+      let imageBytes: Uint8Array;
+      if ('convertToBlob' in canvas) {
+        const blob = await (canvas as OffscreenCanvas).convertToBlob({
+          type: 'image/jpeg',
+          quality,
+        });
+        const arrayBuffer = await blob.arrayBuffer();
+        imageBytes = new Uint8Array(arrayBuffer);
+      } else {
+        const dataUrl = (canvas as HTMLCanvasElement).toDataURL('image/jpeg', quality);
+        const base64 = dataUrl.split(',')[1];
+        imageBytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+      }
+
+      const embeddedImage = await newDoc.embedJpg(imageBytes);
+
+      // Preserve original page dimensions at 72 DPI (scale 1.0)
+      const originalViewport = page.getViewport({ scale: 1.0 });
+      const newPage = newDoc.addPage([originalViewport.width, originalViewport.height]);
+
+      newPage.drawImage(embeddedImage, {
+        x: 0,
+        y: 0,
+        width: originalViewport.width,
+        height: originalViewport.height,
+      });
+
+      if (onProgress) {
+        onProgress(i, total);
+      }
+    }
+
+    const generatedBytes = await newDoc.save({ useObjectStreams: true });
+    const newSize = generatedBytes.byteLength;
     const isReduced = newSize < originalSize;
     const reductionRatio = isReduced ? ((originalSize - newSize) / originalSize) * 100 : 0;
 
     return {
-      pdfBytes: isReduced ? pdfBytes : fallbackBytes,
+      pdfBytes: isReduced ? generatedBytes : originalBytes,
       originalSize,
       newSize: isReduced ? newSize : originalSize,
       reductionRatio: Math.max(0, parseFloat(reductionRatio.toFixed(1))),
       isReduced,
-      notes: isReduced 
-        ? 'Lossless compression: metadata stripped and object streams repacked.'
-        : 'Document already had optimal object streams. For further reduction, use the Recommended or Strong image recompression mode.'
+      notes: isReduced
+        ? `Compressed ${total} page(s) using ${label}. Saved ${parseFloat(reductionRatio.toFixed(1))}% of original size.`
+        : 'The re-compressed output was larger than the original document. The original file has been preserved to avoid unnecessary bloat.',
     };
+  } finally {
+    doc.destroy();
   }
-
-  // Visual/Raster recompression for scanned & image documents
-  const qualityMap = {
-    low: { scale: 1.4, quality: 0.80 },
-    recommended: { scale: 1.1, quality: 0.65 },
-    extreme: { scale: 0.85, quality: 0.48 }
-  };
-
-  const { scale, quality } = qualityMap[level];
-  const doc = await getPDFDocument(originalBuffer);
-  const total = doc.numPages;
-
-  const newDoc = await PDFDocument.create();
-
-  for (let i = 1; i <= total; i++) {
-    const page = await doc.getPage(i);
-    const viewport = page.getViewport({ scale });
-
-    const canvas = document.createElement('canvas');
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
-    const ctx = canvas.getContext('2d');
-
-    if (!ctx) throw new Error('Canvas context not available');
-
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    await page.render({ canvasContext: ctx, viewport }).promise;
-
-    const dataUrl = canvas.toDataURL('image/jpeg', quality);
-    const base64Data = dataUrl.split(',')[1];
-    const imageBytes = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
-
-    const embeddedImage = await newDoc.embedJpg(imageBytes);
-    
-    // Page dimensions at 72 DPI (original unscaled size)
-    const originalViewport = page.getViewport({ scale: 1 });
-    const newPage = newDoc.addPage([originalViewport.width, originalViewport.height]);
-    
-    newPage.drawImage(embeddedImage, {
-      x: 0,
-      y: 0,
-      width: originalViewport.width,
-      height: originalViewport.height,
-    });
-
-    if (onProgress) {
-      onProgress(i, total);
-    }
-  }
-
-  doc.destroy();
-
-  const generatedBytes = await newDoc.save({ useObjectStreams: true });
-  const newSize = generatedBytes.byteLength;
-  const isReduced = newSize < originalSize;
-  const reductionRatio = isReduced ? ((originalSize - newSize) / originalSize) * 100 : 0;
-
-  return {
-    pdfBytes: isReduced ? generatedBytes : fallbackBytes,
-    originalSize,
-    newSize: isReduced ? newSize : originalSize,
-    reductionRatio: Math.max(0, parseFloat(reductionRatio.toFixed(1))),
-    isReduced,
-    notes: isReduced
-      ? `Re-encoded ${total} page(s) at ${Math.round(scale * 100)}% resolution and ${Math.round(quality * 100)}% quality.`
-      : 'Document already had minimal image footprints or vector data. Re-encoding did not yield a smaller file size.'
-  };
 }

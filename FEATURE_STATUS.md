@@ -1,6 +1,6 @@
 # Feature Status & Implementation Matrix
 
-PaperForge is a 100% client-side, zero-backend, privacy-first PDF utility suite built with React 18+, TypeScript, Vite, Tailwind CSS, pdf-lib, PDF.js, and browser APIs. It is designed to deploy on Vercel's free tier with ₹0/month operating cost.
+PaperForge is a 100% client-side, zero-backend, privacy-first PDF utility suite built with React 18+, TypeScript, Vite, Tailwind CSS, pdf-lib, PDF.js, and browser APIs. It is designed to deploy on Vercel's free Hobby plan with ₹0/month operating cost.
 
 ## 1. Core PDF Tools (Phase 1 & Phase 2)
 
@@ -29,12 +29,14 @@ PaperForge is a 100% client-side, zero-backend, privacy-first PDF utility suite 
 
 | Feature | Route | Status | Engine / Method | Client-Side Only | Test Status | Known Limitations & Fallbacks |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Compress PDF** | `/compress-pdf` | **Completed** | `pdf-lib` streams + Canvas recompression | Yes (100%) | Verified & Tested | 3 profiles: Lossless Clean (object stream repacking), Recommended (balanced image re-encoding), and Strong. Honest byte reporting with fallback to original if size cannot be reduced without vector loss. |
-| **PDF to Word** | `/pdf-to-word` | **Completed** | `pdfjs-dist` AST parser + `docx` | Yes (100%) | Verified & Tested | Parses text coordinates, groups into paragraphs, and builds an editable OpenXML `.docx` file in-memory. Transparent layout notice for complex vector magazine spreads. |
-| **Word to PDF** | `/word-to-pdf` | **Completed** | `mammoth.js` + `pdf-lib` layout engine | Yes (100%) | Verified & Tested | Client-side DOCX text parsing, section detection, dynamic word wrapping, and PDF page pagination. Proprietary WordArt/macros not rendered. |
+| **Compress PDF** | `/compress-pdf` | **Completed** | `PDF.js` + `OffscreenCanvas` + `pdf-lib` | Yes (100%) | Verified & Tested | Presets: Low (1.5x, 0.8 JPEG), Recommended (1.25x, 0.6 JPEG), Extreme (1.0x, 0.4 JPEG). Rebuilds document at original page dimensions. Re-encoded pages become images (non-selectable text). Transparently detects and rejects non-reduced results, preserving the original file. Cancellation supported. |
+| **PDF to Word** | `/pdf-to-word` | **Experimental** | `pdfjs-dist` AST parser + `docx` | Yes (100%) | Verified & Tested | Extracts text coordinates and paragraphs into a clean `.docx` file. Complex multi-column/vector magazine layouts flattened into sequential text. |
+| **Word to PDF** | `/word-to-pdf` | **Experimental** | `mammoth.js` + `pdf-lib` typesetting | Yes (100%) | Verified & Tested | Parses raw DOCX text and headings, wraps words, and typesets paginated PDF pages. Proprietary WordArt/macros not supported in browser. |
 | **OCR PDF** | `/ocr-pdf` | **Completed** | `tesseract.js` + `pdfjs-dist` | Yes (100%) | Verified & Tested | In-browser Tesseract neural network OCR running in a WebAssembly thread. Extracts searchable text per-page into editable text and `.txt` download. |
-| **Unlock PDF** | `/unlock-pdf` | **Completed** | `pdfjs-dist` cipher handler + `pdf-lib` | Yes (100%) | Verified & Tested | Authorized decryption using the owner's known password. Reconstructs an unencrypted document without cloud involvement. |
+| **Unlock PDF** | `/unlock-pdf` | **Completed** | `pdfjs-dist` cipher handler + `pdf-lib` | Yes (100%) | Verified & Tested | Authorized decryption using the owner's known password. Reconstructs an unencrypted document without cloud involvement. Unknown passwords cannot be bypassed. |
 | **Protect PDF** | `/protect-pdf` | **Unsupported (Documented)** | ISO 32000 Revision 6 disclosure | Yes (100%) | Compliance Verified | Pure client-side web engines do not support native binary Revision 6 AES security handlers. In strict compliance with Section 7.L, the tool is transparently marked as unsupported rather than secretly uploading files or faking metadata permissions. |
+| **Excel to PDF** | `/excel-to-pdf` | **Unsupported (Documented)** | In-browser limitation | Yes (100%) | Compliance Verified | Complex multi-sheet XLSX layout engine does not exist purely client-side without cloud servers. Marked unsupported to prevent covert document uploads. |
+| **PowerPoint to PDF** | `/powerpoint-to-pdf` | **Unsupported (Documented)** | In-browser limitation | Yes (100%) | Compliance Verified | PPTX slide formatting requires server-side Office rendering. Transparently documented and labeled as unsupported. |
 
 ---
 

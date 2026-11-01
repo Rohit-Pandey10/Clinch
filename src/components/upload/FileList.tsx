@@ -32,20 +32,22 @@ export const FileList: React.FC<FileListProps> = ({
           >
             <div className="flex items-center gap-3 min-w-0">
               {showOrderControls && (
-                <div className="flex flex-col gap-0.5 text-secondary">
+                <div className="flex flex-col gap-1 text-secondary">
                   <button
                     onClick={() => onMoveUp && onMoveUp(index)}
                     disabled={index === 0}
-                    className="p-1 hover:text-primary disabled:opacity-20 hover:bg-surface-muted rounded"
+                    className="min-h-[22px] min-w-[36px] flex items-center justify-center p-1 hover:text-primary disabled:opacity-20 hover:bg-surface-muted rounded focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                     title="Move earlier"
+                    aria-label={`Move ${file.name} up`}
                   >
                     <ArrowUp className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => onMoveDown && onMoveDown(index)}
                     disabled={index === files.length - 1}
-                    className="p-1 hover:text-primary disabled:opacity-20 hover:bg-surface-muted rounded"
+                    className="min-h-[22px] min-w-[36px] flex items-center justify-center p-1 hover:text-primary disabled:opacity-20 hover:bg-surface-muted rounded focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                     title="Move later"
+                    aria-label={`Move ${file.name} down`}
                   >
                     <ArrowDown className="w-3.5 h-3.5" />
                   </button>
@@ -80,8 +82,9 @@ export const FileList: React.FC<FileListProps> = ({
 
             <button
               onClick={() => onRemove(file.id)}
-              className="p-1.5 text-secondary hover:text-red-600 hover:bg-red-50 rounded-btn transition-colors shrink-0"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center text-secondary hover:text-red-600 hover:bg-red-50 rounded-btn transition-colors shrink-0 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
               title="Remove file"
+              aria-label={`Remove ${file.name}`}
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -91,4 +94,3 @@ export const FileList: React.FC<FileListProps> = ({
     </div>
   );
 };
-

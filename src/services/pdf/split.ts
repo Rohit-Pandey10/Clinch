@@ -1,5 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
 import JSZip from 'jszip';
+import { readFileBytes } from '../../utils/readFile';
 
 /**
  * Parses a page range string such as "1-5, 8, 11-14" into 1-based page numbers.
@@ -52,11 +53,11 @@ export function parseMultiRangeGroups(rangeStr: string, maxPages: number): numbe
  * Extract selected pages into a single merged PDF.
  */
 export async function extractPagesToSinglePDF(
-  fileOrBuffer: File | ArrayBuffer,
+  fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array,
   pageNumbers: number[] // 1-based
 ): Promise<Uint8Array> {
-  const arrayBuffer = fileOrBuffer instanceof File ? await fileOrBuffer.arrayBuffer() : fileOrBuffer;
-  const srcDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+  const bytes = await readFileBytes(fileOrBuffer);
+  const srcDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
   const newDoc = await PDFDocument.create();
 
   const zeroBasedIndices = pageNumbers.map(p => p - 1);
@@ -73,13 +74,13 @@ export async function extractPagesToSinglePDF(
  * Split every selected page or page group into individual PDF files packaged in a ZIP.
  */
 export async function splitPDFToZip(
-  fileOrBuffer: File | ArrayBuffer,
+  fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array,
   pageGroups: number[][], // array of 1-based page numbers per file
   baseName: string = 'document',
   onProgress?: (current: number, total: number) => void
 ): Promise<Blob> {
-  const arrayBuffer = fileOrBuffer instanceof File ? await fileOrBuffer.arrayBuffer() : fileOrBuffer;
-  const srcDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+  const bytes = await readFileBytes(fileOrBuffer);
+  const srcDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
   const zip = new JSZip();
 
   const total = pageGroups.length;
@@ -106,4 +107,3 @@ export async function splitPDFToZip(
 
   return await zip.generateAsync({ type: 'blob' });
 }
-

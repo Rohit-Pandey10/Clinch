@@ -1,4 +1,5 @@
 import { PDFDocument, degrees } from 'pdf-lib';
+import { readFileBytes } from '../../utils/readFile';
 
 export interface PageConfig {
   originalIndex: number; // 0-based index from source document
@@ -6,15 +7,15 @@ export interface PageConfig {
 }
 
 export async function organizePDF(
-  fileOrBuffer: File | ArrayBuffer,
+  fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array,
   pageConfigs: PageConfig[]
 ): Promise<Uint8Array> {
   if (pageConfigs.length === 0) {
     throw new Error('The organized document must contain at least one page.');
   }
 
-  const arrayBuffer = fileOrBuffer instanceof File ? await fileOrBuffer.arrayBuffer() : fileOrBuffer;
-  const srcDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+  const bytes = await readFileBytes(fileOrBuffer);
+  const srcDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
   const newDoc = await PDFDocument.create();
 
   for (const config of pageConfigs) {
@@ -27,4 +28,3 @@ export async function organizePDF(
 
   return await newDoc.save({ useObjectStreams: true });
 }
-

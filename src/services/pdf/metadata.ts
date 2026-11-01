@@ -1,4 +1,5 @@
 import { PDFDocument } from 'pdf-lib';
+import { readFileBytes } from '../../utils/readFile';
 
 export interface PDFMetadata {
   title?: string;
@@ -12,9 +13,9 @@ export interface PDFMetadata {
   pageCount: number;
 }
 
-export async function readPDFMetadata(fileOrBuffer: File | ArrayBuffer): Promise<PDFMetadata> {
-  const arrayBuffer = fileOrBuffer instanceof File ? await fileOrBuffer.arrayBuffer() : fileOrBuffer;
-  const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+export async function readPDFMetadata(fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array): Promise<PDFMetadata> {
+  const bytes = await readFileBytes(fileOrBuffer);
+  const pdfDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
 
   return {
     title: pdfDoc.getTitle() || '',
@@ -30,11 +31,11 @@ export async function readPDFMetadata(fileOrBuffer: File | ArrayBuffer): Promise
 }
 
 export async function updatePDFMetadata(
-  fileOrBuffer: File | ArrayBuffer,
+  fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array,
   metadata: Partial<PDFMetadata>
 ): Promise<Uint8Array> {
-  const arrayBuffer = fileOrBuffer instanceof File ? await fileOrBuffer.arrayBuffer() : fileOrBuffer;
-  const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+  const bytes = await readFileBytes(fileOrBuffer);
+  const pdfDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
 
   if (metadata.title !== undefined) pdfDoc.setTitle(metadata.title);
   if (metadata.author !== undefined) pdfDoc.setAuthor(metadata.author);
@@ -47,4 +48,3 @@ export async function updatePDFMetadata(
 
   return await pdfDoc.save({ useObjectStreams: true });
 }
-

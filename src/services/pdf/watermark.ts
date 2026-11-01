@@ -1,4 +1,5 @@
 import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
+import { readFileBytes } from '../../utils/readFile';
 
 export interface WatermarkOptions {
   text: string;
@@ -18,11 +19,11 @@ function hexToRgb(hex: string) {
 }
 
 export async function addWatermarkToPDF(
-  fileOrBuffer: File | ArrayBuffer,
+  fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array,
   options: WatermarkOptions
 ): Promise<Uint8Array> {
-  const arrayBuffer = fileOrBuffer instanceof File ? await fileOrBuffer.arrayBuffer() : fileOrBuffer;
-  const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+  const bytes = await readFileBytes(fileOrBuffer);
+  const pdfDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
   const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
   const color = hexToRgb(options.color);
 
@@ -57,4 +58,3 @@ export async function addWatermarkToPDF(
 
   return await pdfDoc.save({ useObjectStreams: true });
 }
-

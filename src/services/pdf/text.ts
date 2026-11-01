@@ -1,4 +1,5 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { readFileBytes } from '../../utils/readFile';
 
 export interface TextAnnotationOptions {
   text: string;
@@ -18,11 +19,11 @@ function hexToRgb(hex: string) {
 }
 
 export async function addTextToPDF(
-  fileOrBuffer: File | ArrayBuffer,
+  fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array,
   options: TextAnnotationOptions
 ): Promise<Uint8Array> {
-  const arrayBuffer = fileOrBuffer instanceof File ? await fileOrBuffer.arrayBuffer() : fileOrBuffer;
-  const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+  const bytes = await readFileBytes(fileOrBuffer);
+  const pdfDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
   const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
   const color = hexToRgb(options.color);
 
@@ -51,4 +52,3 @@ export async function addTextToPDF(
 
   return await pdfDoc.save({ useObjectStreams: true });
 }
-
