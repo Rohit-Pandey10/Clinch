@@ -9,9 +9,12 @@
     "preview": "vite preview",
     "lint": "tsc --noEmit",
     "test:e2e": "playwright test",
-    "postinstall": "mkdir -p public && cp node_modules/pdfjs-dist/build/pdf.worker.min.mjs public/pdf.worker.min.mjs && cp node_modules/pdfstudio/dist/wasm/qpdf.wasm public/qpdf.wasm"
+    "postinstall": "mkdir -p public/fonts && cp node_modules/pdfjs-dist/build/pdf.worker.min.mjs public/pdf.worker.min.mjs && cp node_modules/pdfstudio/dist/wasm/qpdf.wasm public/qpdf.wasm && cp node_modules/pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf public/fonts/ && cp node_modules/pdfjs-dist/standard_fonts/LiberationSans-Bold.ttf public/fonts/"
   },
   "dependencies": {
+    "@pdf-lib/fontkit": "^1.1.1",
+    "@pdfsmaller/pdf-encrypt": "^1.2.0",
+    "@xmldom/xmldom": "^0.9.12",
     "browser-image-compression": "^2.0.2",
     "docx": "^9.1.1",
     "jszip": "^3.10.1",
@@ -23,7 +26,8 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.28.1",
-    "tesseract.js": "^5.1.1"
+    "tesseract.js": "^5.1.1",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",

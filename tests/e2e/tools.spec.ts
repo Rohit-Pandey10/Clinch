@@ -381,17 +381,41 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     expect(extracted).toMatch(/STATEMENT|ACCOUNT|BALANCE|4500/i);
   });
 
-  test('Protect PDF: encrypts document with standard AES-256 and prompts for password', async ({ page }) => {
+  test('Protect PDF: UI controls, strength hint, show/hide toggle, permissions, and password requirement', async ({ page }) => {
     await page.goto('/protect-pdf');
     const input = page.locator('input[type="file"]');
     await input.setInputFiles(path.join(FIXTURES_DIR, 'six_pages.pdf'));
 
-    // Set passwords
+    // Check password field & strength indicator
     const passwordInput = page.locator('input[placeholder="Enter password..."]');
-    await passwordInput.fill('masterKey777');
+    await passwordInput.fill('short');
+    await expect(page.getByText('Weak', { exact: true })).toBeVisible();
 
+    await passwordInput.fill('SecureP@ssw0rd2026!');
+    await expect(page.getByText('Strong', { exact: true })).toBeVisible();
+
+    // Check show/hide toggle for password
+    const togglePasswordBtn = page.getByRole('button', { name: 'Show password' });
+    await expect(togglePasswordBtn).toBeVisible();
+    await togglePasswordBtn.click();
+    expect(await passwordInput.getAttribute('type')).toBe('text');
+    const hidePasswordBtn = page.getByRole('button', { name: 'Hide password' });
+    await hidePasswordBtn.click();
+    expect(await passwordInput.getAttribute('type')).toBe('password');
+
+    // Confirm password
     const confirmInput = page.locator('input[placeholder="Re-enter password to confirm..."]');
-    await confirmInput.fill('masterKey777');
+    await confirmInput.fill('SecureP@ssw0rd2026!');
+    await expect(page.getByText('Passwords match')).toBeVisible();
+
+    // Test permission checkboxes
+    const blockPrintingCheckbox = page.getByLabel('Block Printing');
+    await blockPrintingCheckbox.check();
+    expect(await blockPrintingCheckbox.isChecked()).toBe(true);
+
+    const blockCopyingCheckbox = page.getByLabel('Block Copying');
+    await blockCopyingCheckbox.check();
+    expect(await blockCopyingCheckbox.isChecked()).toBe(true);
 
     // Click Protect PDF
     await page.getByRole('button', { name: 'Protect PDF' }).click();
@@ -401,16 +425,114 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     await page.getByRole('button', { name: /Download Protected PDF/i }).click();
 
     const download = await downloadPromise;
-    const downloadPath = path.join(TMP_DIR, 'protected_out.pdf');
+    // Verify filename format: <original>-protected.pdf
+    expect(download.suggestedFilename()).toBe('six_pages-protected.pdf');
+
+    const downloadPath = path.join(TMP_DIR, 'six_pages-protected.pdf');
     await download.saveAs(downloadPath);
 
-    // Verify it requires a password
+    // Verify it requires a password (throws PasswordException without password)
     const requiresPw = await isPasswordProtected(downloadPath);
     expect(requiresPw).toBe(true);
 
-    // Verify opening with password works and returns all 6 pages
-    const pageCount = await openWithPassword(downloadPath, 'masterKey777');
+    // Verify opening with correct password returns all 6 pages
+    const pageCount = await openWithPassword(downloadPath, 'SecureP@ssw0rd2026!');
     expect(pageCount).toBe(6);
+  });
+
+  test('Protect PDF & Unlock PDF: round-trip verification preserving 6 pages and selectable text', async ({ page }) => {
+    // Step 1: Protect six_pages.pdf with a known password
+    await page.goto('/protect-pdf');
+    const protectInput = page.locator('input[type="file"]');
+    await protectInput.setInputFiles(path.join(FIXTURES_DIR, 'six_pages.pdf'));
+
+    const passwordInput = page.locator('input[placeholder="Enter password..."]');
+    await passwordInput.fill('RoundTripPass123!');
+    const confirmInput = page.locator('input[placeholder="Re-enter password to confirm..."]');
+    await confirmInput.fill('RoundTripPass123!');
+
+    await page.getByRole('button', { name: 'Protect PDF' }).click();
+
+    const downloadPromise = page.waitForEvent('download');
+    await expect(page.getByRole('button', { name: /Download Protected PDF/i })).toBeVisible({ timeout: 15000 });
+    await page.getByRole('button', { name: /Download Protected PDF/i }).click();
+
+    const download = await downloadPromise;
+    const protectedPath = path.join(TMP_DIR, 'roundtrip-protected.pdf');
+    await download.saveAs(protectedPath);
+
+    // Verify protected path requires password
+    expect(await isPasswordProtected(protectedPath)).toBe(true);
+
+    // Step 2: Unlock with Unlock PDF tool
+    await page.goto('/unlock-pdf');
+    const unlockInput = page.locator('input[type="file"]');
+    await unlockInput.setInputFiles(protectedPath);
+
+    const unlockPassInput = page.locator('input[type="password"]');
+    await unlockPassInput.fill('RoundTripPass123!');
+    await page.getByRole('button', { name: 'Decrypt & Remove Password' }).click();
+
+    const unlockDownloadPromise = page.waitForEvent('download');
+    await expect(page.getByRole('button', { name: /Download Decrypted PDF/i })).toBeVisible({ timeout: 15000 });
+    await page.getByRole('button', { name: /Download Decrypted PDF/i }).click();
+
+    const unlockDownload = await unlockDownloadPromise;
+    const decryptedPath = path.join(TMP_DIR, 'roundtrip-decrypted.pdf');
+    await unlockDownload.saveAs(decryptedPath);
+
+    // Verify decrypted output no longer requires password
+    expect(await isPasswordProtected(decryptedPath)).toBe(false);
+
+    // Verify all 6 pages are intact with original vector text
+    const texts = await getPdfTexts(decryptedPath);
+    expect(texts.length).toBe(6);
+    expect(texts[0]).toContain('Page 1 Unique Content');
+    expect(texts[5]).toContain('Page 6 Unique Content');
+  });
+
+  test('Protect PDF: already-encrypted input displays a clear error', async ({ page }) => {
+    await page.goto('/protect-pdf');
+    const input = page.locator('input[type="file"]');
+    await input.setInputFiles(path.join(FIXTURES_DIR, 'encrypted.pdf'));
+
+    // Should immediately display clear error message without attempting to re-encrypt
+    await expect(
+      page.getByText('This document is already password protected. Unlock it first before applying new encryption.')
+    ).toBeVisible({ timeout: 10000 });
+  });
+
+  test('Protect PDF: zero network requests contain document data', async ({ page }) => {
+    const interceptedRequests: { url: string; postData: string | null }[] = [];
+
+    page.on('request', (req) => {
+      // Capture any POST/PUT data
+      interceptedRequests.push({
+        url: req.url(),
+        postData: req.postData(),
+      });
+    });
+
+    await page.goto('/protect-pdf');
+    const input = page.locator('input[type="file"]');
+    await input.setInputFiles(path.join(FIXTURES_DIR, 'six_pages.pdf'));
+
+    const passwordInput = page.locator('input[placeholder="Enter password..."]');
+    await passwordInput.fill('PrivacyFirstPass123!');
+    const confirmInput = page.locator('input[placeholder="Re-enter password to confirm..."]');
+    await confirmInput.fill('PrivacyFirstPass123!');
+
+    await page.getByRole('button', { name: 'Protect PDF' }).click();
+    await expect(page.getByRole('button', { name: /Download Protected PDF/i })).toBeVisible({ timeout: 15000 });
+
+    // Assert that absolutely zero network requests carried PDF data or sensitive passwords
+    expect(interceptedRequests.length).toBeGreaterThan(0);
+    for (const req of interceptedRequests) {
+      if (req.postData) {
+        expect(req.postData).not.toContain('%PDF-');
+        expect(req.postData).not.toContain('PrivacyFirstPass123!');
+      }
+    }
   });
 
   test('Unlock PDF: decrypts document and keeps selectable text without rasterization', async ({ page }) => {
@@ -491,5 +613,227 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     const savedPercent = ((origStat.size - compStat.size) / origStat.size) * 100;
     console.log(`Image-heavy PDF compressed: ${origStat.size} -> ${compStat.size} bytes (${savedPercent.toFixed(1)}% reduction)`);
     expect(savedPercent).toBeGreaterThan(30);
+  });
+
+  test('Excel to PDF: converts CSV spreadsheet into paginated PDF table with verified text and page count', async ({ page }) => {
+    await page.goto('/excel-to-pdf');
+
+    // Verify Experimental Notice
+    await expect(page.getByText('Experimental Tool Notice')).toBeVisible();
+
+    const input = page.locator('input[type="file"]');
+    await input.setInputFiles(path.join(FIXTURES_DIR, 'sample.csv'));
+
+    // Verify sheet selector loaded the single CSV sheet
+    await expect(page.getByText('sample.csv')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(/1 sheet\(s\)/i)).toBeVisible();
+
+    // Click Convert to PDF
+    await page.getByRole('button', { name: /Convert to PDF/i }).click();
+
+    const downloadPromise = page.waitForEvent('download');
+    await expect(page.getByRole('button', { name: /Download Generated PDF/i })).toBeVisible({ timeout: 15000 });
+    await page.getByRole('button', { name: /Download Generated PDF/i }).click();
+
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('sample.pdf');
+
+    const downloadPath = path.join(TMP_DIR, 'sample.pdf');
+    await download.saveAs(downloadPath);
+
+    // Verify PDF reopens and text matches cell values
+    const pdfDoc = await loadPdf(downloadPath);
+    expect(pdfDoc.getPageCount()).toBeGreaterThanOrEqual(1);
+
+    const texts = await getPdfTexts(downloadPath);
+    const combinedText = texts.join(' ');
+    expect(combinedText).toContain('Alice Smith');
+    expect(combinedText).toContain('Engineering');
+    expect(combinedText).toContain('$95000');
+    expect(combinedText).toContain('Dmitri Ivanov');
+    expect(combinedText).toContain('Привет');
+  });
+
+  test('Excel to PDF: converts multi-sheet workbook, handles wide columns, Unicode, and empty sheets', async ({ page }) => {
+    await page.goto('/excel-to-pdf');
+
+    const input = page.locator('input[type="file"]');
+    await input.setInputFiles(path.join(FIXTURES_DIR, 'multi_sheet.xlsx'));
+
+    // Wait for sheet parsing
+    await expect(page.getByText('multi_sheet.xlsx')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Employees')).toBeVisible();
+    await expect(page.getByText('Wide_Sheet')).toBeVisible();
+    await expect(page.getByText('Empty_Sheet')).toBeVisible();
+    await expect(page.getByText('Empty', { exact: true })).toBeVisible();
+
+    // Select all sheets including empty sheet
+    const selectAllBtn = page.getByRole('button', { name: /Select All/i });
+    if (await selectAllBtn.isVisible()) {
+      await selectAllBtn.click();
+    }
+
+    // Convert to PDF
+    await page.getByRole('button', { name: /Convert to PDF/i }).click();
+
+    const downloadPromise = page.waitForEvent('download');
+    await expect(page.getByRole('button', { name: /Download Generated PDF/i })).toBeVisible({ timeout: 20000 });
+    await page.getByRole('button', { name: /Download Generated PDF/i }).click();
+
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('multi_sheet.pdf');
+
+    const downloadPath = path.join(TMP_DIR, 'multi_sheet.pdf');
+    await download.saveAs(downloadPath);
+
+    // Verify PDF structure and pages
+    const pdfDoc = await loadPdf(downloadPath);
+    expect(pdfDoc.getPageCount()).toBeGreaterThanOrEqual(3);
+
+    const texts = await getPdfTexts(downloadPath);
+    const combinedText = texts.join(' ');
+
+    // Sheet 1 content: Unicode, formatted currency, dates
+    expect(combinedText).toContain('Alice Martin');
+    expect(combinedText).toContain('$125,000.00');
+    expect(combinedText).toContain('Björn Lindqvist');
+    expect(combinedText).toContain('Elena Rostova');
+    expect(combinedText).toContain('Привет');
+    expect(combinedText).toContain('Καλημέρα');
+    expect(combinedText).toContain('Carlos Muñoz');
+
+    // Sheet 2 content: Wide sheet columns
+    expect(combinedText).toContain('Metric_1');
+    expect(combinedText).toContain('Metric_14');
+    expect(combinedText).toContain('Value_1');
+
+    // Sheet 3 content: Empty sheet handled without crashing
+    expect(combinedText).toContain('Empty_Sheet');
+    expect(combinedText).toContain('contains no data');
+  });
+
+  test('Excel to PDF: warns on high row count and supports cancellation', async ({ page }) => {
+    await page.goto('/excel-to-pdf');
+
+    const input = page.locator('input[type="file"]');
+    await input.setInputFiles(path.join(FIXTURES_DIR, 'large_sheet.xlsx'));
+
+    // High row count warning banner should appear
+    await expect(page.getByText('Large Spreadsheet Detected (1,101 Rows)')).toBeVisible({ timeout: 10000 });
+
+    // Click Convert to PDF
+    await page.getByRole('button', { name: /Convert to PDF/i }).click();
+
+    // Verify cancellation button appears during processing
+    const cancelBtn = page.getByRole('button', { name: 'Cancel Conversion' });
+    await expect(cancelBtn).toBeVisible({ timeout: 5000 });
+    await cancelBtn.click();
+
+    // Verify view returns to idle configuration without errors
+    await expect(page.getByRole('button', { name: /Convert to PDF/i })).toBeVisible({ timeout: 5000 });
+  });
+
+  test('PowerPoint to PDF: converts 4-slide presentation into PDF, matching slide count, text per page, and shapes', async ({ page }) => {
+    await page.goto('/powerpoint-to-pdf');
+
+    // Verify Experimental Notice
+    await expect(page.getByText('Experimental Tool Notice: Approximate Layout Rendering')).toBeVisible();
+
+    const input = page.locator('input[type="file"]');
+    await input.setInputFiles(path.join(FIXTURES_DIR, 'sample_deck.pptx'));
+
+    // Wait for file card to appear
+    await expect(page.getByText('sample_deck.pptx')).toBeVisible({ timeout: 10000 });
+
+    // Click Convert to PDF
+    await page.getByRole('button', { name: 'Convert to PDF' }).click();
+
+    const downloadPromise = page.waitForEvent('download');
+    await expect(page.getByRole('button', { name: /Download Generated Slide Deck/i })).toBeVisible({ timeout: 15000 });
+    await page.getByRole('button', { name: /Download Generated Slide Deck/i }).click();
+
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('sample_deck.pdf');
+
+    const downloadPath = path.join(TMP_DIR, 'sample_deck.pdf');
+    await download.saveAs(downloadPath);
+
+    // Verify PDF page count equals slide count (4)
+    const pdfDoc = await loadPdf(downloadPath);
+    expect(pdfDoc.getPageCount()).toBe(4);
+
+    // Verify text on each slide
+    const texts = await getPdfTexts(downloadPath);
+    expect(texts.length).toBe(4);
+
+    // Slide 1 text
+    expect(texts[0]).toContain('PaperForge Presentation Engine');
+    expect(texts[0]).toContain('Client-Side In-Browser PPTX to PDF Typesetting');
+
+    // Slide 2 text (Bullets + Unicode)
+    expect(texts[1]).toContain('Core Engineering Capabilities');
+    expect(texts[1]).toContain('High-Precision Local Typesetting');
+    expect(texts[1]).toContain('Multilingual Unicode support');
+    expect(texts[1]).toContain('Привет');
+    expect(texts[1]).toContain('Καλημέρα');
+
+    // Slide 3 text (Image slide)
+    expect(texts[2]).toContain('Visual Media & Graphic Placement');
+
+    // Slide 4 text (Shapes)
+    expect(texts[3]).toContain('Shapes & Geometric Primitives');
+    expect(texts[3]).toContain('Vector Rectangle');
+    expect(texts[3]).toContain('Vector Ellipse');
+
+    // Verify skipped element summary displays chart skipped
+    await expect(page.getByText(/1 chart\(s\) skipped/i)).toBeVisible();
+  });
+
+  test('PowerPoint to PDF: explicitly rejects legacy .ppt files with clear guidance message', async ({ page }) => {
+    await page.goto('/powerpoint-to-pdf');
+
+    const input = page.locator('input[type="file"]');
+    await input.setInputFiles(path.join(FIXTURES_DIR, 'legacy.ppt'));
+
+    // Error banner should appear immediately
+    await expect(
+      page.getByText('Legacy PowerPoint 97-2003 (.ppt) binary format is not supported. Please save or export your presentation as Modern PowerPoint (.pptx).')
+    ).toBeVisible({ timeout: 5000 });
+  });
+
+  test('PowerPoint to PDF: handles corrupted pptx files gracefully without crashing', async ({ page }) => {
+    await page.goto('/powerpoint-to-pdf');
+
+    const input = page.locator('input[type="file"]');
+    await input.setInputFiles(path.join(FIXTURES_DIR, 'corrupted.pptx'));
+
+    // Click Convert to PDF
+    await page.getByRole('button', { name: 'Convert to PDF' }).click();
+
+    // Verify friendly error message is shown and retry is available
+    await expect(page.getByRole('button', { name: /Try Again/i })).toBeVisible({ timeout: 10000 });
+  });
+
+  test('Deployment: deep links survive page refresh cleanly', async ({ page }) => {
+    // 1. Direct deep link to /merge-pdf
+    await page.goto('/merge-pdf');
+    await expect(page.getByRole('heading', { name: 'Merge PDF' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Merge PDF' })).toBeVisible();
+
+    // 2. Direct deep link to /excel-to-pdf
+    await page.goto('/excel-to-pdf');
+    await expect(page.getByRole('heading', { name: 'Excel to PDF' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Excel to PDF' })).toBeVisible();
+
+    // 3. Direct deep link to /powerpoint-to-pdf
+    await page.goto('/powerpoint-to-pdf');
+    await expect(page.getByRole('heading', { name: 'PowerPoint to PDF' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'PowerPoint to PDF' })).toBeVisible();
+
+    // 4. Verify footer mentions Netlify
+    await expect(page.getByText('Hosting: Netlify Edge')).toBeVisible();
   });
 });

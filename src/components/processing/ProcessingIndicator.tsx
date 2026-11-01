@@ -5,12 +5,16 @@ interface ProcessingIndicatorProps {
   progress?: number; // 0 to 100
   statusText?: string;
   subText?: string;
+  onCancel?: () => void;
+  cancelLabel?: string;
 }
 
 export const ProcessingIndicator: React.FC<ProcessingIndicatorProps> = ({
   progress,
   statusText = 'Processing your document...',
   subText = 'Executing local WebAssembly & Canvas rendering operations in memory.',
+  onCancel,
+  cancelLabel = 'Cancel operation',
 }) => {
   return (
     <div className="bg-surface rounded-card border border-border p-8 text-center max-w-md mx-auto shadow-card">
@@ -36,6 +40,18 @@ export const ProcessingIndicator: React.FC<ProcessingIndicatorProps> = ({
           <div className="text-[11px] font-mono text-secondary text-right">
             {Math.round(progress)}%
           </div>
+        </div>
+      )}
+
+      {onCancel && (
+        <div className="mt-4">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="text-xs text-secondary hover:text-red-500 underline font-medium transition-colors"
+          >
+            {cancelLabel}
+          </button>
         </div>
       )}
 

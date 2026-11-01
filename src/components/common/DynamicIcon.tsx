@@ -24,7 +24,10 @@ import {
   FileCheck,
   ShieldCheck,
   Download,
-  AlertCircle
+  AlertCircle,
+  FileSpreadsheet,
+  Table,
+  Presentation
 } from 'lucide-react';
 
 const ICON_MAP: Record<string, LucideIcon> = {
@@ -48,6 +51,9 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Unlock,
   Lock,
   Layers,
+  FileSpreadsheet,
+  Table,
+  Presentation,
   FileCheck,
   ShieldCheck,
   Download,

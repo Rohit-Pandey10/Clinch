@@ -54,7 +54,7 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2 text-xs text-secondary">
               <li className="flex items-center gap-2">
                 <HardDrive className="w-3.5 h-3.5 text-secondary" />
-                <span>Hosting: Vercel Free Edge</span>
+                <span>Hosting: Netlify Edge</span>
               </li>
               <li className="flex items-center gap-2">
                 <Cpu className="w-3.5 h-3.5 text-secondary" />
