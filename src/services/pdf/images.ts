@@ -188,3 +188,4 @@ export async function packageImagesAsZip(
   });
   return await zip.generateAsync({ type: 'blob' });
 }
+

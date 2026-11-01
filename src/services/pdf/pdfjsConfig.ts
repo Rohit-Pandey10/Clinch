@@ -6,3 +6,4 @@ if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
 }
 
 export { pdfjsLib };
+

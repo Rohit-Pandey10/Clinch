@@ -106,3 +106,4 @@ export async function splitPDFToZip(
 
   return await zip.generateAsync({ type: 'blob' });
 }
+

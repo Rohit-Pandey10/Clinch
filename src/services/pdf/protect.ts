@@ -75,3 +75,4 @@ export async function unlockPasswordProtectedPDF(
     return { success: false, error: err.message || 'Failed to decrypt document.' };
   }
 }
+

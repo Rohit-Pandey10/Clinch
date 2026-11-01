@@ -31,3 +31,4 @@ export interface ToolDefinition {
   status: 'ready' | 'beta' | 'experimental' | 'unsupported';
   isPopular?: boolean;
 }
+

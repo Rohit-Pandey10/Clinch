@@ -212,3 +212,4 @@ export const CompressPDF: React.FC = () => {
     </ToolLayout>
   );
 };
+

@@ -36,3 +36,4 @@ export async function cropPDFPages(
 
   return await pdfDoc.save({ useObjectStreams: true });
 }
+

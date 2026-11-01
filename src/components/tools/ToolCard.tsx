@@ -52,3 +52,4 @@ export const ToolCard: React.FC<ToolCardProps> = ({ tool }) => {
     </Link>
   );
 };
+

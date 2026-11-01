@@ -59,3 +59,4 @@ export function validateDocxFile(file: File): ValidationResult {
   }
   return { valid: true };
 }
+

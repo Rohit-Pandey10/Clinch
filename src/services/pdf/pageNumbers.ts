@@ -73,3 +73,4 @@ export async function addPageNumbersToPDF(
 
   return await pdfDoc.save({ useObjectStreams: true });
 }
+

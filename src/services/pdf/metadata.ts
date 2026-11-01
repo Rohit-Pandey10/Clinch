@@ -47,3 +47,4 @@ export async function updatePDFMetadata(
 
   return await pdfDoc.save({ useObjectStreams: true });
 }
+

@@ -57,3 +57,4 @@ export async function addWatermarkToPDF(
 
   return await pdfDoc.save({ useObjectStreams: true });
 }
+

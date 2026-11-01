@@ -59,3 +59,4 @@ export const ToolHeader: React.FC<ToolHeaderProps> = ({
     </div>
   );
 };
+

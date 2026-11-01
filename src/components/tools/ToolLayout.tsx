@@ -30,3 +30,4 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
     </div>
   );
 };
+

@@ -190,3 +190,4 @@ export const CropPDF: React.FC = () => {
     </ToolLayout>
   );
 };
+

@@ -228,3 +228,4 @@ export const AddTextPDF: React.FC = () => {
     </ToolLayout>
   );
 };
+

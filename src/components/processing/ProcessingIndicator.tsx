@@ -46,3 +46,4 @@ export const ProcessingIndicator: React.FC<ProcessingIndicatorProps> = ({
     </div>
   );
 };
+
