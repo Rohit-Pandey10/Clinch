@@ -124,7 +124,7 @@ export const WatermarkPDF: React.FC = () => {
           <div className="bg-surface rounded-card border border-border p-6 space-y-5 shadow-subtle">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1.5">
+                <label className="block text-xs font-semibold text-main mb-1.5">
                   Watermark Text
                 </label>
                 <input
@@ -132,12 +132,12 @@ export const WatermarkPDF: React.FC = () => {
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   placeholder="e.g. DRAFT, CONFIDENTIAL, DO NOT COPY"
-                  className="w-full bg-surface border border-border rounded-btn px-3 py-2 text-sm text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+                  className="w-full bg-surface border border-border rounded-btn px-3 py-2 text-sm text-main focus:outline-none focus:ring-1 focus:ring-accent"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1.5">
+                <label className="block text-xs font-semibold text-main mb-1.5">
                   Preset Text
                 </label>
                 <div className="flex items-center gap-1.5 flex-wrap">
@@ -146,7 +146,7 @@ export const WatermarkPDF: React.FC = () => {
                       key={preset}
                       type="button"
                       onClick={() => setText(preset)}
-                      className="text-xs px-2.5 py-1 rounded bg-surface-muted hover:bg-surface border border-border text-secondary hover:text-primary transition-colors"
+                      className="text-xs px-2.5 py-1 rounded bg-surface-muted hover:bg-surface border border-border text-secondary hover:text-main transition-colors"
                     >
                       {preset}
                     </button>
@@ -158,7 +158,7 @@ export const WatermarkPDF: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 border-t border-border">
               {/* Opacity */}
               <div>
-                <div className="flex items-center justify-between text-xs font-semibold text-primary mb-1.5">
+                <div className="flex items-center justify-between text-xs font-semibold text-main mb-1.5">
                   <span>Opacity</span>
                   <span className="font-mono text-secondary">{Math.round(opacity * 100)}%</span>
                 </div>
@@ -175,7 +175,7 @@ export const WatermarkPDF: React.FC = () => {
 
               {/* Rotation Angle */}
               <div>
-                <div className="flex items-center justify-between text-xs font-semibold text-primary mb-1.5">
+                <div className="flex items-center justify-between text-xs font-semibold text-main mb-1.5">
                   <span>Rotation</span>
                   <span className="font-mono text-secondary">{rotationAngle}°</span>
                 </div>
@@ -192,7 +192,7 @@ export const WatermarkPDF: React.FC = () => {
 
               {/* Font Size */}
               <div>
-                <div className="flex items-center justify-between text-xs font-semibold text-primary mb-1.5">
+                <div className="flex items-center justify-between text-xs font-semibold text-main mb-1.5">
                   <span>Font Size</span>
                   <span className="font-mono text-secondary">{fontSize} pt</span>
                 </div>
@@ -211,7 +211,7 @@ export const WatermarkPDF: React.FC = () => {
             {/* Color & Target Pages */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-border">
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1.5">
+                <label className="block text-xs font-semibold text-main mb-1.5">
                   Watermark Color
                 </label>
                 <div className="flex items-center gap-3">
@@ -236,7 +236,7 @@ export const WatermarkPDF: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1.5">
+                <label className="block text-xs font-semibold text-main mb-1.5">
                   Apply to Pages
                 </label>
                 <div className="flex items-center gap-2">
@@ -246,7 +246,7 @@ export const WatermarkPDF: React.FC = () => {
                     className={`text-xs px-3 py-1.5 rounded-btn font-medium border transition-colors ${
                       pageSelectionMode === 'all'
                         ? 'bg-primary text-white border-primary'
-                        : 'bg-surface text-secondary border-border hover:text-primary'
+                        : 'bg-surface text-secondary border-border hover:text-main'
                     }`}
                   >
                     All Pages
@@ -257,7 +257,7 @@ export const WatermarkPDF: React.FC = () => {
                     className={`text-xs px-3 py-1.5 rounded-btn font-medium border transition-colors ${
                       pageSelectionMode === 'custom'
                         ? 'bg-primary text-white border-primary'
-                        : 'bg-surface text-secondary border-border hover:text-primary'
+                        : 'bg-surface text-secondary border-border hover:text-main'
                     }`}
                   >
                     Custom Range
@@ -269,7 +269,7 @@ export const WatermarkPDF: React.FC = () => {
                       value={customPagesInput}
                       onChange={(e) => setCustomPagesInput(e.target.value)}
                       placeholder="e.g. 1-3, 5"
-                      className="bg-surface border border-border rounded-btn px-2.5 py-1 text-xs font-mono w-28 text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+                      className="bg-surface border border-border rounded-btn px-2.5 py-1 text-xs font-mono w-28 text-main focus:outline-none focus:ring-1 focus:ring-accent"
                     />
                   )}
                 </div>

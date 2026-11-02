@@ -23,7 +23,7 @@ export const UnsupportedOffice: React.FC = () => {
             <ShieldAlert className="w-7 h-7" />
           </div>
 
-          <h2 className="text-lg font-bold text-primary">
+          <h2 className="text-lg font-bold text-main">
             {toolName} is Intentionally Unsupported In-Browser
           </h2>
 

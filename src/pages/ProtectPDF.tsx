@@ -242,11 +242,11 @@ export const ProtectPDF: React.FC = () => {
         <div className="space-y-6">
           <div className="bg-surface rounded-card border border-border p-6 space-y-5 shadow-subtle max-w-lg mx-auto">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-surface-muted border border-border flex items-center justify-center text-primary">
+              <div className="w-10 h-10 rounded-lg bg-surface-muted border border-border flex items-center justify-center text-main">
                 <Lock className="w-5 h-5 text-accent" />
               </div>
               <div className="min-w-0">
-                <h4 className="text-sm font-semibold text-primary truncate">{file.name}</h4>
+                <h4 className="text-sm font-semibold text-main truncate">{file.name}</h4>
                 <p className="text-xs text-secondary">AES-256 Standard Protection</p>
               </div>
             </div>
@@ -254,7 +254,7 @@ export const ProtectPDF: React.FC = () => {
             <div className="pt-3 border-t border-border space-y-4">
               {/* Password Field */}
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1.5">
+                <label className="block text-xs font-semibold text-main mb-1.5">
                   Set Document Password
                 </label>
                 <div className="relative">
@@ -264,13 +264,13 @@ export const ProtectPDF: React.FC = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter password..."
-                    className="w-full bg-surface border border-border rounded-btn pl-9 pr-10 py-2 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+                    className="w-full bg-surface border border-border rounded-btn pl-9 pr-10 py-2 text-xs text-main focus:outline-none focus:ring-1 focus:ring-accent"
                     autoComplete="new-password"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-primary transition-colors focus:outline-none"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-main transition-colors focus:outline-none"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -310,7 +310,7 @@ export const ProtectPDF: React.FC = () => {
 
               {/* Confirm Password Field */}
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1.5">
+                <label className="block text-xs font-semibold text-main mb-1.5">
                   Confirm Password
                 </label>
                 <div className="relative">
@@ -320,14 +320,14 @@ export const ProtectPDF: React.FC = () => {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter password to confirm..."
-                    className="w-full bg-surface border border-border rounded-btn pl-9 pr-10 py-2 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+                    className="w-full bg-surface border border-border rounded-btn pl-9 pr-10 py-2 text-xs text-main focus:outline-none focus:ring-1 focus:ring-accent"
                     onKeyDown={(e) => e.key === 'Enter' && handleProtect()}
                     autoComplete="new-password"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-primary transition-colors focus:outline-none"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-main transition-colors focus:outline-none"
                     aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                   >
                     {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -349,7 +349,7 @@ export const ProtectPDF: React.FC = () => {
               {/* Optional Permissions Checkboxes */}
               <div className="pt-3 border-t border-border space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-primary">Document Permissions</span>
+                  <span className="text-xs font-semibold text-main">Document Permissions</span>
                   <span className="text-[10px] text-secondary">Optional restrictions</span>
                 </div>
                 <p className="text-[11px] text-secondary">
@@ -357,7 +357,7 @@ export const ProtectPDF: React.FC = () => {
                 </p>
 
                 <div className="space-y-2 pt-1">
-                  <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-primary">
+                  <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-main">
                     <input
                       type="checkbox"
                       checked={blockPrinting}
@@ -369,7 +369,7 @@ export const ProtectPDF: React.FC = () => {
                     <span className="text-[10px] text-secondary">(prevents printing document)</span>
                   </label>
 
-                  <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-primary">
+                  <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-main">
                     <input
                       type="checkbox"
                       checked={blockCopying}
@@ -381,7 +381,7 @@ export const ProtectPDF: React.FC = () => {
                     <span className="text-[10px] text-secondary">(prevents text/image extraction)</span>
                   </label>
 
-                  <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-primary">
+                  <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-main">
                     <input
                       type="checkbox"
                       checked={blockModifying}
@@ -397,7 +397,7 @@ export const ProtectPDF: React.FC = () => {
 
               {/* Privacy and Security Notice */}
               <div className="bg-surface-muted p-3 rounded-card border border-border text-[11px] text-secondary space-y-1">
-                <div className="flex items-center gap-1.5 font-medium text-primary">
+                <div className="flex items-center gap-1.5 font-medium text-main">
                   <ShieldCheck className="w-3.5 h-3.5 text-accent" />
                   Genuine AES-256 ISO 32000 Cryptography
                 </div>

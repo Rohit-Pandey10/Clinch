@@ -181,7 +181,7 @@ export const ExtractPages: React.FC = () => {
           {/* Controls Bar */}
           <div className="bg-surface rounded-card border border-border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-subtle">
             <div className="flex-1 max-w-md">
-              <label className="block text-xs font-medium text-primary mb-1">
+              <label className="block text-xs font-medium text-main mb-1">
                 Pages to Extract
               </label>
               <input
@@ -189,7 +189,7 @@ export const ExtractPages: React.FC = () => {
                 value={rangeInput}
                 onChange={(e) => handleRangeInputChange(e.target.value)}
                 placeholder="e.g. 1-3, 5"
-                className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-primary font-mono focus:outline-none focus:ring-1 focus:ring-accent"
+                className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-main font-mono focus:outline-none focus:ring-1 focus:ring-accent"
               />
               <span className="text-[11px] text-secondary mt-1 block">
                 {selectedPages.size} page(s) selected
@@ -201,7 +201,7 @@ export const ExtractPages: React.FC = () => {
                 type="button"
                 onClick={() => setOutputMode('single')}
                 className={`text-xs font-medium px-3 py-1.5 rounded transition-colors ${
-                  outputMode === 'single' ? 'bg-surface text-primary shadow-subtle' : 'text-secondary hover:text-primary'
+                  outputMode === 'single' ? 'bg-surface text-main shadow-subtle' : 'text-secondary hover:text-main'
                 }`}
               >
                 Single Merged PDF
@@ -210,7 +210,7 @@ export const ExtractPages: React.FC = () => {
                 type="button"
                 onClick={() => setOutputMode('separate')}
                 className={`text-xs font-medium px-3 py-1.5 rounded transition-colors ${
-                  outputMode === 'separate' ? 'bg-surface text-primary shadow-subtle' : 'text-secondary hover:text-primary'
+                  outputMode === 'separate' ? 'bg-surface text-main shadow-subtle' : 'text-secondary hover:text-main'
                 }`}
               >
                 Separate Files (ZIP)

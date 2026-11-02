@@ -276,11 +276,11 @@ export const ExcelToPDF: React.FC = () => {
           <div className="bg-surface rounded-card border border-border p-5 shadow-subtle space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-surface-muted border border-border flex items-center justify-center text-primary">
+                <div className="w-10 h-10 rounded-lg bg-surface-muted border border-border flex items-center justify-center text-main">
                   <FileSpreadsheet className="w-5 h-5 text-accent" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-primary">{file.name}</h4>
+                  <h4 className="text-sm font-semibold text-main">{file.name}</h4>
                   <p className="text-xs text-secondary">
                     {sheets.length} sheet(s) • {totalSelectedRows.toLocaleString()} selected rows
                   </p>
@@ -306,7 +306,7 @@ export const ExcelToPDF: React.FC = () => {
 
             {/* Sheet Selector */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs font-semibold text-primary">
+              <div className="flex items-center justify-between text-xs font-semibold text-main">
                 <span className="flex items-center gap-1.5">
                   <Layers className="w-4 h-4 text-secondary" />
                   Select Sheets to Include
@@ -324,7 +324,7 @@ export const ExcelToPDF: React.FC = () => {
                       key={sheet.name}
                       className={`flex items-center justify-between p-2.5 rounded-lg border text-xs cursor-pointer transition-colors ${
                         isChecked
-                          ? 'border-accent/40 bg-accent-subtle/30 text-primary'
+                          ? 'border-accent/40 bg-accent-subtle/30 text-main'
                           : 'border-border/60 bg-surface hover:bg-surface-muted text-secondary'
                       }`}
                     >
@@ -357,7 +357,7 @@ export const ExcelToPDF: React.FC = () => {
 
             {/* Layout Options */}
             <div className="pt-3 border-t border-border space-y-3">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-primary">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-main">
                 <Settings2 className="w-4 h-4 text-secondary" />
                 Page & Layout Settings
               </div>
@@ -369,7 +369,7 @@ export const ExcelToPDF: React.FC = () => {
                   <select
                     value={orientation}
                     onChange={(e) => setOrientation(e.target.value as any)}
-                    className="w-full bg-surface border border-border rounded-btn px-3 py-2 text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+                    className="w-full bg-surface border border-border rounded-btn px-3 py-2 text-main focus:outline-none focus:ring-1 focus:ring-accent"
                   >
                     <option value="auto">Auto-Fit (Picks landscape for wide tables)</option>
                     <option value="portrait">Portrait (A4 standard)</option>
@@ -383,7 +383,7 @@ export const ExcelToPDF: React.FC = () => {
                   <select
                     value={layoutMode}
                     onChange={(e) => setLayoutMode(e.target.value as any)}
-                    className="w-full bg-surface border border-border rounded-btn px-3 py-2 text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+                    className="w-full bg-surface border border-border rounded-btn px-3 py-2 text-main focus:outline-none focus:ring-1 focus:ring-accent"
                   >
                     <option value="fit">Scale to Fit Page Width</option>
                     <option value="split">Split Wide Tables Across Pages</option>

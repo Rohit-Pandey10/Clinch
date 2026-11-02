@@ -24,27 +24,27 @@ export const ProcessingSuccess: React.FC<ProcessingSuccessProps> = ({
 }) => {
   return (
     <div className="bg-surface rounded-card border border-border p-8 text-center max-w-md mx-auto shadow-elevated">
-      <div className="w-14 h-14 rounded-full bg-success-subtle text-success flex items-center justify-center mx-auto mb-4">
+      <div className="w-14 h-14 rounded-full bg-success/15 text-success flex items-center justify-center mx-auto mb-4">
         <CheckCircle2 className="w-8 h-8" />
       </div>
 
-      <h3 className="text-lg font-semibold text-primary mb-1">
+      <h3 className="text-lg font-semibold text-main mb-1">
         Document Ready!
       </h3>
-      <p className="text-xs text-secondary mb-6">
+      <p className="text-xs text-muted mb-6">
         Your file was processed locally in memory.
       </p>
 
       {/* File summary pill */}
       <div className="bg-surface-muted rounded-btn p-3.5 mb-6 text-left border border-border flex items-center gap-3">
-        <div className="w-9 h-9 rounded bg-white flex items-center justify-center text-primary shrink-0 border border-border">
+        <div className="w-9 h-9 rounded bg-surface flex items-center justify-center text-main shrink-0 border border-border">
           <FileCheck className="w-5 h-5 text-success" />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-semibold text-primary truncate">
+          <div className="text-xs font-semibold text-main truncate">
             {filename}
           </div>
-          <div className="text-[11px] text-secondary flex items-center gap-2">
+          <div className="text-[11px] text-muted flex items-center gap-2 mt-0.5">
             {outputSize !== undefined && (
               <span>Size: {formatFileSize(outputSize)}</span>
             )}
@@ -58,7 +58,7 @@ export const ProcessingSuccess: React.FC<ProcessingSuccessProps> = ({
       </div>
 
       {reductionNotes && (
-        <p className="text-[11px] text-secondary mb-6 italic bg-bg-subtle p-2.5 rounded border border-border">
+        <p className="text-[11px] text-muted mb-6 italic bg-surface-muted p-2.5 rounded border border-border">
           {reductionNotes}
         </p>
       )}
@@ -76,9 +76,9 @@ export const ProcessingSuccess: React.FC<ProcessingSuccessProps> = ({
 
         <Button
           onClick={onReset}
-          variant="ghost"
+          variant="secondary"
           size="sm"
-          className="w-full text-secondary"
+          className="w-full text-muted"
           leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
         >
           Process Another Document
@@ -87,4 +87,3 @@ export const ProcessingSuccess: React.FC<ProcessingSuccessProps> = ({
     </div>
   );
 };
-

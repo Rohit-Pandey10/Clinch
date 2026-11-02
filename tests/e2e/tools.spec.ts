@@ -1009,4 +1009,97 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     expect(swCode).toContain('paperforge-app-v1');
     expect(swCode).toContain('Never intercept');
   });
+
+  test('UI/UX Spec: Light & Dark theme toggle and semantic CSS tokens', async ({ page }) => {
+    await page.goto('/');
+
+    const toggleBtn = page.getByRole('button', { name: /switch to (dark|light) theme/i });
+    await expect(toggleBtn).toBeVisible();
+
+    // Check initial CSS variables in light mode
+    const lightBg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
+    const lightPrimary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary').trim());
+    expect(lightBg.toUpperCase()).toBe('#F5F6FA');
+    expect(lightPrimary.toUpperCase()).toBe('#5146D8');
+
+    // Click toggle to switch to dark mode
+    await toggleBtn.click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+
+    const darkBg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
+    const darkPrimary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary').trim());
+    expect(darkBg.toUpperCase()).toBe('#11131B');
+    expect(darkPrimary.toUpperCase()).toBe('#938BFF');
+
+    // Check localStorage persistence
+    const savedTheme = await page.evaluate(() => localStorage.getItem('paperforge-theme'));
+    expect(savedTheme).toBe('dark');
+
+    // Toggle back to light
+    await toggleBtn.click();
+    await expect(page.locator('html')).not.toHaveClass(/dark/);
+    const savedLight = await page.evaluate(() => localStorage.getItem('paperforge-theme'));
+    expect(savedLight).toBe('light');
+  });
+
+  test('UI/UX Spec: Homepage intro, search, categories, and card structure', async ({ page }) => {
+    await page.goto('/');
+
+    // 1. Intro Section Copy
+    await expect(page.getByText('PDF TOOLS')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Everything you need to work with PDFs.' })).toBeVisible();
+    await expect(page.getByText('Merge, split, compress, convert and organize PDF files directly in your browser.')).toBeVisible();
+
+    // 2. Search & Filtering
+    const searchInput = page.getByPlaceholder('Search PDF tools');
+    await expect(searchInput).toBeVisible();
+    await searchInput.fill('Protect');
+    await expect(page.getByRole('heading', { name: 'Protect PDF' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Merge PDF' })).not.toBeVisible();
+
+    // Clear search button
+    const clearBtn = page.getByRole('button', { name: 'Clear search' });
+    await clearBtn.click();
+    await expect(page.getByRole('heading', { name: 'Merge PDF' })).toBeVisible();
+
+    // Empty search state
+    await searchInput.fill('NonExistentToolXYZ');
+    await expect(page.getByText('No tools found matching')).toBeVisible();
+    await page.getByRole('button', { name: 'Reset search filters' }).click();
+    await expect(page.getByRole('heading', { name: 'Merge PDF' })).toBeVisible();
+
+    // 3. Category Tabs
+    await page.getByRole('button', { name: 'Optimize' }).click();
+    await expect(page.getByRole('heading', { name: 'Compress PDF' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Merge PDF' })).not.toBeVisible();
+
+    await page.getByRole('main').getByRole('button', { name: 'All Tools' }).click();
+    await expect(page.getByRole('heading', { name: 'Merge PDF' })).toBeVisible();
+  });
+
+  test('UI/UX Spec: Zero authentication UI and shared tool workspace consistency', async ({ page }) => {
+    await page.goto('/');
+
+    // 1. Verify NO authentication UI
+    await expect(page.getByText(/sign in/i)).toHaveCount(0);
+    await expect(page.getByText(/sign up/i)).toHaveCount(0);
+    await expect(page.getByText(/log in/i)).toHaveCount(0);
+    await expect(page.getByText(/log out/i)).toHaveCount(0);
+    await expect(page.locator('button[aria-label*="account" i]')).toHaveCount(0);
+    await expect(page.locator('button[aria-label*="profile" i]')).toHaveCount(0);
+
+    // 2. Verify shared workspace back navigation
+    await page.goto('/merge-pdf');
+    const backLink = page.getByRole('link', { name: 'Back to all tools' });
+    await expect(backLink).toBeVisible();
+    await backLink.click();
+    await expect(page).toHaveURL('/');
+
+    // 3. Responsive check at mobile width
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto('/');
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    const innerWidth = await page.evaluate(() => window.innerWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+  });
 });

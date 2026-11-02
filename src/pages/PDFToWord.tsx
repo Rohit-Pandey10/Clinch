@@ -102,7 +102,7 @@ export const PDFToWord: React.FC = () => {
           <div className="bg-surface rounded-card border border-border p-6 space-y-4 shadow-subtle">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-semibold text-primary">{file.name}</h3>
+                <h3 className="text-sm font-semibold text-main">{file.name}</h3>
                 <p className="text-xs text-secondary mt-0.5">Ready for client-side text extraction</p>
               </div>
 
@@ -114,7 +114,7 @@ export const PDFToWord: React.FC = () => {
             <div className="p-4 bg-surface-muted rounded-btn border border-border flex items-start gap-3 text-xs text-secondary leading-relaxed">
               <Info className="w-4 h-4 text-accent shrink-0 mt-0.5" />
               <div>
-                <strong className="text-primary block mb-0.5">Layout Transparency Notice:</strong>
+                <strong className="text-main block mb-0.5">Layout Transparency Notice:</strong>
                 Browser-based PDF to Word extraction parses text tokens, coordinates, and paragraphs without third-party server rendering. Complex multi-column magazine layouts, complex vector tables, or handwritten scanned notes are extracted as sequential structured paragraphs.
               </div>
             </div>

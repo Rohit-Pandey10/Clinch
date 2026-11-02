@@ -15,8 +15,8 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
   onFilesSelected,
   accept = '.pdf,application/pdf',
   multiple = false,
-  title = 'Select PDF files',
-  description = 'or drag and drop documents here',
+  title = 'Drop PDF files here',
+  description = 'or choose files from your device',
   maxFiles,
 }) => {
   const [isDragging, setIsDragging] = useState(false);
@@ -64,7 +64,6 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     processFileList(e.target.files);
-    // Reset input value so re-selecting same file triggers event
     if (e.target) {
       e.target.value = '';
     }
@@ -76,10 +75,18 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       onClick={() => inputRef.current?.click()}
-      className={`relative group cursor-pointer rounded-card border-2 border-dashed transition-all p-8 sm:p-12 text-center flex flex-col items-center justify-center ${
+      tabIndex={0}
+      role="button"
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          inputRef.current?.click();
+        }
+      }}
+      className={`relative group cursor-pointer rounded-card border-2 border-dashed transition-all p-8 sm:p-10 text-center flex flex-col items-center justify-center focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none ${
         isDragging
-          ? 'border-accent bg-accent-subtle/50 scale-[1.005]'
-          : 'border-border hover:border-accent/40 bg-surface hover:bg-surface-hover shadow-subtle'
+          ? 'border-primary bg-primary-soft/40 scale-[1.005]'
+          : 'border-border hover:border-primary/50 bg-surface hover:bg-surface-muted/40 shadow-subtle'
       }`}
     >
       <input
@@ -91,14 +98,14 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
         className="hidden"
       />
 
-      <div className="w-14 h-14 rounded-full bg-accent-subtle flex items-center justify-center text-accent mb-4 group-hover:scale-110 transition-transform">
-        <UploadCloud className="w-7 h-7" />
+      <div className="w-12 h-12 rounded-full bg-primary-soft flex items-center justify-center text-primary mb-3.5 group-hover:scale-105 transition-transform">
+        <UploadCloud className="w-6 h-6" />
       </div>
 
-      <div className="text-base font-semibold text-primary mb-1">
+      <h3 className="text-base font-semibold text-main mb-1">
         {title}
-      </div>
-      <p className="text-xs text-secondary mb-5 max-w-sm">
+      </h3>
+      <p className="text-xs text-muted mb-4 max-w-sm">
         {description}
       </p>
 
@@ -116,18 +123,17 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
       </Button>
 
       {errorMsg && (
-        <div className="mt-4 flex items-center gap-1.5 text-xs text-red-600 bg-red-50 px-3 py-1.5 rounded border border-red-200">
+        <div className="mt-4 flex items-center gap-1.5 text-xs text-danger bg-danger/10 px-3 py-1.5 rounded border border-danger/20">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{errorMsg}</span>
         </div>
       )}
 
       {/* Privacy guarantee badge */}
-      <div className="mt-6 flex items-center gap-1.5 text-[11px] font-medium text-secondary">
-        <Shield className="w-3.5 h-3.5 text-success" />
+      <div className="mt-5 flex items-center gap-1.5 text-[11px] font-medium text-muted">
+        <Shield className="w-3.5 h-3.5 text-success shrink-0" />
         <span>Files stay on your machine. Zero cloud upload.</span>
       </div>
     </div>
   );
 };
-

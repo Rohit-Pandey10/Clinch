@@ -106,7 +106,7 @@ export const CropPDF: React.FC = () => {
       {status === 'idle' && file && (
         <div className="space-y-6">
           <div className="bg-surface rounded-card border border-border p-6 shadow-subtle">
-            <h3 className="text-sm font-semibold text-primary mb-1">
+            <h3 className="text-sm font-semibold text-main mb-1">
               Crop Margin Settings (in points)
             </h3>
             <p className="text-xs text-secondary mb-6">
@@ -115,7 +115,7 @@ export const CropPDF: React.FC = () => {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1.5">
+                <label className="block text-xs font-semibold text-main mb-1.5">
                   Top Margin ({top} pt)
                 </label>
                 <input
@@ -124,12 +124,12 @@ export const CropPDF: React.FC = () => {
                   max="200"
                   value={top}
                   onChange={(e) => setTop(parseInt(e.target.value, 10) || 0)}
-                  className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-primary font-mono focus:outline-none focus:ring-1 focus:ring-accent"
+                  className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-main font-mono focus:outline-none focus:ring-1 focus:ring-accent"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1.5">
+                <label className="block text-xs font-semibold text-main mb-1.5">
                   Bottom Margin ({bottom} pt)
                 </label>
                 <input
@@ -138,12 +138,12 @@ export const CropPDF: React.FC = () => {
                   max="200"
                   value={bottom}
                   onChange={(e) => setBottom(parseInt(e.target.value, 10) || 0)}
-                  className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-primary font-mono focus:outline-none focus:ring-1 focus:ring-accent"
+                  className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-main font-mono focus:outline-none focus:ring-1 focus:ring-accent"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1.5">
+                <label className="block text-xs font-semibold text-main mb-1.5">
                   Left Margin ({left} pt)
                 </label>
                 <input
@@ -152,12 +152,12 @@ export const CropPDF: React.FC = () => {
                   max="200"
                   value={left}
                   onChange={(e) => setLeft(parseInt(e.target.value, 10) || 0)}
-                  className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-primary font-mono focus:outline-none focus:ring-1 focus:ring-accent"
+                  className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-main font-mono focus:outline-none focus:ring-1 focus:ring-accent"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1.5">
+                <label className="block text-xs font-semibold text-main mb-1.5">
                   Right Margin ({right} pt)
                 </label>
                 <input
@@ -166,7 +166,7 @@ export const CropPDF: React.FC = () => {
                   max="200"
                   value={right}
                   onChange={(e) => setRight(parseInt(e.target.value, 10) || 0)}
-                  className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-primary font-mono focus:outline-none focus:ring-1 focus:ring-accent"
+                  className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-main font-mono focus:outline-none focus:ring-1 focus:ring-accent"
                 />
               </div>
             </div>

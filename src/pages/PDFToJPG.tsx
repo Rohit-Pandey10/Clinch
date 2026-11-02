@@ -114,7 +114,7 @@ export const PDFToJPG: React.FC = () => {
           {/* Options */}
           <div className="bg-surface rounded-card border border-border p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 shadow-subtle">
             <div>
-              <label className="block text-xs font-semibold text-primary mb-1.5">
+              <label className="block text-xs font-semibold text-main mb-1.5">
                 Output Format
               </label>
               <div className="flex items-center gap-1 bg-surface-muted p-1 rounded-btn border border-border">
@@ -122,7 +122,7 @@ export const PDFToJPG: React.FC = () => {
                   type="button"
                   onClick={() => setFormat('image/jpeg')}
                   className={`flex-1 text-xs py-1 rounded font-medium transition-colors ${
-                    format === 'image/jpeg' ? 'bg-surface text-primary shadow-subtle' : 'text-secondary hover:text-primary'
+                    format === 'image/jpeg' ? 'bg-surface text-main shadow-subtle' : 'text-secondary hover:text-main'
                   }`}
                 >
                   JPG (Compact)
@@ -131,7 +131,7 @@ export const PDFToJPG: React.FC = () => {
                   type="button"
                   onClick={() => setFormat('image/png')}
                   className={`flex-1 text-xs py-1 rounded font-medium transition-colors ${
-                    format === 'image/png' ? 'bg-surface text-primary shadow-subtle' : 'text-secondary hover:text-primary'
+                    format === 'image/png' ? 'bg-surface text-main shadow-subtle' : 'text-secondary hover:text-main'
                   }`}
                 >
                   PNG (Lossless)
@@ -140,7 +140,7 @@ export const PDFToJPG: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-primary mb-1.5">
+              <label className="block text-xs font-semibold text-main mb-1.5">
                 Resolution Quality
               </label>
               <div className="flex items-center gap-1 bg-surface-muted p-1 rounded-btn border border-border">
@@ -154,7 +154,7 @@ export const PDFToJPG: React.FC = () => {
                     type="button"
                     onClick={() => setScale(item.scaleVal)}
                     className={`flex-1 text-xs py-1 rounded font-medium transition-colors ${
-                      scale === item.scaleVal ? 'bg-surface text-primary shadow-subtle' : 'text-secondary hover:text-primary'
+                      scale === item.scaleVal ? 'bg-surface text-main shadow-subtle' : 'text-secondary hover:text-main'
                     }`}
                   >
                     {item.label}
@@ -165,7 +165,7 @@ export const PDFToJPG: React.FC = () => {
 
             <div className="flex flex-col justify-end">
               <div className="text-xs text-secondary bg-surface-muted p-2 rounded border border-border">
-                <div className="font-semibold text-primary truncate">{file.name}</div>
+                <div className="font-semibold text-main truncate">{file.name}</div>
                 <div>{formatFileSize(file.size)}</div>
               </div>
             </div>
@@ -192,7 +192,7 @@ export const PDFToJPG: React.FC = () => {
           {/* Success Banner */}
           <div className="bg-surface rounded-card border border-border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-card">
             <div>
-              <h3 className="text-base font-semibold text-primary">
+              <h3 className="text-base font-semibold text-main">
                 Conversion Complete! {renderedImages.length} Image{renderedImages.length === 1 ? '' : 's'} Generated
               </h3>
               <p className="text-xs text-secondary mt-0.5">
@@ -236,7 +236,7 @@ export const PDFToJPG: React.FC = () => {
                 </div>
 
                 <div className="p-2 border-t border-border flex items-center justify-between bg-surface">
-                  <span className="text-xs font-semibold text-primary">
+                  <span className="text-xs font-semibold text-main">
                     Page {img.pageNumber}
                   </span>
 

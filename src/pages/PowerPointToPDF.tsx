@@ -151,7 +151,7 @@ export const PowerPointToPDF: React.FC = () => {
 
           {/* Conversion Summary & Skipped Elements Report */}
           <div className="bg-surface rounded-card border border-border p-5 text-xs space-y-3 shadow-subtle">
-            <div className="flex items-center gap-2 font-semibold text-primary">
+            <div className="flex items-center gap-2 font-semibold text-main">
               <CheckCircle2 className="w-4 h-4 text-success flex-shrink-0" />
               <span>Conversion Summary: {result.slideCount} Slide(s) Converted</span>
             </div>
@@ -236,11 +236,11 @@ export const PowerPointToPDF: React.FC = () => {
           {/* Presentation Card */}
           <div className="bg-surface rounded-card border border-border p-5 shadow-subtle space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-surface-muted border border-border flex items-center justify-center text-primary">
+              <div className="w-10 h-10 rounded-lg bg-surface-muted border border-border flex items-center justify-center text-main">
                 <Presentation className="w-5 h-5 text-accent" />
               </div>
               <div className="min-w-0">
-                <h4 className="text-sm font-semibold text-primary truncate">{file.name}</h4>
+                <h4 className="text-sm font-semibold text-main truncate">{file.name}</h4>
                 <p className="text-xs text-secondary">
                   {(file.size / 1024 / 1024).toFixed(2)} MB • PowerPoint Presentation
                 </p>
@@ -250,15 +250,15 @@ export const PowerPointToPDF: React.FC = () => {
             <div className="pt-3 border-t border-border space-y-2 text-xs text-secondary">
               <div className="flex items-center justify-between">
                 <span>Output Format:</span>
-                <span className="font-medium text-primary">Vector PDF Document</span>
+                <span className="font-medium text-main">Vector PDF Document</span>
               </div>
               <div className="flex items-center justify-between">
                 <span>Slide Aspect Ratio:</span>
-                <span className="font-medium text-primary">Preserved (16:9 / 4:3)</span>
+                <span className="font-medium text-main">Preserved (16:9 / 4:3)</span>
               </div>
               <div className="flex items-center justify-between">
                 <span>Processing Mode:</span>
-                <span className="font-medium text-primary">100% Client-Side Web Worker</span>
+                <span className="font-medium text-main">100% Client-Side Web Worker</span>
               </div>
             </div>
           </div>

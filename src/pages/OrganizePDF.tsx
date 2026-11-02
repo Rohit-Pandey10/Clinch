@@ -213,7 +213,7 @@ export const OrganizePDF: React.FC = () => {
           {/* Action Header with Undo/Redo */}
           <div className="bg-surface rounded-card border border-border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-subtle">
             <div>
-              <h3 className="text-sm font-semibold text-primary">
+              <h3 className="text-sm font-semibold text-main">
                 {pages.length} Pages in Current Layout
               </h3>
               <p className="text-xs text-secondary">

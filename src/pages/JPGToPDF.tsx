@@ -170,7 +170,7 @@ export const JPGToPDF: React.FC = () => {
           <div className="bg-surface rounded-card border border-border p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 shadow-subtle">
             {/* Page Size */}
             <div>
-              <label className="block text-xs font-semibold text-primary mb-1.5">
+              <label className="block text-xs font-semibold text-main mb-1.5">
                 Page Size
               </label>
               <div className="flex items-center gap-1 bg-surface-muted p-1 rounded-btn border border-border">
@@ -180,7 +180,7 @@ export const JPGToPDF: React.FC = () => {
                     type="button"
                     onClick={() => setPageSize(size)}
                     className={`flex-1 text-xs py-1 rounded font-medium capitalize transition-colors ${
-                      pageSize === size ? 'bg-surface text-primary shadow-subtle' : 'text-secondary hover:text-primary'
+                      pageSize === size ? 'bg-surface text-main shadow-subtle' : 'text-secondary hover:text-main'
                     }`}
                   >
                     {size === 'fit' ? 'Fit Image' : size.toUpperCase()}
@@ -191,7 +191,7 @@ export const JPGToPDF: React.FC = () => {
 
             {/* Orientation */}
             <div>
-              <label className="block text-xs font-semibold text-primary mb-1.5">
+              <label className="block text-xs font-semibold text-main mb-1.5">
                 Orientation
               </label>
               <div className="flex items-center gap-1 bg-surface-muted p-1 rounded-btn border border-border">
@@ -200,7 +200,7 @@ export const JPGToPDF: React.FC = () => {
                   disabled={pageSize === 'fit'}
                   onClick={() => setOrientation('portrait')}
                   className={`flex-1 text-xs py-1 rounded font-medium transition-colors ${
-                    orientation === 'portrait' ? 'bg-surface text-primary shadow-subtle' : 'text-secondary hover:text-primary'
+                    orientation === 'portrait' ? 'bg-surface text-main shadow-subtle' : 'text-secondary hover:text-main'
                   } disabled:opacity-30`}
                 >
                   Portrait
@@ -210,7 +210,7 @@ export const JPGToPDF: React.FC = () => {
                   disabled={pageSize === 'fit'}
                   onClick={() => setOrientation('landscape')}
                   className={`flex-1 text-xs py-1 rounded font-medium transition-colors ${
-                    orientation === 'landscape' ? 'bg-surface text-primary shadow-subtle' : 'text-secondary hover:text-primary'
+                    orientation === 'landscape' ? 'bg-surface text-main shadow-subtle' : 'text-secondary hover:text-main'
                   } disabled:opacity-30`}
                 >
                   Landscape
@@ -220,7 +220,7 @@ export const JPGToPDF: React.FC = () => {
 
             {/* Margins */}
             <div>
-              <label className="block text-xs font-semibold text-primary mb-1.5">
+              <label className="block text-xs font-semibold text-main mb-1.5">
                 Margins
               </label>
               <div className="flex items-center gap-1 bg-surface-muted p-1 rounded-btn border border-border">
@@ -234,7 +234,7 @@ export const JPGToPDF: React.FC = () => {
                     type="button"
                     onClick={() => setMargin(m.val)}
                     className={`flex-1 text-xs py-1 rounded font-medium transition-colors ${
-                      margin === m.val ? 'bg-surface text-primary shadow-subtle' : 'text-secondary hover:text-primary'
+                      margin === m.val ? 'bg-surface text-main shadow-subtle' : 'text-secondary hover:text-main'
                     }`}
                   >
                     {m.label}
@@ -266,7 +266,7 @@ export const JPGToPDF: React.FC = () => {
                   key={img.id}
                   className="group relative bg-surface rounded-card border border-border overflow-hidden shadow-subtle flex flex-col justify-between"
                 >
-                  <div className="absolute top-1.5 left-1.5 z-10 text-[10px] font-bold bg-white/90 text-primary px-1.5 py-0.5 rounded border border-border">
+                  <div className="absolute top-1.5 left-1.5 z-10 text-[10px] font-bold bg-surface/90 text-main px-1.5 py-0.5 rounded border border-border">
                     #{idx + 1}
                   </div>
 
@@ -280,7 +280,7 @@ export const JPGToPDF: React.FC = () => {
                         type="button"
                         disabled={idx === 0}
                         onClick={() => handleMoveUp(idx)}
-                        className="p-1 hover:text-primary disabled:opacity-20 rounded hover:bg-surface-muted"
+                        className="p-1 hover:text-main disabled:opacity-20 rounded hover:bg-surface-muted"
                         title="Move Earlier"
                       >
                         <ArrowUp className="w-3 h-3" />
@@ -289,7 +289,7 @@ export const JPGToPDF: React.FC = () => {
                         type="button"
                         disabled={idx === images.length - 1}
                         onClick={() => handleMoveDown(idx)}
-                        className="p-1 hover:text-primary disabled:opacity-20 rounded hover:bg-surface-muted"
+                        className="p-1 hover:text-main disabled:opacity-20 rounded hover:bg-surface-muted"
                         title="Move Later"
                       >
                         <ArrowDown className="w-3 h-3" />

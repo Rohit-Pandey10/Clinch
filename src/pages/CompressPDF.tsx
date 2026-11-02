@@ -179,7 +179,7 @@ export const CompressPDF: React.FC = () => {
             <AlertTriangle className="w-7 h-7" />
           </div>
 
-          <h3 className="text-lg font-bold text-primary">
+          <h3 className="text-lg font-bold text-main">
             No File Size Reduction Achieved
           </h3>
 
@@ -240,11 +240,11 @@ export const CompressPDF: React.FC = () => {
           {/* File Overview Card */}
           <div className="bg-surface rounded-card border border-border p-5 flex items-center justify-between shadow-subtle">
             <div>
-              <div className="text-sm font-semibold text-primary truncate max-w-md">
+              <div className="text-sm font-semibold text-main truncate max-w-md">
                 {file.name}
               </div>
               <div className="text-xs text-secondary mt-0.5">
-                Original Size: <span className="font-semibold text-primary">{formatFileSize(file.size)}</span>
+                Original Size: <span className="font-semibold text-main">{formatFileSize(file.size)}</span>
               </div>
             </div>
 
@@ -300,7 +300,7 @@ export const CompressPDF: React.FC = () => {
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <FileText className="w-4 h-4 text-accent" />
-                    <span className="font-semibold text-sm text-primary">Keep Text Selectable</span>
+                    <span className="font-semibold text-sm text-main">Keep Text Selectable</span>
                   </div>
                   <span className="text-[10px] bg-accent text-white px-1.5 py-0.5 rounded font-semibold">
                     Recommended
@@ -323,7 +323,7 @@ export const CompressPDF: React.FC = () => {
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <ImageIcon className="w-4 h-4 text-secondary" />
-                    <span className="font-semibold text-sm text-primary">Maximum Compression</span>
+                    <span className="font-semibold text-sm text-main">Maximum Compression</span>
                   </div>
                   <span className="text-[10px] bg-surface border border-border px-1.5 py-0.5 rounded text-secondary font-mono">
                     Scanned Docs
@@ -339,7 +339,7 @@ export const CompressPDF: React.FC = () => {
           {/* Sub-presets for Maximum Compression */}
           {mode === 'maximum' && (
             <div className="space-y-3 pt-2">
-              <h4 className="text-xs font-semibold text-primary">
+              <h4 className="text-xs font-semibold text-main">
                 Raster Image Quality Preset
               </h4>
 
@@ -359,7 +359,7 @@ export const CompressPDF: React.FC = () => {
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-semibold text-primary">{p.title}</span>
+                      <span className="text-xs font-semibold text-main">{p.title}</span>
                       <span className="text-[10px] text-secondary font-mono">{p.sub}</span>
                     </div>
                     <p className="text-[11px] text-secondary">{p.desc}</p>

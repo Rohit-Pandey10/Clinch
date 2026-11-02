@@ -8,6 +8,7 @@
 
 ## Key Highlights
 
+- **Modern Desktop Utility UI/UX**: Designed for professional desktop workflows with tailored Light and Dark themes, semantic CSS color tokens, 4px spacing grid, fast tool search, category filters, and zero authentication clutter.
 - **Your Files Are Never Uploaded**: Processing happens entirely on your device. All stream decoding, rasterization, OCR, decryption, and encryption executes inside browser RAM via audited libraries (`pdf-lib`, `PDF.js`, `SheetJS`), Web Workers, and WebAssembly (`qpdf`, local Tesseract neural net).
 - **Offline Capable & Installable (PWA)**: Includes a Web App Manifest and Service Worker that precaches static application shell assets. The service worker is strictly configured to never intercept or cache user file bytes or blob URLs.
 - **Genuine AES-256 Encryption & Decryption**: Password protect and unlock documents with standard ISO 32000 Revision 6 ciphers (V=5, R=6, 256-bit AES) compatible with Adobe Acrobat, Chrome, and Apple Preview. Passwords are wiped from memory immediately after encryption.

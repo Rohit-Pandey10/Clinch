@@ -36,7 +36,7 @@ export const PageGrid: React.FC<PageGridProps> = ({
 }) => {
   if (pages.length === 0) {
     return (
-      <div className="text-center py-12 text-secondary text-sm">
+      <div className="text-center py-12 text-muted text-sm">
         No pages to preview.
       </div>
     );
@@ -61,11 +61,11 @@ export const PageGrid: React.FC<PageGridProps> = ({
             role={selectable ? 'checkbox' : undefined}
             aria-checked={selectable ? isSelected : undefined}
             aria-label={`Page ${index + 1}`}
-            className={`group relative flex flex-col bg-surface rounded-card border transition-all duration-150 overflow-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none ${
+            className={`group relative flex flex-col bg-surface rounded-card border transition-all duration-150 overflow-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none ${
               selectable ? 'cursor-pointer' : ''
             } ${
               isSelected
-                ? 'border-accent ring-2 ring-accent/20 shadow-md'
+                ? 'border-primary ring-2 ring-primary/20 shadow-md'
                 : 'border-border hover:border-border-strong hover:shadow-subtle'
             }`}
           >
@@ -73,15 +73,15 @@ export const PageGrid: React.FC<PageGridProps> = ({
             <div className="absolute top-2 left-2 right-2 flex items-center justify-between z-10 opacity-90 group-hover:opacity-100 transition-opacity">
               <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm border ${
                 isSelected 
-                  ? 'bg-accent text-white border-accent' 
-                  : 'bg-white/90 text-primary border-border backdrop-blur-xs'
+                  ? 'bg-primary text-white border-primary' 
+                  : 'bg-surface/90 text-main border-border backdrop-blur-xs'
               }`}>
                 {index + 1}
               </span>
 
               {selectable && (
                 <div className={`w-6 h-6 rounded flex items-center justify-center transition-colors shadow-sm ${
-                  isSelected ? 'bg-accent text-white' : 'bg-white/90 border border-border text-transparent group-hover:text-secondary'
+                  isSelected ? 'bg-primary text-white' : 'bg-surface/90 border border-border text-transparent group-hover:text-muted'
                 }`}>
                   <Check className="w-3.5 h-3.5" />
                 </div>
@@ -101,7 +101,7 @@ export const PageGrid: React.FC<PageGridProps> = ({
                   loading="lazy"
                 />
               ) : (
-                <div className="text-[11px] text-secondary font-mono">
+                <div className="text-[11px] text-muted font-mono">
                   Loading...
                 </div>
               )}
@@ -119,7 +119,7 @@ export const PageGrid: React.FC<PageGridProps> = ({
                       type="button"
                       disabled={index === 0}
                       onClick={() => onMovePage(index, index - 1)}
-                      className="min-h-[44px] min-w-[36px] flex items-center justify-center p-1.5 text-secondary hover:text-primary disabled:opacity-20 rounded hover:bg-surface-muted transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                      className="min-h-[44px] min-w-[36px] flex items-center justify-center p-1.5 text-muted hover:text-main disabled:opacity-20 rounded hover:bg-surface-muted transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                       title="Move left"
                       aria-label={`Move page ${index + 1} left`}
                     >
@@ -129,7 +129,7 @@ export const PageGrid: React.FC<PageGridProps> = ({
                       type="button"
                       disabled={index === pages.length - 1}
                       onClick={() => onMovePage(index, index + 1)}
-                      className="min-h-[44px] min-w-[36px] flex items-center justify-center p-1.5 text-secondary hover:text-primary disabled:opacity-20 rounded hover:bg-surface-muted transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                      className="min-h-[44px] min-w-[36px] flex items-center justify-center p-1.5 text-muted hover:text-main disabled:opacity-20 rounded hover:bg-surface-muted transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                       title="Move right"
                       aria-label={`Move page ${index + 1} right`}
                     >
@@ -142,7 +142,7 @@ export const PageGrid: React.FC<PageGridProps> = ({
                   <button
                     type="button"
                     onClick={() => onRotatePage(index)}
-                    className="min-h-[44px] min-w-[36px] flex items-center justify-center p-1.5 text-secondary hover:text-accent rounded hover:bg-surface-muted transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                    className="min-h-[44px] min-w-[36px] flex items-center justify-center p-1.5 text-muted hover:text-primary rounded hover:bg-surface-muted transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                     title="Rotate 90° Clockwise"
                     aria-label={`Rotate page ${index + 1} 90 degrees clockwise`}
                   >
@@ -154,7 +154,7 @@ export const PageGrid: React.FC<PageGridProps> = ({
                   <button
                     type="button"
                     onClick={() => onDuplicatePage(index)}
-                    className="min-h-[44px] min-w-[36px] flex items-center justify-center p-1.5 text-secondary hover:text-primary rounded hover:bg-surface-muted transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                    className="min-h-[44px] min-w-[36px] flex items-center justify-center p-1.5 text-muted hover:text-main rounded hover:bg-surface-muted transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                     title="Duplicate Page"
                     aria-label={`Duplicate page ${index + 1}`}
                   >
@@ -166,7 +166,7 @@ export const PageGrid: React.FC<PageGridProps> = ({
                   <button
                     type="button"
                     onClick={() => onDeletePage(index)}
-                    className="min-h-[44px] min-w-[36px] flex items-center justify-center p-1.5 text-secondary hover:text-red-600 rounded hover:bg-red-50 transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                    className="min-h-[44px] min-w-[36px] flex items-center justify-center p-1.5 text-muted hover:text-danger rounded hover:bg-danger/10 transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                     title="Delete Page"
                     aria-label={`Delete page ${index + 1}`}
                   >

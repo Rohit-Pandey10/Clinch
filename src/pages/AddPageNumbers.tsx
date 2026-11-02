@@ -120,7 +120,7 @@ export const AddPageNumbers: React.FC = () => {
           <div className="bg-surface rounded-card border border-border p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 shadow-subtle">
             {/* Position */}
             <div>
-              <label className="block text-xs font-semibold text-primary mb-1.5">
+              <label className="block text-xs font-semibold text-main mb-1.5">
                 Vertical Placement
               </label>
               <div className="flex items-center gap-1 bg-surface-muted p-1 rounded-btn border border-border">
@@ -128,7 +128,7 @@ export const AddPageNumbers: React.FC = () => {
                   type="button"
                   onClick={() => setPosition('top')}
                   className={`flex-1 text-xs py-1.5 rounded font-medium transition-colors ${
-                    position === 'top' ? 'bg-surface text-primary shadow-subtle' : 'text-secondary hover:text-primary'
+                    position === 'top' ? 'bg-surface text-main shadow-subtle' : 'text-secondary hover:text-main'
                   }`}
                 >
                   Header (Top)
@@ -137,7 +137,7 @@ export const AddPageNumbers: React.FC = () => {
                   type="button"
                   onClick={() => setPosition('bottom')}
                   className={`flex-1 text-xs py-1.5 rounded font-medium transition-colors ${
-                    position === 'bottom' ? 'bg-surface text-primary shadow-subtle' : 'text-secondary hover:text-primary'
+                    position === 'bottom' ? 'bg-surface text-main shadow-subtle' : 'text-secondary hover:text-main'
                   }`}
                 >
                   Footer (Bottom)
@@ -147,7 +147,7 @@ export const AddPageNumbers: React.FC = () => {
 
             {/* Alignment */}
             <div>
-              <label className="block text-xs font-semibold text-primary mb-1.5">
+              <label className="block text-xs font-semibold text-main mb-1.5">
                 Horizontal Alignment
               </label>
               <div className="flex items-center gap-1 bg-surface-muted p-1 rounded-btn border border-border">
@@ -157,7 +157,7 @@ export const AddPageNumbers: React.FC = () => {
                     type="button"
                     onClick={() => setAlign(a)}
                     className={`flex-1 text-xs py-1.5 rounded font-medium capitalize transition-colors ${
-                      align === a ? 'bg-surface text-primary shadow-subtle' : 'text-secondary hover:text-primary'
+                      align === a ? 'bg-surface text-main shadow-subtle' : 'text-secondary hover:text-main'
                     }`}
                   >
                     {a}
@@ -168,7 +168,7 @@ export const AddPageNumbers: React.FC = () => {
 
             {/* Numbering Format */}
             <div>
-              <label className="block text-xs font-semibold text-primary mb-1.5">
+              <label className="block text-xs font-semibold text-main mb-1.5">
                 Numbering Format
               </label>
               <div className="flex items-center gap-1 bg-surface-muted p-1 rounded-btn border border-border">
@@ -182,7 +182,7 @@ export const AddPageNumbers: React.FC = () => {
                     type="button"
                     onClick={() => setFormat(f.id as any)}
                     className={`flex-1 text-xs py-1.5 rounded font-medium transition-colors ${
-                      format === f.id ? 'bg-surface text-primary shadow-subtle' : 'text-secondary hover:text-primary'
+                      format === f.id ? 'bg-surface text-main shadow-subtle' : 'text-secondary hover:text-main'
                     }`}
                   >
                     {f.label}
@@ -193,7 +193,7 @@ export const AddPageNumbers: React.FC = () => {
 
             {/* Start Number */}
             <div>
-              <label className="block text-xs font-semibold text-primary mb-1.5">
+              <label className="block text-xs font-semibold text-main mb-1.5">
                 Start Numbering From
               </label>
               <input
@@ -201,13 +201,13 @@ export const AddPageNumbers: React.FC = () => {
                 min="1"
                 value={startFrom}
                 onChange={(e) => setStartFrom(parseInt(e.target.value, 10) || 1)}
-                className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-primary font-mono focus:outline-none focus:ring-1 focus:ring-accent"
+                className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-main font-mono focus:outline-none focus:ring-1 focus:ring-accent"
               />
             </div>
 
             {/* Font Size */}
             <div>
-              <label className="block text-xs font-semibold text-primary mb-1.5">
+              <label className="block text-xs font-semibold text-main mb-1.5">
                 Font Size ({fontSize} pt)
               </label>
               <input
@@ -222,7 +222,7 @@ export const AddPageNumbers: React.FC = () => {
 
             {/* Target Pages */}
             <div>
-              <label className="block text-xs font-semibold text-primary mb-1.5">
+              <label className="block text-xs font-semibold text-main mb-1.5">
                 Page Range
               </label>
               <div className="flex items-center gap-2">
@@ -254,7 +254,7 @@ export const AddPageNumbers: React.FC = () => {
                     value={customRange}
                     onChange={(e) => setCustomRange(e.target.value)}
                     placeholder="e.g. 2-10"
-                    className="w-24 bg-surface border border-border rounded-btn px-2 py-1 text-xs font-mono text-primary"
+                    className="w-24 bg-surface border border-border rounded-btn px-2 py-1 text-xs font-mono text-main"
                   />
                 )}
               </div>

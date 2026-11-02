@@ -112,7 +112,7 @@ export const WordToPDF: React.FC = () => {
           <div className="bg-surface rounded-card border border-border p-6 space-y-4 shadow-subtle">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-semibold text-primary">{file.name}</h3>
+                <h3 className="text-sm font-semibold text-main">{file.name}</h3>
                 <p className="text-xs text-secondary mt-0.5">Word document ready for local typesetting</p>
               </div>
 
@@ -124,7 +124,7 @@ export const WordToPDF: React.FC = () => {
             <div className="p-4 bg-surface-muted rounded-btn border border-border flex items-start gap-3 text-xs text-secondary leading-relaxed">
               <Info className="w-4 h-4 text-accent shrink-0 mt-0.5" />
               <div>
-                <strong className="text-primary block mb-0.5">Client-Side Engine Notice:</strong>
+                <strong className="text-main block mb-0.5">Client-Side Engine Notice:</strong>
                 This feature uses browser-based Mammoth.js text and structure parsing and pdf-lib vector typography. Text content, headings, and paragraphs are accurately rendered. Proprietary Office themes, complex VBA macros, or WordArt shapes are omitted.
               </div>
             </div>

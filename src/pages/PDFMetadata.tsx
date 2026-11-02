@@ -129,7 +129,7 @@ export const PDFMetadata: React.FC = () => {
           <div className="bg-surface rounded-card border border-border p-6 space-y-4 shadow-subtle">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1.5">
+                <label className="block text-xs font-semibold text-main mb-1.5">
                   Document Title
                 </label>
                 <input
@@ -137,12 +137,12 @@ export const PDFMetadata: React.FC = () => {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Title of document..."
-                  className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+                  className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-main focus:outline-none focus:ring-1 focus:ring-accent"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1.5">
+                <label className="block text-xs font-semibold text-main mb-1.5">
                   Author / Creator
                 </label>
                 <input
@@ -150,14 +150,14 @@ export const PDFMetadata: React.FC = () => {
                   value={author}
                   onChange={(e) => setAuthor(e.target.value)}
                   placeholder="Author name..."
-                  className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+                  className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-main focus:outline-none focus:ring-1 focus:ring-accent"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-border">
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1.5">
+                <label className="block text-xs font-semibold text-main mb-1.5">
                   Subject / Summary
                 </label>
                 <input
@@ -165,12 +165,12 @@ export const PDFMetadata: React.FC = () => {
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="Document subject..."
-                  className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+                  className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-main focus:outline-none focus:ring-1 focus:ring-accent"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1.5">
+                <label className="block text-xs font-semibold text-main mb-1.5">
                   Keywords (comma-separated)
                 </label>
                 <input
@@ -178,7 +178,7 @@ export const PDFMetadata: React.FC = () => {
                   value={keywords}
                   onChange={(e) => setKeywords(e.target.value)}
                   placeholder="e.g. invoice, report, finance"
-                  className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+                  className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-main focus:outline-none focus:ring-1 focus:ring-accent"
                 />
               </div>
             </div>
@@ -186,15 +186,15 @@ export const PDFMetadata: React.FC = () => {
             {/* Read-Only System Metadata */}
             <div className="pt-3 border-t border-border text-xs text-secondary grid grid-cols-1 sm:grid-cols-3 gap-3 bg-surface-muted p-3 rounded-btn">
               <div>
-                <span className="block font-semibold text-primary">Page Count</span>
+                <span className="block font-semibold text-main">Page Count</span>
                 <span>{metadata.pageCount} pages</span>
               </div>
               <div>
-                <span className="block font-semibold text-primary">Producer</span>
+                <span className="block font-semibold text-main">Producer</span>
                 <span className="truncate block">{metadata.producer || 'Standard'}</span>
               </div>
               <div>
-                <span className="block font-semibold text-primary">Created Date</span>
+                <span className="block font-semibold text-main">Created Date</span>
                 <span>{metadata.creationDate ? new Date(metadata.creationDate).toLocaleDateString() : 'Unknown'}</span>
               </div>
             </div>

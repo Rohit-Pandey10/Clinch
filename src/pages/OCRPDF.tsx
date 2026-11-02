@@ -100,7 +100,7 @@ export const OCRPDF: React.FC = () => {
           <div className="bg-surface rounded-card border border-border p-6 space-y-4 shadow-subtle">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-semibold text-primary">{file.name}</h3>
+                <h3 className="text-sm font-semibold text-main">{file.name}</h3>
                 <p className="text-xs text-secondary mt-0.5">Ready for client-side OCR analysis</p>
               </div>
 
@@ -110,13 +110,13 @@ export const OCRPDF: React.FC = () => {
             </div>
 
             <div className="pt-3 border-t border-border space-y-2">
-              <label className="block text-xs font-semibold text-primary">
+              <label className="block text-xs font-semibold text-main">
                 Recognition Language
               </label>
               <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
-                className="bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+                className="bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-main focus:outline-none focus:ring-1 focus:ring-accent"
               >
                 <option value="eng">English (bundled offline)</option>
               </select>
@@ -146,7 +146,7 @@ export const OCRPDF: React.FC = () => {
         <div className="space-y-6">
           <div className="bg-surface rounded-card border border-border p-6 shadow-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h3 className="text-base font-semibold text-primary">OCR Extraction Successful</h3>
+              <h3 className="text-base font-semibold text-main">OCR Extraction Successful</h3>
               <p className="text-xs text-secondary mt-0.5">
                 Recognized text content has been structured below.
               </p>
@@ -177,7 +177,7 @@ export const OCRPDF: React.FC = () => {
               readOnly
               value={extractedText}
               rows={16}
-              className="w-full bg-surface-muted/50 border border-border rounded-btn p-4 font-mono text-xs text-primary leading-relaxed resize-y focus:outline-none"
+              className="w-full bg-surface-muted/50 border border-border rounded-btn p-4 font-mono text-xs text-main leading-relaxed resize-y focus:outline-none"
             />
           </div>
 

@@ -20,7 +20,7 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props
 }) => {
-  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-btn transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed select-none';
+  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-btn transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-primary disabled:opacity-50 disabled:cursor-not-allowed select-none text-sm';
 
   const sizeStyles = {
     sm: 'text-xs px-3 py-1.5 gap-1.5 h-8',
@@ -29,11 +29,11 @@ export const Button: React.FC<ButtonProps> = ({
   };
 
   const variantStyles = {
-    primary: 'bg-accent hover:bg-accent-hover text-white shadow-subtle focus:ring-accent',
-    secondary: 'bg-surface hover:bg-surface-muted text-primary border border-border focus:ring-border-strong shadow-subtle',
-    outline: 'border border-border hover:border-border-strong text-primary hover:bg-surface-muted focus:ring-border-strong',
-    ghost: 'text-secondary hover:text-primary hover:bg-surface-muted focus:ring-border-strong',
-    danger: 'bg-red-600 hover:bg-red-700 text-white focus:ring-red-500 shadow-subtle',
+    primary: 'bg-primary hover:bg-primary-hover text-white shadow-subtle focus-visible:ring-primary',
+    secondary: 'bg-surface hover:bg-surface-muted text-main border border-border hover:border-border-strong shadow-subtle',
+    outline: 'border border-border hover:border-border-strong text-main hover:bg-surface-muted',
+    ghost: 'text-muted hover:text-main hover:bg-surface-muted',
+    danger: 'bg-danger hover:opacity-95 text-white shadow-subtle focus-visible:ring-danger',
   };
 
   return (
@@ -52,4 +52,3 @@ export const Button: React.FC<ButtonProps> = ({
     </button>
   );
 };
-

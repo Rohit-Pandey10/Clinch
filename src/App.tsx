@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { ThemeProvider } from './context/ThemeContext';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { Loader2 } from 'lucide-react';
@@ -154,43 +155,45 @@ function PageLoader() {
 
 export function App() {
   return (
-    <BrowserRouter>
-      <RouteMetaManager />
-      <div className="flex flex-col min-h-screen bg-bg text-primary">
-        <Header />
-        <main className="flex-grow">
-          <Suspense fallback={<PageLoader />}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/merge-pdf" element={<MergePDF />} />
-              <Route path="/split-pdf" element={<SplitPDF />} />
-              <Route path="/compress-pdf" element={<CompressPDF />} />
-              <Route path="/pdf-to-jpg" element={<PDFToJPG />} />
-              <Route path="/jpg-to-pdf" element={<JPGToPDF />} />
-              <Route path="/rotate-pdf" element={<RotatePDF />} />
-              <Route path="/organize-pdf" element={<OrganizePDF />} />
-              <Route path="/delete-pages" element={<DeletePages />} />
-              <Route path="/extract-pages" element={<ExtractPages />} />
-              <Route path="/add-page-numbers" element={<AddPageNumbers />} />
-              <Route path="/watermark" element={<WatermarkPDF />} />
-              <Route path="/pdf-to-word" element={<PDFToWord />} />
-              <Route path="/word-to-pdf" element={<WordToPDF />} />
-              <Route path="/add-text" element={<AddTextPDF />} />
-              <Route path="/crop-pdf" element={<CropPDF />} />
-              <Route path="/metadata" element={<PDFMetadata />} />
-              <Route path="/ocr-pdf" element={<OCRPDF />} />
-              <Route path="/unlock-pdf" element={<UnlockPDF />} />
-              <Route path="/protect-pdf" element={<ProtectPDF />} />
-              <Route path="/excel-to-pdf" element={<ExcelToPDF />} />
-              <Route path="/powerpoint-to-pdf" element={<PowerPointToPDF />} />
-              <Route path="/privacy" element={<Privacy />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
-        </main>
-        <Footer />
-      </div>
-    </BrowserRouter>
+    <ThemeProvider>
+      <BrowserRouter>
+        <RouteMetaManager />
+        <div className="flex flex-col min-h-screen bg-bg text-text-main">
+          <Header />
+          <main className="flex-grow">
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/merge-pdf" element={<MergePDF />} />
+                <Route path="/split-pdf" element={<SplitPDF />} />
+                <Route path="/compress-pdf" element={<CompressPDF />} />
+                <Route path="/pdf-to-jpg" element={<PDFToJPG />} />
+                <Route path="/jpg-to-pdf" element={<JPGToPDF />} />
+                <Route path="/rotate-pdf" element={<RotatePDF />} />
+                <Route path="/organize-pdf" element={<OrganizePDF />} />
+                <Route path="/delete-pages" element={<DeletePages />} />
+                <Route path="/extract-pages" element={<ExtractPages />} />
+                <Route path="/add-page-numbers" element={<AddPageNumbers />} />
+                <Route path="/watermark" element={<WatermarkPDF />} />
+                <Route path="/pdf-to-word" element={<PDFToWord />} />
+                <Route path="/word-to-pdf" element={<WordToPDF />} />
+                <Route path="/add-text" element={<AddTextPDF />} />
+                <Route path="/crop-pdf" element={<CropPDF />} />
+                <Route path="/metadata" element={<PDFMetadata />} />
+                <Route path="/ocr-pdf" element={<OCRPDF />} />
+                <Route path="/unlock-pdf" element={<UnlockPDF />} />
+                <Route path="/protect-pdf" element={<ProtectPDF />} />
+                <Route path="/excel-to-pdf" element={<ExcelToPDF />} />
+                <Route path="/powerpoint-to-pdf" element={<PowerPointToPDF />} />
+                <Route path="/privacy" element={<Privacy />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </main>
+          <Footer />
+        </div>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }
 

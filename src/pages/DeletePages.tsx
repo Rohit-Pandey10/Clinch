@@ -177,7 +177,7 @@ export const DeletePages: React.FC = () => {
           {/* Controls Bar */}
           <div className="bg-surface rounded-card border border-border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-subtle">
             <div className="flex-1 max-w-md">
-              <label className="block text-xs font-medium text-primary mb-1">
+              <label className="block text-xs font-medium text-main mb-1">
                 Pages to Delete (Click cards or enter numbers)
               </label>
               <input
@@ -185,7 +185,7 @@ export const DeletePages: React.FC = () => {
                 value={rangeInput}
                 onChange={(e) => handleRangeInputChange(e.target.value)}
                 placeholder="e.g. 2, 4-6"
-                className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-primary font-mono focus:outline-none focus:ring-1 focus:ring-accent"
+                className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-main font-mono focus:outline-none focus:ring-1 focus:ring-accent"
               />
               <span className="text-[11px] text-secondary mt-1 block">
                 {pagesToDelete.size} page(s) marked for removal • {remainingCount} page(s) will remain.

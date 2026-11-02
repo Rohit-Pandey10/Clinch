@@ -187,7 +187,7 @@ export const MergePDF: React.FC = () => {
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-border">
                 <div>
-                  <h3 className="text-sm font-semibold text-primary">
+                  <h3 className="text-sm font-semibold text-main">
                     {files.length} document{files.length === 1 ? '' : 's'} queued
                   </h3>
                   <p className="text-xs text-secondary">

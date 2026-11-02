@@ -32,11 +32,11 @@ export const FileList: React.FC<FileListProps> = ({
           >
             <div className="flex items-center gap-3 min-w-0">
               {showOrderControls && (
-                <div className="flex flex-col gap-1 text-secondary">
+                <div className="flex flex-col gap-1 text-muted">
                   <button
                     onClick={() => onMoveUp && onMoveUp(index)}
                     disabled={index === 0}
-                    className="min-h-[22px] min-w-[36px] flex items-center justify-center p-1 hover:text-primary disabled:opacity-20 hover:bg-surface-muted rounded focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                    className="min-h-[22px] min-w-[36px] flex items-center justify-center p-1 hover:text-main disabled:opacity-20 hover:bg-surface-muted rounded focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                     title="Move earlier"
                     aria-label={`Move ${file.name} up`}
                   >
@@ -45,7 +45,7 @@ export const FileList: React.FC<FileListProps> = ({
                   <button
                     onClick={() => onMoveDown && onMoveDown(index)}
                     disabled={index === files.length - 1}
-                    className="min-h-[22px] min-w-[36px] flex items-center justify-center p-1 hover:text-primary disabled:opacity-20 hover:bg-surface-muted rounded focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                    className="min-h-[22px] min-w-[36px] flex items-center justify-center p-1 hover:text-main disabled:opacity-20 hover:bg-surface-muted rounded focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                     title="Move later"
                     aria-label={`Move ${file.name} down`}
                   >
@@ -58,17 +58,17 @@ export const FileList: React.FC<FileListProps> = ({
                 {isImage && file.previewUrl ? (
                   <img src={file.previewUrl} alt={file.name} className="w-full h-full object-cover" />
                 ) : isImage ? (
-                  <ImageIcon className="w-5 h-5 text-secondary" />
+                  <ImageIcon className="w-5 h-5 text-muted" />
                 ) : (
-                  <FileText className="w-5 h-5 text-accent" />
+                  <FileText className="w-5 h-5 text-primary" />
                 )}
               </div>
 
               <div className="min-w-0">
-                <div className="text-xs font-semibold text-primary truncate max-w-xs sm:max-w-md">
+                <div className="text-xs font-semibold text-main truncate max-w-xs sm:max-w-md">
                   {file.name}
                 </div>
-                <div className="text-[11px] text-secondary flex items-center gap-2">
+                <div className="text-[11px] text-muted flex items-center gap-2">
                   <span>{formatFileSize(file.size)}</span>
                   {file.pageCount !== undefined && (
                     <>
@@ -82,7 +82,7 @@ export const FileList: React.FC<FileListProps> = ({
 
             <button
               onClick={() => onRemove(file.id)}
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center text-secondary hover:text-red-600 hover:bg-red-50 rounded-btn transition-colors shrink-0 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center text-muted hover:text-danger hover:bg-danger/10 rounded-btn transition-colors shrink-0 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
               title="Remove file"
               aria-label={`Remove ${file.name}`}
             >

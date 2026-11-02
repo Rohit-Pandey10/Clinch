@@ -225,7 +225,7 @@ export const SplitPDF: React.FC = () => {
           <div className="bg-surface rounded-card border border-border p-5 space-y-4 shadow-subtle">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 className="text-sm font-semibold text-primary">
+                <h3 className="text-sm font-semibold text-main">
                   Split Mode
                 </h3>
                 <p className="text-xs text-secondary">
@@ -238,7 +238,7 @@ export const SplitPDF: React.FC = () => {
                   type="button"
                   onClick={() => setSplitMode('range')}
                   className={`text-xs font-medium px-3 py-1.5 rounded transition-colors ${
-                    splitMode === 'range' ? 'bg-surface text-primary shadow-subtle' : 'text-secondary hover:text-primary'
+                    splitMode === 'range' ? 'bg-surface text-main shadow-subtle' : 'text-secondary hover:text-main'
                   }`}
                 >
                   Extract to Single PDF
@@ -247,7 +247,7 @@ export const SplitPDF: React.FC = () => {
                   type="button"
                   onClick={() => setSplitMode('all')}
                   className={`text-xs font-medium px-3 py-1.5 rounded transition-colors ${
-                    splitMode === 'all' ? 'bg-surface text-primary shadow-subtle' : 'text-secondary hover:text-primary'
+                    splitMode === 'all' ? 'bg-surface text-main shadow-subtle' : 'text-secondary hover:text-main'
                   }`}
                 >
                   Split All Pages (ZIP)
@@ -256,7 +256,7 @@ export const SplitPDF: React.FC = () => {
                   type="button"
                   onClick={() => setSplitMode('custom_groups')}
                   className={`text-xs font-medium px-3 py-1.5 rounded transition-colors ${
-                    splitMode === 'custom_groups' ? 'bg-surface text-primary shadow-subtle' : 'text-secondary hover:text-primary'
+                    splitMode === 'custom_groups' ? 'bg-surface text-main shadow-subtle' : 'text-secondary hover:text-main'
                   }`}
                 >
                   Custom Ranges (ZIP)
@@ -267,7 +267,7 @@ export const SplitPDF: React.FC = () => {
             {splitMode !== 'all' && (
               <div className="pt-3 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex-1 max-w-md">
-                  <label className="block text-xs font-medium text-primary mb-1">
+                  <label className="block text-xs font-medium text-main mb-1">
                     {splitMode === 'range' ? 'Selected Page Range' : 'Multi-Range Groups (comma-separated)'}
                   </label>
                   <input
@@ -275,7 +275,7 @@ export const SplitPDF: React.FC = () => {
                     value={rangeInput}
                     onChange={(e) => handleRangeInputChange(e.target.value)}
                     placeholder={splitMode === 'range' ? 'e.g. 1-3, 5, 8' : 'e.g. 1-3, 4-6, 7-10'}
-                    className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-primary font-mono focus:outline-none focus:ring-1 focus:ring-accent"
+                    className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-main font-mono focus:outline-none focus:ring-1 focus:ring-accent"
                   />
                   <span className="text-[11px] text-secondary mt-1 block">
                     {splitMode === 'range' 
@@ -289,14 +289,14 @@ export const SplitPDF: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleSelectAll}
-                      className="text-xs text-secondary hover:text-primary px-2.5 py-1 rounded border border-border bg-surface"
+                      className="text-xs text-secondary hover:text-main px-2.5 py-1 rounded border border-border bg-surface"
                     >
                       Select All
                     </button>
                     <button
                       type="button"
                       onClick={handleClearSelection}
-                      className="text-xs text-secondary hover:text-primary px-2.5 py-1 rounded border border-border bg-surface"
+                      className="text-xs text-secondary hover:text-main px-2.5 py-1 rounded border border-border bg-surface"
                     >
                       Clear
                     </button>

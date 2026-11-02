@@ -109,17 +109,17 @@ export const UnlockPDF: React.FC = () => {
         <div className="space-y-6">
           <div className="bg-surface rounded-card border border-border p-6 space-y-4 shadow-subtle max-w-lg mx-auto">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-surface-muted border border-border flex items-center justify-center text-primary">
+              <div className="w-10 h-10 rounded-lg bg-surface-muted border border-border flex items-center justify-center text-main">
                 <Lock className="w-5 h-5 text-accent" />
               </div>
               <div className="min-w-0">
-                <h4 className="text-sm font-semibold text-primary truncate">{file.name}</h4>
+                <h4 className="text-sm font-semibold text-main truncate">{file.name}</h4>
                 <p className="text-xs text-secondary">Authorized decryption</p>
               </div>
             </div>
 
             <div className="pt-3 border-t border-border">
-              <label className="block text-xs font-semibold text-primary mb-1.5">
+              <label className="block text-xs font-semibold text-main mb-1.5">
                 Document Password
               </label>
               <div className="relative">
@@ -129,7 +129,7 @@ export const UnlockPDF: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter the document password..."
-                  className="w-full bg-surface border border-border rounded-btn pl-9 pr-3 py-2 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+                  className="w-full bg-surface border border-border rounded-btn pl-9 pr-3 py-2 text-xs text-main focus:outline-none focus:ring-1 focus:ring-accent"
                   onKeyDown={(e) => e.key === 'Enter' && handleUnlock()}
                 />
               </div>

@@ -174,7 +174,7 @@ export const RotatePDF: React.FC = () => {
           {/* Global Rotation Actions Header */}
           <div className="bg-surface rounded-card border border-border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-subtle">
             <div>
-              <h3 className="text-sm font-semibold text-primary">
+              <h3 className="text-sm font-semibold text-main">
                 Bulk Rotation Controls
               </h3>
               <p className="text-xs text-secondary">

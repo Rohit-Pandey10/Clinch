@@ -120,7 +120,7 @@ export const AddTextPDF: React.FC = () => {
         <div className="space-y-6">
           <div className="bg-surface rounded-card border border-border p-6 space-y-4 shadow-subtle">
             <div>
-              <label className="block text-xs font-semibold text-primary mb-1.5">
+              <label className="block text-xs font-semibold text-main mb-1.5">
                 Text to Insert
               </label>
               <input
@@ -128,14 +128,14 @@ export const AddTextPDF: React.FC = () => {
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Enter text annotation..."
-                className="w-full bg-surface border border-border rounded-btn px-3 py-2 text-sm text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+                className="w-full bg-surface border border-border rounded-btn px-3 py-2 text-sm text-main focus:outline-none focus:ring-1 focus:ring-accent"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-border">
               {/* Font size */}
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1.5">
+                <label className="block text-xs font-semibold text-main mb-1.5">
                   Font Size ({fontSize} pt)
                 </label>
                 <input
@@ -150,7 +150,7 @@ export const AddTextPDF: React.FC = () => {
 
               {/* Horizontal Position (X) */}
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1.5">
+                <label className="block text-xs font-semibold text-main mb-1.5">
                   Horizontal Position ({xPercent}%)
                 </label>
                 <input
@@ -165,7 +165,7 @@ export const AddTextPDF: React.FC = () => {
 
               {/* Vertical Position (Y) */}
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1.5">
+                <label className="block text-xs font-semibold text-main mb-1.5">
                   Vertical Position ({yPercent}%)
                 </label>
                 <input
@@ -181,7 +181,7 @@ export const AddTextPDF: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-border">
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1.5">
+                <label className="block text-xs font-semibold text-main mb-1.5">
                   Color
                 </label>
                 <div className="flex items-center gap-2">
@@ -196,14 +196,14 @@ export const AddTextPDF: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1.5">
+                <label className="block text-xs font-semibold text-main mb-1.5">
                   Pages to Stamp (&quot;all&quot; or e.g. &quot;1, 3-5&quot;)
                 </label>
                 <input
                   type="text"
                   value={pagesInput}
                   onChange={(e) => setPagesInput(e.target.value)}
-                  className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs font-mono text-primary"
+                  className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs font-mono text-main"
                 />
               </div>
             </div>
