@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Image as ImageIcon, ArrowUp, ArrowDown, Trash2, FilePlus, Download } from 'lucide-react';
 import { ToolLayout } from '../components/tools/ToolLayout';
 import { FileDropzone } from '../components/upload/FileDropzone';
@@ -17,6 +18,7 @@ interface ImageItem {
 }
 
 export const JPGToPDF: React.FC = () => {
+  const location = useLocation();
   const [images, setImages] = useState<ImageItem[]>([]);
   const [pageSize, setPageSize] = useState<'a4' | 'letter' | 'fit'>('a4');
   const [orientation, setOrientation] = useState<'portrait' | 'landscape'>('portrait');
@@ -41,6 +43,12 @@ export const JPGToPDF: React.FC = () => {
     }
     setImages(prev => [...prev, ...valid]);
   };
+
+  useEffect(() => {
+    if (location.state && (location.state as any).initialFiles) {
+      handleImagesSelected((location.state as any).initialFiles);
+    }
+  }, [location.state]);
 
   const handleRemoveImage = (id: string) => {
     setImages(prev => {

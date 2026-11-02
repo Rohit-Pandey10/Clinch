@@ -74,7 +74,7 @@ export const OCRPDF: React.FC = () => {
         <ProcessingIndicator
           progress={progress}
           statusText={statusText}
-          subText="Analyzing pixel patterns and running Tesseract Neural Net OCR in a background WebAssembly thread."
+          subText="Analyzing pixel patterns and running Tesseract OCR locally in a background WebAssembly thread. Note: The first run may take a few seconds while neural network models initialize."
         />
       )}
 
@@ -109,8 +109,8 @@ export const OCRPDF: React.FC = () => {
               </Button>
             </div>
 
-            <div className="pt-3 border-t border-border">
-              <label className="block text-xs font-semibold text-primary mb-1.5">
+            <div className="pt-3 border-t border-border space-y-2">
+              <label className="block text-xs font-semibold text-primary">
                 Recognition Language
               </label>
               <select
@@ -118,11 +118,11 @@ export const OCRPDF: React.FC = () => {
                 onChange={(e) => setLanguage(e.target.value)}
                 className="bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-accent"
               >
-                <option value="eng">English (eng)</option>
-                <option value="spa">Spanish (spa)</option>
-                <option value="fra">French (fra)</option>
-                <option value="deu">German (deu)</option>
+                <option value="eng">English (bundled offline)</option>
               </select>
+              <p className="text-[11px] text-secondary">
+                OCR models run 100% locally on your machine with zero server uploads. Note that the first run may take a few seconds to load neural network weights into browser memory.
+              </p>
             </div>
           </div>
 

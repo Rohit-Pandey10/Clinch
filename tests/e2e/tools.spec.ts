@@ -14,6 +14,21 @@ test.beforeAll(() => {
   if (!fs.existsSync(TMP_DIR)) {
     fs.mkdirSync(TMP_DIR, { recursive: true });
   }
+
+  // Ensure large test fixtures exist locally if not present (gitignored to comply with GitHub file size limits)
+  const fiftyMbPath = path.join(FIXTURES_DIR, 'fifty_mb.pdf');
+  if (!fs.existsSync(fiftyMbPath)) {
+    const base = fs.readFileSync(path.join(FIXTURES_DIR, 'sample1.pdf'));
+    const padding = Buffer.alloc(50 * 1024 * 1024 + 1024, '% PADDING \n');
+    fs.writeFileSync(fiftyMbPath, Buffer.concat([base, padding]));
+  }
+
+  const hundredMbPath = path.join(FIXTURES_DIR, 'hundred_mb.pdf');
+  if (!fs.existsSync(hundredMbPath)) {
+    const base = fs.readFileSync(path.join(FIXTURES_DIR, 'sample1.pdf'));
+    const padding = Buffer.alloc(105 * 1024 * 1024, '% PADDING \n');
+    fs.writeFileSync(hundredMbPath, Buffer.concat([base, padding]));
+  }
 });
 
 test.afterAll(() => {
@@ -833,7 +848,165 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     await page.reload();
     await expect(page.getByRole('heading', { name: 'PowerPoint to PDF' })).toBeVisible();
 
-    // 4. Verify footer mentions Netlify
+    // 4. Verify footer mentions Netlify and engine without claiming all WebAssembly
     await expect(page.getByText('Hosting: Netlify Edge')).toBeVisible();
+    await expect(page.getByText('Engine: pdf-lib, PDF.js, Tesseract.js')).toBeVisible();
+    await expect(page.getByText('Your files are never uploaded. Processing happens on your device.')).toBeVisible();
+  });
+
+  test('Network Audit: tools process documents with zero external requests and zero telemetry', async ({ page }) => {
+    const foreignRequests: string[] = [];
+    const leakedDocumentData: string[] = [];
+
+    page.on('request', (req) => {
+      const url = req.url();
+      let hostname = '';
+      try {
+        hostname = new URL(url).hostname;
+      } catch {
+        return;
+      }
+
+      const isLocal = hostname === 'localhost' || hostname === '127.0.0.1';
+      if (!isLocal && !url.startsWith('blob:') && !url.startsWith('data:')) {
+        foreignRequests.push(url);
+      }
+
+      const postData = req.postData();
+      if (postData && (postData.includes('%PDF-') || postData.includes('PK') || postData.length > 5000)) {
+        leakedDocumentData.push(`${req.method()} ${url}`);
+      }
+    });
+
+    // Run OCR locally
+    await page.goto('/ocr-pdf');
+    const inputOcr = page.locator('input[type="file"]');
+    await inputOcr.setInputFiles(path.join(FIXTURES_DIR, 'scanned_doc.pdf'));
+    await page.getByRole('button', { name: 'Start OCR Extraction' }).click();
+    await expect(page.getByText('OCR Extraction Successful')).toBeVisible({ timeout: 40000 });
+
+    // Run Protect PDF locally
+    await page.goto('/protect-pdf');
+    const inputProt = page.locator('input[type="file"]');
+    await inputProt.setInputFiles(path.join(FIXTURES_DIR, 'sample1.pdf'));
+    await page.locator('input[placeholder="Enter password..."]').fill('localSecure!123');
+    await page.locator('input[placeholder="Re-enter password to confirm..."]').fill('localSecure!123');
+    await page.getByRole('button', { name: 'Protect PDF' }).click();
+    await expect(page.getByRole('button', { name: /Download Protected PDF/i })).toBeVisible({ timeout: 15000 });
+
+    // Assert strictly zero foreign requests and zero leaked payload bytes
+    expect(foreignRequests).toEqual([]);
+    expect(leakedDocumentData).toEqual([]);
+  });
+
+  test('Homepage Behavior: smart tool chooser and type-based auto-routing', async ({ page }) => {
+    await page.goto('/');
+
+    // 1. Single PDF dropped -> shows tool chooser
+    const dropzoneInput = page.locator('input[type="file"]');
+    await dropzoneInput.setInputFiles(path.join(FIXTURES_DIR, 'sample1.pdf'));
+
+    await expect(page.getByText('sample1.pdf')).toBeVisible();
+    await expect(page.getByText('Choose an action for this document:')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Compress PDF/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Split PDF/i })).toBeVisible();
+
+    // Click Compress PDF -> navigates to /compress-pdf with file carried through
+    await page.getByRole('button', { name: /Compress PDF/i }).click();
+    await expect(page).toHaveURL('/compress-pdf');
+    await expect(page.getByText('sample1.pdf')).toBeVisible();
+    await expect(page.getByText('Original Size:')).toBeVisible();
+
+    // 2. Non-PDF dropped -> routes directly to converter
+    await page.goto('/');
+    const dropzoneImage = page.locator('input[type="file"]');
+    await dropzoneImage.setInputFiles(path.join(FIXTURES_DIR, 'sample_image.jpg'));
+    await expect(page).toHaveURL('/jpg-to-pdf');
+    await expect(page.getByAltText('sample_image.jpg')).toBeVisible();
+
+    // 3. Spreadsheet dropped -> routes to /excel-to-pdf
+    await page.goto('/');
+    const dropzoneExcel = page.locator('input[type="file"]');
+    await dropzoneExcel.setInputFiles(path.join(FIXTURES_DIR, 'multi_sheet.xlsx'));
+    await expect(page).toHaveURL('/excel-to-pdf');
+    await expect(page.getByText('multi_sheet.xlsx')).toBeVisible();
+
+    // 4. Presentation dropped -> routes to /powerpoint-to-pdf
+    await page.goto('/');
+    const dropzonePptx = page.locator('input[type="file"]');
+    await dropzonePptx.setInputFiles(path.join(FIXTURES_DIR, 'sample_deck.pptx'));
+    await expect(page).toHaveURL('/powerpoint-to-pdf');
+    await expect(page.getByText('sample_deck.pptx')).toBeVisible();
+  });
+
+  test('Routing & 404: custom 404 page and dynamic route metadata', async ({ page }) => {
+    // 1. Unknown route displays custom 404 page
+    await page.goto('/unknown-page-route-404');
+    await expect(page.getByRole('heading', { name: 'Page Not Found' })).toBeVisible();
+    await expect(page.getByText('404 Error')).toBeVisible();
+
+    // Return to home button
+    await page.getByRole('button', { name: /Return to Home/i }).click();
+    await expect(page).toHaveURL('/');
+
+    // 2. Dynamic route title and meta description
+    await page.goto('/merge-pdf');
+    await expect(page).toHaveTitle('Merge PDF — PaperForge');
+    const metaDesc = await page.locator('meta[name="description"]').getAttribute('content');
+    expect(metaDesc).toContain('PDF');
+
+    await page.goto('/protect-pdf');
+    await expect(page).toHaveTitle('Protect PDF (AES-256) — PaperForge');
+  });
+
+  test('File Size: warns on files >100MB and handles 50MB files without freezing', async ({ page }) => {
+    // 1. Check >100MB warning in Merge PDF
+    await page.goto('/merge-pdf');
+    const mergeInput = page.locator('input[type="file"]');
+    await mergeInput.setInputFiles(path.join(FIXTURES_DIR, 'hundred_mb.pdf'));
+
+    await expect(page.getByText('Large File Notice')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Large file detected (>100MB)')).toBeVisible();
+
+    // 2. Check >100MB warning in Compress PDF
+    await page.goto('/compress-pdf');
+    const compressInput = page.locator('input[type="file"]');
+    await compressInput.setInputFiles(path.join(FIXTURES_DIR, 'hundred_mb.pdf'));
+
+    await expect(page.getByText('Large File Notice')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Large file detected (>100MB)')).toBeVisible();
+
+    // 3. Process 50MB PDF without freezing
+    await page.goto('/compress-pdf');
+    const compress50Input = page.locator('input[type="file"]');
+    await compress50Input.setInputFiles(path.join(FIXTURES_DIR, 'fifty_mb.pdf'));
+
+    await expect(page.getByText('fifty_mb.pdf')).toBeVisible({ timeout: 10000 });
+    // In "Keep text selectable" mode, run compression on 50MB file
+    await page.getByRole('button', { name: 'Compress PDF' }).click();
+    await expect(page.getByRole('button', { name: /Download Compressed PDF/i })).toBeVisible({ timeout: 40000 });
+  });
+
+  test('PWA & Offline: valid manifest, icons, and registered service worker', async ({ page }) => {
+    // 1. Manifest is accessible and valid JSON
+    const manifestRes = await page.request.get('/manifest.webmanifest');
+    expect(manifestRes.status()).toBe(200);
+    const manifestJson = await manifestRes.json();
+    expect(manifestJson.name).toContain('PaperForge');
+    expect(manifestJson.start_url).toBe('/');
+    expect(manifestJson.display).toBe('standalone');
+
+    // 2. Favicon SVG is accessible
+    const faviconRes = await page.request.get('/favicon.svg');
+    expect(faviconRes.status()).toBe(200);
+    const svgText = await faviconRes.text();
+    expect(svgText).toContain('<svg');
+
+    // 3. Service worker script is accessible and does not cache user data
+    const swRes = await page.request.get('/sw.js');
+    expect(swRes.status()).toBe(200);
+    const swCode = await swRes.text();
+    expect(swCode).toContain('paperforge-app-v1');
+    expect(swCode).toContain('Never intercept');
   });
 });

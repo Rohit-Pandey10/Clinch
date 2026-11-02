@@ -12,9 +12,9 @@ export async function validatePDFFile(file: File): Promise<ValidationResult> {
     };
   }
 
-  // Large file warning (e.g. > 150MB) - doesn't block, just informs
-  const warning = file.size > 150 * 1024 * 1024
-    ? 'Large file detected (>150MB). Browser processing may take extra memory.'
+  // Large file warning (e.g. > 100MB) - doesn't block, just informs
+  const warning = file.size > 100 * 1024 * 1024
+    ? 'Large file detected (>100MB). Browser processing may take extra memory and time.'
     : undefined;
 
   try {

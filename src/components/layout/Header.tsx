@@ -166,7 +166,7 @@ export const Header: React.FC = () => {
             <span>Privacy</span>
           </Link>
           <a
-            href="https://github.com"
+            href="https://github.com/Rohit-Pandey10/file-toolkit"
             target="_blank"
             rel="noopener noreferrer"
             className="text-xs font-medium text-secondary hover:text-primary transition-colors px-2.5 py-1.5 rounded-btn hover:bg-surface-muted"

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Plus, ArrowDown, ArrowUp, Combine, Download, RefreshCw } from 'lucide-react';
+import { Plus, ArrowDown, ArrowUp, Combine, Download, RefreshCw, AlertTriangle } from 'lucide-react';
 import { ToolLayout } from '../components/tools/ToolLayout';
 import { FileDropzone } from '../components/upload/FileDropzone';
 import { FileList } from '../components/upload/FileList';
@@ -20,6 +20,7 @@ export const MergePDF: React.FC = () => {
   const [status, setStatus] = useState<'idle' | 'processing' | 'success' | 'error'>('idle');
   const [progress, setProgress] = useState(0);
   const [errorMessage, setErrorMessage] = useState('');
+  const [warningMessage, setWarningMessage] = useState<string | null>(null);
   const [mergedPdfBytes, setMergedPdfBytes] = useState<Uint8Array | null>(null);
 
   // Check if files passed via state from homepage quick upload
@@ -35,6 +36,9 @@ export const MergePDF: React.FC = () => {
     for (const file of newFiles) {
       const validation = await validatePDFFile(file);
       if (!validation.valid) continue;
+      if (validation.warning) {
+        setWarningMessage(validation.warning);
+      }
 
       try {
         const pageCount = await getPageCount(file);
@@ -160,6 +164,18 @@ export const MergePDF: React.FC = () => {
 
       {status === 'idle' && (
         <div className="space-y-6">
+          {warningMessage && (
+            <div className="flex items-start gap-3 p-4 bg-amber-50/70 border border-amber-200 rounded-card text-xs text-amber-900 leading-relaxed shadow-xs">
+              <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <strong className="block font-semibold mb-0.5 text-amber-950">
+                  Large File Notice
+                </strong>
+                {warningMessage}
+              </div>
+            </div>
+          )}
+
           {files.length === 0 ? (
             <FileDropzone
               onFilesSelected={handleFilesAdded}

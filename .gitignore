@@ -15,6 +15,8 @@ dist-ssr
 .playwright-mcp/
 test-results/
 tests/temp_downloads/
+tests/fixtures/fifty_mb.pdf
+tests/fixtures/hundred_mb.pdf
 
 # Editor directories and files
 .vscode/*

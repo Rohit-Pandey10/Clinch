@@ -21,8 +21,8 @@ export default {
           muted: '#3C4043',
         },
         secondary: {
-          DEFAULT: '#777A80',
-          light: '#9AA0A6',
+          DEFAULT: '#575B60',
+          light: '#70757A',
         },
         accent: {
           DEFAULT: '#E84B3C',

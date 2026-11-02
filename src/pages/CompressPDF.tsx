@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Minimize2, Download, Info, AlertTriangle, RefreshCw, XCircle, FileText, Image as ImageIcon } from 'lucide-react';
 import { ToolLayout } from '../components/tools/ToolLayout';
 import { FileDropzone } from '../components/upload/FileDropzone';
@@ -11,10 +12,12 @@ import { formatFileSize } from '../utils/formatFileSize';
 import { downloadFile } from '../utils/download';
 
 export const CompressPDF: React.FC = () => {
+  const location = useLocation();
   const [file, setFile] = useState<File | null>(null);
   const [mode, setMode] = useState<CompressionMode>('keep_text');
   const [level, setLevel] = useState<CompressionLevel>('recommended');
   const [isTextHeavy, setIsTextHeavy] = useState(false);
+  const [largeFileWarning, setLargeFileWarning] = useState<string | null>(null);
 
   const [status, setStatus] = useState<'idle' | 'processing' | 'success' | 'not_reduced' | 'error'>('idle');
   const [progress, setProgress] = useState(0);
@@ -32,6 +35,12 @@ export const CompressPDF: React.FC = () => {
     setStatus('idle');
     setResult(null);
 
+    if (selected.size > 100 * 1024 * 1024) {
+      setLargeFileWarning('Large file detected (>100MB). Browser compression will take additional memory.');
+    } else {
+      setLargeFileWarning(null);
+    }
+
     // Fast text-heavy detection
     const { isTextHeavy: textHeavy } = await detectTextHeavy(selected);
     setIsTextHeavy(textHeavy);
@@ -40,6 +49,12 @@ export const CompressPDF: React.FC = () => {
       setMode('keep_text');
     }
   };
+
+  useEffect(() => {
+    if (location.state && (location.state as any).initialFiles) {
+      handleFileSelected((location.state as any).initialFiles);
+    }
+  }, [location.state]);
 
   const handleCompress = async () => {
     if (!file) return;
@@ -237,6 +252,19 @@ export const CompressPDF: React.FC = () => {
               Change File
             </Button>
           </div>
+
+          {/* Large File Warning (>100MB) */}
+          {largeFileWarning && (
+            <div className="flex items-start gap-3 p-4 bg-amber-50/70 border border-amber-200 rounded-card text-xs text-amber-900 leading-relaxed shadow-xs">
+              <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <strong className="block font-semibold mb-0.5 text-amber-950">
+                  Large File Notice
+                </strong>
+                {largeFileWarning}
+              </div>
+            </div>
+          )}
 
           {/* Auto-Warning: Text-Heavy Document Detection */}
           {isTextHeavy && (

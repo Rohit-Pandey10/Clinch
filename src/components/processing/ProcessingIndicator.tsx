@@ -12,7 +12,7 @@ interface ProcessingIndicatorProps {
 export const ProcessingIndicator: React.FC<ProcessingIndicatorProps> = ({
   progress,
   statusText = 'Processing your document...',
-  subText = 'Executing local WebAssembly & Canvas rendering operations in memory.',
+  subText = 'Executing local operations in memory on your device.',
   onCancel,
   cancelLabel = 'Cancel operation',
 }) => {

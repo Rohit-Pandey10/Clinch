@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { RotateCw, RotateCcw, Download, RefreshCw, Check } from 'lucide-react';
 import { ToolLayout } from '../components/tools/ToolLayout';
 import { FileDropzone } from '../components/upload/FileDropzone';
@@ -13,6 +14,7 @@ import { validatePDFFile } from '../utils/fileValidation';
 import { downloadFile } from '../utils/download';
 
 export const RotatePDF: React.FC = () => {
+  const location = useLocation();
   const [file, setFile] = useState<File | null>(null);
   const [pages, setPages] = useState<PageGridItem[]>([]);
   const [status, setStatus] = useState<'idle' | 'loading_preview' | 'ready' | 'processing' | 'success' | 'error'>('idle');
@@ -49,6 +51,12 @@ export const RotatePDF: React.FC = () => {
       setStatus('error');
     }
   };
+
+  useEffect(() => {
+    if (location.state && (location.state as any).initialFiles) {
+      handleFileSelected((location.state as any).initialFiles);
+    }
+  }, [location.state]);
 
   const handleRotatePage = (index: number) => {
     setPages(prev => {

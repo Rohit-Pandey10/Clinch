@@ -25,17 +25,17 @@ export const Privacy: React.FC = () => {
             <h3>Zero Cloud Uploads</h3>
           </div>
           <p className="text-xs text-secondary leading-relaxed">
-            Unlike traditional PDF converters that transmit files to remote cloud servers for rendering, PaperForge performs every transformation inside your local device RAM. Your files never cross network wires.
+            Your files are never uploaded. Processing happens on your device. Unlike traditional PDF converters that transmit files to remote cloud servers for rendering, PaperForge performs every transformation inside your local browser memory.
           </p>
         </div>
 
         <div className="p-6 bg-surface rounded-card border border-border shadow-subtle space-y-2">
           <div className="flex items-center gap-2.5 text-primary font-semibold text-sm">
             <Cpu className="w-5 h-5 text-accent" />
-            <h3>Client-Side WebAssembly</h3>
+            <h3>Client-Side Processing</h3>
           </div>
           <p className="text-xs text-secondary leading-relaxed">
-            All PDF operations leverage WebAssembly, HTML5 Canvas, and audited open-source modules (PDF.js, pdf-lib, Tesseract.js) executed purely in the browser thread.
+            Document operations run directly on your device using vetted open-source libraries: pdf-lib, PDF.js, and SheetJS, with WebAssembly used specifically where needed (qpdf encryption and Tesseract neural net OCR).
           </p>
         </div>
 
@@ -96,6 +96,25 @@ export const Privacy: React.FC = () => {
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Hosting & Environmental Notice */}
+      <div className="bg-surface rounded-card border border-border p-6 space-y-3 shadow-subtle text-xs text-secondary leading-relaxed">
+        <h3 className="text-sm font-semibold text-primary">Hosting & Security Environment Notice</h3>
+        <p>
+          PaperForge&apos;s static web assets (HTML, JavaScript, CSS, and WebAssembly) are hosted on Netlify Edge CDN. Processing occurs exclusively inside your browser on your device; your files are never transmitted across network wires.
+        </p>
+        <p>
+          Please note: Third-party browser extensions or packet sniffers on your own local device or local area network can potentially inspect browser DOM activity. Ensure you use a trusted browser environment and inspect our open-source code directly on{' '}
+          <a
+            href="https://github.com/Rohit-Pandey10/file-toolkit"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-accent underline font-medium hover:text-accent-hover"
+          >
+            GitHub (Rohit-Pandey10/file-toolkit)
+          </a>.
+        </p>
       </div>
     </div>
   );

@@ -1,17 +1,20 @@
 # PaperForge — 100% Client-Side Personal PDF Suite
 
 > A complete, private, production-grade PDF utility suite inspired by iLovePDF. Zero server dependencies, zero document uploads, zero tracking, and ₹0/month deployment on Netlify or Vercel.
+>
+> **Live Production**: Deployed on [Netlify Edge](https://file-toolkit.netlify.app) (also supports [Vercel](https://vercel.com))
 
 ---
 
 ## Key Highlights
 
-- **100% Client-Side Execution**: Your documents never leave your browser. All stream decoding, rasterization, OCR, decryption, and encryption happens entirely within your browser's RAM via WebAssembly (`qpdf`, `tesseract.js`) and HTML5 Canvas.
-- **Genuine AES-256 Encryption & Decryption**: Password protect and unlock documents with standard ISO 32000 Revision 6 ciphers (compatible with Adobe Acrobat, Chrome, and Apple Preview) without server-side processing.
+- **Your Files Are Never Uploaded**: Processing happens entirely on your device. All stream decoding, rasterization, OCR, decryption, and encryption executes inside browser RAM via audited libraries (`pdf-lib`, `PDF.js`, `SheetJS`), Web Workers, and WebAssembly (`qpdf`, local Tesseract neural net).
+- **Offline Capable & Installable (PWA)**: Includes a Web App Manifest and Service Worker that precaches static application shell assets. The service worker is strictly configured to never intercept or cache user file bytes or blob URLs.
+- **Genuine AES-256 Encryption & Decryption**: Password protect and unlock documents with standard ISO 32000 Revision 6 ciphers (V=5, R=6, 256-bit AES) compatible with Adobe Acrobat, Chrome, and Apple Preview. Passwords are wiped from memory immediately after encryption.
+- **100% Origin-Isolated OCR**: Tesseract worker, WASM neural core, and English traineddata models are bundled locally as static assets. Zero network requests leave your origin during OCR.
 - **Selectable Text Preservation**: Unlocking and text-safe compression modes preserve 100% of original vector typography, font metrics, and searchable text without rasterization.
-- **Honest Metrics**: When compressing, PaperForge calculates exact before/after byte savings. If a document is already optimized, it honestly reports this and preserves the original file rather than showing false savings or bloated output.
-- **Privacy Architecture**: No analytics, no tracking pixels, no telemetry, and immediate in-memory object URL revocation.
-- **₹0/Month Hosting**: Fully static SPA, preconfigured with `public/_redirects` for Netlify and `vercel.json` for Vercel.
+- **Honest Metrics**: When compressing, PaperForge calculates exact before/after byte savings. If a document is already optimized, it honestly reports this and preserves the original file rather than delivering bloated output.
+- **Zero Document Telemetry**: Verified with automated Playwright network interception tests that assert 0 outbound requests and 0 payload bytes transmitted.
 
 ---
 
@@ -35,11 +38,20 @@
 | **Add Text** | `/add-text` | **Ready** | `pdf-lib` | Yes |
 | **Crop PDF** | `/crop-pdf` | **Ready** | `pdf-lib` `setCropBox` | Yes |
 | **PDF Metadata** | `/metadata` | **Ready** | `pdf-lib` Info dictionary | Yes |
-| **OCR PDF** | `/ocr-pdf` | **Ready** | `tesseract.js` WASM | Output is plain text |
+| **OCR PDF** | `/ocr-pdf` | **Ready** | `tesseract.js` (bundled local WASM) | Output is plain text |
 | **PDF to Word** | `/pdf-to-word` | **Experimental** | `pdfjs-dist` AST + `docx` | Generates `.docx` |
 | **Word to PDF** | `/word-to-pdf` | **Experimental** | `mammoth.js` + `pdf-lib` | Yes |
-| **Excel to PDF** | `/excel-to-pdf` | **Experimental** | SheetJS (`xlsx`) + `pdf-lib` | Yes |
-| **PowerPoint to PDF**| `/powerpoint-to-pdf`| **Experimental** | JSZip + `pdf-lib` | Yes |
+| **Excel to PDF** | `/excel-to-pdf` | **Experimental** | SheetJS (`xlsx`) + `pdf-lib` + fontkit | Yes |
+| **PowerPoint to PDF**| `/powerpoint-to-pdf`| **Experimental** | JSZip + `pdf-lib` + fontkit | Yes |
+| **Add Image to PDF** | `/add-image` | **Planned** | `pdf-lib` image embedder | Planned |
+
+---
+
+## Known Limitations
+
+- **Experimental Office Converters**: Word (`.docx`), PowerPoint (`.pptx`), and Excel (`.xlsx`/`.xls`) converters operate entirely in browser JavaScript. Proprietary features (SmartArt, dynamic chart rendering, complex macros, and custom Office gradients) are skipped or approximated as values and tables.
+- **Large Files**: In-memory browser limits apply. PaperForge warns on files exceeding ~100 MB. Stress-tested up to 50 MB PDFs for UI responsiveness.
+- **Local Security Boundaries**: The static site code is hosted on Netlify Edge. While no document bytes leave your device, third-party browser extensions or packet sniffers on your own local device/network can monitor page DOM interactions.
 
 ---
 
@@ -57,7 +69,7 @@
 git clone https://github.com/Rohit-Pandey10/file-toolkit.git
 cd file-toolkit
 
-# 2. Install dependencies (runs postinstall to stage worker & wasm binaries into public/)
+# 2. Install dependencies
 npm install
 
 # 3. Start development server
@@ -81,7 +93,7 @@ npm run preview
 
 ### Automated End-to-End Tests
 
-PaperForge includes a Playwright test suite that executes functional tests against all tools with real files, intercepting downloads and verifying results with `pdf-lib` and `pdfjs-dist`:
+PaperForge includes a 32-test Playwright suite testing all tools with real files, checking downloads with `pdf-lib` and `PDF.js`, auditing network requests, and verifying offline manifests:
 
 ```bash
 npm run test:e2e

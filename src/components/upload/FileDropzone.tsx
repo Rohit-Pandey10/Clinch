@@ -95,9 +95,9 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
         <UploadCloud className="w-7 h-7" />
       </div>
 
-      <h3 className="text-base font-semibold text-primary mb-1">
+      <div className="text-base font-semibold text-primary mb-1">
         {title}
-      </h3>
+      </div>
       <p className="text-xs text-secondary mb-5 max-w-sm">
         {description}
       </p>

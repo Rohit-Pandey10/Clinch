@@ -17,14 +17,33 @@ export async function runOCROnPDF(
   try {
     const total = doc.numPages;
 
-    if (onProgress) onProgress(5, 'Initializing OCR engine...');
-    worker = await createWorker(language);
+    if (onProgress) onProgress(5, 'Loading local OCR engine...');
+
+    // Use strictly local bundled assets so no network requests leave origin
+    worker = await createWorker(language, 1, {
+      workerPath: '/tesseract/worker.min.js',
+      corePath: '/tesseract/core',
+      langPath: '/tesseract/lang',
+      gzip: true,
+      logger: (m) => {
+        if (m.status === 'loading tesseract core') {
+          if (onProgress) onProgress(10, 'Loading OCR neural core...');
+        } else if (m.status === 'initializing tesseract') {
+          if (onProgress) onProgress(20, 'Initializing OCR engine...');
+        } else if (m.status === 'loading language traineddata') {
+          if (onProgress) onProgress(30, 'Loading language model...');
+        } else if (m.status === 'recognizing text') {
+          const recProg = Math.round((m.progress || 0) * 100);
+          if (onProgress) onProgress(35 + Math.round(recProg * 0.6), `Recognizing text (${recProg}%)...`);
+        }
+      },
+    });
 
     const pageResults: { page: number; text: string }[] = [];
     let fullText = '';
 
     for (let i = 1; i <= total; i++) {
-      if (onProgress) onProgress(10 + Math.round((i / total) * 80), `Reading page ${i} of ${total}...`);
+      if (onProgress) onProgress(35 + Math.round(((i - 1) / total) * 60), `Rendering page ${i} of ${total}...`);
 
       const page = await doc.getPage(i);
       const viewport = page.getViewport({ scale: 2.0 }); // High res for OCR accuracy
@@ -40,6 +59,8 @@ export async function runOCROnPDF(
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       await page.render({ canvasContext: ctx, viewport }).promise;
+
+      if (onProgress) onProgress(40 + Math.round(((i - 0.5) / total) * 60), `Recognizing text on page ${i} of ${total}...`);
 
       const { data: { text } } = await worker.recognize(canvas);
       pageResults.push({ page: i, text: text.trim() });

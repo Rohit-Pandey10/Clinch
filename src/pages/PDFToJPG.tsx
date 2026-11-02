@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { FileImage, Download, Archive, RefreshCw } from 'lucide-react';
 import { ToolLayout } from '../components/tools/ToolLayout';
 import { FileDropzone } from '../components/upload/FileDropzone';
@@ -11,6 +12,7 @@ import { downloadFile } from '../utils/download';
 import { formatFileSize } from '../utils/formatFileSize';
 
 export const PDFToJPG: React.FC = () => {
+  const location = useLocation();
   const [file, setFile] = useState<File | null>(null);
   const [format, setFormat] = useState<'image/jpeg' | 'image/png'>('image/jpeg');
   const [quality, setQuality] = useState<number>(0.9);
@@ -25,6 +27,12 @@ export const PDFToJPG: React.FC = () => {
     if (files.length === 0) return;
     setFile(files[0]);
   };
+
+  useEffect(() => {
+    if (location.state && (location.state as any).initialFiles) {
+      handleFileSelected((location.state as any).initialFiles);
+    }
+  }, [location.state]);
 
   const handleConvert = async () => {
     if (!file) return;

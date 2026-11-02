@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   FileSpreadsheet,
   AlertTriangle,
@@ -25,6 +26,7 @@ import {
 import { downloadFile } from '../utils/download';
 
 export const ExcelToPDF: React.FC = () => {
+  const location = useLocation();
   const [file, setFile] = useState<File | null>(null);
   const [sheets, setSheets] = useState<SheetMetadata[]>([]);
   const [selectedSheets, setSelectedSheets] = useState<string[]>([]);
@@ -75,6 +77,12 @@ export const ExcelToPDF: React.FC = () => {
       setStatus('error');
     }
   };
+
+  useEffect(() => {
+    if (location.state && (location.state as any).initialFiles) {
+      handleFileSelected((location.state as any).initialFiles);
+    }
+  }, [location.state]);
 
   const toggleSheet = (sheetName: string) => {
     setSelectedSheets(prev =>

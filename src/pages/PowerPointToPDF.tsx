@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   Presentation,
   AlertTriangle,
@@ -19,6 +20,7 @@ import { convertPptxToPDF, PptxConversionResult } from '../services/pdf/pptx';
 import { downloadFile } from '../utils/download';
 
 export const PowerPointToPDF: React.FC = () => {
+  const location = useLocation();
   const [file, setFile] = useState<File | null>(null);
 
   // Status & Progress
@@ -49,6 +51,12 @@ export const PowerPointToPDF: React.FC = () => {
     setResult(null);
     setErrorMessage('');
   };
+
+  useEffect(() => {
+    if (location.state && (location.state as any).initialFiles) {
+      handleFileSelected((location.state as any).initialFiles);
+    }
+  }, [location.state]);
 
   const handleConvert = async () => {
     if (!file) return;

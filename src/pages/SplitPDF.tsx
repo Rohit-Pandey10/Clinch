@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Scissors, Download, FileArchive, CheckSquare, Layers } from 'lucide-react';
 import { ToolLayout } from '../components/tools/ToolLayout';
 import { FileDropzone } from '../components/upload/FileDropzone';
@@ -18,6 +19,7 @@ import { validatePDFFile } from '../utils/fileValidation';
 import { downloadFile } from '../utils/download';
 
 export const SplitPDF: React.FC = () => {
+  const location = useLocation();
   const [file, setFile] = useState<File | null>(null);
   const [pages, setPages] = useState<PageGridItem[]>([]);
   const [selectedPages, setSelectedPages] = useState<Set<number>>(new Set());
@@ -62,6 +64,12 @@ export const SplitPDF: React.FC = () => {
       setStatus('error');
     }
   };
+
+  useEffect(() => {
+    if (location.state && (location.state as any).initialFiles) {
+      handleFileSelected((location.state as any).initialFiles);
+    }
+  }, [location.state]);
 
   const handleTogglePage = (pageNumber: number) => {
     setSelectedPages(prev => {

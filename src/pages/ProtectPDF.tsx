@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Lock, KeyRound, ShieldCheck, Check, Eye, EyeOff, Printer, Copy, FileEdit } from 'lucide-react';
 import { ToolLayout } from '../components/tools/ToolLayout';
 import { FileDropzone } from '../components/upload/FileDropzone';
@@ -66,6 +67,7 @@ function getPasswordStrength(pw: string): {
 }
 
 export const ProtectPDF: React.FC = () => {
+  const location = useLocation();
   const [file, setFile] = useState<File | null>(null);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -120,6 +122,12 @@ export const ProtectPDF: React.FC = () => {
     setBlockModifying(false);
     setStatus('idle');
   };
+
+  useEffect(() => {
+    if (location.state && (location.state as any).initialFiles) {
+      handleFileSelected((location.state as any).initialFiles);
+    }
+  }, [location.state]);
 
   const handleProtect = async () => {
     if (!file) return;
@@ -182,6 +190,12 @@ export const ProtectPDF: React.FC = () => {
     setLockedBytes(null);
     setStatus('idle');
   };
+
+  useEffect(() => {
+    if (location.state && (location.state as any).initialFiles) {
+      handleFileSelected((location.state as any).initialFiles);
+    }
+  }, [location.state]);
 
   return (
     <ToolLayout
