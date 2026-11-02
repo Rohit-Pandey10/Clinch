@@ -158,7 +158,7 @@ export function App() {
     <ThemeProvider>
       <BrowserRouter>
         <RouteMetaManager />
-        <div className="flex flex-col min-h-screen bg-bg text-text-main">
+        <div className="flex flex-col min-h-screen bg-transparent text-mac-text">
           <Header />
           <main className="flex-grow">
             <Suspense fallback={<PageLoader />}>

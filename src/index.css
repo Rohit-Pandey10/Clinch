@@ -21,12 +21,13 @@
   --danger: #D14343;
 
   /* Native macOS Light Theme Tokens */
-  --page-bg: #E8ECF2;
-  --wallpaper: radial-gradient(at 12% 18%, rgba(193, 222, 255, 0.75) 0px, transparent 55%),
-               radial-gradient(at 88% 14%, rgba(230, 208, 255, 0.7) 0px, transparent 50%),
-               radial-gradient(at 45% 85%, rgba(255, 212, 235, 0.65) 0px, transparent 55%),
-               radial-gradient(at 78% 75%, rgba(200, 235, 255, 0.5) 0px, transparent 50%),
-               #EAF0F8;
+  --page-bg: #E9ECF5;
+  --wallpaper: 
+    radial-gradient(circle 850px at 12% 15%, #C2DCFF 0%, rgba(194, 220, 255, 0) 75%),
+    radial-gradient(circle 800px at 88% 18%, #DFD2FE 0%, rgba(223, 210, 254, 0) 75%),
+    radial-gradient(circle 850px at 50% 85%, #FED7CC 0%, rgba(254, 215, 204, 0) 75%),
+    radial-gradient(circle 650px at 80% 80%, #BAE6FD 0%, rgba(186, 230, 253, 0) 70%),
+    #E9ECF5;
 
   --mac-accent: #007AFF;
   --mac-accent-hover: #0062CC;
@@ -35,21 +36,21 @@
   --mac-accent-subtle: rgba(0, 122, 255, 0.12);
   --mac-accent-selection: #007AFF;
 
-  --mac-window-bg: rgba(246, 246, 248, 0.82);
+  --mac-window-bg: rgba(248, 249, 252, 0.78);
   --mac-window-bg-solid: #F1F2F5;
-  --mac-window-border: rgba(255, 255, 255, 0.65);
-  --mac-window-border-outer: rgba(0, 0, 0, 0.12);
-  --mac-window-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
+  --mac-window-border: rgba(255, 255, 255, 0.7);
+  --mac-window-border-outer: rgba(0, 0, 0, 0.1);
+  --mac-window-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
   --mac-window-shadow: 0 20px 50px rgba(0, 0, 0, 0.13), 0 6px 18px rgba(0, 0, 0, 0.08), 0 0 1px rgba(0, 0, 0, 0.2);
 
-  --mac-spotlight-bg: rgba(255, 255, 255, 0.88);
+  --mac-spotlight-bg: rgba(255, 255, 255, 0.72);
   --mac-spotlight-bg-solid: #FFFFFF;
-  --mac-spotlight-shadow: 0 24px 64px rgba(0, 0, 0, 0.18), 0 8px 24px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.7);
+  --mac-spotlight-shadow: 0 28px 70px rgba(0, 0, 0, 0.16), 0 10px 24px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
 
-  --mac-menubar-bg: rgba(246, 246, 248, 0.78);
+  --mac-menubar-bg: rgba(246, 246, 248, 0.7);
   --mac-menubar-border: rgba(0, 0, 0, 0.08);
 
-  --mac-sidebar-bg: rgba(238, 238, 242, 0.75);
+  --mac-sidebar-bg: rgba(238, 240, 246, 0.7);
   --mac-sidebar-bg-solid: #EAEBF0;
 
   --mac-text-primary: #1D1D1F;
@@ -90,12 +91,13 @@
   --danger: #F07878;
 
   /* Native macOS Dark Theme Tokens */
-  --page-bg: #12131A;
-  --wallpaper: radial-gradient(at 15% 18%, rgba(32, 48, 98, 0.7) 0px, transparent 55%),
-               radial-gradient(at 85% 20%, rgba(68, 32, 92, 0.65) 0px, transparent 50%),
-               radial-gradient(at 50% 85%, rgba(20, 42, 68, 0.6) 0px, transparent 55%),
-               radial-gradient(at 75% 70%, rgba(50, 30, 80, 0.45) 0px, transparent 50%),
-               #13141C;
+  --page-bg: #0E0F14;
+  --wallpaper: 
+    radial-gradient(circle 900px at 15% 15%, #1B1B3A 0%, rgba(27, 27, 58, 0) 75%),
+    radial-gradient(circle 850px at 85% 18%, #16365C 0%, rgba(22, 54, 92, 0) 75%),
+    radial-gradient(circle 800px at 65% 85%, #3A1B4A 0%, rgba(58, 27, 74, 0) 70%),
+    radial-gradient(circle 750px at 20% 80%, #16365C 0%, rgba(22, 54, 92, 0) 70%),
+    #0E0F14;
 
   --mac-accent: #0A84FF;
   --mac-accent-hover: #2693FF;
@@ -104,21 +106,21 @@
   --mac-accent-subtle: rgba(10, 132, 255, 0.2);
   --mac-accent-selection: #0A84FF;
 
-  --mac-window-bg: rgba(30, 30, 30, 0.86);
+  --mac-window-bg: rgba(26, 27, 34, 0.78);
   --mac-window-bg-solid: #1E1E1E;
-  --mac-window-border: rgba(255, 255, 255, 0.1);
+  --mac-window-border: rgba(255, 255, 255, 0.12);
   --mac-window-border-outer: rgba(0, 0, 0, 0.55);
-  --mac-window-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+  --mac-window-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
   --mac-window-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 8px 22px rgba(0, 0, 0, 0.35), 0 0 1px rgba(0, 0, 0, 0.7);
 
-  --mac-spotlight-bg: rgba(40, 40, 42, 0.88);
-  --mac-spotlight-bg-solid: #2C2C2E;
-  --mac-spotlight-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --mac-spotlight-bg: rgba(30, 32, 40, 0.72);
+  --mac-spotlight-bg-solid: #202127;
+  --mac-spotlight-shadow: 0 32px 80px rgba(0, 0, 0, 0.65), 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
 
-  --mac-menubar-bg: rgba(30, 30, 30, 0.8);
+  --mac-menubar-bg: rgba(22, 23, 28, 0.7);
   --mac-menubar-border: rgba(255, 255, 255, 0.08);
 
-  --mac-sidebar-bg: rgba(24, 24, 26, 0.82);
+  --mac-sidebar-bg: rgba(20, 21, 26, 0.7);
   --mac-sidebar-bg-solid: #18181A;
 
   --mac-text-primary: #F5F5F7;
@@ -178,10 +180,41 @@
 
 .mac-glass-spotlight {
   background-color: var(--mac-spotlight-bg);
-  backdrop-filter: blur(32px) saturate(190%);
-  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  backdrop-filter: blur(40px) saturate(200%);
+  -webkit-backdrop-filter: blur(40px) saturate(200%);
   border: 1px solid var(--mac-window-border);
-  box-shadow: var(--mac-spotlight-shadow), var(--mac-window-highlight);
+  box-shadow: var(--mac-spotlight-shadow);
+}
+
+/* macOS Big Sur flat squircle app icon */
+.mac-app-squircle {
+  width: 60px;
+  height: 60px;
+  border-radius: 13.5px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  flex-shrink: 0;
+  transition: transform 120ms ease;
+}
+
+/* Category restrained two-stop gradients (top slightly lighter) */
+.mac-gradient-organize {
+  background: linear-gradient(180deg, #2A8BF5 0%, #0B6CD8 100%);
+}
+.mac-gradient-convert {
+  background: linear-gradient(180deg, #2ED3C6 0%, #109E94 100%);
+}
+.mac-gradient-edit {
+  background: linear-gradient(180deg, #FFA31A 0%, #E66A00 100%);
+}
+.mac-gradient-optimize {
+  background: linear-gradient(180deg, #6C6C76 0%, #48484E 100%);
+}
+.mac-gradient-advanced {
+  background: linear-gradient(180deg, #FF453A 0%, #D32027 100%);
 }
 
 .mac-glass-menubar {

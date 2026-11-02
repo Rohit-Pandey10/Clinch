@@ -63,7 +63,7 @@ export const Header: React.FC = () => {
     <>
       <header 
         ref={menuBarRef} 
-        className="sticky top-0 z-50 h-[28px] mac-glass-menubar select-none flex items-center justify-between px-2 sm:px-3 text-[12px] font-medium transition-colors"
+        className="sticky top-0 z-50 h-[28px] mac-glass-menubar select-none flex items-center justify-between px-2 sm:px-3 text-[13px] font-medium transition-colors"
       >
         {/* Left Side: Logo & Working macOS Menus */}
         <div className="flex items-center gap-1 sm:gap-2">
@@ -76,7 +76,7 @@ export const Header: React.FC = () => {
             <div className="w-3.5 h-3.5 rounded-[3px] bg-mac-accent flex items-center justify-center text-white shrink-0">
               <FileText className="w-2.5 h-2.5" />
             </div>
-            <span className="tracking-tight text-[12px]">PaperForge</span>
+            <span className="tracking-tight text-[13px] font-bold">PaperForge</span>
           </Link>
 
           {/* Desktop Working Menus */}
