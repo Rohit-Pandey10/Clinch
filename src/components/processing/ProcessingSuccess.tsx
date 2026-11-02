@@ -23,28 +23,28 @@ export const ProcessingSuccess: React.FC<ProcessingSuccessProps> = ({
   downloadLabel = 'Download Ready Document',
 }) => {
   return (
-    <div className="bg-surface rounded-card border border-border p-8 text-center max-w-md mx-auto shadow-elevated">
-      <div className="w-14 h-14 rounded-full bg-success/15 text-success flex items-center justify-center mx-auto mb-4">
-        <CheckCircle2 className="w-8 h-8" />
+    <div className="mac-glass-window rounded-mac p-6 text-center max-w-md mx-auto shadow-2xl border border-white/20 animate-in slide-in-from-top-4 duration-150">
+      <div className="w-12 h-12 rounded-full bg-success/15 text-success flex items-center justify-center mx-auto mb-3">
+        <CheckCircle2 className="w-7 h-7 stroke-[2]" />
       </div>
 
-      <h3 className="text-lg font-semibold text-main mb-1">
-        Document Ready!
+      <h3 className="text-base font-semibold text-mac-text mb-1">
+        Document Ready
       </h3>
-      <p className="text-xs text-muted mb-6">
-        Your file was processed locally in memory.
+      <p className="text-xs text-mac-secondary mb-5">
+        Processed locally in memory on your device.
       </p>
 
-      {/* File summary pill */}
-      <div className="bg-surface-muted rounded-btn p-3.5 mb-6 text-left border border-border flex items-center gap-3">
-        <div className="w-9 h-9 rounded bg-surface flex items-center justify-center text-main shrink-0 border border-border">
-          <FileCheck className="w-5 h-5 text-success" />
+      {/* File summary card */}
+      <div className="mac-inset-group p-3 mb-5 text-left flex items-center gap-3">
+        <div className="w-8 h-8 rounded-[6px] bg-black/5 dark:bg-white/10 flex items-center justify-center text-mac-text shrink-0 border border-mac-separator">
+          <FileCheck className="w-4 h-4 text-success stroke-[2]" />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-semibold text-main truncate">
+          <div className="text-xs font-semibold text-mac-text truncate">
             {filename}
           </div>
-          <div className="text-[11px] text-muted flex items-center gap-2 mt-0.5">
+          <div className="text-[11px] text-mac-secondary flex items-center gap-2 mt-0.5">
             {outputSize !== undefined && (
               <span>Size: {formatFileSize(outputSize)}</span>
             )}
@@ -58,12 +58,12 @@ export const ProcessingSuccess: React.FC<ProcessingSuccessProps> = ({
       </div>
 
       {reductionNotes && (
-        <p className="text-[11px] text-muted mb-6 italic bg-surface-muted p-2.5 rounded border border-border">
+        <p className="text-[11px] text-mac-secondary mb-5 italic bg-black/5 dark:bg-white/5 p-2 rounded-control border border-mac-separator text-left">
           {reductionNotes}
         </p>
       )}
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         <Button
           onClick={onDownload}
           variant="primary"
@@ -78,7 +78,7 @@ export const ProcessingSuccess: React.FC<ProcessingSuccessProps> = ({
           onClick={onReset}
           variant="secondary"
           size="sm"
-          className="w-full text-muted"
+          className="w-full"
           leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
         >
           Process Another Document

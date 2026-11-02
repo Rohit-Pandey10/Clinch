@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Plus, ArrowDown, ArrowUp, Combine, Download, RefreshCw, AlertTriangle } from 'lucide-react';
+import { Plus, Combine, AlertTriangle } from 'lucide-react';
 import { ToolLayout } from '../components/tools/ToolLayout';
 import { FileDropzone } from '../components/upload/FileDropzone';
 import { FileList } from '../components/upload/FileList';
@@ -22,6 +22,7 @@ export const MergePDF: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [warningMessage, setWarningMessage] = useState<string | null>(null);
   const [mergedPdfBytes, setMergedPdfBytes] = useState<Uint8Array | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Check if files passed via state from homepage quick upload
   useEffect(() => {
@@ -165,10 +166,10 @@ export const MergePDF: React.FC = () => {
       {status === 'idle' && (
         <div className="space-y-6">
           {warningMessage && (
-            <div className="flex items-start gap-3 p-4 bg-amber-50/70 border border-amber-200 rounded-card text-xs text-amber-900 leading-relaxed shadow-xs">
-              <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-3 p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-mac text-xs text-mac-text leading-relaxed">
+              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
               <div>
-                <strong className="block font-semibold mb-0.5 text-amber-950">
+                <strong className="block font-semibold mb-0.5 text-amber-500">
                   Large File Notice
                 </strong>
                 {warningMessage}
@@ -185,24 +186,38 @@ export const MergePDF: React.FC = () => {
             />
           ) : (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-border">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".pdf,application/pdf"
+                multiple
+                className="hidden"
+                onChange={(e) => {
+                  if (e.target.files) {
+                    handleFilesAdded(Array.from(e.target.files));
+                    e.target.value = '';
+                  }
+                }}
+              />
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-mac-separator">
                 <div>
-                  <h3 className="text-sm font-semibold text-main">
-                    {files.length} document{files.length === 1 ? '' : 's'} queued
+                  <h3 className="text-xs font-semibold text-mac-text">
+                    {files.length} document{files.length === 1 ? '' : 's'} in merge queue
                   </h3>
-                  <p className="text-xs text-secondary">
-                    Files will be combined in the order displayed below. Use the arrows to reorder.
+                  <p className="text-[11px] text-mac-tertiary">
+                    Combined in the order displayed below. Use arrow controls to reorder.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <FileDropzone
-                    onFilesSelected={handleFilesAdded}
-                    multiple={true}
-                    title="Add More"
-                    description=""
-                  />
-                </div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => fileInputRef.current?.click()}
+                  leftIcon={<Plus className="w-3.5 h-3.5" />}
+                >
+                  Add More Files
+                </Button>
               </div>
 
               <FileList
@@ -213,7 +228,7 @@ export const MergePDF: React.FC = () => {
                 showOrderControls={true}
               />
 
-              <div className="sticky bottom-0 z-20 bg-bg/95 backdrop-blur-md -mx-4 px-4 py-3 sm:mx-0 sm:px-0 sm:py-4 sm:static sm:bg-transparent border-t border-border flex items-center justify-between gap-4 shadow-card sm:shadow-none">
+              <div className="pt-4 border-t border-mac-separator flex items-center justify-between">
                 <Button
                   variant="ghost"
                   size="sm"
@@ -229,7 +244,7 @@ export const MergePDF: React.FC = () => {
                   onClick={handleMerge}
                   leftIcon={<Combine className="w-4 h-4" />}
                 >
-                  Merge {files.length} PDFs
+                  Merge PDFs
                 </Button>
               </div>
             </div>
@@ -239,4 +254,3 @@ export const MergePDF: React.FC = () => {
     </ToolLayout>
   );
 };
-

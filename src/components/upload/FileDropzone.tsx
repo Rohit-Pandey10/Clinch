@@ -83,10 +83,10 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
           inputRef.current?.click();
         }
       }}
-      className={`relative group cursor-pointer rounded-card border-2 border-dashed transition-all p-8 sm:p-10 text-center flex flex-col items-center justify-center focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none ${
+      className={`relative group cursor-pointer rounded-mac border-2 border-dashed transition-all p-8 sm:p-12 text-center flex flex-col items-center justify-center focus-visible:ring-2 focus-visible:ring-mac-accent focus-visible:outline-none ${
         isDragging
-          ? 'border-primary bg-primary-soft/40 scale-[1.005]'
-          : 'border-border hover:border-primary/50 bg-surface hover:bg-surface-muted/40 shadow-subtle'
+          ? 'border-mac-accent bg-mac-accent/10 scale-[1.005]'
+          : 'border-mac-separator hover:border-mac-accent/50 bg-black/[0.02] dark:bg-white/[0.02] hover:bg-black/[0.04] dark:hover:bg-white/[0.04]'
       }`}
     >
       <input
@@ -98,22 +98,24 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
         className="hidden"
       />
 
-      <div className="w-12 h-12 rounded-full bg-primary-soft flex items-center justify-center text-primary mb-3.5 group-hover:scale-105 transition-transform">
-        <UploadCloud className="w-6 h-6" />
+      {/* Large Dashed Inset Drop Icon */}
+      <div className="w-14 h-14 rounded-full bg-mac-accent/10 text-mac-accent flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+        <UploadCloud className="w-7 h-7 stroke-[1.75]" />
       </div>
 
-      <h3 className="text-base font-semibold text-main mb-1">
+      <h3 className="text-[15px] font-semibold text-mac-text mb-1">
         {title}
       </h3>
-      <p className="text-xs text-muted mb-4 max-w-sm">
+      <p className="text-xs text-mac-secondary mb-5 max-w-sm">
         {description}
       </p>
 
+      {/* Default Blue Choose Files Button */}
       <Button
         type="button"
         variant="primary"
         size="md"
-        leftIcon={<FilePlus className="w-4 h-4" />}
+        leftIcon={<FilePlus className="w-4 h-4 stroke-[1.75]" />}
         onClick={(e) => {
           e.stopPropagation();
           inputRef.current?.click();
@@ -123,16 +125,16 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
       </Button>
 
       {errorMsg && (
-        <div className="mt-4 flex items-center gap-1.5 text-xs text-danger bg-danger/10 px-3 py-1.5 rounded border border-danger/20">
+        <div className="mt-4 flex items-center gap-1.5 text-xs text-danger bg-danger/10 px-3 py-1.5 rounded-control border border-danger/20">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{errorMsg}</span>
         </div>
       )}
 
       {/* Privacy guarantee badge */}
-      <div className="mt-5 flex items-center gap-1.5 text-[11px] font-medium text-muted">
+      <div className="mt-5 flex items-center gap-1.5 text-[11px] font-medium text-mac-tertiary">
         <Shield className="w-3.5 h-3.5 text-success shrink-0" />
-        <span>Files stay on your machine. Zero cloud upload.</span>
+        <span>100% Client-Side Processing • Never Leaves Device</span>
       </div>
     </div>
   );

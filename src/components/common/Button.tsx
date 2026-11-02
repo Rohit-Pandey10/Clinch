@@ -20,20 +20,20 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props
 }) => {
-  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-btn transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-primary disabled:opacity-50 disabled:cursor-not-allowed select-none text-sm';
+  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-control transition-all duration-120 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-mac-accent disabled:opacity-40 disabled:cursor-not-allowed select-none text-[13px]';
 
   const sizeStyles = {
-    sm: 'text-xs px-3 py-1.5 gap-1.5 h-8',
-    md: 'text-sm px-4 py-2 gap-2 h-10',
-    lg: 'text-base px-6 py-2.5 gap-2.5 h-12',
+    sm: 'text-xs px-2.5 py-1 gap-1.5 h-7',
+    md: 'text-[13px] px-3.5 py-1.5 gap-2 h-9',
+    lg: 'text-[14px] px-5 py-2 gap-2.5 h-10 shadow-sm font-semibold',
   };
 
   const variantStyles = {
-    primary: 'bg-primary hover:bg-primary-hover text-white shadow-subtle focus-visible:ring-primary',
-    secondary: 'bg-surface hover:bg-surface-muted text-main border border-border hover:border-border-strong shadow-subtle',
-    outline: 'border border-border hover:border-border-strong text-main hover:bg-surface-muted',
-    ghost: 'text-muted hover:text-main hover:bg-surface-muted',
-    danger: 'bg-danger hover:opacity-95 text-white shadow-subtle focus-visible:ring-danger',
+    primary: 'bg-mac-accent hover:bg-mac-accent-hover active:bg-mac-accent-active text-white shadow-sm border border-black/10 dark:border-white/15',
+    secondary: 'bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-mac-text border border-black/10 dark:border-white/15 shadow-xs',
+    outline: 'border border-mac-separator-strong hover:bg-black/5 dark:hover:bg-white/10 text-mac-text',
+    ghost: 'text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10',
+    danger: 'bg-danger hover:opacity-90 active:opacity-100 text-white shadow-sm border border-black/10',
   };
 
   return (
@@ -43,7 +43,7 @@ export const Button: React.FC<ButtonProps> = ({
       {...props}
     >
       {isLoading ? (
-        <Loader2 className="w-4 h-4 animate-spin" />
+        <Loader2 className="w-3.5 h-3.5 animate-spin" />
       ) : (
         leftIcon
       )}

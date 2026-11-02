@@ -1045,13 +1045,8 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
   test('UI/UX Spec: Homepage intro, search, categories, and card structure', async ({ page }) => {
     await page.goto('/');
 
-    // 1. Intro Section Copy
-    await expect(page.getByText('PDF TOOLS')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Everything you need to work with PDFs.' })).toBeVisible();
-    await expect(page.getByText('Merge, split, compress, convert and organize PDF files directly in your browser.')).toBeVisible();
-
-    // 2. Search & Filtering
-    const searchInput = page.getByPlaceholder('Search PDF tools');
+    // 1. Spotlight Search & Filtering
+    const searchInput = page.getByPlaceholder('Search for a PDF tool or describe a task');
     await expect(searchInput).toBeVisible();
     await searchInput.fill('Protect');
     await expect(page.getByRole('heading', { name: 'Protect PDF' })).toBeVisible();
@@ -1064,16 +1059,16 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
     // Empty search state
     await searchInput.fill('NonExistentToolXYZ');
-    await expect(page.getByText('No tools found matching')).toBeVisible();
+    await expect(page.getByText('No matching tools')).toBeVisible();
     await page.getByRole('button', { name: 'Reset search filters' }).click();
     await expect(page.getByRole('heading', { name: 'Merge PDF' })).toBeVisible();
 
-    // 3. Category Tabs
-    await page.getByRole('button', { name: 'Optimize' }).click();
+    // 2. Category Tabs
+    await page.getByRole('tab', { name: 'Optimize' }).click();
     await expect(page.getByRole('heading', { name: 'Compress PDF' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Merge PDF' })).not.toBeVisible();
 
-    await page.getByRole('main').getByRole('button', { name: 'All Tools' }).click();
+    await page.getByRole('tab', { name: 'All Tools' }).click();
     await expect(page.getByRole('heading', { name: 'Merge PDF' })).toBeVisible();
   });
 

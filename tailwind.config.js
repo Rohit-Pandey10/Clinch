@@ -8,6 +8,22 @@ export default {
   theme: {
     extend: {
       colors: {
+        mac: {
+          accent: 'var(--mac-accent)',
+          'accent-hover': 'var(--mac-accent-hover)',
+          'accent-subtle': 'var(--mac-accent-subtle)',
+          window: 'var(--mac-window-bg)',
+          sidebar: 'var(--mac-sidebar-bg)',
+          spotlight: 'var(--mac-spotlight-bg)',
+          text: 'var(--mac-text-primary)',
+          secondary: 'var(--mac-text-secondary)',
+          tertiary: 'var(--mac-text-tertiary)',
+          separator: 'var(--mac-separator)',
+          'separator-strong': 'var(--mac-separator-strong)',
+          control: 'var(--mac-control-bg)',
+          'control-hover': 'var(--mac-control-bg-hover)',
+          border: 'var(--mac-control-border)',
+        },
         bg: {
           DEFAULT: 'var(--bg)',
           subtle: 'var(--surface-muted)',
@@ -49,16 +65,27 @@ export default {
           DEFAULT: 'var(--danger)',
         },
         accent: {
-          DEFAULT: 'var(--primary)',
-          hover: 'var(--primary-hover)',
-          subtle: 'var(--primary-soft)',
-          border: 'var(--border-strong)',
+          DEFAULT: 'var(--mac-accent)',
+          hover: 'var(--mac-accent-hover)',
+          subtle: 'var(--mac-accent-subtle)',
+          border: 'var(--mac-control-border)',
         },
       },
       fontFamily: {
-        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: [
+          '-apple-system',
+          'BlinkMacSystemFont',
+          '"SF Pro Text"',
+          '"SF Pro Display"',
+          'system-ui',
+          'Inter',
+          'sans-serif'
+        ],
       },
       borderRadius: {
+        mac: '12px',
+        spotlight: '18px',
+        control: '7px',
         card: '14px',
         btn: '8px',
       },
@@ -71,4 +98,3 @@ export default {
   },
   plugins: [],
 }
-

@@ -21,22 +21,22 @@ export const FileList: React.FC<FileListProps> = ({
   if (files.length === 0) return null;
 
   return (
-    <div className="space-y-2 w-full">
+    <div className="mac-inset-group w-full">
       {files.map((file, index) => {
         const isImage = file.type.startsWith('image/');
 
         return (
           <div
             key={file.id}
-            className="flex items-center justify-between p-3 bg-surface rounded-card border border-border shadow-subtle hover:border-border-strong transition-colors"
+            className="mac-inset-row group hover:bg-black/[0.03] dark:hover:bg-white/[0.04] transition-colors"
           >
             <div className="flex items-center gap-3 min-w-0">
               {showOrderControls && (
-                <div className="flex flex-col gap-1 text-muted">
+                <div className="flex items-center gap-0.5 text-mac-tertiary">
                   <button
                     onClick={() => onMoveUp && onMoveUp(index)}
                     disabled={index === 0}
-                    className="min-h-[22px] min-w-[36px] flex items-center justify-center p-1 hover:text-main disabled:opacity-20 hover:bg-surface-muted rounded focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                    className="p-1 rounded-control hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-20 transition-colors"
                     title="Move earlier"
                     aria-label={`Move ${file.name} up`}
                   >
@@ -45,7 +45,7 @@ export const FileList: React.FC<FileListProps> = ({
                   <button
                     onClick={() => onMoveDown && onMoveDown(index)}
                     disabled={index === files.length - 1}
-                    className="min-h-[22px] min-w-[36px] flex items-center justify-center p-1 hover:text-main disabled:opacity-20 hover:bg-surface-muted rounded focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                    className="p-1 rounded-control hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-20 transition-colors"
                     title="Move later"
                     aria-label={`Move ${file.name} down`}
                   >
@@ -54,21 +54,23 @@ export const FileList: React.FC<FileListProps> = ({
                 </div>
               )}
 
-              <div className="w-10 h-10 rounded-lg bg-surface-muted border border-border flex items-center justify-center shrink-0 overflow-hidden">
+              {/* Finder-style File Icon */}
+              <div className="w-8 h-8 rounded-[6px] bg-black/5 dark:bg-white/10 border border-mac-separator flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
                 {isImage && file.previewUrl ? (
                   <img src={file.previewUrl} alt={file.name} className="w-full h-full object-cover" />
                 ) : isImage ? (
-                  <ImageIcon className="w-5 h-5 text-muted" />
+                  <ImageIcon className="w-4 h-4 text-mac-secondary stroke-[1.75]" />
                 ) : (
-                  <FileText className="w-5 h-5 text-primary" />
+                  <FileText className="w-4 h-4 text-mac-accent stroke-[1.75]" />
                 )}
               </div>
 
+              {/* Metadata */}
               <div className="min-w-0">
-                <div className="text-xs font-semibold text-main truncate max-w-xs sm:max-w-md">
+                <div className="text-xs font-medium text-mac-text truncate max-w-xs sm:max-w-md">
                   {file.name}
                 </div>
-                <div className="text-[11px] text-muted flex items-center gap-2">
+                <div className="text-[11px] text-mac-tertiary flex items-center gap-2">
                   <span>{formatFileSize(file.size)}</span>
                   {file.pageCount !== undefined && (
                     <>
@@ -80,13 +82,14 @@ export const FileList: React.FC<FileListProps> = ({
               </div>
             </div>
 
+            {/* Remove button on hover */}
             <button
               onClick={() => onRemove(file.id)}
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center text-muted hover:text-danger hover:bg-danger/10 rounded-btn transition-colors shrink-0 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+              className="w-7 h-7 flex items-center justify-center text-mac-tertiary hover:text-danger hover:bg-danger/10 rounded-control transition-colors opacity-80 group-hover:opacity-100"
               title="Remove file"
               aria-label={`Remove ${file.name}`}
             >
-              <Trash2 className="w-4 h-4" />
+              <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
             </button>
           </div>
         );

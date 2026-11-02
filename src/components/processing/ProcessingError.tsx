@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { AlertCircle, RefreshCw } from 'lucide-react';
 import { Button } from '../common/Button';
 
 interface ProcessingErrorProps {
@@ -14,19 +14,19 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
   onReset,
 }) => {
   return (
-    <div className="bg-surface rounded-card border border-danger/30 p-8 text-center max-w-md mx-auto shadow-card">
-      <div className="w-12 h-12 rounded-full bg-danger/10 text-danger flex items-center justify-center mx-auto mb-4">
-        <AlertTriangle className="w-6 h-6" />
+    <div className="mac-glass-window rounded-mac p-6 text-center max-w-md mx-auto shadow-2xl border border-danger/30 animate-in slide-in-from-top-4 duration-150">
+      <div className="w-10 h-10 rounded-full bg-danger/10 text-danger flex items-center justify-center mx-auto mb-3">
+        <AlertCircle className="w-6 h-6 stroke-[2]" />
       </div>
 
-      <h3 className="text-base font-semibold text-main mb-1">
+      <h3 className="text-sm font-semibold text-mac-text mb-1">
         Operation Could Not Complete
       </h3>
-      <p className="text-xs text-danger mb-6 bg-danger/10 p-3 rounded border border-danger/20 text-left font-mono break-words">
+      <p className="text-xs text-danger mb-5 bg-danger/10 p-2.5 rounded-control border border-danger/20 text-left font-mono break-words leading-relaxed">
         {message}
       </p>
 
-      <div className="flex items-center justify-center gap-3">
+      <div className="flex items-center justify-center gap-2">
         {onRetry && (
           <Button onClick={onRetry} variant="secondary" size="md">
             Try Again
@@ -36,7 +36,7 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
           onClick={onReset}
           variant="primary"
           size="md"
-          leftIcon={<RefreshCw className="w-4 h-4" />}
+          leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
         >
           Select Another File
         </Button>

@@ -120,48 +120,60 @@ export const WatermarkPDF: React.FC = () => {
 
       {status === 'idle' && file && (
         <div className="space-y-6">
-          {/* Controls Box */}
-          <div className="bg-surface rounded-card border border-border p-6 space-y-5 shadow-subtle">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-main mb-1.5">
-                  Watermark Text
-                </label>
+          {/* File Selected Badge Strip */}
+          <div className="mac-glass-window rounded-mac px-4 py-3 flex items-center justify-between border border-mac-separator text-xs">
+            <span className="font-medium text-mac-text truncate max-w-sm">{file.name}</span>
+            <button
+              onClick={handleReset}
+              className="text-mac-secondary hover:text-mac-text text-[11px] underline"
+            >
+              Change file
+            </button>
+          </div>
+
+          {/* System Settings-Style Inset Grouped List */}
+          <div className="mac-inset-group">
+            {/* Row 1: Watermark Text */}
+            <div className="mac-inset-row">
+              <label className="text-[13px] font-medium text-mac-text">
+                Watermark Text
+              </label>
+              <div className="flex items-center gap-2">
                 <input
                   type="text"
                   value={text}
                   onChange={(e) => setText(e.target.value)}
-                  placeholder="e.g. DRAFT, CONFIDENTIAL, DO NOT COPY"
-                  className="w-full bg-surface border border-border rounded-btn px-3 py-2 text-sm text-main focus:outline-none focus:ring-1 focus:ring-accent"
+                  placeholder="e.g. DRAFT, CONFIDENTIAL"
+                  className="bg-black/5 dark:bg-white/10 border border-mac-control-border rounded-control px-2.5 py-1 text-xs text-mac-text focus:outline-none focus:ring-1 focus:ring-mac-accent w-56 sm:w-64"
                 />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-main mb-1.5">
-                  Preset Text
-                </label>
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  {['CONFIDENTIAL', 'DRAFT', 'SAMPLE', 'INTERNAL ONLY'].map(preset => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setText(preset)}
-                      className="text-xs px-2.5 py-1 rounded bg-surface-muted hover:bg-surface border border-border text-secondary hover:text-main transition-colors"
-                    >
-                      {preset}
-                    </button>
-                  ))}
-                </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 border-t border-border">
-              {/* Opacity */}
-              <div>
-                <div className="flex items-center justify-between text-xs font-semibold text-main mb-1.5">
-                  <span>Opacity</span>
-                  <span className="font-mono text-secondary">{Math.round(opacity * 100)}%</span>
-                </div>
+            {/* Row 2: Presets */}
+            <div className="mac-inset-row">
+              <span className="text-[13px] font-medium text-mac-text">
+                Preset Texts
+              </span>
+              <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                {['CONFIDENTIAL', 'DRAFT', 'SAMPLE', 'INTERNAL'].map(preset => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setText(preset)}
+                    className="text-[11px] px-2 py-0.5 rounded-control bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-mac-secondary hover:text-mac-text transition-colors border border-mac-separator"
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Row 3: Opacity Slider */}
+            <div className="mac-inset-row">
+              <span className="text-[13px] font-medium text-mac-text">
+                Opacity
+              </span>
+              <div className="flex items-center gap-3 w-48 sm:w-64 justify-end">
                 <input
                   type="range"
                   min="0.05"
@@ -169,16 +181,20 @@ export const WatermarkPDF: React.FC = () => {
                   step="0.05"
                   value={opacity}
                   onChange={(e) => setOpacity(parseFloat(e.target.value))}
-                  className="w-full accent-accent cursor-pointer"
+                  className="w-32 sm:w-40 accent-mac-accent cursor-pointer"
                 />
+                <span className="font-mono text-xs text-mac-secondary w-10 text-right">
+                  {Math.round(opacity * 100)}%
+                </span>
               </div>
+            </div>
 
-              {/* Rotation Angle */}
-              <div>
-                <div className="flex items-center justify-between text-xs font-semibold text-main mb-1.5">
-                  <span>Rotation</span>
-                  <span className="font-mono text-secondary">{rotationAngle}°</span>
-                </div>
+            {/* Row 4: Rotation Angle */}
+            <div className="mac-inset-row">
+              <span className="text-[13px] font-medium text-mac-text">
+                Rotation Angle
+              </span>
+              <div className="flex items-center gap-3 w-48 sm:w-64 justify-end">
                 <input
                   type="range"
                   min="-90"
@@ -186,16 +202,20 @@ export const WatermarkPDF: React.FC = () => {
                   step="5"
                   value={rotationAngle}
                   onChange={(e) => setRotationAngle(parseInt(e.target.value, 10))}
-                  className="w-full accent-accent cursor-pointer"
+                  className="w-32 sm:w-40 accent-mac-accent cursor-pointer"
                 />
+                <span className="font-mono text-xs text-mac-secondary w-10 text-right">
+                  {rotationAngle}°
+                </span>
               </div>
+            </div>
 
-              {/* Font Size */}
-              <div>
-                <div className="flex items-center justify-between text-xs font-semibold text-main mb-1.5">
-                  <span>Font Size</span>
-                  <span className="font-mono text-secondary">{fontSize} pt</span>
-                </div>
+            {/* Row 5: Font Size */}
+            <div className="mac-inset-row">
+              <span className="text-[13px] font-medium text-mac-text">
+                Font Size
+              </span>
+              <div className="flex items-center gap-3 w-48 sm:w-64 justify-end">
                 <input
                   type="range"
                   min="20"
@@ -203,50 +223,55 @@ export const WatermarkPDF: React.FC = () => {
                   step="2"
                   value={fontSize}
                   onChange={(e) => setFontSize(parseInt(e.target.value, 10))}
-                  className="w-full accent-accent cursor-pointer"
+                  className="w-32 sm:w-40 accent-mac-accent cursor-pointer"
+                />
+                <span className="font-mono text-xs text-mac-secondary w-10 text-right">
+                  {fontSize}pt
+                </span>
+              </div>
+            </div>
+
+            {/* Row 6: Watermark Color */}
+            <div className="mac-inset-row">
+              <span className="text-[13px] font-medium text-mac-text">
+                Color
+              </span>
+              <div className="flex items-center gap-2">
+                {['#E84B3C', '#202124', '#777A80', '#007AFF', '#FF9F0A'].map(c => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setColor(c)}
+                    className={`w-5 h-5 rounded-full border transition-transform ${
+                      color === c ? 'scale-125 border-mac-text shadow-sm' : 'border-mac-separator hover:scale-110'
+                    }`}
+                    style={{ backgroundColor: c }}
+                    aria-label={`Color ${c}`}
+                  />
+                ))}
+                <input
+                  type="color"
+                  value={color}
+                  onChange={(e) => setColor(e.target.value)}
+                  className="w-6 h-6 p-0 rounded-control cursor-pointer border border-mac-control-border bg-transparent ml-1"
                 />
               </div>
             </div>
 
-            {/* Color & Target Pages */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-border">
-              <div>
-                <label className="block text-xs font-semibold text-main mb-1.5">
-                  Watermark Color
-                </label>
-                <div className="flex items-center gap-3">
-                  <input
-                    type="color"
-                    value={color}
-                    onChange={(e) => setColor(e.target.value)}
-                    className="w-9 h-9 p-0.5 rounded cursor-pointer border border-border bg-surface"
-                  />
-                  <div className="flex items-center gap-1.5">
-                    {['#E84B3C', '#202124', '#777A80', '#2563EB', '#D97706'].map(c => (
-                      <button
-                        key={c}
-                        type="button"
-                        onClick={() => setColor(c)}
-                        className="w-6 h-6 rounded-full border border-border/80 shadow-xs transition-transform hover:scale-110"
-                        style={{ backgroundColor: c }}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-main mb-1.5">
-                  Apply to Pages
-                </label>
-                <div className="flex items-center gap-2">
+            {/* Row 7: Page Scope (Segmented Control) */}
+            <div className="mac-inset-row">
+              <span className="text-[13px] font-medium text-mac-text">
+                Target Pages
+              </span>
+              <div className="flex items-center gap-2">
+                <div className="inline-flex p-0.5 rounded-control bg-black/5 dark:bg-white/10 border border-mac-separator">
                   <button
                     type="button"
                     onClick={() => setPageSelectionMode('all')}
-                    className={`text-xs px-3 py-1.5 rounded-btn font-medium border transition-colors ${
+                    className={`text-xs px-2.5 py-1 rounded-control transition-colors ${
                       pageSelectionMode === 'all'
-                        ? 'bg-primary text-white border-primary'
-                        : 'bg-surface text-secondary border-border hover:text-main'
+                        ? 'bg-mac-accent text-white font-medium shadow-xs'
+                        : 'text-mac-secondary hover:text-mac-text'
                     }`}
                   >
                     All Pages
@@ -254,33 +279,33 @@ export const WatermarkPDF: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setPageSelectionMode('custom')}
-                    className={`text-xs px-3 py-1.5 rounded-btn font-medium border transition-colors ${
+                    className={`text-xs px-2.5 py-1 rounded-control transition-colors ${
                       pageSelectionMode === 'custom'
-                        ? 'bg-primary text-white border-primary'
-                        : 'bg-surface text-secondary border-border hover:text-main'
+                        ? 'bg-mac-accent text-white font-medium shadow-xs'
+                        : 'text-mac-secondary hover:text-mac-text'
                     }`}
                   >
                     Custom Range
                   </button>
-
-                  {pageSelectionMode === 'custom' && (
-                    <input
-                      type="text"
-                      value={customPagesInput}
-                      onChange={(e) => setCustomPagesInput(e.target.value)}
-                      placeholder="e.g. 1-3, 5"
-                      className="bg-surface border border-border rounded-btn px-2.5 py-1 text-xs font-mono w-28 text-main focus:outline-none focus:ring-1 focus:ring-accent"
-                    />
-                  )}
                 </div>
+
+                {pageSelectionMode === 'custom' && (
+                  <input
+                    type="text"
+                    value={customPagesInput}
+                    onChange={(e) => setCustomPagesInput(e.target.value)}
+                    placeholder="e.g. 1-3, 5"
+                    className="bg-black/5 dark:bg-white/10 border border-mac-control-border rounded-control px-2 py-1 text-xs font-mono w-24 text-mac-text focus:outline-none focus:ring-1 focus:ring-mac-accent"
+                  />
+                )}
               </div>
             </div>
           </div>
 
-          {/* Action Footer */}
-          <div className="sticky bottom-0 z-20 bg-bg/95 backdrop-blur-md -mx-4 px-4 py-3 sm:mx-0 sm:px-0 sm:py-4 sm:static sm:bg-transparent border-t border-border flex items-center justify-between shadow-card sm:shadow-none">
+          {/* Bottom Action Bar: One default blue button, right-aligned */}
+          <div className="pt-4 border-t border-mac-separator flex items-center justify-between">
             <Button variant="ghost" size="sm" onClick={handleReset}>
-              Choose Another File
+              Reset
             </Button>
             <Button
               variant="primary"
@@ -296,4 +321,3 @@ export const WatermarkPDF: React.FC = () => {
     </ToolLayout>
   );
 };
-
