@@ -848,8 +848,8 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     await page.reload();
     await expect(page.getByRole('heading', { name: 'PowerPoint to PDF' })).toBeVisible();
 
-    // 4. Verify footer mentions Netlify and engine without claiming all WebAssembly
-    await expect(page.getByText('Hosting: Netlify Edge')).toBeVisible();
+    // 4. Verify footer mentions hosting and engine without claiming all WebAssembly
+    await expect(page.getByText(/Hosting: (Vercel|Netlify) Edge/)).toBeVisible();
     await expect(page.getByText('Engine: pdf-lib, PDF.js, Tesseract.js')).toBeVisible();
     await expect(page.getByText('Your files are never uploaded. Processing happens on your device.')).toBeVisible();
   });

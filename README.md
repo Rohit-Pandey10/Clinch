@@ -1,8 +1,8 @@
 # PaperForge — 100% Client-Side Personal PDF Suite
 
-> A complete, private, production-grade PDF utility suite inspired by iLovePDF. Zero server dependencies, zero document uploads, zero tracking, and ₹0/month deployment on Netlify or Vercel.
+> A complete, private, production-grade PDF utility suite inspired by iLovePDF. Zero server dependencies, zero document uploads, zero tracking, and ₹0/month deployment on Vercel.
 >
-> **Live Production**: Deployed on [Netlify Edge](https://file-toolkit.netlify.app) (also supports [Vercel](https://vercel.com))
+> **Live Production**: Deployed on [Vercel](https://vercel.com) (configured via `vercel.json`)
 
 ---
 
@@ -52,7 +52,7 @@
 
 - **Experimental Office Converters**: Word (`.docx`), PowerPoint (`.pptx`), and Excel (`.xlsx`/`.xls`) converters operate entirely in browser JavaScript. Proprietary features (SmartArt, dynamic chart rendering, complex macros, and custom Office gradients) are skipped or approximated as values and tables.
 - **Large Files**: In-memory browser limits apply. PaperForge warns on files exceeding ~100 MB. Stress-tested up to 50 MB PDFs for UI responsiveness.
-- **Local Security Boundaries**: The static site code is hosted on Netlify Edge. While no document bytes leave your device, third-party browser extensions or packet sniffers on your own local device/network can monitor page DOM interactions.
+- **Local Security Boundaries**: The static site code is hosted on Vercel Edge. While no document bytes leave your device, third-party browser extensions or packet sniffers on your own local device/network can monitor page DOM interactions.
 
 ---
 
@@ -102,33 +102,28 @@ npm run test:e2e
 
 ---
 
-## Deployment Guide: Netlify & Vercel (Zero Cost)
+## Deployment Guide: Vercel (Zero Cost)
 
-PaperForge is preconfigured with `public/_redirects` for Netlify and `vercel.json` for Vercel, ensuring all SPA deep links (such as `/merge-pdf`, `/excel-to-pdf`, `/powerpoint-to-pdf`) survive page refreshes without 404 errors.
+PaperForge is preconfigured with `vercel.json`, ensuring all SPA deep links (such as `/merge-pdf`, `/excel-to-pdf`, `/powerpoint-to-pdf`) survive page refreshes without 404 errors and with hardened security headers.
 
-### Deploying to Netlify
+### Deploying to Vercel
 
 1. **Push your repository**: Ensure the latest changes are committed and pushed to GitHub:
    ```bash
    git push origin main
    ```
-2. **Log in to Netlify**: Go to [netlify.com](https://www.netlify.com/) and sign in with your GitHub account.
-3. **Add new site**:
-   - Click **Add new site** → **Import an existing project**.
-   - Choose **GitHub** and select your `file-toolkit` repository.
+2. **Log in to Vercel**: Go to [vercel.com](https://vercel.com/) and sign in with your GitHub account.
+3. **Import Project**:
+   - Click **Add New...** → **Project**.
+   - Choose **GitHub** and import your `file-toolkit` repository.
 4. **Build settings**:
-   - **Build command**: `npm run build`
-   - **Publish directory**: `dist`
+   - **Framework Preset**: Vite (detected automatically).
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `dist`
    - **Environment variables**: None required.
-5. **SPA Redirects**:
-   - Netlify automatically reads `public/_redirects` (`/* /index.html 200`), which Vite copies into `dist/_redirects`. All direct deep links and page refreshes work out of the box.
-
-### Deploying to Vercel
-
-1. **Import Git Repository**: Go to [vercel.com](https://vercel.com) and import the repository.
-2. **Framework Preset**: Select **Vite**.
-3. **Build Command**: `npm run build` (Output directory: `dist`).
-4. **Deploy**: Vercel reads `vercel.json` to handle client-side routing rewrites.
+5. **Deploy**:
+   - Click **Deploy**. Vercel will install dependencies (running the `postinstall` script to set up WASM, fonts, and workers), build the Vite application bundle, and serve it via Vercel Edge.
+   - All SPA deep links and rewrites are managed automatically through `vercel.json`.
 
 ---
 
