@@ -267,15 +267,15 @@ export const Home: React.FC = () => {
         <div className="w-full max-w-[880px] mx-auto flex flex-col items-center" ref={spotlightRef}>
           
           {/* Small greeting line */}
-          <div className="text-center text-[13px] font-medium text-mac-secondary dark:text-mac-text/70 mb-3 tracking-wide">
+          <div className="text-center text-[13px] font-medium text-mac-secondary dark:text-mac-text/80 mb-3 tracking-normal">
             What would you like to do?
           </div>
 
           {/* Spotlight Window (72px high, 20px radius, blur(40px), hairline border) */}
-          <div className="w-full mac-glass-spotlight rounded-[20px] shadow-2xl transition-all duration-150 overflow-hidden relative border border-white/50 dark:border-white/10">
+          <div className="w-full mac-glass-spotlight rounded-[20px] transition-all duration-150 overflow-hidden relative border border-white/60 dark:border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_28px_70px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)]">
             {/* 72px Search Field */}
             <div className="flex items-center h-[72px] px-5 sm:px-6 gap-3.5 relative">
-              <Search className="w-5 sm:w-6 h-5 sm:h-6 text-mac-secondary shrink-0 stroke-[1.75]" />
+              <Search className="w-5 sm:w-6 h-5 sm:h-6 text-mac-secondary dark:text-white/60 shrink-0 stroke-[1.75]" />
               
               <input
                 ref={searchInputRef}
@@ -293,7 +293,7 @@ export const Home: React.FC = () => {
                 aria-expanded={isSearchFocused}
                 aria-controls="spotlight-results"
                 aria-autocomplete="list"
-                className="w-full bg-transparent text-mac-text placeholder:text-mac-tertiary text-lg sm:text-[22px] font-light tracking-tight focus:outline-none"
+                className="w-full bg-transparent text-mac-text placeholder:text-mac-tertiary/70 text-lg sm:text-[22px] font-normal tracking-tight focus:outline-none"
               />
 
               {/* Right Keycap or Clear Button */}
@@ -311,7 +311,7 @@ export const Home: React.FC = () => {
                   <X className="w-4 h-4" />
                 </button>
               ) : (
-                <div className="hidden sm:flex items-center gap-1 px-2 py-0.5 rounded-control bg-black/5 dark:bg-white/10 border border-black/5 dark:border-white/10 text-[11px] font-medium text-mac-tertiary">
+                <div className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-[7px] bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15 text-[11px] font-medium text-mac-secondary dark:text-white/70 shadow-xs">
                   <Command className="w-3 h-3" />
                   <span>K</span>
                 </div>
@@ -323,8 +323,32 @@ export const Home: React.FC = () => {
               <div 
                 id="spotlight-results"
                 role="listbox"
-                className="border-t border-mac-separator p-2.5 max-h-[440px] overflow-y-auto animate-in fade-in duration-100"
+                className="border-t border-mac-separator p-2.5 max-h-[460px] overflow-y-auto animate-in fade-in duration-100"
               >
+                {/* Quick Category Filter Pills (matching reference image) */}
+                <div className="flex items-center gap-1.5 px-2 pb-2.5 overflow-x-auto no-scrollbar border-b border-mac-separator/60 mb-2">
+                  {CATEGORIES.map((cat) => {
+                    const isCatActive = activeCategory === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveCategory(cat.id);
+                        }}
+                        className={`px-2.5 py-1 text-[11px] font-medium rounded-full transition-colors shrink-0 ${
+                          isCatActive
+                            ? 'bg-mac-accent text-white shadow-xs'
+                            : 'bg-black/5 dark:bg-white/10 text-mac-secondary hover:text-mac-text hover:bg-black/10 dark:hover:bg-white/15'
+                        }`}
+                      >
+                        {cat.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
                 {totalResultsCount === 0 ? (
                   <div className="py-8 px-4 text-center">
                     <p className="text-sm font-medium text-mac-text mb-1">No matching tools</p>
@@ -363,34 +387,34 @@ export const Home: React.FC = () => {
                               aria-selected={isSelected}
                               onClick={() => navigate(tool.path)}
                               onMouseEnter={() => setSelectedIndex(0)}
-                              className={`h-[48px] px-3 rounded-control flex items-center justify-between cursor-pointer transition-colors ${
+                              className={`h-[52px] px-3.5 rounded-[10px] flex items-center justify-between cursor-pointer transition-all ${
                                 isSelected 
-                                  ? 'bg-mac-accent text-white' 
+                                  ? 'bg-mac-accent text-white shadow-sm' 
                                   : 'hover:bg-black/5 dark:hover:bg-white/5 text-mac-text'
                               }`}
                             >
-                              <div className="flex items-center gap-3 min-w-0">
+                              <div className="flex items-center gap-3.5 min-w-0">
                                 <div 
-                                  className="w-8 h-8 rounded-[8px] flex items-center justify-center text-white shrink-0 shadow-xs"
+                                  className="w-9 h-9 rounded-[9px] flex items-center justify-center text-white shrink-0 shadow-[0_2px_5px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.35)]"
                                   style={{ background: gradient }}
                                 >
-                                  <DynamicIcon name={tool.iconName} className="w-4 h-4 stroke-[1.6]" />
+                                  <DynamicIcon name={tool.iconName} className="w-5 h-5 stroke-[1.6]" />
                                 </div>
                                 <div className="truncate">
                                   <div className="text-[13px] font-semibold truncate leading-tight">
                                     {tool.name}
                                   </div>
-                                  <div className={`text-[11px] truncate leading-tight ${isSelected ? 'text-white/80' : 'text-mac-secondary'}`}>
+                                  <div className={`text-[11px] truncate leading-tight mt-0.5 ${isSelected ? 'text-white/85' : 'text-mac-secondary'}`}>
                                     {tool.description}
                                   </div>
                                 </div>
                               </div>
 
                               <div className="flex items-center gap-1.5 shrink-0 pl-2">
-                                <span className={`text-[11px] font-medium ${isSelected ? 'text-white/90' : 'text-mac-tertiary'}`}>
+                                <span className={`text-[11px] font-medium ${isSelected ? 'text-white/95' : 'text-mac-tertiary'}`}>
                                   Open
                                 </span>
-                                <CornerDownLeft className="w-3 h-3 opacity-80" />
+                                <CornerDownLeft className="w-3.5 h-3.5 opacity-90" />
                               </div>
                             </div>
                           );
@@ -416,7 +440,7 @@ export const Home: React.FC = () => {
                               aria-selected={isSelected}
                               onClick={() => navigate(tool.path)}
                               onMouseEnter={() => setSelectedIndex(itemIndex)}
-                              className={`h-[44px] px-3 rounded-control flex items-center justify-between cursor-pointer transition-colors ${
+                              className={`h-[44px] px-3 rounded-[8px] flex items-center justify-between cursor-pointer transition-colors ${
                                 isSelected 
                                   ? 'bg-mac-accent text-white' 
                                   : 'hover:bg-black/5 dark:hover:bg-white/5 text-mac-text'
@@ -424,19 +448,19 @@ export const Home: React.FC = () => {
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
                                 <div 
-                                  className="w-6 h-6 rounded-[6px] flex items-center justify-center text-white shrink-0 shadow-xs"
+                                  className="w-7 h-7 rounded-[7px] flex items-center justify-center text-white shrink-0 shadow-xs"
                                   style={{ background: gradient }}
                                 >
-                                  <DynamicIcon name={tool.iconName} className="w-3.5 h-3.5 stroke-[1.6]" />
+                                  <DynamicIcon name={tool.iconName} className="w-4 h-4 stroke-[1.6]" />
                                 </div>
                                 <span className="text-[13px] font-medium truncate">{tool.name}</span>
-                                <span className={`text-[11px] truncate ${isSelected ? 'text-white/70' : 'text-mac-tertiary'}`}>
+                                <span className={`text-[11px] truncate ${isSelected ? 'text-white/75' : 'text-mac-tertiary'}`}>
                                   — {tool.description}
                                 </span>
                               </div>
 
                               {isSelected && (
-                                <div className="flex items-center gap-1 shrink-0 pl-2 text-white/90 text-[11px]">
+                                <div className="flex items-center gap-1 shrink-0 pl-2 text-white/95 text-[11px] font-medium">
                                   <span>Open</span>
                                   <CornerDownLeft className="w-3 h-3" />
                                 </div>
