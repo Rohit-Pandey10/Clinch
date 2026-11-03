@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "lint": "tsc --noEmit",
     "test:e2e": "playwright test",
-    "postinstall": "mkdir -p public/fonts && cp node_modules/pdfjs-dist/build/pdf.worker.min.mjs public/pdf.worker.min.mjs && cp node_modules/pdfstudio/dist/wasm/qpdf.wasm public/qpdf.wasm && cp node_modules/pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf public/fonts/ && cp node_modules/pdfjs-dist/standard_fonts/LiberationSans-Bold.ttf public/fonts/"
+    "postinstall": "mkdir -p public/fonts && cp node_modules/pdfjs-dist/build/pdf.worker.min.mjs public/pdf.worker.min.mjs && cp node_modules/pdfstudio/dist/wasm/qpdf.wasm public/qpdf.wasm && node scripts/copy-fonts.mjs"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
@@ -17,6 +17,8 @@
     "@xmldom/xmldom": "^0.9.12",
     "browser-image-compression": "^2.0.2",
     "docx": "^9.1.1",
+    "docx-preview": "^0.4.1",
+    "exceljs": "^4.4.0",
     "jszip": "^3.10.1",
     "lucide-react": "^1.16.0",
     "mammoth": "^1.9.1",
@@ -30,7 +32,12 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@fontsource/caladea": "^5.3.0",
+    "@fontsource/carlito": "^5.3.0",
+    "@fontsource/noto-sans": "^5.3.0",
+    "@formepdf/fonts-standard": "^0.29.0",
     "@playwright/test": "^1.64.1",
+    "@stll/folio-fonts": "^0.1.0",
     "@types/jszip": "^3.4.1",
     "@types/node": "^22.10.2",
     "@types/react": "^18.3.18",

@@ -12,6 +12,7 @@ import {
 import { TOOLS } from '../data/tools';
 import { ToolDefinition } from '../types';
 import { DynamicIcon } from '../components/common/DynamicIcon';
+import { PaperForgeAppIcon } from '../components/common/PaperForgeAppIcon';
 
 // Synonyms and task-intent dataset
 const TASK_SUGGESTIONS: { phrase: string; toolId: string; synonyms: string[] }[] = [
@@ -109,7 +110,22 @@ export const Home: React.FC = () => {
   const searchResults = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     if (!query) {
-      return { topHit: null, tools: [], suggestions: [] };
+      const initialTools = activeCategory === 'all'
+        ? TOOLS.filter(t => t.isPopular)
+        : TOOLS.filter(t => t.category === activeCategory);
+      
+      const topHit = initialTools.length > 0 ? initialTools[0] : TOOLS[0];
+      const otherTools = initialTools.filter(t => t.id !== topHit.id).slice(0, 5);
+      const suggestions = TASK_SUGGESTIONS.slice(0, 3).map(sug => ({
+        ...sug,
+        tool: TOOLS.find(t => t.id === sug.toolId) || TOOLS[0]
+      }));
+
+      return {
+        topHit,
+        tools: otherTools,
+        suggestions
+      };
     }
 
     const matchedTools = TOOLS.filter((tool) => {
@@ -152,7 +168,7 @@ export const Home: React.FC = () => {
       tools: otherTools.slice(0, 5),
       suggestions: matchedSuggestions.slice(0, 4)
     };
-  }, [searchQuery]);
+  }, [searchQuery, activeCategory]);
 
   // Flat list of selectable items for keyboard navigation
   const flatResultItems = useMemo(() => {
@@ -189,6 +205,9 @@ export const Home: React.FC = () => {
       if (flatResultItems[selectedIndex]) {
         navigate(flatResultItems[selectedIndex].path);
       }
+    } else if (e.key === 'Tab' && searchResults.topHit && searchQuery.trim() !== searchResults.topHit.name) {
+      e.preventDefault();
+      setSearchQuery(searchResults.topHit.name);
     }
   };
 
@@ -264,67 +283,87 @@ export const Home: React.FC = () => {
         {/* =========================================================================
             SECTION 1: GREETING & SPOTLIGHT WINDOW (22-28% from top, max 880px)
            ========================================================================= */}
-        <div className="w-full max-w-[880px] mx-auto flex flex-col items-center" ref={spotlightRef}>
+        <div className="w-full max-w-[840px] mx-auto flex flex-col items-center relative z-20" ref={spotlightRef}>
           
           {/* Small greeting line */}
           <div className="text-center text-[13px] font-medium text-mac-secondary dark:text-mac-text/80 mb-3 tracking-normal">
             What would you like to do?
           </div>
 
-          {/* Spotlight Window (72px high, 20px radius, blur(40px), hairline border) */}
-          <div className="w-full mac-glass-spotlight rounded-[20px] transition-all duration-150 overflow-hidden relative border border-white/60 dark:border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_28px_70px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)]">
-            {/* 72px Search Field */}
-            <div className="flex items-center h-[72px] px-5 sm:px-6 gap-3.5 relative">
-              <Search className="w-5 sm:w-6 h-5 sm:h-6 text-mac-secondary dark:text-white/60 shrink-0 stroke-[1.75]" />
+          {/* Spotlight Capsule Input (Full-radius capsule, 64px high, blur(40px), hairline border) */}
+          <div className="w-full mac-glass-spotlight rounded-[28px] transition-all duration-150 relative border border-white/60 dark:border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_28px_70px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)]">
+            <div className="flex items-center h-[64px] px-4 sm:px-5 gap-3 relative">
+              <Search className="w-5 h-5 text-mac-secondary dark:text-white/60 shrink-0 stroke-[1.75]" />
               
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setIsSearchFocused(true);
-                }}
-                onFocus={() => setIsSearchFocused(true)}
-                onKeyDown={handleSearchKeyDown}
-                placeholder="Search for a PDF tool or describe a task"
-                aria-label="Search for a PDF tool or describe a task"
-                role="combobox"
-                aria-expanded={isSearchFocused}
-                aria-controls="spotlight-results"
-                aria-autocomplete="list"
-                className="w-full bg-transparent text-mac-text placeholder:text-mac-tertiary/70 text-lg sm:text-[22px] font-normal tracking-tight focus:outline-none"
-              />
-
-              {/* Right Keycap or Clear Button */}
-              {searchQuery ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery('');
-                    setIsSearchFocused(false);
-                    searchInputRef.current?.focus();
+              <div className="flex items-center flex-1 min-w-0 gap-2">
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setIsSearchFocused(true);
                   }}
-                  className="w-7 h-7 rounded-full flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
-                  aria-label="Clear search"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              ) : (
-                <div className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-[7px] bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15 text-[11px] font-medium text-mac-secondary dark:text-white/70 shadow-xs">
-                  <Command className="w-3 h-3" />
-                  <span>K</span>
-                </div>
-              )}
-            </div>
+                  onFocus={() => setIsSearchFocused(true)}
+                  onKeyDown={handleSearchKeyDown}
+                  placeholder="Search for a PDF tool or describe a task"
+                  aria-label="Search for a PDF tool or describe a task"
+                  role="combobox"
+                  aria-expanded={isSearchFocused}
+                  aria-controls="spotlight-results"
+                  aria-autocomplete="list"
+                  className="w-full bg-transparent text-mac-text dark:text-white placeholder:text-mac-tertiary/70 text-base sm:text-[20px] font-normal tracking-tight focus:outline-none"
+                />
 
-            {/* Connected Spotlight Results Panel */}
-            {isSearchFocused && (
-              <div 
-                id="spotlight-results"
-                role="listbox"
-                className="border-t border-mac-separator p-2.5 max-h-[460px] overflow-y-auto animate-in fade-in duration-100"
-              >
+                {/* Inline ghost suggestion/action badge (matching reference image e.g. "Craft — Open") */}
+                {searchResults.topHit && searchQuery.trim() && (
+                  <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[6px] bg-black/5 dark:bg-white/12 border border-black/10 dark:border-white/15 text-[12px] font-medium text-mac-secondary dark:text-white/80 select-none pointer-events-none shrink-0 animate-in fade-in duration-100">
+                    <span className="truncate max-w-[150px]">{searchResults.topHit.name}</span>
+                    <span className="opacity-60">— Open</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Right Elements: App Squircle Icon & Clear / ⌘K Badge */}
+              <div className="flex items-center gap-2 shrink-0">
+                {/* Raycast-style Squircle App/Tool Icon on right edge */}
+                <PaperForgeAppIcon
+                  iconName={searchResults.topHit ? searchResults.topHit.iconName : undefined}
+                  gradient={searchResults.topHit ? getToolGradient(searchResults.topHit) : undefined}
+                  size={32}
+                  className="transition-transform duration-120 hover:scale-105"
+                />
+
+                {searchQuery ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setIsSearchFocused(false);
+                      searchInputRef.current?.focus();
+                    }}
+                    className="w-7 h-7 rounded-full flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors ml-1"
+                    aria-label="Clear search"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <div className="hidden sm:flex items-center gap-1 px-2 py-0.5 rounded-[6px] bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15 text-[10px] font-medium text-mac-secondary dark:text-white/70 shadow-xs ml-1">
+                    <Command className="w-3 h-3" />
+                    <span>K</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Floating Spotlight Results Window (Separated below capsule, rounded-[22px], blur(40px)) */}
+          {isSearchFocused && (
+            <div 
+              id="spotlight-results"
+              role="listbox"
+              className="mt-2.5 w-full mac-glass-spotlight rounded-[22px] border border-white/60 dark:border-white/15 shadow-[0_28px_70px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[0_32px_80px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.16)] p-3 max-h-[480px] overflow-y-auto animate-in fade-in duration-120 z-30"
+            >
                 {/* Quick Category Filter Pills (matching reference image) */}
                 <div className="flex items-center gap-1.5 px-2 pb-2.5 overflow-x-auto no-scrollbar border-b border-mac-separator/60 mb-2">
                   {CATEGORIES.map((cat) => {
@@ -369,7 +408,7 @@ export const Home: React.FC = () => {
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {/* 1. TOP HIT */}
+                    {/* 1. HERO TOP HIT ROW (like PdfCraft with tab shortcut in reference image) */}
                     {searchResults.topHit && (
                       <div>
                         <div className="text-[10px] font-semibold uppercase tracking-wider text-mac-tertiary px-3 py-1">
@@ -387,10 +426,10 @@ export const Home: React.FC = () => {
                               aria-selected={isSelected}
                               onClick={() => navigate(tool.path)}
                               onMouseEnter={() => setSelectedIndex(0)}
-                              className={`h-[52px] px-3.5 rounded-[10px] flex items-center justify-between cursor-pointer transition-all ${
+                              className={`px-3 py-2.5 rounded-[12px] flex items-center justify-between cursor-pointer transition-all ${
                                 isSelected 
                                   ? 'bg-mac-accent text-white shadow-sm' 
-                                  : 'hover:bg-black/5 dark:hover:bg-white/5 text-mac-text'
+                                  : 'hover:bg-black/5 dark:hover:bg-white/5 text-mac-text dark:text-white'
                               }`}
                             >
                               <div className="flex items-center gap-3.5 min-w-0">
@@ -401,20 +440,34 @@ export const Home: React.FC = () => {
                                   <DynamicIcon name={tool.iconName} className="w-5 h-5 stroke-[1.6]" />
                                 </div>
                                 <div className="truncate">
-                                  <div className="text-[13px] font-semibold truncate leading-tight">
+                                  <div className="text-[14px] font-semibold truncate leading-tight">
                                     {tool.name}
                                   </div>
-                                  <div className={`text-[11px] truncate leading-tight mt-0.5 ${isSelected ? 'text-white/85' : 'text-mac-secondary'}`}>
-                                    {tool.description}
+                                  <div className={`text-[11px] truncate leading-tight mt-0.5 ${
+                                    isSelected ? 'text-white/85' : 'text-mac-secondary dark:text-white/50'
+                                  }`}>
+                                    {tool.category.toUpperCase()} · {tool.description}
                                   </div>
                                 </div>
                               </div>
 
-                              <div className="flex items-center gap-1.5 shrink-0 pl-2">
-                                <span className={`text-[11px] font-medium ${isSelected ? 'text-white/95' : 'text-mac-tertiary'}`}>
-                                  Open
+                              <div className="flex items-center gap-2 shrink-0 pl-3">
+                                <span className={`text-[11px] font-medium hidden sm:inline ${
+                                  isSelected ? 'text-white/95' : 'text-mac-secondary dark:text-white/50'
+                                }`}>
+                                  Search {tool.name}
                                 </span>
-                                <CornerDownLeft className="w-3.5 h-3.5 opacity-90" />
+                                <kbd className={`px-1.5 py-0.5 rounded-[5px] text-[10px] font-mono border ${
+                                  isSelected
+                                    ? 'bg-white/20 border-white/30 text-white'
+                                    : 'bg-black/5 dark:bg-white/10 border-black/10 dark:border-white/15 text-mac-secondary dark:text-white/60'
+                                }`}>
+                                  tab
+                                </kbd>
+                                <div className="flex items-center gap-1 pl-1 text-[11px] font-medium">
+                                  <span className="hidden sm:inline">Open</span>
+                                  <CornerDownLeft className="w-3.5 h-3.5 opacity-90" />
+                                </div>
                               </div>
                             </div>
                           );
@@ -422,12 +475,13 @@ export const Home: React.FC = () => {
                       </div>
                     )}
 
-                    {/* 2. TOOLS */}
+                    {/* 2. MATCHING TOOLS LIST (macOS Raycast result rows) */}
                     {searchResults.tools.length > 0 && (
-                      <div>
+                      <div className="pt-1">
                         <div className="text-[10px] font-semibold uppercase tracking-wider text-mac-tertiary px-3 py-1">
                           Tools
                         </div>
+                        <div className="space-y-0.5">
                         {searchResults.tools.map((tool, idx) => {
                           const itemIndex = (searchResults.topHit ? 1 : 0) + idx;
                           const isSelected = selectedIndex === itemIndex;
@@ -440,23 +494,29 @@ export const Home: React.FC = () => {
                               aria-selected={isSelected}
                               onClick={() => navigate(tool.path)}
                               onMouseEnter={() => setSelectedIndex(itemIndex)}
-                              className={`h-[44px] px-3 rounded-[8px] flex items-center justify-between cursor-pointer transition-colors ${
+                              className={`h-[46px] px-3 rounded-[9px] flex items-center justify-between cursor-pointer transition-colors ${
                                 isSelected 
-                                  ? 'bg-mac-accent text-white' 
-                                  : 'hover:bg-black/5 dark:hover:bg-white/5 text-mac-text'
+                                  ? 'bg-mac-accent text-white shadow-sm' 
+                                  : 'hover:bg-black/5 dark:hover:bg-white/5 text-mac-text dark:text-white'
                               }`}
                             >
-                              <div className="flex items-center gap-2.5 min-w-0">
+                              <div className="flex items-center gap-3 min-w-0">
                                 <div 
-                                  className="w-7 h-7 rounded-[7px] flex items-center justify-center text-white shrink-0 shadow-xs"
+                                  className="w-7 h-7 rounded-[7.5px] flex items-center justify-center text-white shrink-0 shadow-xs"
                                   style={{ background: gradient }}
                                 >
                                   <DynamicIcon name={tool.iconName} className="w-4 h-4 stroke-[1.6]" />
                                 </div>
-                                <span className="text-[13px] font-medium truncate">{tool.name}</span>
-                                <span className={`text-[11px] truncate ${isSelected ? 'text-white/75' : 'text-mac-tertiary'}`}>
-                                  — {tool.description}
-                                </span>
+                                <div className="truncate">
+                                  <div className="text-[13px] font-semibold truncate leading-tight">
+                                    {tool.name}
+                                  </div>
+                                  <div className={`text-[11px] truncate leading-tight mt-0.5 ${
+                                    isSelected ? 'text-white/80' : 'text-mac-secondary dark:text-white/50'
+                                  }`}>
+                                    {tool.category.charAt(0).toUpperCase() + tool.category.slice(1)} · {tool.description}
+                                  </div>
+                                </div>
                               </div>
 
                               {isSelected && (
@@ -468,6 +528,7 @@ export const Home: React.FC = () => {
                             </div>
                           );
                         })}
+                        </div>
                       </div>
                     )}
 
@@ -519,20 +580,20 @@ export const Home: React.FC = () => {
                 )}
 
                 {/* Footer navigation hint strip */}
-                <div className="mt-2.5 pt-2 border-t border-mac-separator flex items-center justify-between px-3 text-[11px] text-mac-tertiary">
+                <div className="mt-2.5 pt-2 border-t border-mac-separator/60 flex items-center justify-between px-2 text-[11px] text-mac-tertiary">
                   <div className="flex items-center gap-3">
                     <span>↑↓ Navigate</span>
                     <span>↵ Open</span>
+                    <span>tab Filter</span>
                     <span>esc Close</span>
                   </div>
                   <div className="flex items-center gap-1 text-[10px]">
                     <ShieldCheck className="w-3 h-3 text-success" />
-                    <span>Local processing</span>
+                    <span>100% Client-side</span>
                   </div>
                 </div>
               </div>
             )}
-          </div>
         </div>
 
         {/* =========================================================================

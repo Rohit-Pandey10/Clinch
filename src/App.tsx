@@ -6,6 +6,7 @@ import { Footer } from './components/layout/Footer';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 import { Loader2 } from 'lucide-react';
+import { GlobalSpotlightModal } from './components/spotlight/GlobalSpotlightModal';
 
 // Lazy loaded pages with automatic retry on chunk-hash mismatch after new deploys
 const Home = lazyWithRetry(() => import('./pages/Home').then(m => ({ default: m.Home })));
@@ -155,6 +156,32 @@ function PageLoader() {
   );
 }
 
+function GlobalSpotlightManager() {
+  const [isOpen, setIsOpen] = React.useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        if (location.pathname === '/') {
+          return;
+        }
+        e.preventDefault();
+        setIsOpen(prev => !prev);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    setIsOpen(false);
+  }, [location.pathname]);
+
+  return <GlobalSpotlightModal isOpen={isOpen} onClose={() => setIsOpen(false)} />;
+}
+
 // Component to test ErrorBoundary recovery deterministically
 function TestCrash(): JSX.Element {
   throw new Error('Simulated unrecoverable crash');
@@ -165,6 +192,7 @@ export function App() {
     <ThemeProvider>
       <BrowserRouter>
         <RouteMetaManager />
+        <GlobalSpotlightManager />
         <ErrorBoundary>
           <div className="flex flex-col min-h-screen bg-transparent text-mac-text">
             <Header />
