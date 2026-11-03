@@ -1,34 +1,56 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { FileType2, Download, Info } from 'lucide-react';
+import { FileType2, Info } from 'lucide-react';
 import { ToolLayout } from '../components/tools/ToolLayout';
 import { FileDropzone } from '../components/upload/FileDropzone';
 import { Button } from '../components/common/Button';
 import { ProcessingIndicator } from '../components/processing/ProcessingIndicator';
 import { ProcessingSuccess } from '../components/processing/ProcessingSuccess';
 import { ProcessingError } from '../components/processing/ProcessingError';
+import { LegacyOfficeNotice } from '../components/common/LegacyOfficeNotice';
+import { SuggestedToolNotice } from '../components/common/SuggestedToolNotice';
 import { convertWordToPDF } from '../services/pdf/conversion';
-import { validateDocxFile } from '../utils/fileValidation';
+import { validateDocxFile, SuggestedTool } from '../utils/fileValidation';
 import { downloadFile } from '../utils/download';
 
 export const WordToPDF: React.FC = () => {
   const location = useLocation();
   const [file, setFile] = useState<File | null>(null);
-  const [status, setStatus] = useState<'idle' | 'processing' | 'success' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'processing' | 'success' | 'error' | 'legacy'>('idle');
   const [progress, setProgress] = useState(0);
   const [errorMessage, setErrorMessage] = useState('');
+  const [legacyFileName, setLegacyFileName] = useState('');
+  const [suggestedTool, setSuggestedTool] = useState<SuggestedTool | null>(null);
   const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
 
-  const handleFileSelected = (files: File[]) => {
+  const handleFileSelected = async (files: File[]) => {
     if (files.length === 0) return;
     const selected = files[0];
-    const val = validateDocxFile(selected);
+    setSuggestedTool(null);
+
+    const val = await validateDocxFile(selected);
     if (!val.valid) {
+      if (val.isLegacy) {
+        setLegacyFileName(selected.name);
+        setStatus('legacy');
+        setFile(null);
+        return;
+      }
+      if (val.suggestedTool) {
+        setSuggestedTool(val.suggestedTool);
+        setStatus('idle');
+        setFile(null);
+        return;
+      }
       setErrorMessage(val.error || 'Please select a valid .docx file.');
       setStatus('error');
       return;
     }
+
     setFile(selected);
+    setStatus('idle');
+    setErrorMessage('');
+    setLegacyFileName('');
   };
 
   useEffect(() => {
@@ -63,6 +85,9 @@ export const WordToPDF: React.FC = () => {
     setFile(null);
     setPdfBytes(null);
     setStatus('idle');
+    setErrorMessage('');
+    setLegacyFileName('');
+    setSuggestedTool(null);
   };
 
   return (
@@ -71,6 +96,15 @@ export const WordToPDF: React.FC = () => {
       description="Convert Microsoft Word (.docx) documents into paginated, readable PDF files directly in your browser."
       iconName="FileType2"
     >
+      {/* Legacy .doc Detected Notice */}
+      {status === 'legacy' && (
+        <LegacyOfficeNotice
+          fileName={legacyFileName}
+          format="doc"
+          onReset={handleReset}
+        />
+      )}
+
       {status === 'processing' && (
         <ProcessingIndicator
           progress={progress}
@@ -98,13 +132,24 @@ export const WordToPDF: React.FC = () => {
       )}
 
       {status === 'idle' && !file && (
-        <FileDropzone
-          onFilesSelected={handleFileSelected}
-          accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-          multiple={false}
-          title="Select a Word (.docx) document"
-          description="Drop any modern DOCX file here to convert to PDF without cloud servers."
-        />
+        <div className="space-y-6 max-w-2xl mx-auto">
+          {suggestedTool && (
+            <SuggestedToolNotice
+              toolName={suggestedTool.name}
+              toolPath={suggestedTool.path}
+              message={suggestedTool.message}
+              onDismiss={() => setSuggestedTool(null)}
+            />
+          )}
+
+          <FileDropzone
+            onFilesSelected={handleFileSelected}
+            accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            multiple={false}
+            title="Drop a .docx file here"
+            description="or choose a file from your device • 100% locally converted in your browser"
+          />
+        </div>
       )}
 
       {status === 'idle' && file && (
@@ -148,4 +193,3 @@ export const WordToPDF: React.FC = () => {
     </ToolLayout>
   );
 };
-

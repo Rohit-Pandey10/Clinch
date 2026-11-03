@@ -3,11 +3,8 @@ import { useLocation } from 'react-router-dom';
 import {
   Presentation,
   AlertTriangle,
-  FileText,
-  Layers,
   Info,
   CheckCircle2,
-  FileDown
 } from 'lucide-react';
 import { ToolLayout } from '../components/tools/ToolLayout';
 import { FileDropzone } from '../components/upload/FileDropzone';
@@ -15,7 +12,9 @@ import { Button } from '../components/common/Button';
 import { ProcessingIndicator } from '../components/processing/ProcessingIndicator';
 import { ProcessingSuccess } from '../components/processing/ProcessingSuccess';
 import { ProcessingError } from '../components/processing/ProcessingError';
-import { validatePptxFile } from '../utils/fileValidation';
+import { LegacyOfficeNotice } from '../components/common/LegacyOfficeNotice';
+import { SuggestedToolNotice } from '../components/common/SuggestedToolNotice';
+import { validatePptxFile, SuggestedTool } from '../utils/fileValidation';
 import { convertPptxToPDF, PptxConversionResult } from '../services/pdf/pptx';
 import { downloadFile } from '../utils/download';
 
@@ -24,11 +23,13 @@ export const PowerPointToPDF: React.FC = () => {
   const [file, setFile] = useState<File | null>(null);
 
   // Status & Progress
-  const [status, setStatus] = useState<'idle' | 'processing' | 'success' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'processing' | 'success' | 'error' | 'legacy'>('idle');
   const [progress, setProgress] = useState(0);
   const [statusText, setStatusText] = useState('');
   const [subText, setSubText] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [legacyFileName, setLegacyFileName] = useState('');
+  const [suggestedTool, setSuggestedTool] = useState<SuggestedTool | null>(null);
 
   // Result
   const [result, setResult] = useState<PptxConversionResult | null>(null);
@@ -36,11 +37,25 @@ export const PowerPointToPDF: React.FC = () => {
   // Cancellation callback ref
   const cancelRef = useRef<(() => void) | null>(null);
 
-  const handleFileSelected = (files: File[]) => {
+  const handleFileSelected = async (files: File[]) => {
     if (files.length === 0) return;
     const selected = files[0];
-    const validation = validatePptxFile(selected);
+    setSuggestedTool(null);
+
+    const validation = await validatePptxFile(selected);
     if (!validation.valid) {
+      if (validation.isLegacy) {
+        setLegacyFileName(selected.name);
+        setStatus('legacy');
+        setFile(null);
+        return;
+      }
+      if (validation.suggestedTool) {
+        setSuggestedTool(validation.suggestedTool);
+        setStatus('idle');
+        setFile(null);
+        return;
+      }
       setErrorMessage(validation.error || 'Invalid PowerPoint file.');
       setStatus('error');
       return;
@@ -50,6 +65,7 @@ export const PowerPointToPDF: React.FC = () => {
     setStatus('idle');
     setResult(null);
     setErrorMessage('');
+    setLegacyFileName('');
   };
 
   useEffect(() => {
@@ -113,6 +129,8 @@ export const PowerPointToPDF: React.FC = () => {
     setStatus('idle');
     setProgress(0);
     setErrorMessage('');
+    setLegacyFileName('');
+    setSuggestedTool(null);
   };
 
   const skipped = result?.skippedElements;
@@ -127,6 +145,15 @@ export const PowerPointToPDF: React.FC = () => {
       iconName="Presentation"
       badge="Experimental"
     >
+      {/* Legacy .ppt Detected Notice (Calm Amber Inline Card) */}
+      {status === 'legacy' && (
+        <LegacyOfficeNotice
+          fileName={legacyFileName}
+          format="ppt"
+          onReset={handleReset}
+        />
+      )}
+
       {/* Processing State */}
       {status === 'processing' && (
         <ProcessingIndicator
@@ -196,6 +223,16 @@ export const PowerPointToPDF: React.FC = () => {
       {/* File Dropzone */}
       {status === 'idle' && !file && (
         <div className="space-y-6 max-w-2xl mx-auto">
+          {/* Suggested Tool Notice if another file type was dropped */}
+          {suggestedTool && (
+            <SuggestedToolNotice
+              toolName={suggestedTool.name}
+              toolPath={suggestedTool.path}
+              message={suggestedTool.message}
+              onDismiss={() => setSuggestedTool(null)}
+            />
+          )}
+
           {/* Experimental Notice Banner */}
           <div className="bg-amber-500/10 border border-amber-500/20 rounded-card p-4 text-xs text-amber-600 dark:text-amber-400 space-y-1.5">
             <div className="flex items-center gap-2 font-semibold">
@@ -211,9 +248,10 @@ export const PowerPointToPDF: React.FC = () => {
 
           <FileDropzone
             onFilesSelected={handleFileSelected}
+            accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
             multiple={false}
-            title="Select a PowerPoint presentation (.pptx)"
-            description="Drag and drop your .pptx slide deck here. Converted 100% locally in your browser."
+            title="Drop a .pptx file here"
+            description="or choose a file from your device • 100% locally converted in your browser"
           />
         </div>
       )}
@@ -282,4 +320,3 @@ export const PowerPointToPDF: React.FC = () => {
     </ToolLayout>
   );
 };
-

@@ -1,7 +1,64 @@
+import JSZip from 'jszip';
+
+export interface SuggestedTool {
+  name: string;
+  path: string;
+  message: string;
+}
+
 export interface ValidationResult {
   valid: boolean;
   error?: string;
   warning?: string;
+  isLegacy?: boolean;
+  legacyFormat?: 'ppt' | 'doc' | 'xls';
+  suggestedTool?: SuggestedTool;
+}
+
+/**
+ * Checks if the bytes match the Microsoft OLE2 Compound File Binary Format
+ * magic header: D0 CF 11 E0 A1 B1 1A E1 (used in legacy .ppt, .doc, .xls)
+ */
+export function isOLE2Header(bytes: Uint8Array): boolean {
+  if (bytes.length < 8) return false;
+  return (
+    bytes[0] === 0xd0 &&
+    bytes[1] === 0xcf &&
+    bytes[2] === 0x11 &&
+    bytes[3] === 0xe0 &&
+    bytes[4] === 0xa1 &&
+    bytes[5] === 0xb1 &&
+    bytes[6] === 0x1a &&
+    bytes[7] === 0xe1
+  );
+}
+
+/**
+ * Checks if the bytes match the ZIP local file header: 50 4B 03 04
+ * (used in modern OpenXML formats like .pptx, .docx, .xlsx)
+ */
+export function isZipHeader(bytes: Uint8Array): boolean {
+  if (bytes.length < 4) return false;
+  return (
+    bytes[0] === 0x50 &&
+    bytes[1] === 0x4b &&
+    bytes[2] === 0x03 &&
+    bytes[3] === 0x04
+  );
+}
+
+/**
+ * Checks if the bytes match the standard PDF header: %PDF-
+ */
+export function isPdfHeader(bytes: Uint8Array): boolean {
+  if (bytes.length < 5) return false;
+  return (
+    bytes[0] === 0x25 && // %
+    bytes[1] === 0x50 && // P
+    bytes[2] === 0x44 && // D
+    bytes[3] === 0x46 && // F
+    bytes[4] === 0x2d    // -
+  );
 }
 
 export async function validatePDFFile(file: File): Promise<ValidationResult> {
@@ -50,20 +107,218 @@ export function validateImageFile(file: File): ValidationResult {
   return { valid: true };
 }
 
-export function validateDocxFile(file: File): ValidationResult {
-  if (!file.name.toLowerCase().endsWith('.docx')) {
+export async function validateDocxFile(file: File): Promise<ValidationResult> {
+  const name = file.name.toLowerCase();
+
+  // 1. Check legacy extensions (.doc, .dot)
+  const hasLegacyExt = name.endsWith('.doc') || name.endsWith('.dot');
+
+  // 2. Read first 16 bytes for magic headers
+  let headerBytes = new Uint8Array(0);
+  try {
+    const buffer = await file.slice(0, 16).arrayBuffer();
+    headerBytes = new Uint8Array(buffer);
+  } catch {
+    // ignore
+  }
+
+  // 3. Detect legacy OLE2 binary header (D0 CF 11 E0 A1 B1 1A E1)
+  const isOLE2 = isOLE2Header(headerBytes);
+
+  if (hasLegacyExt || isOLE2) {
     return {
       valid: false,
-      error: 'Please select a Microsoft Word (.docx) document.'
+      isLegacy: true,
+      legacyFormat: 'doc',
+      error:
+        'This is an older Word file (.doc). PaperForge can convert .docx files. Open it in Word, Pages or Google Docs, save/export as .docx, then add it here.',
     };
   }
+
+  // 4. Other types dropped
+  if (isPdfHeader(headerBytes) || name.endsWith('.pdf') || file.type === 'application/pdf') {
+    return {
+      valid: false,
+      error: 'This is a PDF file. Use PaperForge PDF tools to organize, merge, or edit it.',
+      suggestedTool: {
+        name: 'PDF Tools',
+        path: '/organize-pdf',
+        message: 'You dropped a PDF document. To merge, organize, split, or edit PDFs, use PaperForge’s PDF tools.',
+      },
+    };
+  }
+
+  const imageExts = ['.jpg', '.jpeg', '.png', '.webp', '.bmp', '.tiff'];
+  if (imageExts.some((ext) => name.endsWith(ext)) || file.type.startsWith('image/')) {
+    return {
+      valid: false,
+      error: 'This is an image file. Use JPG to PDF to convert images into a PDF document.',
+      suggestedTool: {
+        name: 'JPG to PDF',
+        path: '/jpg-to-pdf',
+        message: 'You dropped an image. To convert images to PDF, use JPG to PDF.',
+      },
+    };
+  }
+
+  if (name.endsWith('.ppt') || name.endsWith('.pps')) {
+    return {
+      valid: false,
+      error: 'This is an older PowerPoint file (.ppt).',
+      suggestedTool: {
+        name: 'PowerPoint to PDF',
+        path: '/powerpoint-to-pdf',
+        message: 'You dropped a PowerPoint presentation. To convert slides to PDF, use PowerPoint to PDF.',
+      },
+    };
+  }
+
+  // File size limit (50MB)
+  if (file.size > 50 * 1024 * 1024) {
+    return {
+      valid: false,
+      error: 'Word document exceeds 50MB browser limit. Please reduce image sizes or split the document.',
+    };
+  }
+
+  // 5. Must have ZIP header
+  if (!isZipHeader(headerBytes)) {
+    return {
+      valid: false,
+      error: 'Please select a valid Word document (.docx) file. The file is missing a valid archive header.',
+    };
+  }
+
+  // 6. Inspect ZIP archive: check [Content_Types].xml and word/document.xml
+  try {
+    const zip = await JSZip.loadAsync(file);
+
+    if (zip.file('ppt/presentation.xml')) {
+      return {
+        valid: false,
+        error: 'This is a PowerPoint presentation (.pptx). To convert slides to PDF, use PowerPoint to PDF.',
+        suggestedTool: {
+          name: 'PowerPoint to PDF',
+          path: '/powerpoint-to-pdf',
+          message: 'You dropped a PowerPoint presentation (.pptx). To convert slides to PDF, use PowerPoint to PDF.',
+        },
+      };
+    }
+
+    if (zip.file('xl/workbook.xml')) {
+      return {
+        valid: false,
+        error: 'This is an Excel spreadsheet (.xlsx). To convert spreadsheets to PDF, use Excel to PDF.',
+        suggestedTool: {
+          name: 'Excel to PDF',
+          path: '/excel-to-pdf',
+          message: 'You dropped an Excel spreadsheet (.xlsx). To convert spreadsheets to PDF, use Excel to PDF.',
+        },
+      };
+    }
+
+    const hasContentTypes = !!zip.file('[Content_Types].xml');
+    const hasDocXml = !!zip.file('word/document.xml');
+
+    if (!hasContentTypes || !hasDocXml) {
+      return {
+        valid: false,
+        error: 'Invalid Word file: missing document structure ([Content_Types].xml or word/document.xml).',
+      };
+    }
+  } catch {
+    return {
+      valid: false,
+      error: 'The Word document appears to be corrupted or cannot be read.',
+    };
+  }
+
   return { valid: true };
 }
 
-export function validateSpreadsheetFile(file: File): ValidationResult {
+export async function validateSpreadsheetFile(file: File): Promise<ValidationResult> {
   const name = file.name.toLowerCase();
+
+  let headerBytes = new Uint8Array(0);
+  try {
+    const buffer = await file.slice(0, 16).arrayBuffer();
+    headerBytes = new Uint8Array(buffer);
+  } catch {
+    // ignore
+  }
+
+  // Check if PDF dropped
+  if (isPdfHeader(headerBytes) || name.endsWith('.pdf') || file.type === 'application/pdf') {
+    return {
+      valid: false,
+      error: 'This is a PDF file. Use PaperForge PDF tools to organize, merge, or edit it.',
+      suggestedTool: {
+        name: 'PDF Tools',
+        path: '/organize-pdf',
+        message: 'You dropped a PDF document. To merge, organize, split, or edit PDFs, use PaperForge’s PDF tools.',
+      },
+    };
+  }
+
+  // Check if PowerPoint dropped
+  if (name.endsWith('.pptx') || name.endsWith('.ppt') || name.endsWith('.pps')) {
+    return {
+      valid: false,
+      error: 'This is a PowerPoint presentation. To convert slides to PDF, use PowerPoint to PDF.',
+      suggestedTool: {
+        name: 'PowerPoint to PDF',
+        path: '/powerpoint-to-pdf',
+        message: 'You dropped a PowerPoint presentation. To convert slides to PDF, use PowerPoint to PDF.',
+      },
+    };
+  }
+
+  // Check if Word dropped
+  if (name.endsWith('.docx') || name.endsWith('.doc')) {
+    return {
+      valid: false,
+      error: 'This is a Word document. To convert Word documents to PDF, use Word to PDF.',
+      suggestedTool: {
+        name: 'Word to PDF',
+        path: '/word-to-pdf',
+        message: 'You dropped a Word document. To convert Word documents to PDF, use Word to PDF.',
+      },
+    };
+  }
+
+  // If ZIP header, check if it's PPTX or DOCX
+  if (isZipHeader(headerBytes) && !name.endsWith('.xlsx')) {
+    try {
+      const zip = await JSZip.loadAsync(file);
+      if (zip.file('ppt/presentation.xml')) {
+        return {
+          valid: false,
+          error: 'This is a PowerPoint presentation (.pptx). To convert slides to PDF, use PowerPoint to PDF.',
+          suggestedTool: {
+            name: 'PowerPoint to PDF',
+            path: '/powerpoint-to-pdf',
+            message: 'You dropped a PowerPoint presentation (.pptx). To convert slides to PDF, use PowerPoint to PDF.',
+          },
+        };
+      }
+      if (zip.file('word/document.xml')) {
+        return {
+          valid: false,
+          error: 'This is a Word document (.docx). To convert Word files to PDF, use Word to PDF.',
+          suggestedTool: {
+            name: 'Word to PDF',
+            path: '/word-to-pdf',
+            message: 'You dropped a Word document (.docx). To convert it to PDF, use Word to PDF.',
+          },
+        };
+      }
+    } catch {
+      // ignore
+    }
+  }
+
   const validExtensions = ['.xlsx', '.xls', '.csv'];
-  const matchesExt = validExtensions.some(ext => name.endsWith(ext));
+  const matchesExt = validExtensions.some((ext) => name.endsWith(ext));
 
   const validTypes = [
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -75,10 +330,13 @@ export function validateSpreadsheetFile(file: File): ValidationResult {
   ];
   const matchesType = validTypes.includes(file.type);
 
-  if (!matchesExt && !matchesType) {
+  // OLE2 header is the binary .xls format, fully supported by SheetJS!
+  const isOle2Xls = isOLE2Header(headerBytes);
+
+  if (!matchesExt && !matchesType && !isOle2Xls) {
     return {
       valid: false,
-      error: 'Please select a spreadsheet file (.xlsx, .xls, or .csv).'
+      error: 'Please select a spreadsheet file (.xlsx, .xls, or .csv).',
     };
   }
 
@@ -86,55 +344,153 @@ export function validateSpreadsheetFile(file: File): ValidationResult {
   if (file.size > 50 * 1024 * 1024) {
     return {
       valid: false,
-      error: 'Spreadsheet exceeds 50MB browser limit. Please split the file.'
+      error: 'Spreadsheet exceeds 50MB browser limit. Please split the file.',
     };
   }
 
-  const warning = file.size > 15 * 1024 * 1024
-    ? 'Large spreadsheet detected (>15MB). Processing may take a few moments.'
-    : undefined;
+  const warning =
+    file.size > 15 * 1024 * 1024
+      ? 'Large spreadsheet detected (>15MB). Processing may take a few moments.'
+      : undefined;
 
   return { valid: true, warning };
 }
 
-export function validatePptxFile(file: File): ValidationResult {
+export async function validatePptxFile(file: File): Promise<ValidationResult> {
   const name = file.name.toLowerCase();
 
-  // Explicitly check for legacy .ppt and give clear rejection message
-  if (name.endsWith('.ppt')) {
+  // 1. Check legacy extensions (.ppt, .pps)
+  const hasLegacyExt = name.endsWith('.ppt') || name.endsWith('.pps');
+
+  // 2. Read first 16 bytes for magic headers
+  let headerBytes = new Uint8Array(0);
+  try {
+    const buffer = await file.slice(0, 16).arrayBuffer();
+    headerBytes = new Uint8Array(buffer);
+  } catch {
+    // If slice fails, proceed with extension check
+  }
+
+  // 3. Detect legacy OLE2 binary header (D0 CF 11 E0 A1 B1 1A E1)
+  const isOLE2 = isOLE2Header(headerBytes);
+
+  if (hasLegacyExt || isOLE2) {
     return {
       valid: false,
-      error: 'Legacy PowerPoint 97-2003 (.ppt) binary format is not supported. Please save or export your presentation as Modern PowerPoint (.pptx).'
+      isLegacy: true,
+      legacyFormat: 'ppt',
+      error:
+        'This is an older PowerPoint file (.ppt). PaperForge can convert .pptx files. Open it in PowerPoint, Keynote or Google Slides, save/export as .pptx, then add it here.',
     };
   }
 
-  const validExtensions = ['.pptx'];
-  const matchesExt = validExtensions.some(ext => name.endsWith(ext));
-  const validTypes = [
-    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-    'application/x-mspowerpoint',
-  ];
-  const matchesType = validTypes.includes(file.type);
-
-  if (!matchesExt && !matchesType) {
+  // 4. Detect if another common file type was dropped
+  // A. PDF
+  if (isPdfHeader(headerBytes) || name.endsWith('.pdf') || file.type === 'application/pdf') {
     return {
       valid: false,
-      error: 'Please select a PowerPoint presentation (.pptx) file.'
+      error: 'This is a PDF file. Use PaperForge PDF tools to organize, merge, or edit it.',
+      suggestedTool: {
+        name: 'PDF Tools',
+        path: '/organize-pdf',
+        message: 'You dropped a PDF document. To merge, organize, split, or compress PDFs, use PaperForge’s PDF tools.',
+      },
     };
   }
 
-  // File size limit: 100MB
+  // B. Images
+  const imageExts = ['.jpg', '.jpeg', '.png', '.webp', '.bmp', '.tiff'];
+  if (imageExts.some((ext) => name.endsWith(ext)) || file.type.startsWith('image/')) {
+    return {
+      valid: false,
+      error: 'This is an image file. Use JPG to PDF to convert images into a PDF document.',
+      suggestedTool: {
+        name: 'JPG to PDF',
+        path: '/jpg-to-pdf',
+        message: 'You dropped an image. To convert images to PDF, use JPG to PDF.',
+      },
+    };
+  }
+
+  // C. Legacy Word (.doc)
+  if (name.endsWith('.doc') || name.endsWith('.dot')) {
+    return {
+      valid: false,
+      error: 'This is an older Word document (.doc).',
+      suggestedTool: {
+        name: 'Word to PDF',
+        path: '/word-to-pdf',
+        message: 'You dropped an older Word document (.doc). PaperForge converts modern .docx files.',
+      },
+    };
+  }
+
+  // Check file size limit (100MB)
   if (file.size > 100 * 1024 * 1024) {
     return {
       valid: false,
-      error: 'Presentation exceeds 100MB browser limit. Please reduce image sizes or split the deck.'
+      error: 'Presentation exceeds 100MB browser limit. Please reduce image sizes or split the deck.',
     };
   }
 
-  const warning = file.size > 25 * 1024 * 1024
-    ? 'Large presentation detected (>25MB). Processing embedded media may take extra memory.'
-    : undefined;
+  // 5. Must have valid ZIP header (50 4B 03 04)
+  if (!isZipHeader(headerBytes)) {
+    return {
+      valid: false,
+      error: 'Please select a valid PowerPoint presentation (.pptx) file. The file is missing a valid archive header.',
+    };
+  }
+
+  // 6. Inspect ZIP archive: check [Content_Types].xml and ppt/presentation.xml
+  try {
+    const zip = await JSZip.loadAsync(file);
+
+    // Check if it's a Word document (.docx)
+    if (zip.file('word/document.xml')) {
+      return {
+        valid: false,
+        error: 'This is a Word document (.docx). To convert Word files to PDF, use Word to PDF.',
+        suggestedTool: {
+          name: 'Word to PDF',
+          path: '/word-to-pdf',
+          message: 'You dropped a Word document (.docx). To convert Word files to PDF, use Word to PDF.',
+        },
+      };
+    }
+
+    // Check if it's an Excel spreadsheet (.xlsx)
+    if (zip.file('xl/workbook.xml')) {
+      return {
+        valid: false,
+        error: 'This is an Excel spreadsheet (.xlsx). To convert spreadsheets to PDF, use Excel to PDF.',
+        suggestedTool: {
+          name: 'Excel to PDF',
+          path: '/excel-to-pdf',
+          message: 'You dropped an Excel spreadsheet (.xlsx). To convert spreadsheets to PDF, use Excel to PDF.',
+        },
+      };
+    }
+
+    const hasContentTypes = !!zip.file('[Content_Types].xml');
+    const hasPresentationXml = !!zip.file('ppt/presentation.xml');
+
+    if (!hasContentTypes || !hasPresentationXml) {
+      return {
+        valid: false,
+        error: 'Invalid PowerPoint file: missing presentation structure ([Content_Types].xml or ppt/presentation.xml).',
+      };
+    }
+  } catch {
+    return {
+      valid: false,
+      error: 'The presentation file appears to be corrupted or cannot be read.',
+    };
+  }
+
+  const warning =
+    file.size > 25 * 1024 * 1024
+      ? 'Large presentation detected (>25MB). Processing embedded media may take extra memory.'
+      : undefined;
 
   return { valid: true, warning };
 }
-

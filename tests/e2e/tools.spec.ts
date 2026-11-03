@@ -810,10 +810,12 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     const input = page.locator('input[type="file"]');
     await input.setInputFiles(path.join(FIXTURES_DIR, 'legacy.ppt'));
 
-    // Error banner should appear immediately
+    // Calm amber notice banner should appear immediately
     await expect(
-      page.getByText('Legacy PowerPoint 97-2003 (.ppt) binary format is not supported. Please save or export your presentation as Modern PowerPoint (.pptx).')
+      page.getByText('This is an older PowerPoint file (.ppt). PaperForge can convert .pptx files. Open it in PowerPoint, Keynote or Google Slides, save/export as .pptx, then add it here.')
     ).toBeVisible({ timeout: 5000 });
+    await expect(page.getByRole('button', { name: 'Choose another file' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Try Again/i })).not.toBeVisible();
   });
 
   test('PowerPoint to PDF: handles corrupted pptx files gracefully without crashing', async ({ page }) => {
@@ -822,11 +824,10 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     const input = page.locator('input[type="file"]');
     await input.setInputFiles(path.join(FIXTURES_DIR, 'corrupted.pptx'));
 
-    // Click Convert to PDF
-    await page.getByRole('button', { name: 'Convert to PDF' }).click();
-
-    // Verify friendly error message is shown and retry is available
-    await expect(page.getByRole('button', { name: /Try Again/i })).toBeVisible({ timeout: 10000 });
+    // Verify friendly error message is shown immediately with retry/reset available
+    await expect(page.locator('div[role="alert"]')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole('button', { name: 'Try Again' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Select Another File' })).toBeVisible();
   });
 
   test('Deployment: deep links survive page refresh cleanly', async ({ page }) => {

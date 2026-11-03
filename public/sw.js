@@ -1,4 +1,4 @@
-const CACHE_NAME = 'paperforge-app-v2';
+const CACHE_NAME = 'paperforge-app-v3';
 
 const PRECACHE_ASSETS = [
   '/index.html',

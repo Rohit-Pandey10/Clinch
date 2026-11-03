@@ -16,7 +16,8 @@ import { Button } from '../components/common/Button';
 import { ProcessingIndicator } from '../components/processing/ProcessingIndicator';
 import { ProcessingSuccess } from '../components/processing/ProcessingSuccess';
 import { ProcessingError } from '../components/processing/ProcessingError';
-import { validateSpreadsheetFile } from '../utils/fileValidation';
+import { validateSpreadsheetFile, SuggestedTool } from '../utils/fileValidation';
+import { SuggestedToolNotice } from '../components/common/SuggestedToolNotice';
 import {
   parseSpreadsheetSheets,
   convertExcelToPDF,
@@ -41,6 +42,7 @@ export const ExcelToPDF: React.FC = () => {
   const [statusText, setStatusText] = useState('');
   const [subText, setSubText] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [suggestedTool, setSuggestedTool] = useState<SuggestedTool | null>(null);
   const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
 
   // Cancellation callback ref
@@ -49,8 +51,15 @@ export const ExcelToPDF: React.FC = () => {
   const handleFileSelected = async (files: File[]) => {
     if (files.length === 0) return;
     const selected = files[0];
-    const validation = validateSpreadsheetFile(selected);
+    setSuggestedTool(null);
+    const validation = await validateSpreadsheetFile(selected);
     if (!validation.valid) {
+      if (validation.suggestedTool) {
+        setSuggestedTool(validation.suggestedTool);
+        setStatus('idle');
+        setFile(null);
+        return;
+      }
       setErrorMessage(validation.error || 'Invalid spreadsheet file.');
       setStatus('error');
       return;
@@ -165,6 +174,7 @@ export const ExcelToPDF: React.FC = () => {
     setStatus('idle');
     setProgress(0);
     setErrorMessage('');
+    setSuggestedTool(null);
   };
 
   // High row count warning calculation
@@ -223,6 +233,15 @@ export const ExcelToPDF: React.FC = () => {
       {/* File Dropzone */}
       {status === 'idle' && !file && (
         <div className="space-y-6 max-w-2xl mx-auto">
+          {suggestedTool && (
+            <SuggestedToolNotice
+              toolName={suggestedTool.name}
+              toolPath={suggestedTool.path}
+              message={suggestedTool.message}
+              onDismiss={() => setSuggestedTool(null)}
+            />
+          )}
+
           {/* Experimental Notice Banner */}
           <div className="bg-amber-500/10 border border-amber-500/20 rounded-card p-4 text-xs text-amber-600 dark:text-amber-400 space-y-1">
             <div className="flex items-center gap-2 font-semibold">
@@ -237,9 +256,10 @@ export const ExcelToPDF: React.FC = () => {
 
           <FileDropzone
             onFilesSelected={handleFileSelected}
+            accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"
             multiple={false}
-            title="Select an Excel or CSV spreadsheet"
-            description="Supports .xlsx, .xls, and .csv files. Converted 100% in-browser."
+            title="Drop a spreadsheet (.xlsx, .xls, .csv) here"
+            description="or choose a file from your device • 100% locally converted in your browser"
           />
         </div>
       )}

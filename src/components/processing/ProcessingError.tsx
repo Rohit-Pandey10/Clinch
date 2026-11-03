@@ -14,7 +14,11 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
   onReset,
 }) => {
   return (
-    <div className="mac-glass-window rounded-mac p-6 text-center max-w-md mx-auto shadow-2xl border border-danger/30 animate-in slide-in-from-top-4 duration-150">
+    <div
+      role="alert"
+      aria-live="assertive"
+      className="mac-glass-window rounded-mac p-6 text-center max-w-md mx-auto shadow-2xl border border-danger/30 animate-in slide-in-from-top-4 duration-150"
+    >
       <div className="w-10 h-10 rounded-full bg-danger/10 text-danger flex items-center justify-center mx-auto mb-3">
         <AlertCircle className="w-6 h-6 stroke-[2]" />
       </div>
@@ -22,7 +26,7 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
       <h3 className="text-sm font-semibold text-mac-text mb-1">
         Operation Could Not Complete
       </h3>
-      <p className="text-xs text-danger mb-5 bg-danger/10 p-2.5 rounded-control border border-danger/20 text-left font-mono break-words leading-relaxed">
+      <p className="text-xs text-red-700 dark:text-red-300 mb-5 bg-danger/10 dark:bg-danger/20 p-3 rounded-control border border-danger/20 text-left font-sans font-normal break-words leading-relaxed">
         {message}
       </p>
 
