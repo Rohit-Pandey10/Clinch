@@ -1,7 +1,6 @@
-const CACHE_NAME = 'paperforge-app-v1';
+const CACHE_NAME = 'paperforge-app-v2';
 
 const PRECACHE_ASSETS = [
-  '/',
   '/index.html',
   '/favicon.svg',
   '/manifest.webmanifest',
@@ -38,37 +37,73 @@ self.addEventListener('fetch', (event) => {
   // Same-origin assets only
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-      return fetch(event.request).then((networkResponse) => {
-        if (
-          networkResponse &&
-          networkResponse.status === 200 &&
-          (url.pathname.startsWith('/assets/') ||
-           url.pathname.startsWith('/fonts/') ||
-           url.pathname.startsWith('/tesseract/') ||
-           url.pathname.endsWith('.wasm') ||
-           url.pathname.endsWith('.mjs') ||
-           url.pathname.endsWith('.js') ||
-           url.pathname.endsWith('.css') ||
-           url.pathname.endsWith('.svg') ||
-           url.pathname.endsWith('.ttf'))
-        ) {
+  // Never cache or intercept the service worker itself
+  if (url.pathname === '/sw.js') {
+    return;
+  }
+
+  // 1. Navigation requests & index.html: NETWORK-FIRST strategy
+  // Ensures updates are picked up immediately on deploy while keeping offline capability
+  if (event.request.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html') {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const responseToCache = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put('/index.html', responseToCache);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(() => {
+          // Offline fallback
+          return caches.match('/index.html');
+        })
+    );
+    return;
+  }
+
+  // 2. Hashed and static assets: CACHE-FIRST strategy with Content-Type safety check
+  // Cache only immutable hashed assets in /assets/ or known static assets
+  const isHashedAsset = url.pathname.startsWith('/assets/');
+  const isStaticAsset = (
+    url.pathname.startsWith('/fonts/') ||
+    url.pathname.startsWith('/tesseract/') ||
+    url.pathname.endsWith('.wasm') ||
+    url.pathname.endsWith('.mjs') ||
+    url.pathname.endsWith('.svg') ||
+    url.pathname.endsWith('.ttf') ||
+    url.pathname.endsWith('.webmanifest')
+  );
+
+  if (isHashedAsset || isStaticAsset) {
+    event.respondWith(
+      caches.match(event.request).then((cachedResponse) => {
+        if (cachedResponse) {
+          return cachedResponse;
+        }
+        return fetch(event.request).then((networkResponse) => {
+          if (!networkResponse || networkResponse.status !== 200) {
+            return networkResponse;
+          }
+
+          const contentType = networkResponse.headers.get('content-type') || '';
+          
+          // Safety guard: Never cache HTML when a JavaScript chunk was requested
+          // (prevents caching 404 fallback HTML as JS chunks)
+          if (url.pathname.endsWith('.js') && !contentType.includes('javascript')) {
+            return networkResponse;
+          }
+
           const responseToCache = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, responseToCache);
           });
-        }
-        return networkResponse;
-      }).catch(() => {
-        if (event.request.mode === 'navigate') {
-          return caches.match('/index.html') || caches.match('/');
-        }
-      });
-    })
-  );
+          return networkResponse;
+        });
+      })
+    );
+    return;
+  }
 });
-

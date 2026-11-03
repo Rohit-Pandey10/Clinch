@@ -180,7 +180,10 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
           </aside>
 
           {/* Right Main Pane: Tool Workspace */}
-          <main className="flex-1 p-4 sm:p-8 flex flex-col justify-between overflow-y-auto min-w-0 bg-transparent">
+          <section 
+            aria-label="Tool Workspace" 
+            className="flex-1 p-4 sm:p-8 flex flex-col justify-between overflow-y-auto min-w-0 bg-transparent"
+          >
             <div className="w-full max-w-4xl mx-auto space-y-6">
               {/* Tool Header Brief */}
               <div className="pb-4 border-b border-mac-separator flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
@@ -199,7 +202,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
                 {children}
               </div>
             </div>
-          </main>
+          </section>
         </div>
       </div>
 

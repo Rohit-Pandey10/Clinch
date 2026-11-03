@@ -1006,7 +1006,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     const swRes = await page.request.get('/sw.js');
     expect(swRes.status()).toBe(200);
     const swCode = await swRes.text();
-    expect(swCode).toContain('paperforge-app-v1');
+    expect(swCode).toContain('paperforge-app-');
     expect(swCode).toContain('Never intercept');
   });
 
