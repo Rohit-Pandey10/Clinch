@@ -1047,7 +1047,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     await page.goto('/');
 
     // 1. Spotlight Search & Filtering
-    const searchInput = page.getByPlaceholder('Search for a PDF tool or describe a task');
+    const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
     await expect(searchInput).toBeVisible();
     await searchInput.fill('Protect');
     await expect(page.getByRole('heading', { name: 'Protect PDF' })).toBeVisible();

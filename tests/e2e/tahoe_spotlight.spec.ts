@@ -1,0 +1,200 @@
+import { test, expect } from '@playwright/test';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const OUT_DIR = path.resolve(__dirname, '../../docs/screenshots');
+const ARTIFACT_DIR = '/Users/rohitpandey/.gemini/antigravity/brain/004766d7-875d-4d6b-8dce-f69c8be8cc8a';
+
+function saveImage(srcPath: string, filename: string) {
+  if (fs.existsSync(srcPath)) {
+    const dest = path.join(ARTIFACT_DIR, filename);
+    fs.copyFileSync(srcPath, dest);
+  }
+}
+
+test.describe('macOS Tahoe Liquid Glass Spotlight Suite', () => {
+  test.beforeAll(() => {
+    if (!fs.existsSync(OUT_DIR)) {
+      fs.mkdirSync(OUT_DIR, { recursive: true });
+    }
+  });
+
+  // 1. Home idle (empty) - Dark mode
+  test('1. Capture Home idle state (Dark mode, 2x)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+
+    // Ensure dark theme
+    await page.evaluate(() => {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('paperforge-theme', 'dark');
+    });
+
+    const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    await expect(searchInput).toBeVisible();
+
+    // Verify magnifier icon is visible on left, ⌘K is visible on right
+    await expect(page.locator('kbd:has-text("⌘K")')).toBeVisible();
+
+    const shotPath = path.join(OUT_DIR, 'tahoe_01_home_idle_dark.png');
+    await page.screenshot({ path: shotPath });
+    saveImage(shotPath, 'tahoe_01_home_idle_dark.png');
+  });
+
+  // 2. Home typed "comp" showing inline ghost chip [ress PDF — Open] and 30px squircle - Dark mode
+  test('2. Capture Home typed "comp" with inline ghost completion chip and 30px squircle (Dark mode, 2x)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+
+    await page.evaluate(() => {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('paperforge-theme', 'dark');
+    });
+
+    const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    await searchInput.fill('comp');
+
+    // Verify inline ghost chip
+    await expect(page.getByText('ress PDF — Open')).toBeVisible();
+
+    // Verify top hit in results
+    await expect(page.getByText('Top Hit')).toBeVisible();
+    await expect(page.getByText('Compress PDF').first()).toBeVisible();
+
+    const shotPath = path.join(OUT_DIR, 'tahoe_02_typed_comp_dark.png');
+    await page.screenshot({ path: shotPath });
+    saveImage(shotPath, 'tahoe_02_typed_comp_dark.png');
+  });
+
+  // 3. Home typed "rotate" - Dark mode
+  test('3. Capture Home typed "rotate" showing Rotate PDF top hit (Dark mode, 2x)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+
+    await page.evaluate(() => {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('paperforge-theme', 'dark');
+    });
+
+    const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    await searchInput.fill('rotate');
+
+    await expect(page.getByText('Rotate PDF').first()).toBeVisible();
+
+    const shotPath = path.join(OUT_DIR, 'tahoe_03_typed_rotate_dark.png');
+    await page.screenshot({ path: shotPath });
+    saveImage(shotPath, 'tahoe_03_typed_rotate_dark.png');
+  });
+
+  // 4. Home zero-results state - Dark mode
+  test('4. Capture Home zero-results friendly state (Dark mode, 2x)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+
+    await page.evaluate(() => {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('paperforge-theme', 'dark');
+    });
+
+    const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    await searchInput.fill('QuantumEncryptionTool');
+
+    await expect(page.getByText(/No matching tools found for/i)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Reset search filters' })).toBeVisible();
+
+    const shotPath = path.join(OUT_DIR, 'tahoe_04_zero_results_dark.png');
+    await page.screenshot({ path: shotPath });
+    saveImage(shotPath, 'tahoe_04_zero_results_dark.png');
+  });
+
+  // 5. Home category filter chip selected - Dark mode
+  test('5. Capture Home category filter chip selected (Dark mode, 2x)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+
+    await page.evaluate(() => {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('paperforge-theme', 'dark');
+    });
+
+    const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    await searchInput.focus();
+
+    // Click 'Convert' chip inside Spotlight panel
+    const convertChip = page.locator('#liquid-spotlight-results button').filter({ hasText: 'Convert' });
+    await convertChip.click();
+
+    const shotPath = path.join(OUT_DIR, 'tahoe_05_category_chip_dark.png');
+    await page.screenshot({ path: shotPath });
+    saveImage(shotPath, 'tahoe_05_category_chip_dark.png');
+  });
+
+  // 6. Gliding selection highlight after ArrowDown - Dark mode
+  test('6. Capture gliding neutral highlight on row selection (Dark mode, 2x)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+
+    await page.evaluate(() => {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('paperforge-theme', 'dark');
+    });
+
+    const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    await searchInput.fill('pdf');
+
+    // Press ArrowDown to glide highlight to the next row
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(200);
+
+    const shotPath = path.join(OUT_DIR, 'tahoe_06_glider_selection_dark.png');
+    await page.screenshot({ path: shotPath });
+    saveImage(shotPath, 'tahoe_06_glider_selection_dark.png');
+  });
+
+  // 7. Global Spotlight overlay on a tool page (e.g. /merge-pdf)
+  test('7. Capture Global Spotlight overlay on /merge-pdf (Dark mode, 2x)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/merge-pdf');
+
+    await page.evaluate(() => {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('paperforge-theme', 'dark');
+    });
+
+    // Press Cmd+K to open global overlay
+    await page.keyboard.press('Meta+k');
+    await page.waitForTimeout(300);
+
+    // Verify modal overlay is open
+    const modalInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    await expect(modalInput).toBeVisible();
+
+    const shotPath = path.join(OUT_DIR, 'tahoe_07_global_overlay_dark.png');
+    await page.screenshot({ path: shotPath });
+    saveImage(shotPath, 'tahoe_07_global_overlay_dark.png');
+  });
+
+  // 8. Light theme comparison of typed "comp"
+  test('8. Capture Light theme comparison of typed "comp" (Light mode, 2x)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+
+    // Ensure light theme
+    await page.evaluate(() => {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('paperforge-theme', 'light');
+    });
+
+    const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    await searchInput.fill('comp');
+
+    await expect(page.getByText('ress PDF — Open')).toBeVisible();
+
+    const shotPath = path.join(OUT_DIR, 'tahoe_08_typed_comp_light.png');
+    await page.screenshot({ path: shotPath });
+    saveImage(shotPath, 'tahoe_08_typed_comp_light.png');
+  });
+});

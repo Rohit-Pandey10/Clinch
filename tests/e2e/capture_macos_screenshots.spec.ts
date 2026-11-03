@@ -59,7 +59,7 @@ test.describe('macOS Redesign Screenshot Capture Suite', () => {
         }, theme);
         await page.reload();
         
-        const searchInput = page.getByPlaceholder('Search for a PDF tool or describe a task');
+        const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
         await searchInput.focus();
         await searchInput.fill('comp');
         await page.waitForTimeout(300);
@@ -83,7 +83,7 @@ test.describe('macOS Redesign Screenshot Capture Suite', () => {
         }, theme);
         await page.reload();
         
-        const searchInput = page.getByPlaceholder('Search for a PDF tool or describe a task');
+        const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
         await searchInput.focus();
         await searchInput.fill('rotate');
         await page.waitForTimeout(300);
