@@ -6,19 +6,6 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#5146D8" />
-    <script>
-      (function() {
-        try {
-          var saved = localStorage.getItem('paperforge-theme');
-          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (saved === 'dark' || (!saved && prefersDark)) {
-            document.documentElement.classList.add('dark');
-          } else {
-            document.documentElement.classList.remove('dark');
-          }
-        } catch (e) {}
-      })();
-    </script>
     <meta name="description" content="PaperForge: Complete, 100% client-side PDF toolkit. Merge, split, compress, rotate, edit, and convert PDFs directly in your browser. Files never leave your device." />
     
     <!-- Open Graph / Facebook -->

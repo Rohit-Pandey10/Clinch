@@ -3,6 +3,17 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
 
+// Initialize theme class before React renders to avoid theme flash and eliminate inline scripts
+try {
+  const saved = localStorage.getItem('paperforge-theme-mode') || localStorage.getItem('paperforge-theme');
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  if (saved === 'dark' || (!saved && prefersDark)) {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
+  }
+} catch (e) {}
+
 // Ensure PDF.js worker is registered early
 import './services/pdf/pdfjsConfig';
 
