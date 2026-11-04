@@ -221,4 +221,30 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
     await capsule.screenshot({ path: shotPath });
     saveImage(shotPath, 'tahoe_09_capsule_zoom_dark.png');
   });
+
+  // 10. Capture Home typed "dpdf" showing Tahoe Image 2 replica with News, Stocks, Format, and Actions (Dark mode, 2x)
+  test('10. Capture Home typed "dpdf" matching Tahoe Image 2 (Dark mode, 2x)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+
+    await page.evaluate(() => {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('paperforge-theme', 'dark');
+    });
+
+    const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    await searchInput.fill('dpdf');
+
+    await expect(page.locator('#liquid-spotlight-results')).toBeVisible();
+    await expect(page.getByText('— Ask Siri')).toBeVisible();
+    await expect(page.getByText('PDF Solutions, Inc.')).toBeVisible();
+    await expect(page.getByText('42.19')).toBeVisible();
+    await expect(page.getByText('Search in Finder')).toBeVisible();
+    await expect(page.getByText('Search The Web')).toBeVisible();
+    await expect(page.locator('#liquid-spotlight-results').getByText('Ask Siri', { exact: true })).toBeVisible();
+
+    const shotPath = path.join(OUT_DIR, 'tahoe_10_typed_dpdf_dark.png');
+    await page.screenshot({ path: shotPath });
+    saveImage(shotPath, 'tahoe_10_typed_dpdf_dark.png');
+  });
 });

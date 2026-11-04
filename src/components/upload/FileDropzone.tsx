@@ -103,11 +103,18 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
       const invalidFiles = filesArray.filter((file) => !isFileAccepted(file, chips, accept));
 
       if (invalidFiles.length > 0) {
-        triggerShake();
-        setErrorMessage(
-          `Invalid file type. Only ${chips.join(', ')} files are accepted for this tool.`
+        // Allow office tools (.pptx, .docx, .xlsx) to receive other dropped files
+        // so their smart validators can show the calm legacy notice or recommended tool notice!
+        const isOfficeTool = chips.some((c) =>
+          ['.pptx', '.docx', '.xlsx', '.xls', '.csv', '.ppt', '.doc'].includes(c)
         );
-        return;
+        if (!isOfficeTool) {
+          triggerShake();
+          setErrorMessage(
+            `Invalid file type. Only ${chips.join(', ')} files are accepted for this tool.`
+          );
+          return;
+        }
       }
 
       // Check multiple constraint
@@ -240,14 +247,8 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       onClick={() => inputRef.current?.click()}
-      tabIndex={0}
-      role="button"
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          inputRef.current?.click();
-        }
-      }}
+      role="region"
+      aria-label="File upload dropzone"
       className={`relative group cursor-pointer rounded-[20px] border-[1.5px] border-dashed transition-all duration-150 p-8 sm:p-12 text-center flex flex-col items-center justify-center focus-visible:ring-2 focus-visible:ring-mac-accent focus-visible:outline-none select-none ${
         isShaking ? 'dropzone-shake' : ''
       } ${
@@ -295,7 +296,17 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
           'Drop your files into PaperForge'
         ) : (
           <span>
-            or <span className="text-mac-accent font-medium underline underline-offset-2">choose files</span>
+            or{' '}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                inputRef.current?.click();
+              }}
+              className="text-mac-accent font-medium underline underline-offset-2 hover:opacity-80 focus:outline-none"
+            >
+              Choose Files
+            </button>
           </span>
         )}
       </p>

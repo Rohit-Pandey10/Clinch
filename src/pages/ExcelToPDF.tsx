@@ -44,6 +44,7 @@ export const ExcelToPDF: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [suggestedTool, setSuggestedTool] = useState<SuggestedTool | null>(null);
   const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
+  const [conversionSummary, setConversionSummary] = useState<{ sheetCount: number; pageCount: number; chartsSkipped?: number } | null>(null);
 
   // Cancellation callback ref
   const cancelRef = useRef<(() => void) | null>(null);
@@ -138,7 +139,8 @@ export const ExcelToPDF: React.FC = () => {
         }
       );
 
-      setPdfBytes(result);
+      setPdfBytes(result.pdfBytes);
+      setConversionSummary(result.summary);
       setStatus('success');
     } catch (err: any) {
       if (err.message?.includes('cancelled')) {

@@ -11,8 +11,23 @@ export interface SheetMetadata {
 export interface ExcelToPDFOptions {
   selectedSheets?: string[];
   orientation?: 'portrait' | 'landscape' | 'auto';
+  paperSize?: 'A4' | 'Letter';
   layoutMode?: 'fit' | 'split';
   repeatHeader?: boolean;
+  showGridLines?: boolean;
+  includePageNumbers?: boolean;
+  margins?: number;
+}
+
+export interface ExcelConversionSummary {
+  sheetCount: number;
+  pageCount: number;
+  chartsSkipped: number;
+}
+
+export interface ExcelConversionOutput {
+  pdfBytes: Uint8Array;
+  summary: ExcelConversionSummary;
 }
 
 function parseSpreadsheetWorkbook(bytes: Uint8Array): XLSX.WorkBook {
@@ -79,7 +94,7 @@ export async function convertExcelToPDF(
   options: ExcelToPDFOptions,
   onProgress?: (current: number, total: number, sheetName: string, percent: number) => void,
   registerCancel?: (cancelFn: () => void) => void
-): Promise<Uint8Array> {
+): Promise<ExcelConversionOutput> {
   const bytes = await readFileBytes(fileOrData);
 
   return new Promise((resolve, reject) => {
@@ -118,7 +133,14 @@ export async function convertExcelToPDF(
           }
         } else if (data.type === 'success') {
           cleanup();
-          resolve(new Uint8Array(data.pdfBytes));
+          resolve({
+            pdfBytes: new Uint8Array(data.pdfBytes),
+            summary: data.summary || {
+              sheetCount: options.selectedSheets?.length || 1,
+              pageCount: 1,
+              chartsSkipped: 0,
+            },
+          });
         } else if (data.type === 'error') {
           cleanup();
           reject(new Error(data.error || 'Failed to convert spreadsheet.'));

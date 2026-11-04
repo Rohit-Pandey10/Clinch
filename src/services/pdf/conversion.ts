@@ -3,6 +3,7 @@ import mammoth from 'mammoth';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { getPDFDocument } from './thumbnail';
 import { readFileBytes } from '../../utils/readFile';
+import { convertPDFToWord as convertPDFToWordService } from './pdfToWord';
 
 /**
  * Extracts text content from each page of a PDF and packages it into a styled DOCX.
@@ -11,96 +12,12 @@ export async function convertPDFToWord(
   fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array,
   onProgress?: (current: number, total: number) => void
 ): Promise<Blob> {
-  const doc = await getPDFDocument(fileOrBuffer);
-  try {
-    const total = doc.numPages;
-
-    const docxChildren: Paragraph[] = [];
-
-    for (let i = 1; i <= total; i++) {
-      const page = await doc.getPage(i);
-      const textContent = await page.getTextContent();
-
-      docxChildren.push(
-        new Paragraph({
-          text: `— Page ${i} —`,
-          heading: HeadingLevel.HEADING_3,
-          spacing: { before: 240, after: 120 },
-        })
-      );
-
-      // Group items by line proximity (approx y coordinates)
-      const items = textContent.items as Array<{ str: string; transform: number[] }>;
-      let currentLineY: number | null = null;
-      let currentLineText: string[] = [];
-
-      const lines: string[] = [];
-
-      for (const item of items) {
-        if (!('str' in item)) continue;
-        const y = Math.round(item.transform[5]);
-
-        if (currentLineY === null || Math.abs(currentLineY - y) > 4) {
-          if (currentLineText.length > 0) {
-            lines.push(currentLineText.join(' '));
-          }
-          currentLineY = y;
-          currentLineText = [item.str];
-        } else {
-          currentLineText.push(item.str);
-        }
-      }
-
-      if (currentLineText.length > 0) {
-        lines.push(currentLineText.join(' '));
-      }
-
-      // Combine lines into sensible paragraphs
-      let paragraphAccumulator: string[] = [];
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (!trimmed) {
-          if (paragraphAccumulator.length > 0) {
-            docxChildren.push(
-              new Paragraph({
-                children: [new TextRun(paragraphAccumulator.join(' '))],
-                spacing: { after: 120 },
-              })
-            );
-            paragraphAccumulator = [];
-          }
-        } else {
-          paragraphAccumulator.push(trimmed);
-        }
-      }
-
-      if (paragraphAccumulator.length > 0) {
-        docxChildren.push(
-          new Paragraph({
-            children: [new TextRun(paragraphAccumulator.join(' '))],
-            spacing: { after: 140 },
-          })
-        );
-      }
-
-      if (onProgress) {
-        onProgress(i, total);
-      }
-    }
-
-    const wordDoc = new Document({
-      sections: [
-        {
-          properties: {},
-          children: docxChildren,
-        },
-      ],
-    });
-
-    return await Packer.toBlob(wordDoc);
-  } finally {
-    doc.destroy();
-  }
+  const result = await convertPDFToWordService(fileOrBuffer, {
+    onProgress: (curr, tot) => {
+      if (onProgress) onProgress(curr, tot);
+    },
+  });
+  return result.docxBlob;
 }
 
 /**

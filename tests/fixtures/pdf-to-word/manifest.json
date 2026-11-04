@@ -1,0 +1,71 @@
+{
+  "01_simple_text.pdf": {
+    "type": "text",
+    "pages": 1,
+    "expectedKeywords": [
+      "Executive Summary",
+      "Renewable Energy Roadmap",
+      "Market Projections",
+      "Battery energy storage",
+      "Summary Recommendations"
+    ]
+  },
+  "02_two_column_paper.pdf": {
+    "type": "two-column",
+    "pages": 1,
+    "leftColumnKey": "Introduction",
+    "rightColumnKey": "Experimental Design"
+  },
+  "03_report_with_tables.pdf": {
+    "type": "table",
+    "pages": 1,
+    "expectedCells": [
+      "Enterprise Cloud",
+      "$45.2M",
+      "Cybersecurity Suite",
+      "+16.8%"
+    ]
+  },
+  "04_invoice.pdf": {
+    "type": "invoice",
+    "pages": 1,
+    "expectedTotal": "$17,848.25"
+  },
+  "05_scan.pdf": {
+    "type": "scan",
+    "pages": 1,
+    "isScan": true,
+    "characters": 0
+  },
+  "06_slide_export.pdf": {
+    "type": "slides",
+    "pages": 2,
+    "orientation": "landscape"
+  },
+  "07_resume.pdf": {
+    "type": "resume",
+    "pages": 1,
+    "expectedName": "SARAH CHEN"
+  },
+  "08_bulleted_lists.pdf": {
+    "type": "lists",
+    "pages": 1
+  },
+  "09_footnotes.pdf": {
+    "type": "footnotes",
+    "pages": 1
+  },
+  "10_images.pdf": {
+    "type": "images",
+    "pages": 1,
+    "imageCount": 2
+  },
+  "11_multi_page.pdf": {
+    "type": "multi-page",
+    "pages": 5
+  },
+  "12_college_report.pdf": {
+    "type": "report",
+    "pages": 2
+  }
+}

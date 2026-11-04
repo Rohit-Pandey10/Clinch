@@ -40,7 +40,7 @@
 | **Crop PDF** | `/crop-pdf` | **Ready** | `pdf-lib` `setCropBox` | Yes |
 | **PDF Metadata** | `/metadata` | **Ready** | `pdf-lib` Info dictionary | Yes |
 | **OCR PDF** | `/ocr-pdf` | **Ready** | `tesseract.js` (bundled local WASM) | Output is plain text |
-| **PDF to Word** | `/pdf-to-word` | **Experimental** | `pdfjs-dist` AST + `docx` | Generates `.docx` |
+| **PDF to Word** | `/pdf-to-word` | **Ready** | `pdfjs-dist` + `docx` in Web Worker | Generates editable `.docx` |
 | **Word to PDF** | `/word-to-pdf` | **Experimental** | `mammoth.js` + `pdf-lib` | Yes |
 | **Excel to PDF** | `/excel-to-pdf` | **Experimental** | SheetJS (`xlsx`) + `pdf-lib` + fontkit | Yes |
 | **PowerPoint to PDF**| `/powerpoint-to-pdf`| **Experimental** | JSZip + `pdf-lib` + fontkit | Yes |
