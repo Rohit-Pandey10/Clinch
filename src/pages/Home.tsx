@@ -2,14 +2,12 @@ import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { FileText } from 'lucide-react';
 import { TOOLS } from '../data/tools';
-import { ToolDefinition } from '../types';
 import { DynamicIcon } from '../components/common/DynamicIcon';
-import { PaperForgeAppIcon, CATEGORY_GRADIENTS } from '../components/common/PaperForgeAppIcon';
+import { getToolGradient } from '../utils/toolColors';
 import { Spotlight } from '../components/spotlight/Spotlight';
 
 const CATEGORIES = [
   { id: 'all', label: 'All Tools' },
-  { id: 'popular', label: 'Popular' },
   { id: 'organize', label: 'Organize' },
   { id: 'convert', label: 'Convert' },
   { id: 'edit', label: 'Edit' },
@@ -17,17 +15,11 @@ const CATEGORIES = [
   { id: 'advanced', label: 'Advanced' },
 ];
 
-function getToolGradient(tool: ToolDefinition): string {
-  if (tool.id === 'compress-pdf') return CATEGORY_GRADIENTS.optimize;
-  if (tool.id === 'merge-pdf' || tool.id === 'split-pdf') return CATEGORY_GRADIENTS.organize;
-  if (tool.id === 'pdf-to-jpg' || tool.id === 'jpg-to-pdf') return CATEGORY_GRADIENTS.convert;
-  return CATEGORY_GRADIENTS[tool.category] || CATEGORY_GRADIENTS.organize;
-}
-
 export const Home: React.FC = () => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [isSpotlightOpen, setIsSpotlightOpen] = useState(false);
   const [droppedFiles, setDroppedFiles] = useState<File[] | null>(null);
 
   const fileDropInputRef = useRef<HTMLInputElement>(null);
@@ -46,29 +38,11 @@ export const Home: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Launchpad grid tools filtered by category and search
+  // Launchpad grid tools: filtered by active category tab (kept behind Spotlight when open)
   const filteredGridTools = useMemo(() => {
-    return TOOLS.filter((tool) => {
-      const q = searchQuery.trim().toLowerCase();
-      const matchesSearch =
-        !q ||
-        tool.name.toLowerCase().includes(q) ||
-        tool.description.toLowerCase().includes(q) ||
-        tool.category.toLowerCase().includes(q);
-
-      if (!matchesSearch) return false;
-
-      if (activeCategory === 'all') return true;
-      if (activeCategory === 'popular') return tool.isPopular || tool.category === 'popular';
-      if (activeCategory === 'optimize') return tool.id === 'compress-pdf';
-      if (activeCategory === 'organize') return tool.category === 'organize' || tool.id === 'merge-pdf' || tool.id === 'split-pdf';
-      if (activeCategory === 'convert') return tool.category === 'convert' || tool.id === 'pdf-to-jpg' || tool.id === 'jpg-to-pdf';
-      if (activeCategory === 'advanced') return tool.category === 'advanced';
-      if (activeCategory === 'edit') return tool.category === 'edit';
-
-      return tool.category === activeCategory;
-    });
-  }, [activeCategory, searchQuery]);
+    if (activeCategory === 'all') return TOOLS;
+    return TOOLS.filter((tool) => tool.category === activeCategory);
+  }, [activeCategory]);
 
   // Handle quick file drops onto Home
   const handleQuickUpload = (files: File[]) => {
@@ -113,16 +87,16 @@ export const Home: React.FC = () => {
         }}
       />
 
-      {/* Main Single Centered Column */}
-      <div className="w-full flex flex-col items-center pt-[14vh] sm:pt-[18vh]">
+      {/* Main Single Centered Column (shifted upward so capsule sits ~20% of viewport) */}
+      <div className="w-full flex flex-col items-center pt-[5vh] sm:pt-[7vh]">
         
         {/* =========================================================================
-            SECTION 1: GREETING & LIQUID GLASS SPOTLIGHT (22-28% from top)
+            SECTION 1: GREETING & LIQUID GLASS SPOTLIGHT (~20% from top of viewport)
            ========================================================================= */}
-        <div className="w-full max-w-[840px] mx-auto flex flex-col items-center relative z-30">
+        <div className="w-full max-w-[700px] mx-auto flex flex-col items-center relative z-30">
           
           {/* Small greeting line */}
-          <div className="text-center text-[13px] font-medium text-mac-secondary dark:text-mac-text/80 mb-3 tracking-normal">
+          <div className="text-center text-[13px] font-medium text-mac-secondary dark:text-white/70 mb-2 tracking-normal">
             What would you like to do?
           </div>
 
@@ -133,13 +107,18 @@ export const Home: React.FC = () => {
             onQueryChange={setSearchQuery}
             activeCategory={activeCategory}
             onCategoryChange={setActiveCategory}
+            onPanelStateChange={setIsSpotlightOpen}
           />
         </div>
 
         {/* =========================================================================
-            SECTION 2: SEGMENTED CONTROL (Below Spotlight, mt-8)
+            SECTION 2: SEGMENTED CONTROL (Hidden while Spotlight panel is open)
            ========================================================================= */}
-        <div className="flex items-center justify-center mt-8 relative z-10">
+        <div 
+          className={`flex items-center justify-center mt-5 relative z-10 transition-opacity duration-150 ${
+            isSpotlightOpen ? 'hidden' : 'flex'
+          }`}
+        >
           <div 
             role="tablist"
             className="inline-flex p-0.5 rounded-[8px] bg-black/5 dark:bg-white/10 backdrop-blur-md border border-black/5 dark:border-white/10 max-w-full overflow-x-auto shadow-xs"
@@ -155,8 +134,8 @@ export const Home: React.FC = () => {
                   onClick={() => setActiveCategory(cat.id)}
                   className={`px-3 sm:px-3.5 py-1 text-[12px] font-medium rounded-[6px] transition-all duration-120 whitespace-nowrap ${
                     isActive 
-                      ? 'bg-white dark:bg-[#3A3A3C] text-mac-text shadow-sm font-semibold' 
-                      : 'text-mac-secondary hover:text-mac-text'
+                      ? 'bg-white text-mac-text shadow-sm dark:bg-white/18 dark:text-white dark:shadow-[0_1px_3px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.35)] font-semibold' 
+                      : 'text-mac-secondary hover:text-mac-text dark:text-white/70 dark:hover:text-white'
                   }`}
                 >
                   {cat.label}
@@ -167,37 +146,44 @@ export const Home: React.FC = () => {
         </div>
 
         {/* =========================================================================
-            SECTION 3: ICON GRID (Grid starts 48px below segmented control, max 1040px)
+            SECTION 3: ICON GRID (Grid kept behind results panel, styled when open)
            ========================================================================= */}
-        <div className="w-full max-w-[1040px] mx-auto mt-12 mb-8 relative z-10">
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 xl:grid-cols-8 gap-x-2 sm:gap-x-4 gap-y-6 justify-items-center">
+        <div 
+          className={`w-full max-w-[1040px] mx-auto mt-6 mb-4 relative z-10 transition-all duration-200 ease-out ${
+            isSpotlightOpen 
+              ? 'scale-[0.985] blur-[6px] brightness-[0.55] opacity-90 pointer-events-none' 
+              : 'scale-100 blur-0 brightness-100 opacity-100'
+          }`}
+        >
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 xl:grid-cols-8 gap-x-2 sm:gap-x-4 gap-y-5 justify-items-center">
             {filteredGridTools.map((tool) => {
-              const gradient = getToolGradient(tool);
+              const gradient = getToolGradient(tool.category);
 
               return (
                 <Link
                   key={tool.id}
                   to={tool.path}
-                  className="w-[112px] h-[106px] flex flex-col items-center group cursor-pointer text-center select-none"
+                  className="w-[110px] h-[100px] flex flex-col items-center group cursor-pointer text-center select-none"
                 >
-                  {/* Big Sur Flat Squircle App Icon (60px, two-stop gradient, inner highlight, soft shadow) */}
+                  {/* Big Sur Flat Squircle App Icon (60px, 22.4% radius, two-stop gradient, inner highlight, soft shadow) */}
                   <div 
-                    className="w-[60px] h-[60px] rounded-[13.5px] flex items-center justify-center text-white shrink-0 shadow-[0_2px_6px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-120 group-hover:scale-105 group-active:scale-95"
+                    className="w-[60px] h-[60px] rounded-[13.4px] flex items-center justify-center text-white shrink-0 shadow-[0_2px_6px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-120 group-hover:scale-105 group-active:scale-95"
                     style={{ background: gradient }}
                   >
                     <DynamicIcon name={tool.iconName} className="w-7 h-7 stroke-[1.6]" />
                   </div>
 
                   {/* 12px Label: two lines max, text-wrap: balance, NO ellipsis */}
-                  <div className="mt-2 w-full h-[32px] flex items-center justify-center px-1">
+                  <div className="mt-1.5 w-full h-[32px] flex items-center justify-center px-1">
                     <h3 className="text-[12px] font-normal text-mac-text leading-[1.25] text-center [text-wrap:balance] line-clamp-2 group-hover:text-mac-accent transition-colors">
                       {tool.name}
-                      {tool.badge?.toLowerCase().includes('exp') && (
+                      {(tool.status === 'beta' || tool.badge === 'Beta') && (
                         <span 
-                          title="Experimental feature" 
-                          className="inline-block w-1.5 h-1.5 rounded-full bg-[#FF9500] align-middle ml-1 cursor-help"
-                          aria-label="Experimental"
-                        />
+                          title="Beta tool" 
+                          className="inline-block ml-1 px-1 py-0.2 rounded-[4px] bg-[#FF9500]/15 text-[#FF9500] border border-[#FF9500]/30 text-[9px] font-semibold tracking-wide uppercase leading-none align-middle"
+                        >
+                          Beta
+                        </span>
                       )}
                     </h3>
                   </div>

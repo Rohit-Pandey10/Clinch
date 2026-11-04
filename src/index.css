@@ -111,7 +111,9 @@
   /* Native macOS Dark Theme Tokens */
   --page-bg: #0E0F14;
   --wallpaper: 
-    radial-gradient(circle 950px at 50% 28%, rgba(32, 38, 70, 0.4) 0%, transparent 70%),
+    radial-gradient(circle 35vw at 25% 20%, rgba(88, 86, 214, 0.22) 0%, transparent 100%),
+    radial-gradient(circle 35vw at 75% 75%, rgba(218, 50, 135, 0.20) 0%, transparent 100%),
+    radial-gradient(circle 950px at 50% 28%, rgba(32, 38, 70, 0.35) 0%, transparent 70%),
     radial-gradient(circle 950px at 15% 20%, #2A2862 0%, #1B1B3A 40%, rgba(27, 27, 58, 0.4) 65%, transparent 85%),
     radial-gradient(circle 900px at 85% 15%, #1D487C 0%, #16365C 45%, rgba(22, 54, 92, 0.4) 70%, transparent 85%),
     radial-gradient(circle 850px at 65% 85%, #522269 0%, #3A1B4A 45%, rgba(58, 27, 74, 0.4) 65%, transparent 80%),
@@ -131,9 +133,9 @@
   --mac-window-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
   --mac-window-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 8px 22px rgba(0, 0, 0, 0.35), 0 0 1px rgba(0, 0, 0, 0.7);
 
-  --mac-spotlight-bg: rgba(22, 22, 26, 0.88);
-  --mac-spotlight-bg-solid: #1B1B1F;
-  --mac-spotlight-shadow: 0 32px 80px rgba(0, 0, 0, 0.65), 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --mac-spotlight-bg: rgba(12, 12, 14, 0.88);
+  --mac-spotlight-bg-solid: #121214;
+  --mac-spotlight-shadow: 0 32px 80px rgba(0, 0, 0, 0.65), 0 12px 28px rgba(0, 0, 0, 0.45);
 
   --mac-menubar-bg: rgba(22, 23, 28, 0.7);
   --mac-menubar-border: rgba(255, 255, 255, 0.08);
@@ -160,23 +162,23 @@
   --mac-dock-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.4);
 
   /* Tahoe Liquid Glass Tokens - Dark */
-  --glass-capsule-bg: rgba(18, 18, 22, 0.72);
-  --glass-capsule-bg-solid: #16161A;
-  --glass-panel-bg: rgba(22, 22, 26, 0.68);
-  --glass-panel-bg-solid: #1A1A1E;
-  --glass-blur: blur(40px) saturate(190%);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
-  --glass-shadow: 0 30px 80px -10px rgba(0, 0, 0, 0.65), 0 12px 28px -6px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.5);
+  --glass-capsule-bg: rgba(12, 12, 14, 0.80);
+  --glass-capsule-bg-solid: #0C0C0E;
+  --glass-panel-bg: rgba(30, 30, 32, 0.74);
+  --glass-panel-bg-solid: #1E1E20;
+  --glass-blur: blur(42px) saturate(180%);
+  --glass-border: rgba(255, 255, 255, 0.10);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 30px 80px -10px rgba(0, 0, 0, 0.65), 0 12px 28px -6px rgba(0, 0, 0, 0.45);
   --glass-text-primary: #FFFFFF;
   --glass-text-secondary: rgba(255, 255, 255, 0.55);
   --glass-text-tertiary: rgba(255, 255, 255, 0.35);
   --chip-bg: rgba(255, 255, 255, 0.08);
   --chip-bg-active: rgba(255, 255, 255, 0.18);
-  --row-selected: rgba(255, 255, 255, 0.11);
+  --row-selected: rgba(255, 255, 255, 0.12);
   --row-hover: rgba(255, 255, 255, 0.06);
   --ghost-chip-bg: rgba(255, 255, 255, 0.14);
-  --ghost-chip-text: rgba(255, 255, 255, 0.72);
+  --ghost-chip-text: rgba(245, 245, 247, 0.55);
 }
 
 @layer base {
@@ -231,8 +233,8 @@
 
 @media (min-width: 900px) and (max-width: 1199px) {
   .liquid-spotlight-container {
-    width: 78%;
-    max-width: 78%;
+    width: 700px;
+    max-width: 100%;
   }
 }
 
@@ -245,26 +247,36 @@
 
 .liquid-glass-capsule {
   position: relative;
+  width: 700px;
+  max-width: 100%;
+  height: 66px;
   background-color: var(--glass-capsule-bg);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow), var(--glass-highlight);
+  border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: 9999px;
-  overflow: hidden;
+  box-shadow: var(--glass-shadow);
   transition: box-shadow 160ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (max-width: 899px) {
+  .liquid-glass-capsule {
+    width: 100%;
+    height: 56px;
+  }
 }
 
 .liquid-glass-capsule::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 52%;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 100%);
+  inset: -1px;
+  border-radius: 9999px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.02) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
   pointer-events: none;
-  mix-blend-mode: screen;
 }
 
 .liquid-glass-panel {
@@ -272,9 +284,9 @@
   background-color: var(--glass-panel-bg);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow), var(--glass-highlight);
+  border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: 28px;
+  box-shadow: var(--glass-shadow);
   overflow: hidden;
   transition: opacity 140ms ease, transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -282,13 +294,14 @@
 .liquid-glass-panel::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 38%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 100%);
+  inset: -1px;
+  border-radius: 28px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.02) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
   pointer-events: none;
-  mix-blend-mode: screen;
 }
 
 .liquid-selection-glider {
@@ -299,7 +312,7 @@
   border-radius: 18px;
   pointer-events: none;
   transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1), height 120ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 120ms ease;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .liquid-results-mask {
@@ -334,21 +347,21 @@
   transition: transform 120ms ease;
 }
 
-/* Category restrained two-stop gradients (top slightly lighter) */
+/* Category restrained two-stop gradients (exact tones) */
 .mac-gradient-organize {
-  background: linear-gradient(180deg, #2A8BF5 0%, #0B6CD8 100%);
+  background: linear-gradient(180deg, #4C9BFF 0%, #2D6BE0 100%);
 }
 .mac-gradient-convert {
-  background: linear-gradient(180deg, #2ED3C6 0%, #109E94 100%);
+  background: linear-gradient(180deg, #52D1C0 0%, #2AA698 100%);
 }
 .mac-gradient-edit {
-  background: linear-gradient(180deg, #FFA31A 0%, #E66A00 100%);
+  background: linear-gradient(180deg, #FFB044 0%, #E67E22 100%);
 }
 .mac-gradient-optimize {
-  background: linear-gradient(180deg, #6C6C76 0%, #48484E 100%);
+  background: linear-gradient(180deg, #5E6CFF 0%, #3F46D6 100%);
 }
 .mac-gradient-advanced {
-  background: linear-gradient(180deg, #FF453A 0%, #D32027 100%);
+  background: linear-gradient(180deg, #9B6BFF 0%, #6E45E0 100%);
 }
 
 .mac-glass-menubar {

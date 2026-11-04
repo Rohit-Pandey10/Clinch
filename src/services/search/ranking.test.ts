@@ -46,7 +46,7 @@ assert(compCompletion!.displayText === 'ress PDF — Open', `Expected display "r
 const fullCompletion = computeGhostCompletion('Compress PDF', compressTool);
 assert(fullCompletion !== null, 'Full match completion should not be null');
 assert(fullCompletion!.remainder === '', `Expected empty remainder, got "${fullCompletion?.remainder}"`);
-assert(fullCompletion!.displayText === 'Open', `Expected display "Open", got "${fullCompletion?.displayText}"`);
+assert(fullCompletion!.displayText === '— Open', `Expected display "— Open", got "${fullCompletion?.displayText}"`);
 
 // 7. Full searchTools evaluation for 'comp'
 const searchResComp = searchTools('comp');
@@ -65,6 +65,7 @@ assert(idleSearch.topHit?.id === 'merge-pdf', `Idle with recents should have mer
 
 // 10. Category filtering
 const categoryFiltered = filterByCategory(TOOLS, 'organize');
-assert(categoryFiltered.every(t => t.category === 'organize' || t.id === 'merge-pdf' || t.id === 'split-pdf'), 'Category filter organized failed');
+assert(categoryFiltered.every(t => t.category === 'organize'), 'Category filter organize failed');
 
 console.log('All 10 ranking unit tests passed successfully!');
+

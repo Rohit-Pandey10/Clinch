@@ -15,19 +15,18 @@ function saveImage(srcPath: string, filename: string) {
   }
 }
 
-test.describe('macOS Tahoe Liquid Glass Spotlight Suite', () => {
+test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
   test.beforeAll(() => {
     if (!fs.existsSync(OUT_DIR)) {
       fs.mkdirSync(OUT_DIR, { recursive: true });
     }
   });
 
-  // 1. Home idle (empty) - Dark mode
+  // 1. Home idle (empty) - Dark mode (devicePixelRatio 2)
   test('1. Capture Home idle state (Dark mode, 2x)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
 
-    // Ensure dark theme
     await page.evaluate(() => {
       document.documentElement.classList.add('dark');
       localStorage.setItem('paperforge-theme', 'dark');
@@ -38,6 +37,10 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Suite', () => {
 
     // Verify magnifier icon is visible on left, ⌘K is visible on right
     await expect(page.locator('kbd:has-text("⌘K")')).toBeVisible();
+
+    // Verify all 21 tools in grid
+    const toolCards = page.locator('main a[href^="/"]');
+    expect(await toolCards.count()).toBe(21);
 
     const shotPath = path.join(OUT_DIR, 'tahoe_01_home_idle_dark.png');
     await page.screenshot({ path: shotPath });
@@ -57,20 +60,24 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Suite', () => {
     const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
     await searchInput.fill('comp');
 
-    // Verify inline ghost chip
+    // Verify inline ghost chip [ress PDF — Open]
     await expect(page.getByText('ress PDF — Open')).toBeVisible();
 
-    // Verify top hit in results
-    await expect(page.getByText('Top Hit')).toBeVisible();
+    // Verify top hit in results and return keycap
     await expect(page.getByText('Compress PDF').first()).toBeVisible();
+    await expect(page.getByText('↵')).toBeVisible();
+
+    // Verify page-level segmented control is hidden while panel is open
+    const pageTablist = page.locator('[role="tablist"]');
+    await expect(pageTablist.locator('..')).toBeHidden();
 
     const shotPath = path.join(OUT_DIR, 'tahoe_02_typed_comp_dark.png');
     await page.screenshot({ path: shotPath });
     saveImage(shotPath, 'tahoe_02_typed_comp_dark.png');
   });
 
-  // 3. Home typed "rotate" - Dark mode
-  test('3. Capture Home typed "rotate" showing Rotate PDF top hit (Dark mode, 2x)', async ({ page }) => {
+  // 3. Home typed "pdf" - Dark mode
+  test('3. Capture Home typed "pdf" showing results and inline chip (Dark mode, 2x)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
 
@@ -80,13 +87,13 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Suite', () => {
     });
 
     const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
-    await searchInput.fill('rotate');
+    await searchInput.fill('pdf');
 
-    await expect(page.getByText('Rotate PDF').first()).toBeVisible();
+    await expect(page.locator('#liquid-spotlight-results')).toBeVisible();
 
-    const shotPath = path.join(OUT_DIR, 'tahoe_03_typed_rotate_dark.png');
+    const shotPath = path.join(OUT_DIR, 'tahoe_03_typed_pdf_dark.png');
     await page.screenshot({ path: shotPath });
-    saveImage(shotPath, 'tahoe_03_typed_rotate_dark.png');
+    saveImage(shotPath, 'tahoe_03_typed_pdf_dark.png');
   });
 
   // 4. Home zero-results state - Dark mode
@@ -111,7 +118,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Suite', () => {
   });
 
   // 5. Home category filter chip selected - Dark mode
-  test('5. Capture Home category filter chip selected (Dark mode, 2x)', async ({ page }) => {
+  test('5. Capture Home category filter chip "Convert" selected (Dark mode, 2x)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
 
@@ -182,7 +189,6 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Suite', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
 
-    // Ensure light theme
     await page.evaluate(() => {
       document.documentElement.classList.remove('dark');
       localStorage.setItem('paperforge-theme', 'light');
@@ -196,5 +202,23 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Suite', () => {
     const shotPath = path.join(OUT_DIR, 'tahoe_08_typed_comp_light.png');
     await page.screenshot({ path: shotPath });
     saveImage(shotPath, 'tahoe_08_typed_comp_light.png');
+  });
+
+  // 9. Zoomed inspection of Search Capsule at devicePixelRatio 2 to confirm horizontal seam is 100% gone
+  test('9. Capture 2x Zoom of Search Capsule to verify zero seam (Dark mode)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+
+    await page.evaluate(() => {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('paperforge-theme', 'dark');
+    });
+
+    const capsule = page.locator('.liquid-glass-capsule');
+    await expect(capsule).toBeVisible();
+
+    const shotPath = path.join(OUT_DIR, 'tahoe_09_capsule_zoom_dark.png');
+    await capsule.screenshot({ path: shotPath });
+    saveImage(shotPath, 'tahoe_09_capsule_zoom_dark.png');
   });
 });

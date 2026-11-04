@@ -32,7 +32,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
 
   // Categories for the macOS Source List Sidebar
   const sidebarCategories = [
-    { id: 'popular', label: 'Favorites', tools: TOOLS.filter(t => t.isPopular || t.category === 'popular') },
+    { id: 'popular', label: 'Favorites', tools: TOOLS.filter(t => t.isPopular) },
     { id: 'organize', label: 'Organize', tools: TOOLS.filter(t => t.category === 'organize' && !t.isPopular) },
     { id: 'convert', label: 'Convert', tools: TOOLS.filter(t => t.category === 'convert') },
     { id: 'edit', label: 'Edit & Security', tools: TOOLS.filter(t => (t.category === 'edit' || t.category === 'advanced') && !t.isPopular) },

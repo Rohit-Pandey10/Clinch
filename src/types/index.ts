@@ -18,12 +18,13 @@ export interface PDFPageInfo {
   originalIndex: number; // 0-based index in the source doc
 }
 
-export type ToolCategory = 'popular' | 'organize' | 'convert' | 'edit' | 'advanced';
+export type ToolCategory = 'organize' | 'convert' | 'edit' | 'optimize' | 'advanced';
 
 export interface ToolDefinition {
   id: string;
   name: string;
   description: string;
+  shortSubtitle: string;
   path: string;
   category: ToolCategory;
   iconName: string;

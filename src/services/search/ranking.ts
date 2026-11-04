@@ -160,13 +160,13 @@ export function computeGhostCompletion(
   const nameLower = name.toLowerCase();
 
   if (nameLower.startsWith(q)) {
-    const remainder = name.slice(query.trim().length);
-    if (remainder.length > 0) {
+    const rawRemainder = name.slice(query.trim().length);
+    if (rawRemainder.length > 0) {
       return {
         fullTitle: name,
-        remainder,
+        remainder: rawRemainder,
         actionText: 'Open',
-        displayText: `${remainder} — Open`,
+        displayText: `${rawRemainder} — Open`,
       };
     } else {
       // Exactly matches tool name
@@ -174,7 +174,7 @@ export function computeGhostCompletion(
         fullTitle: name,
         remainder: '',
         actionText: 'Open',
-        displayText: 'Open',
+        displayText: '— Open',
       };
     }
   }
@@ -184,7 +184,7 @@ export function computeGhostCompletion(
     fullTitle: name,
     remainder: '',
     actionText: 'Open',
-    displayText: 'Open',
+    displayText: `${name} — Open`,
   };
 }
 
@@ -203,16 +203,7 @@ export function filterByCategory(
       .filter((t): t is ToolDefinition => !!t);
   }
   if (category === 'popular') {
-    return tools.filter((t) => t.isPopular || t.category === 'popular');
-  }
-  if (category === 'organize') {
-    return tools.filter((t) => t.category === 'organize' || t.id === 'merge-pdf' || t.id === 'split-pdf');
-  }
-  if (category === 'convert') {
-    return tools.filter((t) => t.category === 'convert' || t.id === 'pdf-to-jpg' || t.id === 'jpg-to-pdf');
-  }
-  if (category === 'optimize') {
-    return tools.filter((t) => (t.category as string) === 'optimize' || t.id === 'compress-pdf');
+    return tools.filter((t) => t.isPopular);
   }
   return tools.filter((t) => t.category === category);
 }

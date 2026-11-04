@@ -39,10 +39,10 @@ test.describe('Live Production Verification Suite', () => {
     const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
     await searchInput.fill('comp');
 
-    // Verify connected results panel with Top Hit
-    await expect(page.getByText('Top Hit')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Compress PDF' })).toBeVisible();
-    await expect(page.getByText('Open', { exact: true })).toBeVisible();
+    // Verify connected results panel with Top Hit and inline ghost chip
+    await expect(page.getByText('ress PDF — Open')).toBeVisible();
+    await expect(page.getByText('Compress PDF').first()).toBeVisible();
+    await expect(page.getByText('↵')).toBeVisible();
 
     const outPath = path.join(OUT_DIR, 'live_home_search_comp.png');
     await page.screenshot({ path: outPath, fullPage: false });

@@ -3,11 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { 
   Search, 
   X, 
-  CornerDownLeft, 
-  Folder,
-  ArrowRight,
-  Sparkles,
-  Command
+  ChevronRight
 } from 'lucide-react';
 import { TOOLS } from '../../data/tools';
 import { ToolDefinition } from '../../types';
@@ -25,6 +21,7 @@ export interface SpotlightProps {
   onQueryChange?: (q: string) => void;
   activeCategory?: string;
   onCategoryChange?: (cat: string) => void;
+  onPanelStateChange?: (isOpen: boolean) => void;
 }
 
 const CATEGORIES = [
@@ -47,6 +44,7 @@ export const Spotlight: React.FC<SpotlightProps> = ({
   onQueryChange,
   activeCategory: controlledCategory,
   onCategoryChange,
+  onPanelStateChange,
 }) => {
   const navigate = useNavigate();
   const [internalQuery, setInternalQuery] = useState(initialQuery);
@@ -97,7 +95,7 @@ export const Spotlight: React.FC<SpotlightProps> = ({
     }
   }, [mode, isOpen]);
 
-  // Measure typed text width to position inline ghost completion chip
+  // Measure typed text width to position inline ghost completion chip (exactly 2px gap)
   useEffect(() => {
     if (measureRef.current) {
       setTextWidth(measureRef.current.getBoundingClientRect().width);
@@ -133,7 +131,7 @@ export const Spotlight: React.FC<SpotlightProps> = ({
     return searchTools(query, activeCategory, TOOLS, recentToolIds);
   }, [query, activeCategory, recentToolIds]);
 
-  const { topHit, results, allMatchingTools, ghostCompletion } = searchResults;
+  const { topHit, results, ghostCompletion } = searchResults;
 
   // Flattened results list for arrow key navigation
   const flatItems: ToolDefinition[] = useMemo(() => {
@@ -212,15 +210,19 @@ export const Spotlight: React.FC<SpotlightProps> = ({
   // In overlay mode, panel is always open
   const isPanelOpen = mode === 'overlay' || isFocused || query.length > 0;
 
+  // Notify parent of panel open/close state
+  useEffect(() => {
+    onPanelStateChange?.(isPanelOpen);
+  }, [isPanelOpen, onPanelStateChange]);
+
   // Glider positioning calculation
-  // Top Hit row has height 56px, subsequent rows have height 52px, with 4px gap between items
+  // Top Hit row has height 58px, subsequent rows have height 52px, with 4px gap between items
   const gliderGeometry = useMemo(() => {
     if (flatItems.length === 0) return { top: 0, height: 0, visible: false };
     if (selectedIndex === 0) {
-      return { top: 0, height: 56, visible: true };
+      return { top: 0, height: 58, visible: true };
     }
-    // Top hit is 56px, gap is 4px, subsequent rows are 52px + 4px gap
-    const top = 56 + 4 + (selectedIndex - 1) * 56;
+    const top = 58 + 4 + (selectedIndex - 1) * 56;
     return { top, height: 52, visible: true };
   }, [selectedIndex, flatItems.length]);
 
@@ -243,14 +245,14 @@ export const Spotlight: React.FC<SpotlightProps> = ({
         {query}
       </span>
 
-      {/* 1. FLOATING SEARCH CAPSULE (Fully rounded, border-radius 9999px) */}
+      {/* 1. FLOATING SEARCH CAPSULE (Fully rounded, border-radius 9999px, 700px wide, 66px tall) */}
       <div
-        className="liquid-glass-capsule w-full h-[64px] sm:h-[68px] px-4 sm:px-5 flex items-center gap-3 cursor-text z-30"
+        className="liquid-glass-capsule w-full h-[56px] sm:h-[66px] px-4 sm:px-5 flex items-center gap-3 cursor-text z-30"
         onClick={() => inputRef.current?.focus()}
       >
-        {/* Left Magnifier Icon - ONLY visible when query is empty/idle */}
+        {/* Left Magnifier Icon - 20px, ONLY visible when query is empty/idle */}
         {!query && (
-          <div className="flex items-center justify-center text-[var(--glass-text-tertiary)] shrink-0 transition-opacity duration-150">
+          <div className="flex items-center justify-center text-black/60 dark:text-white/70 shrink-0 transition-opacity duration-150">
             <Search className="w-5 h-5 stroke-[2]" />
           </div>
         )}
@@ -265,7 +267,7 @@ export const Spotlight: React.FC<SpotlightProps> = ({
             onFocus={() => setIsFocused(true)}
             onKeyDown={handleKeyDown}
             placeholder="Search tools, actions, file types..."
-            className="w-full bg-transparent text-[18px] sm:text-[21px] font-normal text-[var(--glass-text-primary)] placeholder-[var(--glass-text-tertiary)] outline-none border-none tracking-[-0.015em] p-0 m-0 z-10"
+            className="w-full bg-transparent text-[18px] sm:text-[21px] h-[56px] sm:h-[66px] leading-[56px] sm:leading-[66px] font-normal text-[var(--glass-text-primary)] placeholder-[var(--glass-text-tertiary)] outline-none border-none tracking-[-0.015em] p-0 m-0 z-10"
             role="combobox"
             aria-autocomplete="list"
             aria-expanded={isPanelOpen}
@@ -273,15 +275,17 @@ export const Spotlight: React.FC<SpotlightProps> = ({
             aria-activedescendant={flatItems[selectedIndex] ? `tool-opt-${flatItems[selectedIndex].id}` : undefined}
           />
 
-          {/* Inline Ghost Completion Chip [remainder — Open] right after typed letters */}
+          {/* Inline Ghost Completion Chip: font-size 21px, line-height 21px, exactly 2px gap after typed text */}
           {ghostCompletion && query.length > 0 && (
             <div
-              className="absolute pointer-events-none flex items-center z-0 transition-opacity duration-100"
-              style={{ left: `${Math.min(textWidth + 4, 380)}px` }}
+              className="absolute top-1/2 -translate-y-1/2 pointer-events-none flex items-center z-0 transition-opacity duration-100"
+              style={{ left: `${Math.min(textWidth + 2, 420)}px` }}
               aria-hidden="true"
             >
-              <span className="px-2.5 py-1 rounded-[8px] bg-[var(--ghost-chip-bg)] text-[var(--ghost-chip-text)] text-[13px] sm:text-[14px] font-medium tracking-normal select-none inline-flex items-center gap-1.5 shadow-sm">
-                <span>{ghostCompletion.displayText}</span>
+              <span 
+                className="inline-flex items-center text-[18px] sm:text-[21px] leading-[18px] sm:leading-[21px] text-[rgba(60,60,67,0.60)] dark:text-[rgba(245,245,247,0.55)] bg-[rgba(0,0,0,0.07)] dark:bg-[rgba(255,255,255,0.14)] rounded-[8px] px-2 py-0.5 select-none whitespace-nowrap shadow-xs"
+              >
+                {ghostCompletion.displayText}
               </span>
             </div>
           )}
@@ -298,30 +302,32 @@ export const Spotlight: React.FC<SpotlightProps> = ({
                 setIsFocused(false);
               }}
               aria-label="Clear search"
-              className="p-1 rounded-full text-[var(--glass-text-tertiary)] hover:text-[var(--glass-text-primary)] hover:bg-[var(--chip-bg)] transition-colors"
+              className="w-8 h-8 flex items-center justify-center rounded-full text-black/50 hover:text-black dark:text-white/60 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
             >
-              <X className="w-4 h-4" />
+              <X className="w-[22px] h-[22px]" />
             </button>
           )}
 
-          {query.length > 0 && topHit ? (
-            <div
-              className="cursor-pointer transition-transform duration-120 hover:scale-105 active:scale-95"
-              title={`Open ${topHit.name}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                handleSelectTool(topHit);
-              }}
-            >
-              <PaperForgeAppIcon
-                iconName={topHit.iconName}
-                category={topHit.category}
-                size={30}
-              />
-            </div>
+          {query.length > 0 ? (
+            topHit ? (
+              <div
+                className="cursor-pointer transition-transform duration-120 hover:scale-105 active:scale-95"
+                title={`Open ${topHit.name}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleSelectTool(topHit);
+                }}
+              >
+                <PaperForgeAppIcon
+                  iconName={topHit.iconName}
+                  category={topHit.category}
+                  size={30}
+                />
+              </div>
+            ) : null
           ) : (
-            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[11px] font-medium rounded-[6px] bg-[var(--chip-bg)] text-[var(--glass-text-secondary)] border border-[var(--glass-border)] shadow-sm">
-              <span className="text-[12px]">⌘</span>K
+            <kbd className="hidden sm:inline-flex items-center justify-center gap-0.5 h-[24px] px-2 text-[12px] font-medium rounded-[6px] bg-black/5 dark:bg-white/15 text-black/60 dark:text-white/70 border border-black/10 dark:border-white/10 shadow-xs">
+              <span className="text-[12px] font-medium">⌘</span>K
             </kbd>
           )}
         </div>
@@ -337,8 +343,8 @@ export const Spotlight: React.FC<SpotlightProps> = ({
               : 'mt-[10px] sm:mt-[12px]'
           }`}
         >
-          {/* Top Filter Chips Row (Horizontally scrollable with soft fade mask on right) */}
-          <div className="relative w-full pb-3 border-b border-[var(--glass-border)]">
+          {/* Top Filter Chips Row (30-32px tall, 13px/500 text, NO divider line underneath) */}
+          <div className="relative w-full pb-2">
             <div
               className="liquid-chips-mask flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 pr-8"
               role="group"
@@ -371,12 +377,12 @@ export const Spotlight: React.FC<SpotlightProps> = ({
           {/* Results List or Zero-Results State */}
           <div
             ref={listRef}
-            className="liquid-results-mask relative overflow-y-auto no-scrollbar flex-1 pt-2.5 pb-2"
+            className="liquid-results-mask relative overflow-y-auto no-scrollbar flex-1 pt-1.5 pb-2"
             role="listbox"
           >
             {flatItems.length > 0 ? (
               <div className="relative flex flex-col gap-1">
-                {/* Single Gliding Selection Highlight Pill (Translucent grey, neutral, NOT blue) */}
+                {/* Single Gliding Selection Highlight Pill (Translucent neutral grey) */}
                 {gliderGeometry.visible && (
                   <div
                     className="liquid-selection-glider"
@@ -388,14 +394,14 @@ export const Spotlight: React.FC<SpotlightProps> = ({
                   />
                 )}
 
-                {/* 1. TOP HIT ROW (First result: 56px tall, radius 24px) */}
+                {/* 1. TOP HIT ROW (58px tall, radius 24px) */}
                 {topHit && (
                   <div
                     id={`tool-opt-${topHit.id}`}
                     role="option"
                     aria-selected={selectedIndex === 0}
                     onClick={() => handleSelectTool(topHit)}
-                    className={`relative z-10 h-[56px] px-3.5 rounded-[24px] flex items-center justify-between cursor-pointer transition-colors ${
+                    className={`relative z-10 h-[58px] px-3.5 rounded-[24px] flex items-center justify-between cursor-pointer transition-colors ${
                       selectedIndex === 0 ? '' : 'hover:bg-[var(--row-hover)]'
                     }`}
                   >
@@ -410,28 +416,28 @@ export const Spotlight: React.FC<SpotlightProps> = ({
                           <span className="text-[16px] font-medium text-[var(--glass-text-primary)] tracking-tight truncate">
                             {topHit.name}
                           </span>
+                          {(topHit.status === 'beta' || topHit.badge === 'Beta') && (
+                            <span className="px-1.5 py-0.5 rounded-[4px] bg-[#FF9500]/15 text-[#FF9500] border border-[#FF9500]/30 text-[10px] font-semibold tracking-wide uppercase leading-none">
+                              Beta
+                            </span>
+                          )}
                         </div>
                         <p className="text-[12px] text-[var(--glass-text-secondary)] truncate">
-                          {topHit.description}
+                          <span className="capitalize">{topHit.category}</span> · {topHit.shortSubtitle}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0 ml-3">
-                      <span className="text-[11px] font-medium text-[var(--glass-text-tertiary)] hidden sm:inline">
-                        Top Hit
-                      </span>
-                      <span className="text-[12px] font-medium text-[var(--glass-text-secondary)]">
-                        Open
-                      </span>
-                      <kbd className="px-1.5 py-0.5 text-[11px] font-medium rounded bg-[var(--chip-bg)] text-[var(--glass-text-secondary)] border border-[var(--glass-border)]">
+                    {/* Right side: show ONLY the ↵ keycap (24px tall, rounded 6px, bg rgba(255,255,255,0.20), 80% white glyph) */}
+                    <div className="flex items-center shrink-0 ml-3">
+                      <kbd className="h-[24px] px-2 rounded-[6px] bg-black/10 dark:bg-white/20 text-black/70 dark:text-white/80 text-[12px] font-medium flex items-center justify-center border border-black/10 dark:border-white/10 shadow-xs">
                         ↵
                       </kbd>
                     </div>
                   </div>
                 )}
 
-                {/* 2. SUBSEQUENT RESULT ROWS (52px tall, radius 18px, micro-badge, no section headers) */}
+                {/* 2. SUBSEQUENT RESULT ROWS (52px tall, 34px icon, NO dot badges) */}
                 {results.map((tool, idx) => {
                   const itemIndex = idx + 1;
                   const isSelected = selectedIndex === itemIndex;
@@ -451,30 +457,30 @@ export const Spotlight: React.FC<SpotlightProps> = ({
                           iconName={tool.iconName}
                           category={tool.category}
                           size={34}
-                          showBadge={true}
                         />
                         <div className="flex flex-col min-w-0">
-                          <span className="text-[15px] font-medium text-[var(--glass-text-primary)] tracking-tight">
-                            {tool.name}
-                          </span>
-                          <span className="text-[12px] text-[var(--glass-text-secondary)] truncate flex items-center gap-1.5">
-                            <span className="capitalize">{tool.category} tool</span>
-                            <span>·</span>
-                            <span className="truncate">{tool.description}</span>
-                            <span>·</span>
-                            <Folder className="w-3 h-3 inline shrink-0 opacity-70" />
-                            <span className="capitalize">{tool.category}</span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[15px] font-medium text-[var(--glass-text-primary)] tracking-tight truncate">
+                              {tool.name}
+                            </span>
+                            {(tool.status === 'beta' || tool.badge === 'Beta') && (
+                              <span className="px-1.5 py-0.5 rounded-[4px] bg-[#FF9500]/15 text-[#FF9500] border border-[#FF9500]/30 text-[10px] font-semibold tracking-wide uppercase leading-none">
+                                Beta
+                              </span>
+                            )}
+                          </div>
+                          {/* Subtitle: <Category> · <shortSubtitle> */}
+                          <span className="text-[12px] text-[var(--glass-text-secondary)] truncate">
+                            <span className="capitalize">{tool.category}</span> · {tool.shortSubtitle}
                           </span>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 shrink-0 ml-3">
+                      {/* Right side: show chevron ONLY on the currently selected row */}
+                      <div className="flex items-center shrink-0 ml-3">
                         {isSelected && (
-                          <span className="text-[11px] text-[var(--glass-text-tertiary)] hidden sm:inline">
-                            Open tool
-                          </span>
+                          <ChevronRight className="w-4 h-4 text-white/70" />
                         )}
-                        <ArrowRight className="w-3.5 h-3.5 text-[var(--glass-text-tertiary)] opacity-60" />
                       </div>
                     </div>
                   );
