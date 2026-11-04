@@ -1,6 +1,7 @@
 import React from 'react';
 import { RotateCw, Trash2, Copy, Check, ArrowLeft, ArrowRight } from 'lucide-react';
 import { PDFPageInfo } from '../../types';
+import { Skeleton } from '../common/Skeleton';
 
 export interface PageGridItem extends PDFPageInfo {
   id: string; // unique key in case pages are duplicated
@@ -94,16 +95,14 @@ export const PageGrid: React.FC<PageGridProps> = ({
                 <img
                   src={page.thumbnailUrl}
                   alt={`Page ${page.pageNumber}`}
-                  className="max-h-full max-w-full object-contain shadow-xs rounded-sm transition-transform duration-200"
+                  className="max-h-full max-w-full object-contain shadow-xs rounded-sm transition-transform duration-200 skeleton-fade-in"
                   style={{
                     transform: `rotate(${page.rotation}deg)`,
                   }}
                   loading="lazy"
                 />
               ) : (
-                <div className="text-[11px] text-muted font-mono">
-                  Loading...
-                </div>
+                <Skeleton width="85%" height="88%" borderRadius={4} />
               )}
             </div>
 

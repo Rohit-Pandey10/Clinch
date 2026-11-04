@@ -95,6 +95,19 @@ export const MergePDF: React.FC = () => {
     });
   };
 
+  const handleSortByName = () => {
+    setFiles(prev => [...prev].sort((a, b) => a.name.localeCompare(b.name)));
+  };
+
+  const handleReorder = (fromIndex: number, toIndex: number) => {
+    setFiles(prev => {
+      const copy = [...prev];
+      const [item] = copy.splice(fromIndex, 1);
+      copy.splice(toIndex, 0, item);
+      return copy;
+    });
+  };
+
   const handleMerge = async () => {
     if (files.length < 2) {
       setErrorMessage('Please select at least two PDF files to merge.');
@@ -181,8 +194,6 @@ export const MergePDF: React.FC = () => {
             <FileDropzone
               onFilesSelected={handleFilesAdded}
               multiple={true}
-              title="Select PDF files to merge"
-              description="Drop two or more PDF files here to combine them into one document."
             />
           ) : (
             <div className="space-y-6">
@@ -200,31 +211,15 @@ export const MergePDF: React.FC = () => {
                 }}
               />
 
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-mac-separator">
-                <div>
-                  <h3 className="text-xs font-semibold text-mac-text">
-                    {files.length} document{files.length === 1 ? '' : 's'} in merge queue
-                  </h3>
-                  <p className="text-[11px] text-mac-tertiary">
-                    Combined in the order displayed below. Use arrow controls to reorder.
-                  </p>
-                </div>
-
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => fileInputRef.current?.click()}
-                  leftIcon={<Plus className="w-3.5 h-3.5" />}
-                >
-                  Add More Files
-                </Button>
-              </div>
-
               <FileList
                 files={files}
                 onRemove={handleRemoveFile}
                 onMoveUp={handleMoveUp}
                 onMoveDown={handleMoveDown}
+                onReorder={handleReorder}
+                onAddMore={() => fileInputRef.current?.click()}
+                onSortByName={handleSortByName}
+                onClearAll={handleReset}
                 showOrderControls={true}
               />
 

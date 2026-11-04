@@ -16,3 +16,4 @@ export function getToolGradient(category: string): string {
   const cat = (category || '').toLowerCase() as ToolCategory;
   return CATEGORY_GRADIENTS[cat] || CATEGORY_GRADIENTS.organize;
 }
+

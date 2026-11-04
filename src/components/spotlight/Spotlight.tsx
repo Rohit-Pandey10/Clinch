@@ -3,7 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { 
   Search, 
   X, 
-  ChevronRight
+  ChevronRight,
+  FolderOpen,
+  Globe,
+  FileText
 } from 'lucide-react';
 import { TOOLS } from '../../data/tools';
 import { ToolDefinition } from '../../types';
@@ -32,6 +35,40 @@ const CATEGORIES = [
   { id: 'edit', label: 'Edit' },
   { id: 'optimize', label: 'Optimize' },
   { id: 'advanced', label: 'Advanced' },
+];
+
+interface FormatCardInfo {
+  matchKeywords: string[];
+  title: string;
+  subtitle: string;
+  badge: string;
+}
+
+const FORMAT_CARDS: FormatCardInfo[] = [
+  {
+    matchKeywords: ['pdf', 'dpdf', 'acrobat'],
+    title: 'PDF',
+    subtitle: 'Family of file formats used to present documents',
+    badge: 'Standard',
+  },
+  {
+    matchKeywords: ['word', 'docx', 'doc'],
+    title: 'Word Document',
+    subtitle: 'Microsoft Word OpenXML document format (.docx)',
+    badge: 'DOCX',
+  },
+  {
+    matchKeywords: ['excel', 'xlsx', 'xls', 'spreadsheet'],
+    title: 'Excel Spreadsheet',
+    subtitle: 'Microsoft Excel OpenXML spreadsheet format (.xlsx)',
+    badge: 'XLSX',
+  },
+  {
+    matchKeywords: ['powerpoint', 'pptx', 'ppt', 'slides'],
+    title: 'PowerPoint Presentation',
+    subtitle: 'Microsoft PowerPoint presentation format (.pptx)',
+    badge: 'PPTX',
+  },
 ];
 
 export const Spotlight: React.FC<SpotlightProps> = ({
@@ -82,6 +119,13 @@ export const Spotlight: React.FC<SpotlightProps> = ({
   const measureRef = useRef<HTMLSpanElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const filePickerRef = useRef<HTMLInputElement>(null);
+
+  const matchingFormatCard = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return null;
+    return FORMAT_CARDS.find((fc) => fc.matchKeywords.some((k) => q === k || q.startsWith(k) || k.startsWith(q))) || null;
+  }, [query]);
 
   // Sync recents on mount and when modal opens
   useEffect(() => {
@@ -291,7 +335,7 @@ export const Spotlight: React.FC<SpotlightProps> = ({
           )}
         </div>
 
-        {/* Right Corner: 30px Top Hit Squircle Icon (when typed) OR ⌘K Keycap (when empty) */}
+        {/* Right Corner: 32px Top Hit Squircle Icon (when typed) OR ⌘K Keycap (when empty) */}
         <div className="flex items-center gap-2 shrink-0">
           {query.length > 0 && (
             <button
@@ -302,9 +346,9 @@ export const Spotlight: React.FC<SpotlightProps> = ({
                 setIsFocused(false);
               }}
               aria-label="Clear search"
-              className="w-8 h-8 flex items-center justify-center rounded-full text-black/50 hover:text-black dark:text-white/60 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+              className="w-5 h-5 flex items-center justify-center rounded-full bg-black/10 hover:bg-black/20 dark:bg-white/15 dark:hover:bg-white/25 text-black/60 dark:text-white/70 transition-colors"
             >
-              <X className="w-[22px] h-[22px]" />
+              <X className="w-3 h-3 stroke-[2.5]" />
             </button>
           )}
 
@@ -321,7 +365,7 @@ export const Spotlight: React.FC<SpotlightProps> = ({
                 <PaperForgeAppIcon
                   iconName={topHit.iconName}
                   category={topHit.category}
-                  size={30}
+                  size={32}
                 />
               </div>
             ) : null
@@ -394,22 +438,24 @@ export const Spotlight: React.FC<SpotlightProps> = ({
                   />
                 )}
 
-                {/* 1. TOP HIT ROW (58px tall, radius 24px) */}
+                {/* 1. TOP HIT ROW (58px tall, radius 20px card) */}
                 {topHit && (
                   <div
                     id={`tool-opt-${topHit.id}`}
                     role="option"
                     aria-selected={selectedIndex === 0}
                     onClick={() => handleSelectTool(topHit)}
-                    className={`relative z-10 h-[58px] px-3.5 rounded-[24px] flex items-center justify-between cursor-pointer transition-colors ${
-                      selectedIndex === 0 ? '' : 'hover:bg-[var(--row-hover)]'
+                    className={`relative z-10 h-[58px] px-3.5 rounded-[20px] flex items-center justify-between cursor-pointer transition-colors ${
+                      selectedIndex === 0
+                        ? 'bg-black/[0.06] dark:bg-white/[0.08]'
+                        : 'bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/[0.06] dark:hover:bg-white/[0.07]'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <PaperForgeAppIcon
                         iconName={topHit.iconName}
                         category={topHit.category}
-                        size={34}
+                        size={36}
                       />
                       <div className="flex flex-col min-w-0">
                         <div className="flex items-center gap-2">
@@ -428,9 +474,15 @@ export const Spotlight: React.FC<SpotlightProps> = ({
                       </div>
                     </div>
 
-                    {/* Right side: show ONLY the ↵ keycap (24px tall, rounded 6px, bg rgba(255,255,255,0.20), 80% white glyph) */}
-                    <div className="flex items-center shrink-0 ml-3">
-                      <kbd className="h-[24px] px-2 rounded-[6px] bg-black/10 dark:bg-white/20 text-black/70 dark:text-white/80 text-[12px] font-medium flex items-center justify-center border border-black/10 dark:border-white/10 shadow-xs">
+                    {/* Right side: show Search ${name} [tab] (from Tahoe reference Image 1) + [↵] */}
+                    <div className="flex items-center gap-2 shrink-0 ml-3">
+                      <span className="hidden sm:inline-flex items-center gap-1.5 text-[13px] text-[var(--glass-text-secondary)]">
+                        <span>Search {topHit.name}</span>
+                        <kbd className="h-[20px] px-1.5 rounded-[5px] bg-black/10 dark:bg-white/15 text-black/70 dark:text-white/80 text-[11px] font-medium flex items-center justify-center border border-black/10 dark:border-white/10 shadow-xs">
+                          tab
+                        </kbd>
+                      </span>
+                      <kbd className="h-[24px] px-2 rounded-[6px] bg-black/10 dark:bg-white/20 text-black/70 dark:text-white/80 text-[12px] font-medium flex items-center justify-center border border-black/10 dark:border-white/10 shadow-xs" title="Press Enter to open">
                         ↵
                       </kbd>
                     </div>
@@ -485,6 +537,100 @@ export const Spotlight: React.FC<SpotlightProps> = ({
                     </div>
                   );
                 })}
+
+                {/* 3. SMART DEFINITION / FORMAT CARD (from Tahoe reference Image 2) */}
+                {matchingFormatCard && (
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => {
+                      if (topHit) handleSelectTool(topHit);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && topHit) handleSelectTool(topHit);
+                    }}
+                    className="relative z-10 h-[52px] px-3.5 rounded-[18px] flex items-center justify-between cursor-pointer transition-colors hover:bg-[var(--row-hover)]"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-[34px] h-[34px] rounded-[9px] bg-gradient-to-b from-[#FF453A] to-[#D70015] flex items-center justify-center text-white shadow-sm shrink-0">
+                        <FileText className="w-5 h-5 stroke-[2]" />
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-[15px] font-medium text-[var(--glass-text-primary)] tracking-tight">
+                          {matchingFormatCard.title}
+                        </span>
+                        <span className="text-[12px] text-[var(--glass-text-secondary)] truncate">
+                          {matchingFormatCard.subtitle}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 4. QUICK ACTION ROWS (from Tahoe reference Image 2: Search in Finder, Search The Web) */}
+                {query.trim().length > 0 && (
+                  <div className="pt-1 flex flex-col gap-1 border-t border-black/5 dark:border-white/5 mt-1">
+                    <input
+                      ref={filePickerRef}
+                      type="file"
+                      className="hidden"
+                      onChange={(e) => {
+                        if (e.target.files && e.target.files.length > 0) {
+                          if (topHit) {
+                            handleSelectTool(topHit);
+                          } else {
+                            navigate('/merge-pdf');
+                          }
+                        }
+                      }}
+                    />
+                    {/* Search in Finder */}
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => filePickerRef.current?.click()}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') filePickerRef.current?.click();
+                      }}
+                      className="relative z-10 h-[48px] px-3.5 rounded-[16px] flex items-center justify-between cursor-pointer transition-colors hover:bg-[var(--row-hover)] group"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-[34px] h-[34px] rounded-[9px] bg-gradient-to-b from-[#4EB8FF] to-[#0A84FF] flex items-center justify-center text-white shadow-sm shrink-0">
+                          <FolderOpen className="w-4 h-4 stroke-[2]" />
+                        </div>
+                        <span className="text-[15px] font-medium text-[var(--glass-text-primary)] tracking-tight">
+                          Search in Finder
+                        </span>
+                      </div>
+                      <span className="text-[12px] text-[var(--glass-text-secondary)] opacity-0 group-hover:opacity-100 transition-opacity">
+                        Choose file...
+                      </span>
+                    </div>
+
+                    {/* Search The Web */}
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => window.open(`https://www.google.com/search?q=${encodeURIComponent(query + ' pdf tool')}`, '_blank')}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') window.open(`https://www.google.com/search?q=${encodeURIComponent(query + ' pdf tool')}`, '_blank');
+                      }}
+                      className="relative z-10 h-[48px] px-3.5 rounded-[16px] flex items-center justify-between cursor-pointer transition-colors hover:bg-[var(--row-hover)] group"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-[34px] h-[34px] rounded-[9px] bg-gradient-to-b from-[#34C759] to-[#248A3D] flex items-center justify-center text-white shadow-sm shrink-0">
+                          <Globe className="w-4 h-4 stroke-[2]" />
+                        </div>
+                        <span className="text-[15px] font-medium text-[var(--glass-text-primary)] tracking-tight">
+                          Search The Web
+                        </span>
+                      </div>
+                      <span className="text-[12px] text-[var(--glass-text-secondary)] opacity-0 group-hover:opacity-100 transition-opacity">
+                        Google ↗
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               /* Zero Results State with friendly recommendations */

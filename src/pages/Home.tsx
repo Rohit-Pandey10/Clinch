@@ -21,6 +21,8 @@ export const Home: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [isSpotlightOpen, setIsSpotlightOpen] = useState(false);
   const [droppedFiles, setDroppedFiles] = useState<File[] | null>(null);
+  const [dragOverToolId, setDragOverToolId] = useState<string | null>(null);
+  const [dragToast, setDragToast] = useState<string | null>(null);
 
   const fileDropInputRef = useRef<HTMLInputElement>(null);
 
@@ -38,11 +40,54 @@ export const Home: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Launchpad grid tools: filtered by active category tab (kept behind Spotlight when open)
+  // Launchpad grid tools: filtered by active category tab and search query
   const filteredGridTools = useMemo(() => {
-    if (activeCategory === 'all') return TOOLS;
-    return TOOLS.filter((tool) => tool.category === activeCategory);
-  }, [activeCategory]);
+    let list = TOOLS;
+    if (activeCategory !== 'all') {
+      list = list.filter((tool) => tool.category === activeCategory);
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      list = list.filter((tool) => 
+        tool.name.toLowerCase().includes(q) ||
+        tool.description.toLowerCase().includes(q) ||
+        tool.category.toLowerCase().includes(q)
+      );
+    }
+    return list;
+  }, [activeCategory, searchQuery]);
+
+  // Determine if a specific tool accepts a given file
+  const doesToolAcceptFile = (toolId: string, fileName: string): boolean => {
+    const lower = fileName.toLowerCase();
+    if (toolId === 'powerpoint-to-pdf') return lower.endsWith('.pptx') || lower.endsWith('.ppt');
+    if (toolId === 'word-to-pdf') return lower.endsWith('.docx') || lower.endsWith('.doc');
+    if (toolId === 'excel-to-pdf') return lower.endsWith('.xlsx') || lower.endsWith('.xls') || lower.endsWith('.csv');
+    if (toolId === 'jpg-to-pdf') return lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.png') || lower.endsWith('.webp');
+    return lower.endsWith('.pdf');
+  };
+
+  const handleToolDrop = (tool: typeof TOOLS[0], e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragOverToolId(null);
+
+    const files = e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+    if (files.length === 0) return;
+    const file = files[0];
+
+    if (doesToolAcceptFile(tool.id, file.name)) {
+      navigate(tool.path, { state: { initialFiles: files } });
+    } else {
+      // Find the right tool
+      const rightTool = TOOLS.find(t => doesToolAcceptFile(t.id, file.name));
+      const rightMsg = rightTool 
+        ? `${tool.name} requires ${tool.id === 'jpg-to-pdf' ? 'image files' : tool.id.includes('office') ? 'Office files' : '.pdf files'}. Try dropping onto ${rightTool.name}.`
+        : `Invalid file for ${tool.name}.`;
+      setDragToast(rightMsg);
+      setTimeout(() => setDragToast(null), 4000);
+    }
+  };
 
   // Handle quick file drops onto Home
   const handleQuickUpload = (files: File[]) => {
@@ -74,6 +119,16 @@ export const Home: React.FC = () => {
         }
       }}
     >
+      {/* Floating Drag Rejection Notification Toast */}
+      {dragToast && (
+        <div 
+          role="alert"
+          className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-amber-500/90 text-white font-medium text-xs shadow-xl backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-2 duration-150 dropzone-shake"
+        >
+          <span>{dragToast}</span>
+        </div>
+      )}
+
       {/* Hidden file input for auto-routing and drag/drop test compliance */}
       <input
         ref={fileDropInputRef}
@@ -158,16 +213,33 @@ export const Home: React.FC = () => {
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 xl:grid-cols-8 gap-x-2 sm:gap-x-4 gap-y-5 justify-items-center">
             {filteredGridTools.map((tool) => {
               const gradient = getToolGradient(tool.category);
+              const isDragOverThis = dragOverToolId === tool.id;
 
               return (
                 <Link
                   key={tool.id}
                   to={tool.path}
-                  className="w-[110px] h-[100px] flex flex-col items-center group cursor-pointer text-center select-none"
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setDragOverToolId(tool.id);
+                  }}
+                  onDragLeave={(e) => {
+                    e.preventDefault();
+                    if (dragOverToolId === tool.id) {
+                      setDragOverToolId(null);
+                    }
+                  }}
+                  onDrop={(e) => handleToolDrop(tool, e)}
+                  className={`w-[110px] h-[100px] flex flex-col items-center group cursor-pointer text-center select-none transition-transform duration-120 ${
+                    isDragOverThis ? 'scale-105' : ''
+                  }`}
                 >
                   {/* Big Sur Flat Squircle App Icon (60px, 22.4% radius, two-stop gradient, inner highlight, soft shadow) */}
                   <div 
-                    className="w-[60px] h-[60px] rounded-[13.4px] flex items-center justify-center text-white shrink-0 shadow-[0_2px_6px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-120 group-hover:scale-105 group-active:scale-95"
+                    className={`w-[60px] h-[60px] rounded-[13.4px] flex items-center justify-center text-white shrink-0 shadow-[0_2px_6px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.35)] transition-all duration-120 group-hover:scale-105 group-active:scale-95 ${
+                      isDragOverThis ? 'ring-2 ring-mac-accent scale-110 shadow-lg' : ''
+                    }`}
                     style={{ background: gradient }}
                   >
                     <DynamicIcon name={tool.iconName} className="w-7 h-7 stroke-[1.6]" />

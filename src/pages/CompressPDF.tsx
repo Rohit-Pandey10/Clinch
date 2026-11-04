@@ -5,6 +5,7 @@ import { ToolLayout } from '../components/tools/ToolLayout';
 import { FileDropzone } from '../components/upload/FileDropzone';
 import { Button } from '../components/common/Button';
 import { ProcessingIndicator } from '../components/processing/ProcessingIndicator';
+import { SqueezeProgress } from '../components/processing/SqueezeProgress';
 import { ProcessingSuccess } from '../components/processing/ProcessingSuccess';
 import { ProcessingError } from '../components/processing/ProcessingError';
 import { compressPDF, CompressionMode, CompressionLevel, CompressionResult, detectTextHeavy } from '../services/pdf/compress';
@@ -131,36 +132,25 @@ export const CompressPDF: React.FC = () => {
       iconName="Minimize2"
     >
       {status === 'processing' && (
-        <div className="space-y-4">
-          <ProcessingIndicator
-            progress={progress}
-            statusText={
-              mode === 'keep_text'
-                ? 'Optimizing object streams and recompressing embedded images...'
-                : `Compressing page ${currentPage} of ${totalPages || '...'}`
-            }
-            subText={
-              mode === 'keep_text'
-                ? 'Preserving fonts and selectable vector text.'
-                : 'Rendering pages via HTML5 OffscreenCanvas and compressing image streams.'
-            }
-          />
-          <div className="text-center">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleCancel}
-              leftIcon={<XCircle className="w-4 h-4 text-mac-secondary" />}
-            >
-              Cancel Compression
-            </Button>
-          </div>
-        </div>
+        <SqueezeProgress
+          progress={progress}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          originalSize={file?.size}
+          fileName={file?.name}
+          onCancel={handleCancel}
+          statusText={
+            mode === 'keep_text'
+              ? 'Optimizing object streams and recompressing embedded images...'
+              : `Compressing page ${currentPage} of ${totalPages || '...'}`
+          }
+        />
       )}
 
       {status === 'success' && result && (
         <ProcessingSuccess
           filename={`${file?.name.replace(/\.pdf$/i, '')}_compressed.pdf`}
+          originalSize={result.originalSize}
           outputSize={result.newSize}
           reductionPercentage={result.reductionRatio}
           reductionNotes={result.notes}
@@ -179,6 +169,9 @@ export const CompressPDF: React.FC = () => {
           <h3 className="text-base font-semibold text-mac-text">
             No File Size Reduction Achieved
           </h3>
+          <div className="text-xs font-medium text-mac-text font-mono">
+            {file?.name}
+          </div>
 
           <p className="text-xs text-mac-secondary leading-relaxed">
             Your document is already tightly optimized or contains mostly vector text. Processing it resulted in a file of <strong>{formatFileSize(result.newSize)}</strong>, which is not smaller than the original (<strong>{formatFileSize(result.originalSize)}</strong>).
@@ -211,6 +204,14 @@ export const CompressPDF: React.FC = () => {
                 Try Maximum Compression
               </Button>
             )}
+            <Button
+              variant="ghost"
+              size="md"
+              onClick={handleReset}
+              leftIcon={<RefreshCw className="w-4 h-4" />}
+            >
+              Start over
+            </Button>
           </div>
         </div>
       )}

@@ -1,14 +1,59 @@
-import React from 'react';
-import { FileText, Trash2, ArrowUp, ArrowDown, Image as ImageIcon } from 'lucide-react';
+import React, { useState } from 'react';
+import { 
+  FileText, 
+  Trash2, 
+  ArrowUp, 
+  ArrowDown, 
+  Image as ImageIcon, 
+  GripVertical,
+  Plus,
+  ArrowUpDown,
+  FileSpreadsheet,
+  Presentation,
+  FileType
+} from 'lucide-react';
 import { UploadedFile } from '../../types';
 import { formatFileSize } from '../../utils/formatFileSize';
+import { ThumbnailSkeleton } from '../common/Skeleton';
 
 interface FileListProps {
   files: UploadedFile[];
   onRemove: (id: string) => void;
   onMoveUp?: (index: number) => void;
   onMoveDown?: (index: number) => void;
+  onReorder?: (fromIndex: number, toIndex: number) => void;
+  onAddMore?: () => void;
+  onSortByName?: () => void;
+  onClearAll?: () => void;
   showOrderControls?: boolean;
+}
+
+function getFileKind(file: UploadedFile): string {
+  const name = file.name.toLowerCase();
+  const type = (file.type || '').toLowerCase();
+
+  if (name.endsWith('.pdf') || type.includes('pdf')) return 'PDF document';
+  if (name.endsWith('.docx') || type.includes('word')) return 'Word document';
+  if (name.endsWith('.pptx') || type.includes('presentation')) return 'PowerPoint deck';
+  if (name.endsWith('.xlsx') || name.endsWith('.xls') || type.includes('sheet')) return 'Excel workbook';
+  if (name.endsWith('.csv')) return 'CSV document';
+  if (name.endsWith('.jpg') || name.endsWith('.jpeg') || type.includes('jpeg')) return 'JPEG image';
+  if (name.endsWith('.png') || type.includes('png')) return 'PNG image';
+  if (name.endsWith('.webp') || type.includes('webp')) return 'WebP image';
+  return 'Document';
+}
+
+function getFileIcon(file: UploadedFile) {
+  const name = file.name.toLowerCase();
+  if (name.endsWith('.docx')) return <FileType className="w-4 h-4 text-mac-accent stroke-[1.75]" />;
+  if (name.endsWith('.pptx')) return <Presentation className="w-4 h-4 text-orange-400 stroke-[1.75]" />;
+  if (name.endsWith('.xlsx') || name.endsWith('.xls') || name.endsWith('.csv')) {
+    return <FileSpreadsheet className="w-4 h-4 text-teal-400 stroke-[1.75]" />;
+  }
+  if (file.type?.startsWith('image/') || name.endsWith('.jpg') || name.endsWith('.png') || name.endsWith('.webp')) {
+    return <ImageIcon className="w-4 h-4 text-mac-secondary stroke-[1.75]" />;
+  }
+  return <FileText className="w-4 h-4 text-mac-accent stroke-[1.75]" />;
 }
 
 export const FileList: React.FC<FileListProps> = ({
@@ -16,84 +61,266 @@ export const FileList: React.FC<FileListProps> = ({
   onRemove,
   onMoveUp,
   onMoveDown,
-  showOrderControls = false,
+  onReorder,
+  onAddMore,
+  onSortByName,
+  onClearAll,
+  showOrderControls = true,
 }) => {
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
+
   if (files.length === 0) return null;
 
+  const totalBytes = files.reduce((acc, f) => acc + (f.size || 0), 0);
+  const totalPages = files.reduce((acc, f) => acc + (f.pageCount || 1), 0);
+  const hasPageCounts = files.some((f) => f.pageCount !== undefined);
+
+  const handleKeyDown = (e: React.KeyboardEvent, index: number) => {
+    // Keyboard reorder: Alt + ArrowUp / Alt + ArrowDown
+    if (e.altKey && e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (index > 0) {
+        if (onReorder) {
+          onReorder(index, index - 1);
+        } else if (onMoveUp) {
+          onMoveUp(index);
+        }
+        setSelectedIndex(index - 1);
+      }
+    } else if (e.altKey && e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (index < files.length - 1) {
+        if (onReorder) {
+          onReorder(index, index + 1);
+        } else if (onMoveDown) {
+          onMoveDown(index);
+        }
+        setSelectedIndex(index + 1);
+      }
+    } else if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      onRemove(files[index].id);
+    }
+  };
+
+  const handleDragStart = (e: React.DragEvent, index: number) => {
+    setDraggedIndex(index);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', index.toString());
+  };
+
+  const handleDragOver = (e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    if (draggedIndex === null || draggedIndex === index) return;
+    setDropTargetIndex(index);
+  };
+
+  const handleDrop = (e: React.DragEvent, targetIndex: number) => {
+    e.preventDefault();
+    if (draggedIndex !== null && draggedIndex !== targetIndex) {
+      if (onReorder) {
+        onReorder(draggedIndex, targetIndex);
+      } else if (draggedIndex < targetIndex && onMoveDown) {
+        onMoveDown(draggedIndex);
+      } else if (draggedIndex > targetIndex && onMoveUp) {
+        onMoveUp(draggedIndex);
+      }
+      setSelectedIndex(targetIndex);
+    }
+    setDraggedIndex(null);
+    setDropTargetIndex(null);
+  };
+
   return (
-    <div className="mac-inset-group w-full">
-      {files.map((file, index) => {
-        const isImage = file.type.startsWith('image/');
+    <div className="w-full flex flex-col rounded-mac border border-mac-separator/60 dark:border-white/10 overflow-hidden bg-black/[0.01] dark:bg-white/[0.02] shadow-sm select-none">
+      
+      {/* 1. FINDER TOOLBAR ABOVE FILE LIST */}
+      <div className="h-10 px-3 border-b border-mac-separator/60 dark:border-white/10 flex items-center justify-between bg-black/[0.02] dark:bg-white/[0.03]">
+        <div className="text-[12px] font-semibold text-mac-text flex items-center gap-2">
+          <span>Files to Process</span>
+          <span className="px-1.5 py-0.2 rounded-full text-[10px] font-medium bg-mac-accent/15 text-mac-accent">
+            {files.length}
+          </span>
+        </div>
 
-        return (
-          <div
-            key={file.id}
-            className="mac-inset-row group hover:bg-black/[0.03] dark:hover:bg-white/[0.04] transition-colors"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              {showOrderControls && (
-                <div className="flex items-center gap-0.5 text-mac-tertiary">
-                  <button
-                    onClick={() => onMoveUp && onMoveUp(index)}
-                    disabled={index === 0}
-                    className="p-1 rounded-control hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-20 transition-colors"
-                    title="Move earlier"
-                    aria-label={`Move ${file.name} up`}
-                  >
-                    <ArrowUp className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    onClick={() => onMoveDown && onMoveDown(index)}
-                    disabled={index === files.length - 1}
-                    className="p-1 rounded-control hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-20 transition-colors"
-                    title="Move later"
-                    aria-label={`Move ${file.name} down`}
-                  >
-                    <ArrowDown className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              )}
+        <div className="flex items-center gap-1">
+          {onAddMore && (
+            <button
+              type="button"
+              onClick={onAddMore}
+              className="h-7 px-2.5 rounded-control text-xs font-medium text-mac-text hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-mac-accent outline-none"
+              title="Add more files to the list"
+              aria-label="Add more files"
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[2]" />
+              <span className="hidden sm:inline">Add Files</span>
+            </button>
+          )}
 
-              {/* Finder-style File Icon */}
-              <div className="w-8 h-8 rounded-[6px] bg-black/5 dark:bg-white/10 border border-mac-separator flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
-                {isImage && file.previewUrl ? (
-                  <img src={file.previewUrl} alt={file.name} className="w-full h-full object-cover" />
-                ) : isImage ? (
-                  <ImageIcon className="w-4 h-4 text-mac-secondary stroke-[1.75]" />
+          {onSortByName && files.length > 1 && (
+            <button
+              type="button"
+              onClick={onSortByName}
+              className="h-7 px-2 rounded-control text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-1 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-mac-accent outline-none"
+              title="Sort files alphabetically by name"
+              aria-label="Sort files alphabetically by name"
+            >
+              <ArrowUpDown className="w-3.5 h-3.5 stroke-[1.8]" />
+              <span className="hidden sm:inline">Sort</span>
+            </button>
+          )}
+
+          {onClearAll && files.length > 0 && (
+            <button
+              type="button"
+              onClick={onClearAll}
+              className="h-7 px-2 rounded-control text-mac-secondary hover:text-danger hover:bg-danger/10 flex items-center gap-1 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-mac-accent outline-none"
+              title="Clear all files from the list"
+              aria-label="Clear all files"
+            >
+              <Trash2 className="w-3.5 h-3.5 stroke-[1.8]" />
+              <span className="hidden sm:inline">Clear</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* 2. FINDER-STYLE COLUMN HEADERS (Desktop only) */}
+      <div 
+        className="hidden sm:grid grid-cols-[36px_40px_1fr_120px_90px_80px_40px] items-center px-3 py-1.5 text-[11px] font-semibold text-mac-tertiary uppercase tracking-wider border-b border-mac-separator/40 dark:border-white/10 bg-black/[0.01] dark:bg-white/[0.01]"
+        aria-hidden="true"
+      >
+        <span />
+        <span />
+        <span>Name</span>
+        <span>Kind</span>
+        <span className="text-right">Size</span>
+        <span className="text-right">Pages</span>
+        <span />
+      </div>
+
+      {/* 3. FINDER ROWS (44px, drag to reorder, neutral translucent selection) */}
+      <div role="list" aria-label="Selected file list" className="divide-y divide-mac-separator/40 dark:divide-white/10">
+        {files.map((file, index) => {
+          const isSelected = selectedIndex === index;
+          const isImage = file.type?.startsWith('image/') || file.name.match(/\.(jpg|jpeg|png|webp)$/i);
+          const kind = getFileKind(file);
+          const isTarget = dropTargetIndex === index;
+
+          return (
+            <div
+              key={file.id}
+              role="listitem"
+              tabIndex={0}
+              draggable={true}
+              onDragStart={(e) => handleDragStart(e, index)}
+              onDragOver={(e) => handleDragOver(e, index)}
+              onDrop={(e) => handleDrop(e, index)}
+              onDragEnd={() => {
+                setDraggedIndex(null);
+                setDropTargetIndex(null);
+              }}
+              onClick={() => setSelectedIndex(index)}
+              onKeyDown={(e) => handleKeyDown(e, index)}
+              className={`group relative h-auto sm:h-[44px] px-3 py-2 sm:py-0 flex flex-col sm:grid sm:grid-cols-[36px_40px_1fr_120px_90px_80px_40px] items-start sm:items-center transition-colors cursor-default focus-visible:ring-2 focus-visible:ring-mac-accent focus-visible:outline-none ${
+                isTarget ? 'drop-insertion-indicator' : ''
+              } ${
+                isSelected
+                  ? 'bg-black/5 dark:bg-white/10 font-medium'
+                  : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
+              }`}
+              aria-label={`${file.name}, ${kind}, ${formatFileSize(file.size)}, ${file.pageCount || 1} pages. Use Alt+Up or Alt+Down to reorder.`}
+            >
+              {/* Drag Handle */}
+              <div 
+                className="hidden sm:flex items-center justify-center text-mac-tertiary group-hover:text-mac-text cursor-grab active:cursor-grabbing"
+                title="Drag to reorder (or use Alt+Up/Down on keyboard)"
+                aria-hidden="true"
+              >
+                <GripVertical className="w-3.5 h-3.5" />
+              </div>
+
+              {/* Page-1 Thumbnail (Lazy with Shimmer Skeleton placeholder) */}
+              <div className="w-8 h-8 rounded-[6px] bg-black/5 dark:bg-white/10 border border-mac-separator/60 dark:border-white/15 flex items-center justify-center shrink-0 overflow-hidden shadow-xs mr-3 sm:mr-0">
+                {file.previewUrl ? (
+                  <img
+                    src={file.previewUrl}
+                    alt=""
+                    className="w-full h-full object-cover skeleton-fade-in"
+                  />
                 ) : (
-                  <FileText className="w-4 h-4 text-mac-accent stroke-[1.75]" />
+                  getFileIcon(file)
                 )}
               </div>
 
-              {/* Metadata */}
-              <div className="min-w-0">
-                <div className="text-xs font-medium text-mac-text truncate max-w-xs sm:max-w-md">
+              {/* Name */}
+              <div className="min-w-0 pr-2 flex items-center">
+                <span className="text-xs text-mac-text truncate" title={file.name}>
                   {file.name}
-                </div>
-                <div className="text-[11px] text-mac-tertiary flex items-center gap-2">
-                  <span>{formatFileSize(file.size)}</span>
-                  {file.pageCount !== undefined && (
-                    <>
-                      <span>•</span>
-                      <span>{file.pageCount} page{file.pageCount === 1 ? '' : 's'}</span>
-                    </>
-                  )}
-                </div>
+                </span>
+              </div>
+
+              {/* Desktop Column: Kind */}
+              <div className="hidden sm:block text-[11px] text-mac-secondary truncate">
+                {kind}
+              </div>
+
+              {/* Desktop Column: Size */}
+              <div className="hidden sm:block text-[11px] text-mac-secondary text-right font-mono">
+                {formatFileSize(file.size)}
+              </div>
+
+              {/* Desktop Column: Pages */}
+              <div className="hidden sm:block text-[11px] text-mac-secondary text-right">
+                {file.pageCount !== undefined ? `${file.pageCount} p.` : '—'}
+              </div>
+
+              {/* Mobile Sub-line */}
+              <div className="sm:hidden flex items-center gap-2 text-[11px] text-mac-tertiary mt-1">
+                <span>{kind}</span>
+                <span>•</span>
+                <span>{formatFileSize(file.size)}</span>
+                {file.pageCount !== undefined && (
+                  <>
+                    <span>•</span>
+                    <span>{file.pageCount} page{file.pageCount === 1 ? '' : 's'}</span>
+                  </>
+                )}
+              </div>
+
+              {/* Actions: Remove Button */}
+              <div className="absolute right-2 top-2 sm:static flex items-center justify-end">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onRemove(file.id);
+                  }}
+                  className="w-7 h-7 flex items-center justify-center text-mac-tertiary hover:text-danger hover:bg-danger/10 rounded-control transition-colors opacity-80 group-hover:opacity-100 focus:opacity-100"
+                  title="Remove file"
+                  aria-label={`Remove ${file.name}`}
+                >
+                  <Trash2 className="w-3.5 h-3.5 stroke-[1.8]" />
+                </button>
               </div>
             </div>
+          );
+        })}
+      </div>
 
-            {/* Remove button on hover */}
-            <button
-              onClick={() => onRemove(file.id)}
-              className="w-7 h-7 flex items-center justify-center text-mac-tertiary hover:text-danger hover:bg-danger/10 rounded-control transition-colors opacity-80 group-hover:opacity-100"
-              title="Remove file"
-              aria-label={`Remove ${file.name}`}
-            >
-              <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
-            </button>
-          </div>
-        );
-      })}
+      {/* 4. FOOTER SUMMARY */}
+      <div className="h-8 px-3 border-t border-mac-separator/60 dark:border-white/10 flex items-center justify-between text-[11px] text-mac-tertiary bg-black/[0.02] dark:bg-white/[0.03]">
+        <span>
+          {files.length} {files.length === 1 ? 'file' : 'files'}
+          {hasPageCounts ? `, ${formatFileSize(totalBytes)}, ${totalPages} pages` : `, ${formatFileSize(totalBytes)}`}
+        </span>
+        <span className="hidden sm:inline opacity-70">
+          Alt+↑/↓ to reorder
+        </span>
+      </div>
+
     </div>
   );
 };

@@ -73,3 +73,4 @@ assert(pdfToJpg.isPopular === true, 'PDF to JPG must have isPopular true');
 assert(getToolGradient(pdfToJpg.category) === CATEGORY_GRADIENTS.convert, 'PDF to JPG gets convert gradient');
 
 console.log('All Tool Colors & Category Consistency unit tests passed successfully!');
+

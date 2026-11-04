@@ -1,29 +1,33 @@
 import React from 'react';
-import { CheckCircle2, Download, RefreshCw, FileCheck } from 'lucide-react';
+import { CheckCircle2, Download, RefreshCw, FileCheck, ArrowRight } from 'lucide-react';
 import { Button } from '../common/Button';
 import { formatFileSize } from '../../utils/formatFileSize';
 
 interface ProcessingSuccessProps {
   filename: string;
+  originalSize?: number;
   outputSize?: number;
   reductionPercentage?: number;
   reductionNotes?: string;
   onDownload: () => void;
   onReset: () => void;
   downloadLabel?: string;
+  resetLabel?: string;
 }
 
 export const ProcessingSuccess: React.FC<ProcessingSuccessProps> = ({
   filename,
+  originalSize,
   outputSize,
   reductionPercentage,
   reductionNotes,
   onDownload,
   onReset,
   downloadLabel = 'Download Ready Document',
+  resetLabel = 'Start Over',
 }) => {
   return (
-    <div className="mac-glass-window rounded-mac p-6 text-center max-w-md mx-auto shadow-2xl border border-white/20 animate-in slide-in-from-top-4 duration-150">
+    <div className="mac-glass-window rounded-mac p-6 text-center max-w-md mx-auto shadow-2xl border border-white/20 animate-in slide-in-from-top-4 duration-150 select-none">
       <div className="w-12 h-12 rounded-full bg-success/15 text-success flex items-center justify-center mx-auto mb-3">
         <CheckCircle2 className="w-7 h-7 stroke-[2]" />
       </div>
@@ -35,22 +39,30 @@ export const ProcessingSuccess: React.FC<ProcessingSuccessProps> = ({
         Processed locally in memory on your device.
       </p>
 
-      {/* File summary card */}
+      {/* File summary card with before -> after metrics */}
       <div className="mac-inset-group p-3 mb-5 text-left flex items-center gap-3">
-        <div className="w-8 h-8 rounded-[6px] bg-black/5 dark:bg-white/10 flex items-center justify-center text-mac-text shrink-0 border border-mac-separator">
+        <div className="w-8 h-8 rounded-[6px] bg-black/5 dark:bg-white/10 flex items-center justify-center text-mac-text shrink-0 border border-mac-separator/60">
           <FileCheck className="w-4 h-4 text-success stroke-[2]" />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-semibold text-mac-text truncate">
+          <div className="text-xs font-semibold text-mac-text truncate" title={filename}>
             {filename}
           </div>
-          <div className="text-[11px] text-mac-secondary flex items-center gap-2 mt-0.5">
-            {outputSize !== undefined && (
-              <span>Size: {formatFileSize(outputSize)}</span>
-            )}
+          
+          <div className="text-[11px] text-mac-secondary flex flex-wrap items-center gap-1.5 mt-1">
+            {originalSize !== undefined && outputSize !== undefined ? (
+              <span className="flex items-center gap-1.5 font-mono">
+                <span className="line-through opacity-70">{formatFileSize(originalSize)}</span>
+                <ArrowRight className="w-3 h-3 text-mac-tertiary" />
+                <span className="font-semibold text-mac-text">{formatFileSize(outputSize)}</span>
+              </span>
+            ) : outputSize !== undefined ? (
+              <span className="font-mono">Size: {formatFileSize(outputSize)}</span>
+            ) : null}
+
             {reductionPercentage !== undefined && reductionPercentage > 0 && (
-              <span className="text-success font-medium">
-                (-{reductionPercentage}%)
+              <span className="px-1.5 py-0.2 rounded-full bg-success/15 text-success font-semibold text-[10px]">
+                -{reductionPercentage}% saved
               </span>
             )}
           </div>
@@ -81,7 +93,7 @@ export const ProcessingSuccess: React.FC<ProcessingSuccessProps> = ({
           className="w-full"
           leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
         >
-          Process Another Document
+          {resetLabel}
         </Button>
       </div>
     </div>
