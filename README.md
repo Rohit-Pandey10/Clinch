@@ -21,30 +21,30 @@
 
 ## Tool Capabilities & Status
 
-| Tool | Route | Status | Technology | Text Selectable? |
-| :--- | :--- | :--- | :--- | :--- |
-| **Merge PDF** | `/merge-pdf` | **Ready** | `pdf-lib` | Yes |
-| **Split PDF** | `/split-pdf` | **Ready** | `pdf-lib` + `jszip` | Yes |
-| **Organize PDF** | `/organize-pdf` | **Ready** | `pdf-lib` + `pdfjs-dist` | Yes |
-| **Rotate PDF** | `/rotate-pdf` | **Ready** | `pdf-lib` | Yes |
-| **Delete Pages** | `/delete-pages` | **Ready** | `pdf-lib` | Yes |
-| **Extract Pages** | `/extract-pages` | **Ready** | `pdf-lib` + `jszip` | Yes |
-| **Compress PDF** | `/compress-pdf` | **Ready** | Dual-mode: `qpdf` WASM + Canvas | Mode choice (Yes / No) |
-| **Protect PDF** | `/protect-pdf` | **Ready** | `@pdfsmaller/pdf-encrypt` (AES-256) | Yes |
-| **Unlock PDF** | `/unlock-pdf` | **Ready** | `qpdf` WASM | Yes |
-| **PDF to JPG/PNG** | `/pdf-to-jpg` | **Ready** | `pdfjs-dist` + Canvas + `jszip` | N/A (Image output) |
-| **JPG to PDF** | `/jpg-to-pdf` | **Ready** | `pdf-lib` | Yes |
-| **Watermark** | `/watermark` | **Ready** | `pdf-lib` | Yes |
-| **Page Numbers** | `/add-page-numbers` | **Ready** | `pdf-lib` | Yes |
-| **Add Text** | `/add-text` | **Ready** | `pdf-lib` | Yes |
-| **Crop PDF** | `/crop-pdf` | **Ready** | `pdf-lib` `setCropBox` | Yes |
-| **PDF Metadata** | `/metadata` | **Ready** | `pdf-lib` Info dictionary | Yes |
-| **OCR PDF** | `/ocr-pdf` | **Ready** | `tesseract.js` (bundled local WASM) | Output is plain text |
-| **PDF to Word** | `/pdf-to-word` | **Ready** | `pdfjs-dist` + `docx` in Web Worker | Generates editable `.docx` |
-| **Word to PDF** | `/word-to-pdf` | **Experimental** | `mammoth.js` + `pdf-lib` | Yes |
-| **Excel to PDF** | `/excel-to-pdf` | **Experimental** | SheetJS (`xlsx`) + `pdf-lib` + fontkit | Yes |
-| **PowerPoint to PDF**| `/powerpoint-to-pdf`| **Experimental** | JSZip + `pdf-lib` + fontkit | Yes |
-| **Add Image to PDF** | `/add-image` | **Planned** | `pdf-lib` image embedder | Planned |
+| Tool                  | Route                | Status           | Technology                             | Text Selectable?           |
+| :-------------------- | :------------------- | :--------------- | :------------------------------------- | :------------------------- |
+| **Merge PDF**         | `/merge-pdf`         | **Ready**        | `pdf-lib`                              | Yes                        |
+| **Split PDF**         | `/split-pdf`         | **Ready**        | `pdf-lib` + `jszip`                    | Yes                        |
+| **Organize PDF**      | `/organize-pdf`      | **Ready**        | `pdf-lib` + `pdfjs-dist`               | Yes                        |
+| **Rotate PDF**        | `/rotate-pdf`        | **Ready**        | `pdf-lib`                              | Yes                        |
+| **Delete Pages**      | `/delete-pages`      | **Ready**        | `pdf-lib`                              | Yes                        |
+| **Extract Pages**     | `/extract-pages`     | **Ready**        | `pdf-lib` + `jszip`                    | Yes                        |
+| **Compress PDF**      | `/compress-pdf`      | **Ready**        | Dual-mode: `qpdf` WASM + Canvas        | Mode choice (Yes / No)     |
+| **Protect PDF**       | `/protect-pdf`       | **Ready**        | `@pdfsmaller/pdf-encrypt` (AES-256)    | Yes                        |
+| **Unlock PDF**        | `/unlock-pdf`        | **Ready**        | `qpdf` WASM                            | Yes                        |
+| **PDF to JPG/PNG**    | `/pdf-to-jpg`        | **Ready**        | `pdfjs-dist` + Canvas + `jszip`        | N/A (Image output)         |
+| **JPG to PDF**        | `/jpg-to-pdf`        | **Ready**        | `pdf-lib`                              | Yes                        |
+| **Watermark**         | `/watermark`         | **Ready**        | `pdf-lib`                              | Yes                        |
+| **Page Numbers**      | `/add-page-numbers`  | **Ready**        | `pdf-lib`                              | Yes                        |
+| **Add Text**          | `/add-text`          | **Ready**        | `pdf-lib`                              | Yes                        |
+| **Crop PDF**          | `/crop-pdf`          | **Ready**        | `pdf-lib` `setCropBox`                 | Yes                        |
+| **PDF Metadata**      | `/metadata`          | **Ready**        | `pdf-lib` Info dictionary              | Yes                        |
+| **OCR PDF**           | `/ocr-pdf`           | **Ready**        | `tesseract.js` (bundled local WASM)    | Output is plain text       |
+| **PDF to Word**       | `/pdf-to-word`       | **Ready**        | `pdfjs-dist` + `docx` in Web Worker    | Generates editable `.docx` |
+| **Word to PDF**       | `/word-to-pdf`       | **Experimental** | `mammoth.js` + `pdf-lib`               | Yes                        |
+| **Excel to PDF**      | `/excel-to-pdf`      | **Experimental** | SheetJS (`xlsx`) + `pdf-lib` + fontkit | Yes                        |
+| **PowerPoint to PDF** | `/powerpoint-to-pdf` | **Experimental** | JSZip + `pdf-lib` + fontkit            | Yes                        |
+| **Add Image to PDF**  | `/add-image`         | **Planned**      | `pdf-lib` image embedder               | Planned                    |
 
 ---
 

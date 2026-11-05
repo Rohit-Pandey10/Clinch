@@ -146,13 +146,24 @@ export const Home: React.FC = () => {
       <div className="w-full flex flex-col items-center pt-[5vh] sm:pt-[7vh]">
         
         {/* =========================================================================
-            SECTION 1: GREETING & LIQUID GLASS SPOTLIGHT (~20% from top of viewport)
+            SECTION 1: ARCHIVAL FORGE STUDIO HEADER & SEARCH (~20% from top)
            ========================================================================= */}
         <div className="w-full max-w-[700px] mx-auto flex flex-col items-center relative z-30">
           
-          {/* Small greeting line */}
-          <div className="text-center text-[13px] font-medium text-mac-secondary dark:text-white/70 mb-2 tracking-normal">
-            What would you like to do?
+          {/* Studio Brand Mark & Architectural Telemetry Pill */}
+          <div className="text-center mb-3 flex flex-col items-center select-none">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border shadow-xs mb-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
+              <span className="text-[10px] sm:text-[11px] font-mono tracking-wider uppercase font-semibold text-mac-secondary">
+                100% In-Memory RAM · Zero Cloud Uploads
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-mac-text">
+              PaperForge Studio
+            </h1>
+            <p className="text-[13px] font-medium text-mac-secondary dark:text-white/70 mt-1 tracking-normal">
+              What would you like to do?
+            </p>
           </div>
 
           {/* macOS Tahoe Liquid Glass Spotlight (Inline mode) */}
@@ -235,9 +246,9 @@ export const Home: React.FC = () => {
                     isDragOverThis ? 'scale-105' : ''
                   }`}
                 >
-                  {/* Big Sur Flat Squircle App Icon (60px, 22.4% radius, two-stop gradient, inner highlight, soft shadow) */}
+                  {/* Architectural Tool Icon Tile */}
                   <div 
-                    className={`w-[60px] h-[60px] rounded-[13.4px] flex items-center justify-center text-white shrink-0 shadow-[0_2px_6px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.35)] transition-all duration-120 group-hover:scale-105 group-active:scale-95 ${
+                    className={`w-[60px] h-[60px] rounded-[13.4px] flex items-center justify-center text-white shrink-0 shadow-[0_2px_8px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.35)] border border-black/10 dark:border-white/10 transition-all duration-120 group-hover:scale-105 group-hover:shadow-[0_6px_16px_rgba(0,0,0,0.25)] group-active:scale-95 ${
                       isDragOverThis ? 'ring-2 ring-mac-accent scale-110 shadow-lg' : ''
                     }`}
                     style={{ background: gradient }}
@@ -247,7 +258,7 @@ export const Home: React.FC = () => {
 
                   {/* 12px Label: two lines max, text-wrap: balance, NO ellipsis */}
                   <div className="mt-1.5 w-full h-[32px] flex items-center justify-center px-1">
-                    <h3 className="text-[12px] font-normal text-mac-text leading-[1.25] text-center [text-wrap:balance] line-clamp-2 group-hover:text-mac-accent transition-colors">
+                    <h3 className="text-[12px] font-display font-medium text-mac-text leading-[1.25] text-center [text-wrap:balance] line-clamp-2 group-hover:text-mac-accent transition-colors">
                       {tool.name}
                       {(tool.status === 'beta' || tool.badge === 'Beta') && (
                         <span 

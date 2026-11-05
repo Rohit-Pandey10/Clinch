@@ -38,7 +38,7 @@ export const ToolHeader: React.FC<ToolHeaderProps> = ({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-[24px] font-bold tracking-tight text-mac-text">
+              <h1 className="text-xl sm:text-[24px] font-display font-bold tracking-tight text-mac-text">
                 {title}
               </h1>
               {badge && (

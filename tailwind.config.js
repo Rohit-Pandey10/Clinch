@@ -75,12 +75,13 @@ export default {
         sans: [
           '-apple-system',
           'BlinkMacSystemFont',
-          '"SF Pro Text"',
-          '"SF Pro Display"',
+          '"Segoe UI"',
+          'Roboto',
           'system-ui',
-          'Inter',
           'sans-serif'
         ],
+        display: ['"Space Grotesk"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       borderRadius: {
         mac: '12px',

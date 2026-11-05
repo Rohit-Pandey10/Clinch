@@ -115,12 +115,13 @@ export const TOOLS: ToolDefinition[] = [
   {
     id: 'pdf-to-word',
     name: 'PDF to Word',
-    description: 'Convert PDF text, tables, columns, and figures into an editable Microsoft Word (.docx) document.',
-    shortSubtitle: 'Convert PDF into editable Word DOCX',
+    description: 'Client-side text and paragraph extraction into an editable DOCX Word document.',
+    shortSubtitle: 'Convert PDF text into Word DOCX',
     path: '/pdf-to-word',
     category: 'convert',
     iconName: 'FileText',
-    status: 'ready',
+    badge: 'Beta',
+    status: 'beta',
   },
   {
     id: 'word-to-pdf',
