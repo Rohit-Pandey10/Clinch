@@ -121,6 +121,7 @@ export const Dock: React.FC = () => {
               {/* Dock Icon Button */}
               <button
                 type="button"
+                role="link"
                 onClick={() => {
                   handleRestoreWindow();
                   navigate(item.path);
@@ -200,3 +201,4 @@ export const Dock: React.FC = () => {
     </aside>
   );
 };
+

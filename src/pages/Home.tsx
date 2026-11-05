@@ -266,7 +266,7 @@ export const Home: React.FC = () => {
             >
               <Search className="w-3 h-3 stroke-[2]" />
               <span className="font-normal">Finder Search</span>
-              <kbd className="px-1 py-0.2 rounded bg-surface border border-border font-mono text-[9px] text-mac-tertiary">⌘K</kbd>
+              <span className="px-1 py-0.2 rounded bg-surface border border-border font-mono text-[9px] text-mac-tertiary">⌘K</span>
             </button>
           </div>
 
@@ -330,7 +330,7 @@ export const Home: React.FC = () => {
               {/* =========================================================================
                   SPOTLIGHT CAPSULE & GREETING
                  ========================================================================= */}
-              <div className="w-full max-w-[660px] mx-auto flex flex-col items-center relative z-30 pt-2 sm:pt-4">
+              <div className="w-full max-w-[700px] mx-auto flex flex-col items-center relative z-30 pt-2 sm:pt-4">
                 
                 {/* Greeting Line */}
                 <div className="text-center text-[13px] font-medium text-mac-secondary dark:text-white/70 mb-2 tracking-normal">
@@ -387,7 +387,7 @@ export const Home: React.FC = () => {
                  ========================================================================= */}
               <div 
                 className={`w-full mt-6 space-y-6 transition-all duration-150 ${
-                  isSpotlightOpen ? 'opacity-40 pointer-events-none' : 'opacity-100'
+                  isSpotlightOpen ? 'hidden' : 'block'
                 }`}
               >
                 {/* Universal Dropzone */}

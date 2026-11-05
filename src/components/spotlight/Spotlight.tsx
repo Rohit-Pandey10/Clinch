@@ -632,15 +632,11 @@ export const Spotlight: React.FC<SpotlightProps> = ({
         </div>
       </div>
 
-      {/* 2. RESULTS PANEL: Separate floating surface, 10-12px below capsule */}
+      {/* 2. RESULTS PANEL: Sits directly below capsule in one unified frame */}
       {isPanelOpen && (
         <div
           id="liquid-spotlight-results"
-          className={`liquid-glass-panel w-full p-3 sm:p-3.5 flex flex-col max-h-[460px] z-40 ${
-            mode === 'inline'
-              ? 'absolute top-full left-0 right-0 mt-[10px] sm:mt-[12px]'
-              : 'mt-[10px] sm:mt-[12px]'
-          }`}
+          className="liquid-glass-panel w-full p-3 sm:p-3.5 flex flex-col max-h-[480px] z-40 mt-2 sm:mt-2.5"
         >
           {/* Top Filter Chips Row (ONLY shown when NOT dpdf) */}
           {!isDpdf && (
