@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   ChevronLeft, 
@@ -6,7 +6,12 @@ import {
   Sidebar as SidebarIcon, 
   ShieldCheck, 
   X,
-  Layers
+  Minus,
+  Maximize2,
+  Minimize2,
+  Search,
+  Layers,
+  AppWindow
 } from 'lucide-react';
 import { TOOLS } from '../../data/tools';
 import { DynamicIcon } from '../common/DynamicIcon';
@@ -27,8 +32,17 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
   children,
 }) => {
   const [mobilePickerOpen, setMobilePickerOpen] = useState(false);
+  const [isMaximized, setIsMaximized] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+
+  // Listen to dock restore window event
+  useEffect(() => {
+    const handleRestore = () => setIsMinimized(false);
+    window.addEventListener('restore-macos-window', handleRestore);
+    return () => window.removeEventListener('restore-macos-window', handleRestore);
+  }, []);
 
   // Categories for the macOS Source List Sidebar
   const sidebarCategories = [
@@ -38,37 +52,99 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
     { id: 'edit', label: 'Edit & Security', tools: TOOLS.filter(t => (t.category === 'edit' || t.category === 'advanced') && !t.isPopular) },
   ];
 
+  if (isMinimized) {
+    return (
+      <div className="max-w-[1240px] mx-auto px-4 py-16 flex flex-col items-center justify-center animate-in fade-in zoom-in-95 duration-150">
+        <button
+          type="button"
+          onClick={() => setIsMinimized(false)}
+          className="flex items-center gap-3 px-5 py-3 rounded-full bg-surface border border-border shadow-elevated hover:border-mac-accent transition-all text-xs font-medium text-mac-text group"
+        >
+          <AppWindow className="w-4 h-4 text-mac-accent group-hover:scale-110 transition-transform" />
+          <span>{title} (Minimized) — Click or use Dock to restore</span>
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div className="max-w-[1240px] mx-auto px-2 sm:px-6 lg:px-8 py-4 sm:py-8">
+    <div className={`mx-auto px-2 sm:px-6 lg:px-8 py-3 sm:py-6 transition-all duration-200 ${
+      isMaximized ? 'max-w-none w-full px-2 sm:px-4' : 'max-w-[1240px]'
+    }`}>
       {/* Native macOS Window Container */}
-      <div className="mac-glass-window rounded-mac overflow-hidden flex flex-col min-h-[680px] shadow-2xl border border-white/20">
+      <div className={`mac-glass-window rounded-mac overflow-hidden flex flex-col shadow-2xl border border-white/20 dark:border-white/10 transition-all duration-200 ${
+        isMaximized ? 'min-h-[calc(100vh-100px)]' : 'min-h-[680px]'
+      }`}>
         
         {/* =========================================================================
-            STUDIO WORKBENCH TITLE BAR & TOOLBAR
+            WORKING MACOS WINDOW TITLE BAR & TOOLBAR
            ========================================================================= */}
-        <div className="h-11 sm:h-12 border-b border-mac-separator flex items-center justify-between px-3 sm:px-4 select-none shrink-0 bg-surface-raised/60 dark:bg-surface-raised/40">
-          {/* Left: Studio Navigation Back Link & Chevrons */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            {/* Back link with Close window compatibility */}
-            <Link
-              to="/"
-              aria-label="Close window"
-              title="Close window / Back to all tools"
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-control text-xs font-medium text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors border border-border/60"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span className="font-display font-semibold hidden sm:inline">All Tools</span>
-            </Link>
+        <div 
+          onDoubleClick={() => setIsMaximized(!isMaximized)}
+          className="h-11 sm:h-12 border-b border-mac-separator flex items-center justify-between px-3 sm:px-4 select-none shrink-0 bg-surface-raised/60 dark:bg-surface-raised/40 cursor-default"
+        >
+          {/* Left: Working macOS Traffic Lights & Navigation Chevrons */}
+          <div className="flex items-center gap-3 sm:gap-4">
+            {/* Real Working Traffic Light Dots */}
+            <div className="flex items-center gap-2 group">
+              {/* Red dot: Close window -> Back to Home */}
+              <Link
+                to="/"
+                aria-label="Close window"
+                title="Close window (Return to Home)"
+                className="w-3 h-3 rounded-full bg-[#FF5F56] border border-[#E0443E] flex items-center justify-center text-[8px] text-[#4C0000] opacity-90 hover:opacity-100 transition-opacity"
+              >
+                <X className="w-2 h-2 opacity-0 group-hover:opacity-100 transition-opacity stroke-[2.5]" />
+              </Link>
 
-            {/* Back to all tools accessible link for test compliance */}
-            <Link
-              to="/"
-              aria-label="Back to all tools"
-              title="Back to all tools"
-              className="sm:hidden w-6 h-6 rounded-control flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </Link>
+              {/* Yellow dot: Minimize window */}
+              <button
+                type="button"
+                onClick={() => setIsMinimized(true)}
+                aria-label="Minimize window"
+                title="Minimize window to Dock"
+                className="w-3 h-3 rounded-full bg-[#FFBD2E] border border-[#DEA123] flex items-center justify-center text-[8px] text-[#5C3D00] opacity-90 hover:opacity-100 transition-opacity"
+              >
+                <Minus className="w-2 h-2 opacity-0 group-hover:opacity-100 transition-opacity stroke-[2.5]" />
+              </button>
+
+              {/* Green dot: Maximize / Fullscreen */}
+              <button
+                type="button"
+                onClick={() => setIsMaximized(!isMaximized)}
+                aria-label="Toggle Full Screen"
+                title={isMaximized ? "Restore window size" : "Expand window full screen"}
+                className="w-3 h-3 rounded-full bg-[#27C93F] border border-[#1AAB29] flex items-center justify-center text-[8px] text-[#054D0D] opacity-90 hover:opacity-100 transition-opacity"
+              >
+                {isMaximized ? (
+                  <Minimize2 className="w-1.5 h-1.5 opacity-0 group-hover:opacity-100 transition-opacity stroke-[2.5]" />
+                ) : (
+                  <Maximize2 className="w-1.5 h-1.5 opacity-0 group-hover:opacity-100 transition-opacity stroke-[2.5]" />
+                )}
+              </button>
+            </div>
+
+            <div className="h-4 w-px bg-mac-separator mx-0.5" />
+
+            {/* Back / Forward Navigation Chevrons */}
+            <div className="flex items-center gap-0.5">
+              <Link
+                to="/"
+                aria-label="Back to all tools"
+                title="Back to all tools"
+                className="w-6 h-6 rounded-control flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => window.history.forward()}
+                title="Forward"
+                className="w-6 h-6 rounded-control flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
 
             {/* Mobile / Tablet Sidebar Toggle Button */}
             <button
@@ -82,17 +158,31 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
             </button>
           </div>
 
-          {/* Center: Tool Title & Icon */}
-          <div className="flex items-center gap-2">
-            <DynamicIcon name={iconName} className="w-4 h-4 text-mac-accent shrink-0" />
-            <span className="font-display font-semibold text-xs sm:text-[13px] text-mac-text tracking-tight truncate max-w-[200px] sm:max-w-none">
-              {title}
-            </span>
-            {badge && (
-              <span className="text-[9px] uppercase tracking-wider font-mono font-semibold px-1.5 py-0.5 rounded bg-mac-accent/10 text-mac-accent border border-mac-accent/20">
-                {badge}
+          {/* Center: Tool Title & Quick Search Pill */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-1.5">
+              <DynamicIcon name={iconName} className="w-4 h-4 text-mac-accent shrink-0" />
+              <span className="font-display font-semibold text-xs sm:text-[13px] text-mac-text tracking-tight truncate max-w-[140px] sm:max-w-none">
+                {title}
               </span>
-            )}
+              {badge && (
+                <span className="text-[9px] uppercase tracking-wider font-mono font-semibold px-1.5 py-0.5 rounded bg-mac-accent/10 text-mac-accent border border-mac-accent/20">
+                  {badge}
+                </span>
+              )}
+            </div>
+
+            {/* Spotlight Search Shortcut Button */}
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('open-global-spotlight'))}
+              className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-control bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-mac-secondary hover:text-mac-text transition-colors text-[11px] border border-border/40 shadow-xs"
+              title="Search PDF tools (⌘K)"
+            >
+              <Search className="w-3 h-3 stroke-[2]" />
+              <span className="font-normal">Finder Search</span>
+              <kbd className="px-1 py-0.2 rounded bg-surface border border-border font-mono text-[9px] text-mac-tertiary">⌘K</kbd>
+            </button>
           </div>
 
           {/* Right: Security & Status Indicator */}

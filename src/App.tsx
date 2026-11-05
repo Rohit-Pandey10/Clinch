@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-route
 import { ThemeProvider } from './context/ThemeContext';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
+import { Dock } from './components/layout/Dock';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 import { Loader2 } from 'lucide-react';
@@ -161,6 +162,12 @@ function GlobalSpotlightManager() {
   const location = useLocation();
 
   useEffect(() => {
+    const handleOpen = () => setIsOpen(true);
+    window.addEventListener('open-global-spotlight', handleOpen);
+    return () => window.removeEventListener('open-global-spotlight', handleOpen);
+  }, []);
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         if (location.pathname === '/') {
@@ -196,7 +203,7 @@ export function App() {
         <ErrorBoundary>
           <div className="flex flex-col min-h-screen bg-transparent text-mac-text">
             <Header />
-            <main className="flex-grow">
+            <main className="flex-grow pb-16 sm:pb-20">
               <Suspense fallback={<PageLoader />}>
                 <Routes>
                   <Route path="/_test-crash" element={<TestCrash />} />
@@ -228,6 +235,7 @@ export function App() {
               </Suspense>
             </main>
             <Footer />
+            <Dock />
           </div>
         </ErrorBoundary>
       </BrowserRouter>
