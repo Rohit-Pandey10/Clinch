@@ -14,6 +14,7 @@ import {
   AppWindow
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
+import { getToolGradient, CATEGORY_GRADIENTS } from '../../utils/toolColors';
 
 interface DockItem {
   id: string;
@@ -29,49 +30,49 @@ const DOCK_ITEMS: DockItem[] = [
     name: 'PaperForge Studio',
     path: '/',
     icon: <Files className="w-5 h-5 stroke-[1.8]" />,
-    gradient: 'linear-gradient(135deg, #FF6B4A 0%, #D9381E 100%)',
+    gradient: CATEGORY_GRADIENTS.organize,
   },
   {
     id: 'merge-pdf',
     name: 'Merge PDF',
     path: '/merge-pdf',
     icon: <Layers className="w-5 h-5 stroke-[1.8]" />,
-    gradient: 'linear-gradient(135deg, #FF8008 0%, #FFC837 100%)',
+    gradient: CATEGORY_GRADIENTS.organize,
   },
   {
     id: 'split-pdf',
     name: 'Split PDF',
     path: '/split-pdf',
     icon: <Scissors className="w-5 h-5 stroke-[1.8]" />,
-    gradient: 'linear-gradient(135deg, #00B4DB 0%, #0083B0 100%)',
+    gradient: CATEGORY_GRADIENTS.organize,
   },
   {
     id: 'compress-pdf',
     name: 'Compress PDF',
     path: '/compress-pdf',
     icon: <Minimize2 className="w-5 h-5 stroke-[1.8]" />,
-    gradient: 'linear-gradient(135deg, #11998E 0%, #38EF7D 100%)',
+    gradient: CATEGORY_GRADIENTS.optimize,
   },
   {
     id: 'organize-pdf',
     name: 'Organize PDF',
     path: '/organize-pdf',
     icon: <Grid className="w-5 h-5 stroke-[1.8]" />,
-    gradient: 'linear-gradient(135deg, #8E2DE2 0%, #4A00E0 100%)',
+    gradient: CATEGORY_GRADIENTS.organize,
   },
   {
     id: 'pdf-to-word',
     name: 'PDF to Word',
     path: '/pdf-to-word',
     icon: <FileText className="w-5 h-5 stroke-[1.8]" />,
-    gradient: 'linear-gradient(135deg, #2193B0 0%, #6DD5ED 100%)',
+    gradient: CATEGORY_GRADIENTS.convert,
   },
   {
     id: 'protect-pdf',
     name: 'Protect PDF',
     path: '/protect-pdf',
     icon: <ShieldCheck className="w-5 h-5 stroke-[1.8]" />,
-    gradient: 'linear-gradient(135deg, #F857A6 0%, #FF5858 100%)',
+    gradient: CATEGORY_GRADIENTS.advanced,
   },
 ];
 
@@ -80,6 +81,11 @@ export const Dock: React.FC = () => {
   const location = useLocation();
   const { theme, toggleTheme } = useTheme();
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
+
+  // B1: Remove the Dock from tool pages (the sidebar already navigates)
+  if (location.pathname !== '/') {
+    return null;
+  }
 
   const handleOpenSpotlight = () => {
     if (location.pathname === '/') {

@@ -13,24 +13,27 @@
   --text-subtle: #878E9C;
   --border: #E2DDD3;
   --border-strong: #CCC5B8;
-  --primary: #E14924;
-  --primary-hover: #C53B18;
-  --primary-soft: #FDEEE9;
+  --primary: #007AFF;
+  --primary-hover: #0066D6;
+  --primary-soft: rgba(0, 122, 255, 0.12);
   --success: #15803D;
   --warning: #B45309;
   --danger: #DC2626;
 
-  --page-bg: #FAF9F5;
+  --page-bg: #E8ECF2;
   --wallpaper: 
-    linear-gradient(to right, rgba(24, 24, 27, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(24, 24, 27, 0.04) 1px, transparent 1px);
+    radial-gradient(at 12% 18%, rgba(193, 222, 255, 0.75) 0px, transparent 55%),
+    radial-gradient(at 88% 14%, rgba(230, 208, 255, 0.7) 0px, transparent 50%),
+    radial-gradient(at 45% 85%, rgba(255, 212, 235, 0.65) 0px, transparent 55%),
+    radial-gradient(at 78% 75%, rgba(200, 235, 255, 0.5) 0px, transparent 50%),
+    #EAF0F8;
 
-  --mac-accent: #E14924;
-  --mac-accent-hover: #C53B18;
-  --mac-accent-active: #A93014;
+  --mac-accent: #007AFF;
+  --mac-accent-hover: #0066D6;
+  --mac-accent-active: #0051A8;
   --mac-accent-text: #FFFFFF;
-  --mac-accent-subtle: rgba(225, 73, 36, 0.10);
-  --mac-accent-selection: #E14924;
+  --mac-accent-subtle: rgba(0, 122, 255, 0.12);
+  --mac-accent-selection: #007AFF;
 
   --mac-window-bg: #FFFFFF;
   --mac-window-bg-solid: #FFFFFF;
@@ -46,8 +49,8 @@
   --mac-menubar-bg: rgba(250, 249, 245, 0.95);
   --mac-menubar-border: #E2DDD3;
 
-  --mac-sidebar-bg: #F5F2EB;
-  --mac-sidebar-bg-solid: #EFECE3;
+  --mac-sidebar-bg: rgba(246, 246, 249, 0.6);
+  --mac-sidebar-bg-solid: #F6F6F9;
 
   --mac-text-primary: #121316;
   --mac-text-secondary: #5A606E;
@@ -80,8 +83,8 @@
   --glass-text-secondary: #5A606E;
   --glass-text-tertiary: #878E9C;
   --chip-bg: rgba(0, 0, 0, 0.05);
-  --chip-bg-active: #E14924;
-  --row-selected: rgba(225, 73, 36, 0.08);
+  --chip-bg-active: #007AFF;
+  --row-selected: rgba(0, 0, 0, 0.08);
   --row-hover: rgba(0, 0, 0, 0.035);
   --ghost-chip-bg: rgba(0, 0, 0, 0.06);
   --ghost-chip-text: #5A606E;
@@ -98,27 +101,30 @@
   --text-subtle: #667285;
   --border: #232B3A;
   --border-strong: #354156;
-  --primary: #FF5533;
-  --primary-hover: #FF6E50;
-  --primary-soft: rgba(255, 85, 51, 0.15);
+  --primary: #0A84FF;
+  --primary-hover: #3395FF;
+  --primary-soft: rgba(10, 132, 255, 0.18);
   --success: #34D399;
   --warning: #FBBF24;
   --danger: #F87171;
 
-  --page-bg: #0C0E12;
+  --page-bg: #12131A;
   --wallpaper: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    radial-gradient(at 15% 18%, rgba(32, 48, 98, 0.7) 0px, transparent 55%),
+    radial-gradient(at 85% 20%, rgba(68, 32, 92, 0.65) 0px, transparent 50%),
+    radial-gradient(at 50% 85%, rgba(20, 42, 68, 0.6) 0px, transparent 55%),
+    radial-gradient(at 75% 70%, rgba(50, 30, 80, 0.45) 0px, transparent 50%),
+    #13141C;
 
-  --mac-accent: #FF5533;
-  --mac-accent-hover: #FF6E50;
-  --mac-accent-active: #FF856B;
+  --mac-accent: #0A84FF;
+  --mac-accent-hover: #3395FF;
+  --mac-accent-active: #0071E3;
   --mac-accent-text: #FFFFFF;
-  --mac-accent-subtle: rgba(255, 85, 51, 0.18);
-  --mac-accent-selection: #FF5533;
+  --mac-accent-subtle: rgba(10, 132, 255, 0.18);
+  --mac-accent-selection: #0A84FF;
 
-  --mac-window-bg: #141720;
-  --mac-window-bg-solid: #141720;
+  --mac-window-bg: #1E1E1E;
+  --mac-window-bg-solid: #1E1E1E;
   --mac-window-border: #232B3A;
   --mac-window-border-outer: rgba(0, 0, 0, 0.6);
   --mac-window-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
@@ -131,8 +137,8 @@
   --mac-menubar-bg: rgba(12, 14, 18, 0.95);
   --mac-menubar-border: #232B3A;
 
-  --mac-sidebar-bg: #0E1017;
-  --mac-sidebar-bg-solid: #0E1017;
+  --mac-sidebar-bg: rgba(30, 30, 32, 0.6);
+  --mac-sidebar-bg-solid: #1E1E20;
 
   --mac-text-primary: #F2F4F8;
   --mac-text-secondary: #939EB0;
@@ -165,8 +171,8 @@
   --glass-text-secondary: #939EB0;
   --glass-text-tertiary: #667285;
   --chip-bg: rgba(255, 255, 255, 0.08);
-  --chip-bg-active: #FF5533;
-  --row-selected: rgba(255, 85, 51, 0.16);
+  --chip-bg-active: #0A84FF;
+  --row-selected: rgba(255, 255, 255, 0.12);
   --row-hover: rgba(255, 255, 255, 0.05);
   --ghost-chip-bg: rgba(255, 255, 255, 0.10);
   --ghost-chip-text: #939EB0;
@@ -188,8 +194,8 @@
     background-color: var(--page-bg);
     background-image: var(--wallpaper);
     background-attachment: fixed;
-    background-repeat: repeat;
-    background-size: 32px 32px;
+    background-repeat: no-repeat;
+    background-size: cover;
     color: var(--mac-text-primary);
     min-height: 100vh;
     font-size: 13px;
@@ -460,8 +466,8 @@
 
 .mac-glass-sidebar {
   background-color: var(--mac-sidebar-bg);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
   border-right: 1px solid var(--mac-separator);
 }
 

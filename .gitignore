@@ -17,6 +17,9 @@ test-results/
 tests/temp_downloads/
 tests/fixtures/fifty_mb.pdf
 tests/fixtures/hundred_mb.pdf
+tests/fixtures/noisy_scan_120p.pdf
+tests/fixtures/compressed_120p_test_out.pdf
+docs/verification/*.pdf
 scripts/*.docx
 
 # Editor directories and files

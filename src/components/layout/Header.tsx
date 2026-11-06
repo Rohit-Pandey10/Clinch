@@ -51,12 +51,13 @@ export const Header: React.FC = () => {
     navigate(path);
   };
 
-  // Group tools by category for the Tools menu
+  // Group tools by category for the Tools menu (5 canonical categories)
   const categories = [
-    { id: 'popular', label: 'Popular Tools', tools: TOOLS.filter(t => t.isPopular) },
-    { id: 'organize', label: 'Organize', tools: TOOLS.filter(t => t.category === 'organize' && !t.isPopular) },
+    { id: 'organize', label: 'Organize', tools: TOOLS.filter(t => t.category === 'organize') },
     { id: 'convert', label: 'Convert', tools: TOOLS.filter(t => t.category === 'convert') },
-    { id: 'edit', label: 'Edit & Security', tools: TOOLS.filter(t => (t.category === 'edit' || t.category === 'advanced') && !t.isPopular) },
+    { id: 'edit', label: 'Edit', tools: TOOLS.filter(t => t.category === 'edit') },
+    { id: 'optimize', label: 'Optimize', tools: TOOLS.filter(t => t.category === 'optimize') },
+    { id: 'advanced', label: 'Advanced', tools: TOOLS.filter(t => t.category === 'advanced') },
   ];
 
   return (

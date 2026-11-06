@@ -1,27 +1,37 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   ChevronLeft, 
   ChevronRight, 
-  Sidebar as SidebarIcon, 
+  ChevronDown,
+  PanelLeft, 
   ShieldCheck, 
   X,
   Minus,
   Maximize2,
   Minimize2,
   Search,
-  Layers,
-  AppWindow
+  AppWindow,
+  AlertCircle,
+  RefreshCw
 } from 'lucide-react';
 import { TOOLS } from '../../data/tools';
 import { DynamicIcon } from '../common/DynamicIcon';
+import { getCategoryColor } from '../../utils/toolColors';
+import { Button } from '../common/Button';
 
-interface ToolLayoutProps {
+export interface ToolLayoutProps {
   title: string;
   description: string;
   iconName: string;
   badge?: string;
   children: React.ReactNode;
+  toolbarActions?: React.ReactNode;
+  error?: {
+    message: string;
+    onRetry?: () => void;
+    onReset: () => void;
+  } | null;
 }
 
 export const ToolLayout: React.FC<ToolLayoutProps> = ({
@@ -30,12 +40,34 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
   iconName,
   badge,
   children,
+  toolbarActions,
+  error,
 }) => {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [mobilePickerOpen, setMobilePickerOpen] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+
+  // Track collapsed state for sidebar sections
+  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
+
+  const toggleSection = (id: string) => {
+    setCollapsedSections(prev => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  // Keyboard shortcut: Cmd+Opt+S / Ctrl+Alt+S toggles sidebar
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.altKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        setIsSidebarOpen(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   // Listen to dock restore window event
   useEffect(() => {
@@ -44,54 +76,66 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
     return () => window.removeEventListener('restore-macos-window', handleRestore);
   }, []);
 
-  // Categories for the macOS Source List Sidebar
-  const sidebarCategories = [
-    { id: 'popular', label: 'Favorites', tools: TOOLS.filter(t => t.isPopular) },
-    { id: 'organize', label: 'Organize', tools: TOOLS.filter(t => t.category === 'organize' && !t.isPopular) },
-    { id: 'convert', label: 'Convert', tools: TOOLS.filter(t => t.category === 'convert') },
-    { id: 'edit', label: 'Edit & Security', tools: TOOLS.filter(t => (t.category === 'edit' || t.category === 'advanced') && !t.isPopular) },
-  ];
+  // Single registry, 5 canonical categories: Organize, Convert, Edit, Optimize, Advanced
+  const sidebarCategories = useMemo(() => [
+    { id: 'organize', label: 'Organize', category: 'organize', tools: TOOLS.filter(t => t.category === 'organize') },
+    { id: 'convert', label: 'Convert', category: 'convert', tools: TOOLS.filter(t => t.category === 'convert') },
+    { id: 'edit', label: 'Edit', category: 'edit', tools: TOOLS.filter(t => t.category === 'edit') },
+    { id: 'optimize', label: 'Optimize', category: 'optimize', tools: TOOLS.filter(t => t.category === 'optimize') },
+    { id: 'advanced', label: 'Advanced', category: 'advanced', tools: TOOLS.filter(t => t.category === 'advanced') },
+  ], []);
+
+  // Find current tool category for toolbar icon tinting
+  const currentTool = useMemo(() => {
+    return TOOLS.find(t => t.path === location.pathname);
+  }, [location.pathname]);
+
+  const toolCategory = currentTool?.category || 'optimize';
+  const toolIconColor = getCategoryColor(toolCategory);
 
   if (isMinimized) {
     return (
-      <div className="max-w-[1240px] mx-auto px-4 py-16 flex flex-col items-center justify-center animate-in fade-in zoom-in-95 duration-150">
+      <div className="max-w-[1320px] mx-auto px-4 py-16 flex flex-col items-center justify-center animate-in fade-in zoom-in-95 duration-150">
         <button
           type="button"
           onClick={() => setIsMinimized(false)}
           className="flex items-center gap-3 px-5 py-3 rounded-full bg-surface border border-border shadow-elevated hover:border-mac-accent transition-all text-xs font-medium text-mac-text group"
         >
           <AppWindow className="w-4 h-4 text-mac-accent group-hover:scale-110 transition-transform" />
-          <span>{title} (Minimized) — Click or use Dock to restore</span>
+          <span>{title} (Minimized) — Click to restore</span>
         </button>
       </div>
     );
   }
 
   return (
-    <div className={`mx-auto px-2 sm:px-6 lg:px-8 py-3 sm:py-6 transition-all duration-200 ${
-      isMaximized ? 'max-w-none w-full px-2 sm:px-4' : 'max-w-[1240px]'
+    <div className={`mx-auto px-2 sm:px-4 py-2 transition-all duration-200 select-none ${
+      isMaximized ? 'max-w-none w-full px-2' : 'max-w-[1320px]'
     }`}>
-      {/* Native macOS Window Container */}
-      <div className={`mac-glass-window rounded-mac overflow-hidden flex flex-col shadow-2xl border border-white/20 dark:border-white/10 transition-all duration-200 ${
-        isMaximized ? 'min-h-[calc(100vh-100px)]' : 'min-h-[680px]'
-      }`}>
-        
+      {/* B2: Native macOS Window Container: height calc(100dvh - 28px - 32px), radius 14px, hairline border, large soft shadow */}
+      <div 
+        className={`mac-glass-window rounded-[14px] overflow-hidden flex flex-col shadow-2xl border border-white/25 dark:border-white/10 transition-all duration-200 relative ${
+          isMaximized 
+            ? 'h-[calc(100dvh-28px-12px)] min-h-[580px]' 
+            : 'h-[calc(100dvh-28px-32px)] min-h-[640px]'
+        }`}
+      >
         {/* =========================================================================
-            WORKING MACOS WINDOW TITLE BAR & TOOLBAR
+            B5: UNIFIED TOOLBAR (52px, NO HEAVY BORDER)
            ========================================================================= */}
-        <div 
+        <header 
           onDoubleClick={() => setIsMaximized(!isMaximized)}
-          className="h-11 sm:h-12 border-b border-mac-separator flex items-center justify-between px-3 sm:px-4 select-none shrink-0 bg-surface-raised/60 dark:bg-surface-raised/40 cursor-default"
+          className="h-[52px] border-b border-mac-separator/60 flex items-center justify-between px-3 sm:px-4 shrink-0 bg-surface-raised/40 dark:bg-surface-raised/20 cursor-default backdrop-blur-md z-20"
         >
-          {/* Left: Working macOS Traffic Lights & Navigation Chevrons */}
-          <div className="flex items-center gap-3 sm:gap-4">
-            {/* Real Working Traffic Light Dots */}
-            <div className="flex items-center gap-2 group">
-              {/* Red dot: Close window -> Back to Home */}
+          {/* Left Toolbar Cluster: Traffic Lights + Nav + Sidebar Toggle */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* macOS Traffic Light Buttons */}
+            <div className="flex items-center gap-2 group mr-1">
+              {/* Red dot: Close window -> Return to Home */}
               <Link
                 to="/"
                 aria-label="Close window"
-                title="Close window (Return to Home)"
+                title="Close window (⌘W)"
                 className="w-3 h-3 rounded-full bg-[#FF5F56] border border-[#E0443E] flex items-center justify-center text-[8px] text-[#4C0000] opacity-90 hover:opacity-100 transition-opacity"
               >
                 <X className="w-2 h-2 opacity-0 group-hover:opacity-100 transition-opacity stroke-[2.5]" />
@@ -102,7 +146,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
                 type="button"
                 onClick={() => setIsMinimized(true)}
                 aria-label="Minimize window"
-                title="Minimize window to Dock"
+                title="Minimize window (⌘M)"
                 className="w-3 h-3 rounded-full bg-[#FFBD2E] border border-[#DEA123] flex items-center justify-center text-[8px] text-[#5C3D00] opacity-90 hover:opacity-100 transition-opacity"
               >
                 <Minus className="w-2 h-2 opacity-0 group-hover:opacity-100 transition-opacity stroke-[2.5]" />
@@ -124,7 +168,22 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
               </button>
             </div>
 
-            <div className="h-4 w-px bg-mac-separator mx-0.5" />
+            <div className="h-4 w-px bg-mac-separator/60 mx-0.5 hidden sm:block" />
+
+            {/* Sidebar Toggle Button (Cmd+Opt+S) */}
+            <button
+              type="button"
+              onClick={() => setIsSidebarOpen(prev => !prev)}
+              aria-label="Toggle Sidebar"
+              title={`Toggle Sidebar (${navigator.platform.includes('Mac') ? '⌘⌥S' : 'Ctrl+Alt+S'})`}
+              className={`hidden md:flex w-7 h-7 rounded-[6px] items-center justify-center transition-colors ${
+                isSidebarOpen 
+                  ? 'bg-black/5 dark:bg-white/10 text-mac-text shadow-xs' 
+                  : 'text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10'
+              }`}
+            >
+              <PanelLeft className="w-4 h-4 stroke-[1.8]" />
+            </button>
 
             {/* Back / Forward Navigation Chevrons */}
             <div className="flex items-center gap-0.5">
@@ -132,7 +191,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
                 to="/"
                 aria-label="Back to all tools"
                 title="Back to all tools"
-                className="w-6 h-6 rounded-control flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                className="w-7 h-7 rounded-[6px] flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" />
               </Link>
@@ -140,132 +199,202 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
                 type="button"
                 onClick={() => window.history.forward()}
                 title="Forward"
-                className="w-6 h-6 rounded-control flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                className="w-7 h-7 rounded-[6px] flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Mobile / Tablet Sidebar Toggle Button */}
+            {/* Mobile Sidebar Switcher (< 768px) */}
             <button
               type="button"
               onClick={() => setMobilePickerOpen(true)}
-              className="md:hidden w-6 h-6 rounded-control flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors ml-1"
+              className="md:hidden w-7 h-7 rounded-[6px] flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors ml-0.5"
               aria-label="Choose another PDF tool"
               title="All Tools"
             >
-              <SidebarIcon className="w-3.5 h-3.5" />
+              <PanelLeft className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Center: Tool Title & Quick Search Pill */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="flex items-center gap-1.5">
-              <DynamicIcon name={iconName} className="w-4 h-4 text-mac-accent shrink-0" />
-              <span className="font-display font-semibold text-xs sm:text-[13px] text-mac-text tracking-tight truncate max-w-[140px] sm:max-w-none">
-                {title}
-              </span>
-              {badge && (
-                <span className="text-[9px] uppercase tracking-wider font-mono font-semibold px-1.5 py-0.5 rounded bg-mac-accent/10 text-mac-accent border border-mac-accent/20">
-                  {badge}
-                </span>
-              )}
+          {/* Center Toolbar Title: Icon + Name (Page H1, single authoritative heading) */}
+          <div className="flex items-center gap-2 max-w-[420px] truncate">
+            <div 
+              className="w-5 h-5 rounded-[5px] flex items-center justify-center text-white shrink-0 shadow-xs"
+              style={{ backgroundColor: toolIconColor }}
+            >
+              <DynamicIcon name={iconName} className="w-3 h-3 stroke-[2]" />
             </div>
+            <h1 className="font-semibold text-xs sm:text-[13px] text-mac-text tracking-tight truncate m-0">
+              {title}
+            </h1>
+            {badge && (
+              <span className="text-[9px] uppercase tracking-wider font-mono font-medium px-1.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-mac-tertiary border border-black/5 dark:border-white/10">
+                {badge}
+              </span>
+            )}
+          </div>
 
-            {/* Spotlight Search Shortcut Button */}
+          {/* Right Toolbar Cluster: Contextual actions + Search + Security pill */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Optional contextual tool buttons */}
+            {toolbarActions && (
+              <div className="flex items-center gap-1">
+                {toolbarActions}
+              </div>
+            )}
+
+            {/* macOS-style search field: placeholder "Search", Cmd+K hint, opens Spotlight */}
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('open-global-spotlight'))}
-              className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-control bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-mac-secondary hover:text-mac-text transition-colors text-[11px] border border-border/40 shadow-xs"
-              title="Search PDF tools (⌘K)"
+              className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-[6px] bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-mac-secondary hover:text-mac-text transition-colors text-xs border border-mac-separator/40 shadow-xs"
+              title="Search tools (⌘K)"
             >
               <Search className="w-3 h-3 stroke-[2]" />
-              <span className="font-normal">Finder Search</span>
-              <kbd className="px-1 py-0.2 rounded bg-surface border border-border font-mono text-[9px] text-mac-tertiary">⌘K</kbd>
+              <span className="font-normal text-[12px]">Search</span>
+              <kbd className="px-1 py-0.2 rounded bg-surface/80 border border-border/60 font-sans text-[10px] text-mac-tertiary">⌘K</kbd>
             </button>
-          </div>
 
-          {/* Right: Security & Status Indicator */}
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success/10 border border-success/20 text-[11px] font-mono text-success">
+            {/* Security Pill: "Processed on your device", lock icon, system font, neutral green */}
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success/10 border border-success/20 text-xs text-success">
               <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline font-semibold">100% On-Device · RAM Isolated</span>
+              <span className="hidden md:inline font-medium text-[11px] whitespace-nowrap">
+                Processed on your device
+              </span>
             </div>
           </div>
-        </div>
+        </header>
 
         {/* =========================================================================
-            WINDOW BODY: TWO-COLUMN LAYOUT (Sidebar + Main Workspace)
+            B3: TWO-COLUMN LAYOUT (Translucent Sidebar + Opaque Content)
            ========================================================================= */}
-        <div className="flex flex-1 min-h-[620px] relative">
+        <div className="flex flex-1 min-h-0 relative overflow-hidden">
           
-          {/* Left Sidebar: macOS Source List (220px, Translucent) */}
-          <aside 
-            className="w-[220px] shrink-0 mac-glass-sidebar p-3 overflow-y-auto hidden md:block select-none text-xs"
-            aria-label="Tool Categories"
-          >
-            <div className="space-y-4">
-              {sidebarCategories.map((cat) => (
-                <div key={cat.id} className="space-y-1">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-mac-tertiary px-2 py-1">
-                    {cat.label}
-                  </div>
-                  <div className="space-y-0.5">
-                    {cat.tools.map((tool) => {
-                      const isActive = location.pathname === tool.path;
-                      return (
-                        <Link
-                          key={tool.id}
-                          to={tool.path}
-                          className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-control text-left transition-colors ${
-                            isActive
-                              ? 'bg-mac-accent text-white font-medium shadow-xs'
-                              : 'text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/5'
-                          }`}
-                        >
-                          <DynamicIcon 
-                            name={tool.iconName} 
-                            className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-mac-tertiary'}`} 
-                          />
-                          <span className="truncate text-[12px]">{tool.name}</span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </aside>
+          {/* B3 & B4: Translucent Sidebar (232px wide, blur 40px, saturate 180%, neutral selection) */}
+          {isSidebarOpen && (
+            <aside 
+              className="w-[232px] shrink-0 mac-glass-sidebar p-2.5 overflow-y-auto hidden md:block select-none text-[13px] border-r border-mac-separator/60 transition-all duration-150"
+              aria-label="PDF Tools Navigation"
+            >
+              <div className="space-y-3">
+                {sidebarCategories.map((cat) => {
+                  const isCollapsed = !!collapsedSections[cat.id];
+                  const catColor = getCategoryColor(cat.category);
 
-          {/* Right Main Pane: Tool Workspace */}
-          <section 
-            aria-label="Tool Workspace" 
-            className="flex-1 p-4 sm:p-8 flex flex-col justify-between overflow-y-auto min-w-0 bg-transparent"
+                  return (
+                    <div key={cat.id} className="space-y-0.5">
+                      {/* Section Header: 11px/600, secondary text, sentence case, collapsible with chevron */}
+                      <button
+                        type="button"
+                        onClick={() => toggleSection(cat.id)}
+                        className="w-full flex items-center justify-between text-[11px] font-semibold text-mac-secondary px-2 py-1 rounded-[4px] hover:bg-black/5 dark:hover:bg-white/5 transition-colors group"
+                      >
+                        <span>{cat.label}</span>
+                        <ChevronDown 
+                          className={`w-3 h-3 text-mac-tertiary transition-transform duration-150 ${
+                            isCollapsed ? '-rotate-90' : 'rotate-0'
+                          }`} 
+                        />
+                      </button>
+
+                      {!isCollapsed && (
+                        <div className="space-y-0.5 pt-0.5">
+                          {cat.tools.map((tool) => {
+                            const isActive = location.pathname === tool.path;
+                            const isBeta = tool.status === 'beta' || tool.badge === 'Beta';
+
+                            return (
+                              <Link
+                                key={tool.id}
+                                to={tool.path}
+                                className={`w-full h-7 flex items-center gap-2 px-2 rounded-[6px] text-left transition-colors text-[13px] ${
+                                  isActive
+                                    ? 'bg-black/[0.08] dark:bg-white/[0.12] text-mac-text font-medium'
+                                    : 'text-mac-secondary hover:text-mac-text hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
+                                }`}
+                              >
+                                {/* 16px icon tinted by category color */}
+                                <div 
+                                  className="w-4 h-4 flex items-center justify-center shrink-0"
+                                  style={{ color: catColor }}
+                                >
+                                  <DynamicIcon 
+                                    name={tool.iconName} 
+                                    className="w-3.5 h-3.5 shrink-0 stroke-[1.8]" 
+                                  />
+                                </div>
+
+                                <span className="truncate flex-1">{tool.name}</span>
+
+                                {/* Quality gate beta capsule */}
+                                {isBeta && (
+                                  <span className="text-[9px] uppercase tracking-wider font-mono font-medium px-1 py-0.2 rounded-full bg-black/5 dark:bg-white/10 text-mac-tertiary border border-black/5 dark:border-white/10 shrink-0">
+                                    Beta
+                                  </span>
+                                )}
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </aside>
+          )}
+
+          {/* B3 & B6: Content Area (Opaque #FFFFFF light / #1E1E1E dark, max-w 680px centered) */}
+          <main 
+            className="flex-1 overflow-y-auto min-w-0 bg-white dark:bg-[#1E1E1E] transition-colors relative flex flex-col"
           >
-            <div className="w-full max-w-4xl mx-auto space-y-6">
-              {/* Tool Header Brief */}
-              <div className="pb-4 border-b border-mac-separator flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-                <div>
-                  <h1 className="text-xl sm:text-[24px] font-display font-bold tracking-tight text-mac-text">
-                    {title}
-                  </h1>
-                  <p className="text-xs sm:text-[13px] text-mac-secondary mt-1 max-w-2xl leading-relaxed">
-                    {description}
+            {/* B10: Sliding Error Sheet from toolbar */}
+            {error && (
+              <div 
+                role="alert"
+                className="absolute top-0 left-0 right-0 z-30 flex justify-center px-4 animate-in slide-in-from-top-3 duration-200"
+              >
+                <div className="w-full max-w-lg bg-white/95 dark:bg-[#252528]/95 backdrop-blur-md rounded-b-[12px] p-4 border-x border-b border-danger/30 shadow-2xl flex flex-col items-center text-center gap-2.5">
+                  <div className="flex items-center gap-2 text-danger font-semibold text-xs sm:text-[13px]">
+                    <AlertCircle className="w-4 h-4 shrink-0 stroke-[2]" />
+                    <span>Operation Could Not Complete</span>
+                  </div>
+                  <p className="text-xs text-mac-secondary max-w-md leading-relaxed">
+                    {error.message}
                   </p>
+                  <div className="flex items-center gap-2 pt-1">
+                    {error.onRetry && (
+                      <Button variant="secondary" size="sm" onClick={error.onRetry}>
+                        Try Again
+                      </Button>
+                    )}
+                    <Button variant="primary" size="sm" onClick={error.onReset} leftIcon={<RefreshCw className="w-3 h-3" />}>
+                      Select Another File
+                    </Button>
+                  </div>
                 </div>
               </div>
+            )}
+
+            {/* B6: Single column, max-width 680px, centered, vertically biased to upper third */}
+            <div className="w-full max-w-[680px] mx-auto px-4 sm:px-6 pt-5 pb-12 flex-1 flex flex-col justify-start">
+              {/* One-line description at 13px secondary under the toolbar */}
+              <p className="text-[13px] text-mac-secondary mb-5 leading-normal">
+                {description}
+              </p>
 
               {/* Tool interactive content */}
               <div className="w-full">
                 {children}
               </div>
             </div>
-          </section>
+          </main>
         </div>
       </div>
 
       {/* =========================================================================
-          MOBILE BOTTOM-SHEET TOOL PICKER (<700px)
+          MOBILE BOTTOM-SHEET TOOL PICKER (<768px)
          ========================================================================= */}
       {mobilePickerOpen && (
         <div 
@@ -279,31 +408,41 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
             <div className="w-10 h-1 rounded-full bg-mac-tertiary/40 mx-auto mb-3" />
             <div className="flex items-center justify-between pb-2 border-b border-mac-separator text-xs font-semibold text-mac-text">
               <span>Switch PDF Tool</span>
-              <button onClick={() => setMobilePickerOpen(false)} className="text-mac-secondary">Done</button>
+              <button onClick={() => setMobilePickerOpen(false)} className="text-mac-secondary text-xs">Done</button>
             </div>
 
-            <div className="space-y-1">
-              {TOOLS.map((tool) => {
-                const isActive = location.pathname === tool.path;
-                return (
-                  <Link
-                    key={tool.id}
-                    to={tool.path}
-                    onClick={() => setMobilePickerOpen(false)}
-                    className={`w-full h-[52px] flex items-center justify-between px-3 rounded-control text-left transition-colors ${
-                      isActive 
-                        ? 'bg-mac-accent text-white font-medium' 
-                        : 'bg-black/5 dark:bg-white/5 text-mac-text hover:bg-black/10 dark:hover:bg-white/10'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <DynamicIcon name={tool.iconName} className="w-4 h-4 shrink-0" />
-                      <span className="text-xs font-medium">{tool.name}</span>
-                    </div>
-                    {isActive && <span className="text-[11px] opacity-90 font-medium">Active</span>}
-                  </Link>
-                );
-              })}
+            <div className="space-y-4">
+              {sidebarCategories.map(cat => (
+                <div key={cat.id} className="space-y-1">
+                  <div className="text-[11px] font-semibold text-mac-secondary px-2">
+                    {cat.label}
+                  </div>
+                  <div className="space-y-1">
+                    {cat.tools.map((tool) => {
+                      const isActive = location.pathname === tool.path;
+                      const catColor = getCategoryColor(tool.category);
+                      return (
+                        <Link
+                          key={tool.id}
+                          to={tool.path}
+                          onClick={() => setMobilePickerOpen(false)}
+                          className={`w-full h-11 flex items-center justify-between px-3 rounded-[8px] text-left transition-colors ${
+                            isActive 
+                              ? 'bg-black/[0.08] dark:bg-white/[0.12] text-mac-text font-medium' 
+                              : 'bg-black/5 dark:bg-white/5 text-mac-text hover:bg-black/10 dark:hover:bg-white/10'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <DynamicIcon name={tool.iconName} className="w-4 h-4 shrink-0" style={{ color: catColor }} />
+                            <span className="text-xs">{tool.name}</span>
+                          </div>
+                          {isActive && <span className="text-[11px] text-mac-secondary font-medium">Active</span>}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>

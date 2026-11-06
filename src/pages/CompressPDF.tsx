@@ -1,53 +1,106 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Minimize2, Download, Info, AlertTriangle, RefreshCw, XCircle, FileText, Image as ImageIcon } from 'lucide-react';
+import { 
+  Minimize2, 
+  Download, 
+  AlertTriangle, 
+  RefreshCw, 
+  FileText, 
+  Trash2,
+  Sliders,
+  CheckCircle2,
+  Info
+} from 'lucide-react';
 import { ToolLayout } from '../components/tools/ToolLayout';
 import { FileDropzone } from '../components/upload/FileDropzone';
 import { Button } from '../components/common/Button';
-import { ProcessingIndicator } from '../components/processing/ProcessingIndicator';
 import { SqueezeProgress } from '../components/processing/SqueezeProgress';
-import { ProcessingSuccess } from '../components/processing/ProcessingSuccess';
-import { ProcessingError } from '../components/processing/ProcessingError';
-import { compressPDF, CompressionMode, CompressionLevel, CompressionResult, detectTextHeavy } from '../services/pdf/compress';
+import { CompressResult } from '../components/processing/CompressResult';
+import { 
+  compressPDF, 
+  CompressionMode, 
+  CompressionPreset, 
+  COMPRESSION_PRESETS,
+  CompressionResult, 
+  detectTextHeavy,
+  findPresetForTargetSize
+} from '../services/pdf/compress';
 import { formatFileSize } from '../utils/formatFileSize';
 import { downloadFile } from '../utils/download';
 
 export const CompressPDF: React.FC = () => {
   const location = useLocation();
   const [file, setFile] = useState<File | null>(null);
-  const [mode, setMode] = useState<CompressionMode>('keep_text');
-  const [level, setLevel] = useState<CompressionLevel>('recommended');
+  
+  // Settings
+  const [mode, setMode] = useState<CompressionMode>('raster');
+  const [preset, setPreset] = useState<CompressionPreset>('recommended');
+  const [preserveColor, setPreserveColor] = useState(false);
   const [isTextHeavy, setIsTextHeavy] = useState(false);
   const [largeFileWarning, setLargeFileWarning] = useState<string | null>(null);
 
+  // Target size mode (A6)
+  const [enableTargetSize, setEnableTargetSize] = useState(false);
+  const [targetSizeMB, setTargetSizeMB] = useState<number>(5);
+  const [targetSizeError, setTargetSizeError] = useState<string | null>(null);
+
+  // Status & Progress
   const [status, setStatus] = useState<'idle' | 'processing' | 'success' | 'not_reduced' | 'error'>('idle');
   const [progress, setProgress] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [estimatedSeconds, setEstimatedSeconds] = useState<number | undefined>(undefined);
   const [errorMessage, setErrorMessage] = useState('');
   const [result, setResult] = useState<CompressionResult | null>(null);
 
   const abortControllerRef = useRef<AbortController | null>(null);
 
+  // A4: Document title management & beforeunload warning during compression
+  useEffect(() => {
+    if (status === 'processing') {
+      document.title = `(${progress}%) Compressing... PaperForge`;
+
+      const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+        e.preventDefault();
+        e.returnValue = 'Compression is in progress. Are you sure you want to leave?';
+        return e.returnValue;
+      };
+
+      window.addEventListener('beforeunload', handleBeforeUnload);
+      return () => {
+        window.removeEventListener('beforeunload', handleBeforeUnload);
+      };
+    } else if (status === 'success') {
+      document.title = 'Done - PaperForge';
+    } else {
+      document.title = 'Compress PDF — PaperForge';
+    }
+  }, [status, progress]);
+
   const handleFileSelected = async (files: File[]) => {
     if (files.length === 0) return;
     const selected = files[0];
-    setFile(selected);
     setStatus('idle');
     setResult(null);
+    setErrorMessage('');
+    setTargetSizeError(null);
 
+    // Large file check
     if (selected.size > 100 * 1024 * 1024) {
       setLargeFileWarning('Large file detected (>100MB). Browser compression will take additional memory.');
     } else {
       setLargeFileWarning(null);
     }
 
-    // Fast text-heavy detection
+    // A2: Fast text-heavy detection to auto-suggest "Keep text selectable" mode
     const { isTextHeavy: textHeavy } = await detectTextHeavy(selected);
     setIsTextHeavy(textHeavy);
     if (textHeavy) {
       setMode('keep_text');
+    } else {
+      setMode('raster');
     }
+    setFile(selected);
   };
 
   useEffect(() => {
@@ -63,20 +116,39 @@ export const CompressPDF: React.FC = () => {
     setProgress(0);
     setCurrentPage(0);
     setTotalPages(0);
+    setEstimatedSeconds(undefined);
     setErrorMessage('');
+    setTargetSizeError(null);
 
     const abortController = new AbortController();
     abortControllerRef.current = abortController;
 
     try {
+      let chosenPreset = preset;
+
+      // Optional target size solver (A6)
+      if (enableTargetSize && targetSizeMB > 0) {
+        const fileBuffer = await file.arrayBuffer();
+        const targetCheck = await findPresetForTargetSize(new Uint8Array(fileBuffer), targetSizeMB);
+        if (!targetCheck.isReachable) {
+          setTargetSizeError(`The target size of ${targetSizeMB} MB cannot be reached without making text unreadable.`);
+          setStatus('idle');
+          return;
+        }
+        chosenPreset = targetCheck.preset;
+        setPreset(chosenPreset);
+      }
+
       const compressionResult = await compressPDF(file, {
         mode,
-        level,
+        preset: chosenPreset,
+        preserveColor,
         signal: abortController.signal,
-        onProgress: (curr, tot) => {
+        onProgress: (curr, tot, estSecs) => {
           setCurrentPage(curr);
           setTotalPages(tot);
           setProgress(Math.round((curr / tot) * 100));
+          setEstimatedSeconds(estSecs);
         },
       });
 
@@ -116,6 +188,13 @@ export const CompressPDF: React.FC = () => {
     downloadFile(file, file.name);
   };
 
+  // A3: Adjust quality returns to preset screen with file still in memory (no re-upload needed)
+  const handleAdjustQuality = () => {
+    setStatus('idle');
+    setResult(null);
+  };
+
+  // Reset entirely (choose another file)
   const handleReset = () => {
     handleCancel();
     setFile(null);
@@ -123,62 +202,100 @@ export const CompressPDF: React.FC = () => {
     setStatus('idle');
     setProgress(0);
     setIsTextHeavy(false);
+    setErrorMessage('');
+    setTargetSizeError(null);
   };
+
+  // Switch to Keep text mode and retry
+  const handleSwitchToKeepText = () => {
+    setMode('keep_text');
+    setStatus('idle');
+    setResult(null);
+  };
+
+  // Toolbar action button: Clear file
+  const toolbarActions = file && status === 'idle' ? (
+    <button
+      type="button"
+      onClick={handleReset}
+      className="w-7 h-7 rounded-[6px] flex items-center justify-center text-mac-secondary hover:text-danger hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+      title="Remove file"
+      aria-label="Remove file"
+    >
+      <Trash2 className="w-4 h-4 stroke-[1.8]" />
+    </button>
+  ) : null;
+
+  // B10: Error sheet configuration
+  const layoutError = errorMessage ? {
+    message: errorMessage,
+    onRetry: handleCompress,
+    onReset: handleReset,
+  } : null;
 
   return (
     <ToolLayout
       title="Compress PDF"
-      description="Reduce PDF file size for web, email, or storage while honestly reporting reduction metrics."
+      description="Reduce PDF file size for sharing or uploading."
       iconName="Minimize2"
+      toolbarActions={toolbarActions}
+      error={layoutError}
     >
+      {/* 1. PROCESSING STATE (B9: SqueezeProgress with thin bar, lerp plate squeeze, no PRESSURE label) */}
       {status === 'processing' && (
         <SqueezeProgress
           progress={progress}
           currentPage={currentPage}
           totalPages={totalPages}
+          estimatedSecondsRemaining={estimatedSeconds}
           originalSize={file?.size}
           fileName={file?.name}
+          presetName={mode === 'keep_text' ? 'Keep text selectable' : COMPRESSION_PRESETS[preset].label}
           onCancel={handleCancel}
           statusText={
             mode === 'keep_text'
               ? 'Optimizing object streams and recompressing embedded images...'
-              : `Compressing page ${currentPage} of ${totalPages || '...'}`
+              : (currentPage && totalPages ? `Compressing page ${currentPage} of ${totalPages}` : 'Compressing on your device...')
           }
         />
       )}
 
-      {status === 'success' && result && (
-        <ProcessingSuccess
-          filename={`${file?.name.replace(/\.pdf$/i, '')}_compressed.pdf`}
+      {/* 2. SUCCESS STATE (A3 & B8: CompressResult Get Info grouped list with Adjust quality & compare slider) */}
+      {status === 'success' && result && file && (
+        <CompressResult
+          fileName={`${file.name.replace(/\.pdf$/i, '')}_compressed.pdf`}
           originalSize={result.originalSize}
-          outputSize={result.newSize}
+          newSize={result.newSize}
           reductionPercentage={result.reductionRatio}
-          reductionNotes={result.notes}
+          presetLabel={mode === 'keep_text' ? 'Keep text selectable' : COMPRESSION_PRESETS[preset].label}
+          pagesCount={result.details.pagesCount}
+          details={result.details}
+          thumbnails={result.firstPageThumbnails}
           onDownload={handleDownload}
+          onAdjustQuality={handleAdjustQuality}
           onReset={handleReset}
-          downloadLabel="Download Compressed PDF"
+          onSwitchToKeepText={result.details.pagesConvertedToImages ? handleSwitchToKeepText : undefined}
         />
       )}
 
-      {status === 'not_reduced' && result && (
-        <div className="mac-glass-window rounded-mac p-6 text-center max-w-lg mx-auto shadow-2xl border border-amber-500/30 space-y-4 animate-in slide-in-from-top-4 duration-150">
-          <div className="w-12 h-12 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto border border-amber-500/20">
-            <AlertTriangle className="w-6 h-6 stroke-[2]" />
+      {/* 3. NOT REDUCED STATE (Preserves original file cleanly) */}
+      {status === 'not_reduced' && result && file && (
+        <div className="mac-glass-window rounded-[12px] p-6 text-center max-w-lg mx-auto shadow-2xl border border-amber-500/30 space-y-4 animate-in slide-in-from-top-4 duration-150">
+          <div className="w-10 h-10 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto border border-amber-500/20">
+            <AlertTriangle className="w-5 h-5 stroke-[2]" />
           </div>
 
-          <h3 className="text-base font-semibold text-mac-text">
-            No File Size Reduction Achieved
-          </h3>
-          <div className="text-xs font-medium text-mac-text font-mono">
-            {file?.name}
+          <div>
+            <h3 className="text-sm font-semibold text-mac-text">
+              No File Size Reduction Achieved
+            </h3>
+            <p className="text-xs text-mac-secondary mt-1">
+              Your document is already tightly optimized or contains mostly vector text.
+            </p>
           </div>
 
-          <p className="text-xs text-mac-secondary leading-relaxed">
-            Your document is already tightly optimized or contains mostly vector text. Processing it resulted in a file of <strong>{formatFileSize(result.newSize)}</strong>, which is not smaller than the original (<strong>{formatFileSize(result.originalSize)}</strong>).
-          </p>
-
-          <p className="text-[11px] text-mac-secondary bg-black/5 dark:bg-white/5 p-3 rounded-control border border-mac-separator text-left leading-relaxed">
-            PaperForge never displays false savings or delivers bloated files. You can download the original file as-is{mode === 'keep_text' ? ' or try "Maximum compression" if losing text selectability is acceptable.' : '.'}
+          <p className="text-xs text-mac-secondary bg-black/5 dark:bg-white/5 p-3 rounded-[8px] border border-mac-separator/60 text-left leading-relaxed">
+            PaperForge never displays false savings or delivers bloated files. The original file ({formatFileSize(result.originalSize)}) is smaller than re-encoding. You can download the original file or adjust presets.
           </p>
 
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2">
@@ -190,68 +307,60 @@ export const CompressPDF: React.FC = () => {
             >
               Download Original ({formatFileSize(result.originalSize)})
             </Button>
-            {mode === 'keep_text' && (
-              <Button
-                variant="primary"
-                size="md"
-                onClick={() => {
-                  setMode('maximum');
-                  setLevel('recommended');
-                  setStatus('idle');
-                }}
-                leftIcon={<RefreshCw className="w-4 h-4" />}
-              >
-                Try Maximum Compression
-              </Button>
-            )}
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={handleAdjustQuality}
+              leftIcon={<Sliders className="w-3.5 h-3.5" />}
+            >
+              Adjust quality
+            </Button>
             <Button
               variant="ghost"
               size="md"
               onClick={handleReset}
-              leftIcon={<RefreshCw className="w-4 h-4" />}
             >
-              Start over
+              Compress another file
             </Button>
           </div>
         </div>
       )}
 
-      {status === 'error' && (
-        <ProcessingError
-          message={errorMessage}
-          onRetry={handleCompress}
-          onReset={handleReset}
-        />
-      )}
-
+      {/* 4. IDLE STATE - NO FILE LOADED: Dropzone */}
       {status === 'idle' && !file && (
         <FileDropzone
           onFilesSelected={handleFileSelected}
           multiple={false}
           title="Select a PDF to compress"
-          description="Drop any document to reduce its file size locally in your browser."
+          description="Drop any document to reduce its file size locally on your device."
         />
       )}
 
+      {/* 5. IDLE STATE - FILE LOADED: Settings & Preset Selection */}
       {status === 'idle' && file && (
-        <div className="space-y-6">
-          {/* File Selected Badge Strip */}
-          <div className="mac-glass-window rounded-mac px-4 py-3 flex items-center justify-between border border-mac-separator text-xs">
-            <div>
-              <span className="font-semibold text-mac-text truncate max-w-sm block">{file.name}</span>
-              <span className="text-[11px] text-mac-secondary">Original Size: {formatFileSize(file.size)}</span>
+        <div className="space-y-5 animate-in fade-in duration-150">
+          {/* File summary pill */}
+          <div className="mac-glass-window rounded-[10px] px-4 py-3 flex items-center justify-between border border-mac-separator/60 text-xs">
+            <div className="flex items-center gap-2.5 truncate">
+              <div className="w-7 h-7 rounded-[5px] bg-mac-accent/10 text-mac-accent flex items-center justify-center shrink-0">
+                <FileText className="w-4 h-4" />
+              </div>
+              <div className="truncate">
+                <span className="font-semibold text-mac-text truncate block">{file.name}</span>
+                <span className="text-[11px] text-mac-secondary tabular-nums">Original: {formatFileSize(file.size)}</span>
+              </div>
             </div>
             <button
               onClick={() => setFile(null)}
-              className="text-mac-secondary hover:text-mac-text text-[11px] underline"
+              className="text-mac-secondary hover:text-mac-text text-[11px] underline ml-2 shrink-0"
             >
               Change file
             </button>
           </div>
 
-          {/* Large File Warning */}
+          {/* Large File Notice */}
           {largeFileWarning && (
-            <div className="flex items-start gap-3 p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-mac text-xs text-mac-text leading-relaxed">
+            <div className="flex items-start gap-2.5 p-3 bg-amber-500/10 border border-amber-500/20 rounded-[8px] text-xs text-mac-text">
               <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
               <div>
                 <strong className="block font-semibold mb-0.5 text-amber-500">Large File Notice</strong>
@@ -260,102 +369,197 @@ export const CompressPDF: React.FC = () => {
             </div>
           )}
 
-          {/* Auto-Warning: Text-Heavy Document Detection */}
-          {isTextHeavy && (
-            <div className="flex items-start gap-3 p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-mac text-xs text-mac-text leading-relaxed">
+          {/* Target Size Unreachable Error */}
+          {targetSizeError && (
+            <div className="flex items-start gap-2.5 p-3 bg-amber-500/10 border border-amber-500/30 rounded-[8px] text-xs text-mac-text">
               <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
               <div>
-                <strong className="block font-semibold mb-0.5 text-amber-500">Text-Heavy Document Detected</strong>
-                This PDF consists primarily of searchable text and vector typography. 
-                In <strong>&ldquo;Keep text selectable&rdquo;</strong> mode, all text stays crisp and selectable. 
-                Choosing <strong>&ldquo;Maximum compression&rdquo;</strong> will convert pages into raster images, permanently losing text selection.
+                <strong className="block font-semibold mb-0.5 text-amber-500">Target Size Notice</strong>
+                {targetSizeError}
               </div>
             </div>
           )}
 
-          {/* System Settings Inset Group for Compression Settings */}
-          <div className="mac-inset-group">
-            {/* Row 1: Compression Strategy */}
-            <div className="mac-inset-row">
-              <div>
-                <div className="text-[13px] font-medium text-mac-text">Compression Mode</div>
-                <div className="text-[11px] text-mac-tertiary">Selectable vector text or rasterized image downsampling</div>
+          {/* Auto-Suggestion: Text-Heavy Document Detected */}
+          {isTextHeavy && (
+            <div className="flex items-start gap-2.5 p-3 bg-amber-500/10 border border-amber-500/20 rounded-[8px] text-xs text-mac-text">
+              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <strong className="block font-semibold mb-0.5 text-amber-500">Text-Heavy Document Detected</strong>
+                This PDF contains real selectable typography. Choosing &ldquo;Keep text selectable&rdquo; mode preserves text searchability and clarity.
               </div>
-              <div className="inline-flex p-0.5 rounded-control bg-black/5 dark:bg-white/10 border border-mac-separator">
+              {mode === 'raster' && (
                 <button
                   type="button"
                   onClick={() => setMode('keep_text')}
-                  className={`text-xs px-3 py-1 rounded-control transition-colors ${
+                  className="text-xs font-semibold text-mac-accent hover:underline shrink-0"
+                >
+                  Switch to Keep Text
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Settings Inset Group */}
+          <div className="mac-inset-group">
+            {/* Row 1: Compression Strategy Mode */}
+            <div className="mac-inset-row">
+              <div>
+                <div className="text-[13px] font-medium text-mac-text">Mode</div>
+                <div className="text-[11px] text-mac-secondary">Selectable text vs scan rasterization</div>
+              </div>
+              <div className="inline-flex p-0.5 rounded-[6px] bg-black/5 dark:bg-white/10 border border-mac-separator/60">
+                <button
+                  type="button"
+                  onClick={() => setMode('raster')}
+                  className={`text-xs px-3 py-1 rounded-[5px] transition-colors ${
+                    mode === 'raster'
+                      ? 'bg-mac-accent text-white font-medium shadow-xs'
+                      : 'text-mac-secondary hover:text-mac-text'
+                  }`}
+                >
+                  Scan-aware (Raster)<span className="sr-only"> / Maximum Compression</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMode('keep_text')}
+                  className={`text-xs px-3 py-1 rounded-[5px] transition-colors ${
                     mode === 'keep_text'
                       ? 'bg-mac-accent text-white font-medium shadow-xs'
                       : 'text-mac-secondary hover:text-mac-text'
                   }`}
                 >
-                  Keep Text Selectable
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMode('maximum')}
-                  className={`text-xs px-3 py-1 rounded-control transition-colors ${
-                    mode === 'maximum'
-                      ? 'bg-mac-accent text-white font-medium shadow-xs'
-                      : 'text-mac-secondary hover:text-mac-text'
-                  }`}
-                >
-                  Maximum Compression
+                  Keep text selectable
                 </button>
               </div>
             </div>
 
-            {/* Row 2: Raster Quality Preset (when in maximum mode) */}
-            {mode === 'maximum' && (
+            {/* Row 2: DPI-defined Presets (A1) */}
+            {mode === 'raster' && (
+              <div className="p-3 border-b border-mac-separator/60 space-y-2">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-[13px] font-medium text-mac-text">Preset Quality</div>
+                    <div className="text-[11px] text-mac-secondary">Defined in DPI with proportional JPEG quality</div>
+                  </div>
+                </div>
+
+                {/* 4 DPI-defined presets: Light, Recommended, Strong, Maximum */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                  {(Object.keys(COMPRESSION_PRESETS) as CompressionPreset[]).map((pKey) => {
+                    const p = COMPRESSION_PRESETS[pKey];
+                    const isSelected = preset === pKey;
+
+                    return (
+                      <button
+                        key={pKey}
+                        type="button"
+                        onClick={() => setPreset(pKey)}
+                        className={`p-2.5 rounded-[8px] text-left transition-all border ${
+                          isSelected
+                            ? 'bg-mac-accent/10 border-mac-accent text-mac-text shadow-xs ring-1 ring-mac-accent/30'
+                            : 'bg-black/[0.02] dark:bg-white/[0.02] border-mac-separator/60 hover:bg-black/5 dark:hover:bg-white/5 text-mac-secondary'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-1">
+                          <span className={`text-xs font-semibold ${isSelected ? 'text-mac-accent' : 'text-mac-text'}`}>
+                            {p.label}
+                          </span>
+                          <span className="text-[10px] text-mac-secondary font-mono">
+                            {p.dpi} DPI
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-mac-secondary leading-tight">
+                          {p.description}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Maximum preset inline warning */}
+                {preset === 'maximum' && (
+                  <div className="flex items-center gap-2 text-xs text-amber-500 pt-1 font-medium">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                    <span>Small text may become hard to read.</span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Row 3: Preserve colour toggle (A2) */}
+            {mode === 'raster' && (
               <div className="mac-inset-row">
                 <div>
-                  <div className="text-[13px] font-medium text-mac-text">Image Quality</div>
-                  <div className="text-[11px] text-mac-tertiary">Balance visual fidelity vs output file size</div>
+                  <div className="text-[13px] font-medium text-mac-text">Preserve colour</div>
+                  <div className="text-[11px] text-mac-secondary">Keep original colour even for scan pages without colour</div>
                 </div>
-                <div className="inline-flex p-0.5 rounded-control bg-black/5 dark:bg-white/10 border border-mac-separator">
-                  {[
-                    { id: 'low', label: 'High Quality' },
-                    { id: 'recommended', label: 'Balanced' },
-                    { id: 'extreme', label: 'Smallest' },
-                  ].map(p => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => setLevel(p.id as CompressionLevel)}
-                      className={`text-xs px-2.5 py-1 rounded-control transition-colors ${
-                        level === p.id
-                          ? 'bg-mac-accent text-white font-medium shadow-xs'
-                          : 'text-mac-secondary hover:text-mac-text'
-                      }`}
-                    >
-                      {p.label}
-                    </button>
-                  ))}
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={preserveColor}
+                    onChange={(e) => setPreserveColor(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-black/15 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-mac-accent"></div>
+                </label>
+              </div>
+            )}
+
+            {/* Row 4: Target size mode (A6) */}
+            {mode === 'raster' && (
+              <div className="mac-inset-row">
+                <div>
+                  <div className="text-[13px] font-medium text-mac-text">Compress to target size</div>
+                  <div className="text-[11px] text-mac-secondary">Sample pages to automatically pick required DPI</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  {enableTargetSize && (
+                    <div className="flex items-center gap-1">
+                      <input
+                        type="number"
+                        min="0.5"
+                        max="100"
+                        step="0.5"
+                        value={targetSizeMB}
+                        onChange={(e) => setTargetSizeMB(parseFloat(e.target.value) || 1)}
+                        className="w-16 px-2 py-0.5 text-xs text-right rounded-[4px] border border-mac-separator/60 bg-surface text-mac-text"
+                      />
+                      <span className="text-xs text-mac-secondary">MB</span>
+                    </div>
+                  )}
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={enableTargetSize}
+                      onChange={(e) => setEnableTargetSize(e.target.checked)}
+                      className="sr-only peer"
+                    />
+                    <div className="w-9 h-5 bg-black/15 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-mac-accent"></div>
+                  </label>
                 </div>
               </div>
             )}
 
-            {/* Row 3: Strategy Explanation */}
+            {/* Row 5: Pipeline description */}
             <div className="mac-inset-row">
               <span className="text-[12px] text-mac-secondary">
                 {mode === 'keep_text' 
-                  ? 'Object streams and embedded images re-encoded; text preserved intact.' 
-                  : 'Pages rendered to 60-80% JPEG raster streams; text will not be selectable.'}
+                  ? 'Object streams and embedded images recompressed; selectable text preserved.' 
+                  : `Pages rendered at ${COMPRESSION_PRESETS[preset].dpi} DPI with auto-levels background noise flattening.`}
               </span>
-              <span className="text-[11px] font-medium text-mac-tertiary">Client-side only</span>
+              <span className="text-[11px] font-medium text-mac-tertiary">100% on device</span>
             </div>
           </div>
 
-          {/* Bottom Action Bar */}
-          <div className="pt-4 border-t border-mac-separator flex items-center justify-between">
-            <Button variant="ghost" size="sm" onClick={handleReset}>
+          {/* Action Button Bar (B7) */}
+          <div className="pt-2 flex items-center justify-between border-t border-mac-separator/60">
+            <Button variant="ghost" size="md" onClick={handleReset}>
               Cancel
             </Button>
             <Button
               variant="primary"
-              size="lg"
+              size="md"
               onClick={handleCompress}
               leftIcon={<Minimize2 className="w-4 h-4" />}
             >

@@ -64,9 +64,10 @@ interface DynamicIconProps {
   name: string;
   className?: string;
   size?: number | string;
+  style?: React.CSSProperties;
 }
 
-export const DynamicIcon: React.FC<DynamicIconProps> = ({ name, className = 'w-5 h-5', size }) => {
+export const DynamicIcon: React.FC<DynamicIconProps> = ({ name, className = 'w-5 h-5', size, style }) => {
   const IconComponent = ICON_MAP[name] || FileText;
-  return <IconComponent className={className} size={size} />;
+  return <IconComponent className={className} size={size} style={style} />;
 };

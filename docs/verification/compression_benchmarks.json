@@ -1,0 +1,34 @@
+{
+  "light": {
+    "preset": "Light",
+    "dpi": 200,
+    "quality": 0.8,
+    "originalMB": 47.82,
+    "outputMB": 47.82,
+    "savedPercent": "0%"
+  },
+  "recommended": {
+    "preset": "Recommended",
+    "dpi": 150,
+    "quality": 0.62,
+    "originalMB": 47.82,
+    "outputMB": 30.38,
+    "savedPercent": "36.5%"
+  },
+  "strong": {
+    "preset": "Strong",
+    "dpi": 110,
+    "quality": 0.5,
+    "originalMB": 47.82,
+    "outputMB": 15.67,
+    "savedPercent": "67.2%"
+  },
+  "maximum": {
+    "preset": "Maximum",
+    "dpi": 96,
+    "quality": 0.45,
+    "originalMB": 47.82,
+    "outputMB": 12.37,
+    "savedPercent": "74.1%"
+  }
+}

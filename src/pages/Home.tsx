@@ -64,22 +64,23 @@ export const Home: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Categories for the macOS Source List Sidebar (covers all 21 tools uniquely)
+  // Categories for the macOS Source List Sidebar (grouped exactly like Home categories, each tool appears once)
   const sidebarCategories = useMemo(() => [
-    { id: 'popular', label: 'Favorites', tools: TOOLS.filter(t => t.isPopular) },
-    { id: 'organize', label: 'Organize', tools: TOOLS.filter(t => t.category === 'organize' && !t.isPopular) },
-    { id: 'convert', label: 'Convert', tools: TOOLS.filter(t => t.category === 'convert' && !t.isPopular) },
-    { id: 'edit', label: 'Edit & Security', tools: TOOLS.filter(t => (t.category === 'edit' || t.category === 'advanced' || t.category === 'optimize') && !t.isPopular) },
+    { id: 'organize', label: 'Organize', tools: TOOLS.filter(t => t.category === 'organize') },
+    { id: 'convert', label: 'Convert', tools: TOOLS.filter(t => t.category === 'convert') },
+    { id: 'edit', label: 'Edit', tools: TOOLS.filter(t => t.category === 'edit') },
+    { id: 'optimize', label: 'Optimize', tools: TOOLS.filter(t => t.category === 'optimize') },
+    { id: 'advanced', label: 'Advanced', tools: TOOLS.filter(t => t.category === 'advanced') },
   ], []);
 
   // Quick Action popular tools displayed in the main workbench
   const quickActions = useMemo(() => [
-    { id: 'merge-pdf', name: 'Merge PDF', desc: 'Combine multiple documents', path: '/merge-pdf', icon: 'Layers', gradient: 'linear-gradient(135deg, #FF8008 0%, #FFC837 100%)' },
-    { id: 'compress-pdf', name: 'Compress PDF', desc: 'Reduce file size cleanly', path: '/compress-pdf', icon: 'Minimize2', gradient: 'linear-gradient(135deg, #11998E 0%, #38EF7D 100%)' },
-    { id: 'split-pdf', name: 'Split PDF', desc: 'Extract ranges or pages', path: '/split-pdf', icon: 'Scissors', gradient: 'linear-gradient(135deg, #00B4DB 0%, #0083B0 100%)' },
-    { id: 'organize-pdf', name: 'Organize PDF', desc: 'Reorder, rotate & delete', path: '/organize-pdf', icon: 'Grid', gradient: 'linear-gradient(135deg, #8E2DE2 0%, #4A00E0 100%)' },
-    { id: 'pdf-to-word', name: 'PDF to Word', desc: 'Extract to editable DOCX', path: '/pdf-to-word', icon: 'FileText', gradient: 'linear-gradient(135deg, #2193B0 0%, #6DD5ED 100%)' },
-    { id: 'protect-pdf', name: 'Protect PDF', desc: 'AES-256 encryption', path: '/protect-pdf', icon: 'ShieldCheck', gradient: 'linear-gradient(135deg, #F857A6 0%, #FF5858 100%)' },
+    { id: 'merge-pdf', name: 'Merge PDF', desc: 'Combine multiple documents', path: '/merge-pdf', icon: 'Layers', gradient: getToolGradient('organize') },
+    { id: 'compress-pdf', name: 'Compress PDF', desc: 'Reduce file size cleanly', path: '/compress-pdf', icon: 'Minimize2', gradient: getToolGradient('optimize') },
+    { id: 'split-pdf', name: 'Split PDF', desc: 'Extract ranges or pages', path: '/split-pdf', icon: 'Scissors', gradient: getToolGradient('organize') },
+    { id: 'organize-pdf', name: 'Organize PDF', desc: 'Reorder, rotate & delete', path: '/organize-pdf', icon: 'Grid', gradient: getToolGradient('organize') },
+    { id: 'pdf-to-word', name: 'PDF to Word', desc: 'Extract to editable DOCX', path: '/pdf-to-word', icon: 'FileText', gradient: getToolGradient('convert') },
+    { id: 'protect-pdf', name: 'Protect PDF', desc: 'AES-256 encryption', path: '/protect-pdf', icon: 'ShieldCheck', gradient: getToolGradient('advanced') },
   ], []);
 
   // Handle quick file drops onto Home
@@ -262,19 +263,19 @@ export const Home: React.FC = () => {
                 input?.focus();
               }}
               className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-control bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-mac-secondary hover:text-mac-text transition-colors text-[11px] border border-border/40 shadow-xs"
-              title="Quick Search (⌘K)"
+              title="Search PDF tools (⌘K)"
             >
               <Search className="w-3 h-3 stroke-[2]" />
-              <span className="font-normal">Finder Search</span>
+              <span className="font-normal">Search</span>
               <span className="px-1 py-0.2 rounded bg-surface border border-border font-mono text-[9px] text-mac-tertiary">⌘K</span>
             </button>
           </div>
 
           {/* Right: Security & Status Indicator */}
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success/10 border border-success/20 text-[11px] font-mono text-success">
+            <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success/10 border border-success/20 text-[11px] text-success">
               <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline font-semibold">100% On-Device · RAM Isolated</span>
+              <span className="hidden sm:inline font-medium">Processed on your device</span>
             </div>
           </div>
         </div>
