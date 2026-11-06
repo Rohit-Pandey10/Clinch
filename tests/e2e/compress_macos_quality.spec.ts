@@ -126,8 +126,7 @@ test.describe('PaperForge Compress PDF — Part A (Functionality) & Part B (macO
     await rasterModeBtn.click();
 
     // Verify all 4 DPI presets
-    await expect(page.getByText('Light')).toBeVisible();
-    await expect(page.getByText('200 DPI')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Light 200 DPI/i })).toBeVisible();
     await expect(page.getByText('Best quality')).toBeVisible();
 
     await expect(page.getByRole('button', { name: /Recommended 150 DPI/i })).toBeVisible();

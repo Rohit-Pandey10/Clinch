@@ -290,7 +290,7 @@ export const CompressPDF: React.FC = () => {
               No File Size Reduction Achieved
             </h3>
             <p className="text-xs text-mac-secondary mt-1">
-              Your document is already tightly optimized or contains mostly vector text.
+              {file.name} is already tightly optimized or contains mostly vector text.
             </p>
           </div>
 

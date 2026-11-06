@@ -8,6 +8,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 import { Loader2 } from 'lucide-react';
 import { GlobalSpotlightModal } from './components/spotlight/GlobalSpotlightModal';
+import { updateRouteSEO } from './utils/seo';
 
 // Lazy loaded pages with automatic retry on chunk-hash mismatch after new deploys
 const Home = lazyWithRetry(() => import('./pages/Home').then(m => ({ default: m.Home })));
@@ -36,114 +37,11 @@ const UnsupportedOffice = lazyWithRetry(() => import('./pages/UnsupportedOffice'
 const Privacy = lazyWithRetry(() => import('./pages/Privacy').then(m => ({ default: m.Privacy })));
 const NotFound = lazyWithRetry(() => import('./pages/NotFound').then(m => ({ default: m.NotFound })));
 
-const ROUTE_METADATA: Record<string, { title: string; description: string }> = {
-  '/': {
-    title: 'PaperForge — 100% Client-Side PDF Toolkit',
-    description: 'Merge, split, compress, organize, convert, and protect PDF files directly in your web browser. Zero server uploads, private and local processing.',
-  },
-  '/merge-pdf': {
-    title: 'Merge PDF — PaperForge',
-    description: 'Combine multiple PDF files into a single unified document in any order directly in your browser.',
-  },
-  '/split-pdf': {
-    title: 'Split PDF — PaperForge',
-    description: 'Separate individual pages or extract custom page ranges into new PDFs locally.',
-  },
-  '/compress-pdf': {
-    title: 'Compress PDF — PaperForge',
-    description: 'Reduce PDF file size while maintaining readability using client-side image recompression or stream optimization.',
-  },
-  '/pdf-to-jpg': {
-    title: 'PDF to JPG / PNG — PaperForge',
-    description: 'Convert every PDF page into high-resolution JPG or PNG images and download individually or as a ZIP archive.',
-  },
-  '/jpg-to-pdf': {
-    title: 'JPG to PDF — PaperForge',
-    description: 'Convert JPG, PNG, and WebP images into a clean PDF with custom margins and page sizing.',
-  },
-  '/rotate-pdf': {
-    title: 'Rotate PDF Pages — PaperForge',
-    description: 'Rotate individual pages or all pages 90°, 180°, or 270° clockwise in your browser.',
-  },
-  '/organize-pdf': {
-    title: 'Organize PDF Pages — PaperForge',
-    description: 'Drag and drop to reorder, delete, rotate, or duplicate pages visually.',
-  },
-  '/delete-pages': {
-    title: 'Delete Pages from PDF — PaperForge',
-    description: 'Select unwanted pages from your document and generate a trimmed PDF.',
-  },
-  '/extract-pages': {
-    title: 'Extract Pages from PDF — PaperForge',
-    description: 'Extract specific page numbers or ranges into separate PDF documents.',
-  },
-  '/add-page-numbers': {
-    title: 'Add Page Numbers to PDF — PaperForge',
-    description: 'Insert customizable page numbers, header/footer positioning, and formats.',
-  },
-  '/watermark': {
-    title: 'Add Watermark to PDF — PaperForge',
-    description: 'Apply custom text watermarks with opacity, rotation, and color controls.',
-  },
-  '/pdf-to-word': {
-    title: 'PDF to Word (DOCX) — PaperForge',
-    description: 'Client-side text and paragraph extraction into an editable DOCX Word document.',
-  },
-  '/word-to-pdf': {
-    title: 'Word to PDF — PaperForge',
-    description: 'Client-side typesetting of DOCX files into paginated, readable PDFs.',
-  },
-  '/excel-to-pdf': {
-    title: 'Excel to PDF — PaperForge',
-    description: 'Convert Excel spreadsheets (.xlsx, .xls) and CSV files into paginated PDF tables in your browser.',
-  },
-  '/powerpoint-to-pdf': {
-    title: 'PowerPoint to PDF — PaperForge',
-    description: 'Convert PowerPoint presentations (.pptx) into paginated PDF slide decks in your browser.',
-  },
-  '/add-text': {
-    title: 'Add Text to PDF — PaperForge',
-    description: 'Stamp custom text labels, notes, or coordinates onto any page.',
-  },
-  '/crop-pdf': {
-    title: 'Crop PDF — PaperForge',
-    description: 'Trim page margins and viewports to focus on essential document content.',
-  },
-  '/metadata': {
-    title: 'PDF Metadata Editor — PaperForge',
-    description: 'Inspect and edit document properties: Title, Author, Subject, and Keywords.',
-  },
-  '/ocr-pdf': {
-    title: 'OCR Scanned PDF — PaperForge',
-    description: 'Extract searchable text from scanned PDFs in-browser via Tesseract neural net.',
-  },
-  '/unlock-pdf': {
-    title: 'Unlock PDF — PaperForge',
-    description: 'Decrypt and remove password restrictions while preserving original text and vectors.',
-  },
-  '/protect-pdf': {
-    title: 'Protect PDF (AES-256) — PaperForge',
-    description: 'Encrypt any PDF with industry-standard AES-256 password protection entirely in your browser.',
-  },
-  '/privacy': {
-    title: 'Privacy & Architecture — PaperForge',
-    description: 'Learn how PaperForge protects confidential documents with 100% in-browser processing and zero cloud uploads.',
-  },
-};
-
 function RouteMetaManager() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
-    const meta = ROUTE_METADATA[pathname] || {
-      title: 'Page Not Found (404) — PaperForge',
-      description: 'The requested tool or page could not be found.',
-    };
-    document.title = meta.title;
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute('content', meta.description);
-    }
+    updateRouteSEO(pathname);
   }, [pathname]);
   return null;
 }

@@ -19,6 +19,7 @@ import { TOOLS } from '../../data/tools';
 import { DynamicIcon } from '../common/DynamicIcon';
 import { getCategoryColor } from '../../utils/toolColors';
 import { Button } from '../common/Button';
+import { SEO_DATA } from '../../data/seoData';
 
 export interface ToolLayoutProps {
   title: string;
@@ -49,6 +50,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
   const [isMinimized, setIsMinimized] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const seoInfo = SEO_DATA[location.pathname];
 
   // Track collapsed state for sidebar sections
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
@@ -346,7 +348,9 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
           )}
 
           {/* B3 & B6: Content Area (Opaque #FFFFFF light / #1E1E1E dark, max-w 680px centered) */}
-          <main 
+          <div 
+            role="region"
+            aria-label="Tool workspace"
             className="flex-1 overflow-y-auto min-w-0 bg-white dark:bg-[#1E1E1E] transition-colors relative flex flex-col"
           >
             {/* B10: Sliding Error Sheet from toolbar */}
@@ -388,8 +392,59 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
               <div className="w-full">
                 {children}
               </div>
+
+              {/* On-Page SEO: Accessible Information & FAQs for Crawlers & Users */}
+              {seoInfo && (seoInfo.howToSteps || seoInfo.faqs) && (
+                <section aria-label="About this tool and FAQs" className="mt-14 pt-6 border-t border-mac-separator/40">
+                  <details className="group rounded-[10px] border border-mac-separator/50 bg-black/[0.015] dark:bg-white/[0.015] p-3.5 text-xs text-mac-secondary transition-all">
+                    <summary className="cursor-pointer font-medium text-mac-text flex items-center justify-between outline-none select-none">
+                      <span className="flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-mac-accent"></span>
+                        About {title} &amp; Frequently Asked Questions
+                      </span>
+                      <ChevronDown className="w-3.5 h-3.5 text-mac-tertiary transition-transform group-open:rotate-180" />
+                    </summary>
+
+                    <div className="pt-4 space-y-4 text-xs leading-relaxed border-t border-mac-separator/30 mt-3">
+                      {seoInfo.howToSteps && (
+                        <div>
+                          <h2 className="text-[13px] font-semibold text-mac-text mb-2">
+                            {seoInfo.howToTitle || `How to use ${title}`}
+                          </h2>
+                          <ol className="list-decimal list-inside space-y-1.5 text-mac-secondary">
+                            {seoInfo.howToSteps.map((step, idx) => (
+                              <li key={idx}>
+                                <strong className="text-mac-text font-medium">{step.name}:</strong> {step.text}
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      )}
+
+                      {seoInfo.faqs && (
+                        <div>
+                          <h2 className="text-[13px] font-semibold text-mac-text mb-2">Frequently Asked Questions</h2>
+                          <dl className="space-y-2.5">
+                            {seoInfo.faqs.map((faq, idx) => (
+                              <div key={idx}>
+                                <dt className="font-semibold text-mac-text">{faq.question}</dt>
+                                <dd className="text-mac-secondary mt-0.5">{faq.answer}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        </div>
+                      )}
+
+                      <div className="pt-2 text-[11px] text-mac-tertiary flex items-center gap-1.5 border-t border-mac-separator/20">
+                        <span>🔒</span>
+                        <span>Zero server uploads — 100% in-browser client-side RAM execution.</span>
+                      </div>
+                    </div>
+                  </details>
+                </section>
+              )}
             </div>
-          </main>
+          </div>
         </div>
       </div>
 

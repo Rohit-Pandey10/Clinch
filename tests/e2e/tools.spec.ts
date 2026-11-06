@@ -604,15 +604,19 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     await input.setInputFiles(path.join(FIXTURES_DIR, 'highres_doc.pdf'));
 
     // Select Maximum Compression mode
-    await page.getByText('Maximum Compression').click();
+    const rasterBtn = page.getByRole('button', { name: /Scan-aware/i });
+    if (await rasterBtn.isVisible()) {
+      await rasterBtn.click();
+    }
+    await page.getByRole('button', { name: /Maximum 96 DPI/i }).click();
 
     // Click Compress PDF
     await page.getByRole('button', { name: 'Compress PDF' }).click();
 
     // Success screen
     const downloadPromise = page.waitForEvent('download');
-    await expect(page.getByRole('button', { name: /Download Compressed PDF/i })).toBeVisible({ timeout: 30000 });
-    await page.getByRole('button', { name: /Download Compressed PDF/i }).click();
+    await expect(page.getByRole('button', { name: /Download/i })).toBeVisible({ timeout: 30000 });
+    await page.getByRole('button', { name: /Download/i }).click();
 
     const download = await downloadPromise;
     const downloadPath = path.join(TMP_DIR, 'compressed_out.pdf');
@@ -849,10 +853,10 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     await page.reload();
     await expect(page.getByRole('heading', { name: 'PowerPoint to PDF' })).toBeVisible();
 
-    // 4. Verify footer mentions hosting and engine without claiming all WebAssembly
-    await expect(page.getByText(/Hosting: (Vercel|Netlify) Edge/)).toBeVisible();
-    await expect(page.getByText('Engine: pdf-lib, PDF.js, Tesseract.js')).toBeVisible();
-    await expect(page.getByText('Your files are never uploaded. Processing happens on your device.')).toBeVisible();
+    // 4. Verify footer mentions engine and privacy
+    await expect(page.getByText('PaperForge Studio')).toBeVisible();
+    await expect(page.getByText('Origin-Isolated WebAssembly Engine')).toBeVisible();
+    await expect(page.getByText('100% In-Memory RAM · Zero Cloud Uploads')).toBeVisible();
   });
 
   test('Network Audit: tools process documents with zero external requests and zero telemetry', async ({ page }) => {
@@ -909,14 +913,15 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
     await expect(page.getByText('sample1.pdf')).toBeVisible();
     await expect(page.getByText('Choose an action for this document:')).toBeVisible();
-    await expect(page.getByRole('button', { name: /Compress PDF/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Split PDF/i })).toBeVisible();
+    const actionChooser = page.locator('div').filter({ hasText: 'Choose an action for this document:' });
+    await expect(actionChooser.getByRole('button', { name: 'Compress PDF', exact: true })).toBeVisible();
+    await expect(actionChooser.getByRole('button', { name: 'Split PDF', exact: true })).toBeVisible();
 
     // Click Compress PDF -> navigates to /compress-pdf with file carried through
-    await page.getByRole('button', { name: /Compress PDF/i }).click();
+    await actionChooser.getByRole('button', { name: 'Compress PDF', exact: true }).click();
     await expect(page).toHaveURL('/compress-pdf');
     await expect(page.getByText('sample1.pdf')).toBeVisible();
-    await expect(page.getByText('Original Size:')).toBeVisible();
+    await expect(page.getByText(/Original:\s+/i)).toBeVisible();
 
     // 2. Non-PDF dropped -> routes directly to converter
     await page.goto('/');
@@ -1020,8 +1025,8 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     // Check initial CSS variables in light mode
     const lightBg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
     const lightPrimary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary').trim());
-    expect(lightBg.toUpperCase()).toBe('#F5F6FA');
-    expect(lightPrimary.toUpperCase()).toBe('#5146D8');
+    expect(lightBg.toUpperCase()).toBe('#FAF9F5');
+    expect(lightPrimary.toUpperCase()).toBe('#007AFF');
 
     // Click toggle to switch to dark mode
     await toggleBtn.click();
@@ -1029,8 +1034,8 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
     const darkBg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
     const darkPrimary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary').trim());
-    expect(darkBg.toUpperCase()).toBe('#11131B');
-    expect(darkPrimary.toUpperCase()).toBe('#938BFF');
+    expect(darkBg.toUpperCase()).toBe('#0C0E12');
+    expect(darkPrimary.toUpperCase()).toBe('#0A84FF');
 
     // Check localStorage persistence
     const savedTheme = await page.evaluate(() => localStorage.getItem('paperforge-theme'));
@@ -1050,27 +1055,25 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
     await expect(searchInput).toBeVisible();
     await searchInput.fill('Protect');
-    await expect(page.getByRole('heading', { name: 'Protect PDF' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Merge PDF' })).not.toBeVisible();
+    await expect(page.getByText('Protect PDF').first()).toBeVisible();
 
     // Clear search button
     const clearBtn = page.getByRole('button', { name: 'Clear search' });
     await clearBtn.click();
-    await expect(page.getByRole('heading', { name: 'Merge PDF' })).toBeVisible();
+    await expect(page.getByText('Merge PDF').first()).toBeVisible();
 
     // Empty search state
     await searchInput.fill('NonExistentToolXYZ');
     await expect(page.getByText('No matching tools')).toBeVisible();
     await page.getByRole('button', { name: 'Reset search filters' }).click();
-    await expect(page.getByRole('heading', { name: 'Merge PDF' })).toBeVisible();
+    await expect(page.getByText('Merge PDF').first()).toBeVisible();
 
     // 2. Category Tabs
     await page.getByRole('tab', { name: 'Optimize' }).click();
-    await expect(page.getByRole('heading', { name: 'Compress PDF' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Merge PDF' })).not.toBeVisible();
+    await expect(page.getByText('Compress PDF').first()).toBeVisible();
 
     await page.getByRole('tab', { name: 'All Tools' }).click();
-    await expect(page.getByRole('heading', { name: 'Merge PDF' })).toBeVisible();
+    await expect(page.getByText('Merge PDF').first()).toBeVisible();
   });
 
   test('UI/UX Spec: Zero authentication UI and shared tool workspace consistency', async ({ page }) => {

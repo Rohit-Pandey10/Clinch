@@ -317,7 +317,7 @@ test.describe('Vibrant Design Tool Page Interactions Suite', () => {
 
     // Wait for completion result view
     await expect(page.getByRole('button', { name: /Download/i })).toBeVisible({ timeout: 15000 });
-    await expect(page.getByRole('button', { name: /Start over/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Adjust quality/i })).toBeVisible();
 
     // Verify file name is visible on result
     await expect(page.getByText(/sample1/i)).toBeVisible();
@@ -351,22 +351,25 @@ test.describe('Vibrant Design Tool Page Interactions Suite', () => {
     const fileInput = page.locator('input[type="file"]');
     await fileInput.setInputFiles(embeddedImagePdf);
 
-    // Switch to Maximum compression to guarantee size reduction on image PDF
-    const maxRadio = page.locator('input[value="maximum"]');
-    if (await maxRadio.isVisible()) {
-      await maxRadio.check();
+    // Switch to Scan-aware raster mode and Maximum preset
+    const rasterBtn = page.getByRole('button', { name: /Scan-aware/i });
+    if (await rasterBtn.isVisible()) {
+      await rasterBtn.click();
+    }
+    const maxBtn = page.getByRole('button', { name: /Maximum 96 DPI/i });
+    if (await maxBtn.isVisible()) {
+      await maxBtn.click();
     }
 
     const compressBtn = page.getByRole('button', { name: /Compress PDF/i });
     await compressBtn.click();
 
-    // Verify Success screen appears
-    await expect(page.getByText('Document Ready')).toBeVisible({ timeout: 20000 });
-    await expect(page.getByRole('button', { name: /Download Compressed PDF/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Start Over/i })).toBeVisible();
+    // Verify Result screen appears with macOS Get Info list
+    await expect(page.getByRole('button', { name: /Download/i })).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole('button', { name: /Compress another file/i })).toBeVisible();
 
-    // Verify size reduction badge (e.g. -XX% saved)
-    await expect(page.getByText(/% saved/i)).toBeVisible();
+    // Verify size reduction row (Saved row)
+    await expect(page.getByText('Saved')).toBeVisible();
 
     // Capture Success View Dark
     const shotSuccessDark = path.join(OUT_DIR, 'vibrant_07_result_success_dark.png');
