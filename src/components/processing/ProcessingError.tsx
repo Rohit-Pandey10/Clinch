@@ -109,7 +109,7 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
           <span className="font-semibold text-mac-text block text-[11px] uppercase tracking-wider text-mac-secondary mb-0.5">
             What happened:
           </span>
-          <p className="text-mac-text leading-relaxed">
+          <p className="font-sans text-mac-text leading-relaxed">
             {errorInfo.whatHappened}
           </p>
         </div>

@@ -284,10 +284,25 @@ export const Spotlight: React.FC<SpotlightProps> = ({
   if (mode === 'overlay') {
     return (
       <div
-        className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] sm:pt-[18vh] px-3 bg-black/45 backdrop-blur-[8px] animate-fadeIn"
+        className="fixed inset-0 z-50 flex items-start justify-center pt-0 max-[700px]:pt-0 sm:pt-[15vh] md:pt-[18vh] px-0 max-[700px]:px-0 sm:px-3 bg-black/50 backdrop-blur-[10px] animate-fadeIn"
         onClick={onClose}
       >
-        <div onClick={(e) => e.stopPropagation()} className="w-full max-w-[700px]">
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="w-full max-w-[700px] max-[700px]:max-w-none max-[700px]:h-full max-[700px]:flex max-[700px]:flex-col max-[700px]:bg-surface max-[700px]:p-3 max-[700px]:overflow-y-auto"
+        >
+          {/* Mobile top close bar (< 700px) */}
+          <div className="min-[701px]:hidden flex items-center justify-between pb-2 mb-2 border-b border-mac-separator/60">
+            <span className="font-semibold text-sm text-mac-text">Search Tools</span>
+            <button
+              type="button"
+              onClick={onClose}
+              data-testid="spotlight-mobile-close"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center text-xs font-semibold text-mac-accent"
+            >
+              Done
+            </button>
+          </div>
           {content}
         </div>
       </div>

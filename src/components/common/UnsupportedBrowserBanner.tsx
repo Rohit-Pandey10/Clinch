@@ -58,3 +58,4 @@ export const UnsupportedBrowserBanner: React.FC = () => {
     </div>
   );
 };
+

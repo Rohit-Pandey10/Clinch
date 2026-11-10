@@ -37,6 +37,7 @@ const PowerPointToPDF = lazyWithRetry(() => import('./pages/PowerPointToPDF').th
 const Privacy = lazyWithRetry(() => import('./pages/Privacy').then(m => ({ default: m.Privacy })));
 const Terms = lazyWithRetry(() => import('./pages/Terms').then(m => ({ default: m.Terms })));
 const Licenses = lazyWithRetry(() => import('./pages/Licenses').then(m => ({ default: m.Licenses })));
+const ShareTarget = lazyWithRetry(() => import('./pages/ShareTarget').then(m => ({ default: m.ShareTarget })));
 const NotFound = lazyWithRetry(() => import('./pages/NotFound').then(m => ({ default: m.NotFound })));
 
 function RouteMetaManager() {
@@ -140,6 +141,7 @@ function AppShell() {
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/licenses" element={<Licenses />} />
+                <Route path="/share-target" element={<ShareTarget />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>

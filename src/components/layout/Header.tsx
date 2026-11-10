@@ -22,9 +22,23 @@ export const Header: React.FC = () => {
   const [activeMenu, setActiveMenu] = useState<'tools' | 'view' | 'help' | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
   const menuBarRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   // Close menus on outside click or route change
   useEffect(() => {
@@ -271,8 +285,18 @@ export const Header: React.FC = () => {
           </div>
         </div>
 
-        {/* Right Side: Theme Toggle (No Clock, No Dead Items) */}
-        <div className="flex items-center gap-1">
+        {/* Right Side: Offline Indicator & Theme Toggle */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Offline status indicator */}
+          <div 
+            data-testid="offline-ready-indicator" 
+            className="hidden min-[480px]:flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-black/5 dark:bg-white/10 text-mac-secondary select-none"
+            title={isOnline ? "PaperForge works offline via client-side service worker cache" : "Currently offline — PaperForge works 100% locally"}
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-success' : 'bg-amber-500 animate-pulse'}`} />
+            <span>{isOnline ? 'Offline ready' : 'Airplane Mode'}</span>
+          </div>
+
           {/* Mobile hamburger toggle */}
           <button
             type="button"
@@ -332,14 +356,14 @@ export const Header: React.FC = () => {
             <div className="pt-2 border-t border-mac-separator flex items-center justify-around text-xs text-mac-secondary">
               <button 
                 onClick={() => { setMobileMenuOpen(false); setShortcutsOpen(true); }}
-                className="flex items-center gap-1.5 hover:text-mac-text"
+                className="flex items-center gap-1.5 hover:text-mac-text py-2 px-1"
               >
                 <Command className="w-3.5 h-3.5" />
                 <span>Shortcuts</span>
               </button>
               <button 
                 onClick={() => { setMobileMenuOpen(false); navigate('/privacy'); }}
-                className="flex items-center gap-1.5 hover:text-mac-text"
+                className="flex items-center gap-1.5 hover:text-mac-text py-2 px-1"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Privacy</span>
@@ -348,11 +372,21 @@ export const Header: React.FC = () => {
                 href="https://github.com/Rohit-Pandey10/file-toolkit" 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 hover:text-mac-text"
+                className="flex items-center gap-1.5 hover:text-mac-text py-2 px-1"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>GitHub</span>
               </a>
+            </div>
+
+            {/* Offline Proof & Airplane Mode Tip */}
+            <div data-testid="mobile-offline-proof-tip" className="p-3 rounded-control bg-black/5 dark:bg-white/5 border border-mac-separator/60 text-[11px] text-mac-secondary space-y-1">
+              <div className="flex items-center gap-1.5 font-semibold text-mac-text">
+                <span>✈️ Offline Proof Tip</span>
+                <span className={`w-1.5 h-1.5 rounded-full ml-auto ${isOnline ? 'bg-success' : 'bg-amber-500'}`} />
+                <span className="text-[10px] font-normal">{isOnline ? 'Offline ready' : 'Offline'}</span>
+              </div>
+              <p>Turn on Airplane mode anytime. All PDF processing happens 100% locally on your phone.</p>
             </div>
           </div>
         </div>

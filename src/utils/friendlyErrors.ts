@@ -230,3 +230,4 @@ export function generateGitHubIssueUrl(
   );
   return `${GITHUB_REPO_URL}/issues/new?title=${title}&body=${body}`;
 }
+

@@ -30,6 +30,40 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
+  // Web Share Target: Intercept POST /share-target on Android installed PWA
+  // Safely stash shared files into CacheStorage locally without sending to any server
+  if (event.request.method === 'POST' && url.pathname === '/share-target') {
+    event.respondWith(
+      (async () => {
+        try {
+          const formData = await event.request.formData();
+          const files = formData.getAll('files');
+          const cache = await caches.open('paperforge-share-target');
+          const keys = await cache.keys();
+          for (const key of keys) {
+            await cache.delete(key);
+          }
+          for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            if (file && (file instanceof File || file instanceof Blob)) {
+              const name = (file instanceof File && file.name) ? file.name : `shared_file_${i}`;
+              const type = file.type || 'application/octet-stream';
+              const headers = new Headers({
+                'content-type': type,
+                'x-file-name': encodeURIComponent(name),
+              });
+              await cache.put(`/shared-file-${i}`, new Response(file, { headers }));
+            }
+          }
+        } catch (err) {
+          // Ignore parse failure and proceed
+        }
+        return Response.redirect('/share-target', 303);
+      })()
+    );
+    return;
+  }
+
   // PRIVACY: Never intercept non-GET requests or user blob/data URIs
   if (event.request.method !== 'GET') return;
   if (url.protocol === 'blob:' || url.protocol === 'data:') return;

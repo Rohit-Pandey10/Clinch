@@ -14,6 +14,8 @@ export const Footer: React.FC = () => {
             v{APP_VERSION}
           </span>
           <span className="text-mac-tertiary">·</span>
+          <span className="text-mac-tertiary hidden sm:inline">Origin-Isolated WebAssembly Engine</span>
+          <span className="text-mac-tertiary hidden sm:inline">·</span>
           <span className="text-mac-tertiary hidden sm:inline">100% In-Memory RAM · Zero Cloud Uploads</span>
         </div>
 

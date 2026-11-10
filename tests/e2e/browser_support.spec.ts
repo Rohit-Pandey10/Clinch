@@ -50,3 +50,4 @@ test.describe('Browser Capabilities and Compatibility Notice', () => {
     await expect(page.locator('h1')).toBeVisible();
   });
 });
+

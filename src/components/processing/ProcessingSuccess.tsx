@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Download, RefreshCw, FileCheck, ArrowRight, Check } from 'lucide-react';
+import { CheckCircle2, Download, RefreshCw, FileCheck, ArrowRight, Check, Share2 } from 'lucide-react';
 import { Button } from '../common/Button';
 import { formatFileSize } from '../../utils/formatFileSize';
 import { useBeforeUnloadResult } from '../../hooks/useBeforeUnloadResult';
@@ -11,6 +11,7 @@ interface ProcessingSuccessProps {
   reductionPercentage?: number;
   reductionNotes?: string;
   onDownload: () => void;
+  onShare?: () => void;
   onReset: () => void;
   downloadLabel?: string;
   resetLabel?: string;
@@ -23,6 +24,7 @@ export const ProcessingSuccess: React.FC<ProcessingSuccessProps> = ({
   reductionPercentage,
   reductionNotes,
   onDownload,
+  onShare,
   onReset,
   downloadLabel = 'Download Ready Document',
   resetLabel = 'Start Over',
@@ -109,6 +111,19 @@ export const ProcessingSuccess: React.FC<ProcessingSuccessProps> = ({
         >
           {hasDownloaded ? 'Download Again' : downloadLabel}
         </Button>
+
+        {onShare && (
+          <Button
+            onClick={onShare}
+            variant="secondary"
+            size="md"
+            className="w-full"
+            data-testid="share-file-button"
+            leftIcon={<Share2 className="w-4 h-4" />}
+          >
+            Share / Save to Files
+          </Button>
+        )}
 
         <Button
           onClick={handleReset}

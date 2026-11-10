@@ -78,7 +78,7 @@ export const Dock: React.FC = () => {
   return (
     <aside 
       aria-label="macOS Dock"
-      className="fixed bottom-2.5 sm:bottom-3 left-1/2 -translate-x-1/2 z-40 select-none pointer-events-auto"
+      className="hidden min-[701px]:block fixed bottom-2.5 sm:bottom-3 left-1/2 -translate-x-1/2 z-40 select-none pointer-events-auto"
     >
       <div className="bg-white/80 dark:bg-[#141720]/80 backdrop-blur-2xl border border-black/10 dark:border-white/15 px-2 sm:px-3 py-1.5 rounded-[20px] shadow-[0_16px_40px_rgba(0,0,0,0.22)] flex items-end gap-1.5 sm:gap-2">
         {/* Quick Access Apps */}

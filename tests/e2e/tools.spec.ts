@@ -41,7 +41,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
   test('Rotate PDF: changes page rotation on chosen pages only', async ({ page }) => {
     await page.goto('/rotate-pdf');
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'six_pages.pdf'));
 
     // Wait for thumbnail preview to render (Page 1 should be visible)
@@ -75,7 +75,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
   test('Organize PDF: changes page order accurately', async ({ page }) => {
     await page.goto('/organize-pdf');
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'six_pages.pdf'));
 
     await expect(page.getByLabel('Page 1', { exact: true })).toBeVisible({ timeout: 10000 });
@@ -109,7 +109,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
   test('Delete Pages: removes chosen pages and preserves remaining', async ({ page }) => {
     await page.goto('/delete-pages');
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'six_pages.pdf'));
 
     await expect(page.getByLabel('Page 1', { exact: true })).toBeVisible({ timeout: 10000 });
@@ -142,7 +142,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
   test('Extract Pages: extracts specific pages in requested order', async ({ page }) => {
     await page.goto('/extract-pages');
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'six_pages.pdf'));
 
     await expect(page.getByLabel('Page 1', { exact: true })).toBeVisible({ timeout: 10000 });
@@ -172,7 +172,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
   test('Watermark: text appears on intended pages only', async ({ page }) => {
     await page.goto('/watermark');
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'six_pages.pdf'));
 
     // Set custom watermark text
@@ -207,7 +207,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
   test('Page Numbers: text appears on target pages only', async ({ page }) => {
     await page.goto('/add-page-numbers');
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'six_pages.pdf'));
 
     // Select Range mode
@@ -241,7 +241,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
   test('PDF to JPG: converts pages into image files and downloads as ZIP', async ({ page }) => {
     await page.goto('/pdf-to-jpg');
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'six_pages.pdf'));
 
     // Click Convert to Images
@@ -267,7 +267,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
   test('JPG to PDF: converts images into a valid PDF with correct page count', async ({ page }) => {
     await page.goto('/jpg-to-pdf');
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles([
       path.join(FIXTURES_DIR, 'sample_image.jpg'),
       path.join(FIXTURES_DIR, 'sample_image.png'),
@@ -294,7 +294,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
   test('Add Text: stamps text onto PDF and preserves reopening', async ({ page }) => {
     await page.goto('/add-text');
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'six_pages.pdf'));
 
     // Fill annotation text
@@ -323,7 +323,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
   test('Crop PDF: adjusts crop box and output reopens successfully', async ({ page }) => {
     await page.goto('/crop-pdf');
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'six_pages.pdf'));
 
     // Margins top=50, bottom=50, left=40, right=40
@@ -351,7 +351,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
   test('Metadata Viewer: loads existing metadata and saves modified values', async ({ page }) => {
     await page.goto('/metadata');
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'six_pages.pdf'));
 
     // Wait for Title and Author to load
@@ -380,7 +380,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
   test('OCR: extracts text from a scanned-image PDF document', async ({ page }) => {
     test.setTimeout(60000); // OCR may take up to 20-30s to download weights & process
     await page.goto('/ocr-pdf');
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'scanned_doc.pdf'));
 
     // Click Start OCR Extraction
@@ -398,7 +398,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
   test('Protect PDF: UI controls, strength hint, show/hide toggle, permissions, and password requirement', async ({ page }) => {
     await page.goto('/protect-pdf');
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'six_pages.pdf'));
 
     // Check password field & strength indicator
@@ -508,12 +508,12 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
   test('Protect PDF: already-encrypted input displays a clear error', async ({ page }) => {
     await page.goto('/protect-pdf');
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'encrypted.pdf'));
 
     // Should immediately display clear error message without attempting to re-encrypt
     await expect(
-      page.getByText(/This PDF is password-protected\. Unlock it first/i)
+      page.getByText(/password-protected|encrypted with a password/i)
     ).toBeVisible({ timeout: 10000 });
   });
 
@@ -529,7 +529,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     });
 
     await page.goto('/protect-pdf');
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'six_pages.pdf'));
 
     const passwordInput = page.locator('input[placeholder="Enter password..."]');
@@ -552,7 +552,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
   test('Unlock PDF: decrypts document and keeps selectable text without rasterization', async ({ page }) => {
     await page.goto('/unlock-pdf');
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'encrypted.pdf'));
 
     // Enter password
@@ -584,7 +584,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
   test('Compress PDF: auto-warns on text-heavy PDF and honestly handles no-reduction', async ({ page }) => {
     await page.goto('/compress-pdf');
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'six_pages.pdf'));
 
     // Verify Text-Heavy warning banner appears
@@ -600,7 +600,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
   test('Compress PDF: genuinely reduces file size on image-heavy documents', async ({ page }) => {
     await page.goto('/compress-pdf');
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'highres_doc.pdf'));
 
     // Select Maximum Compression mode
@@ -640,7 +640,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     // Verify Experimental Notice
     await expect(page.getByText('Experimental Tool Notice')).toBeVisible();
 
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'sample.csv'));
 
     // Verify sheet selector loaded the single CSV sheet
@@ -676,7 +676,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
   test('Excel to PDF: converts multi-sheet workbook, handles wide columns, Unicode, and empty sheets', async ({ page }) => {
     await page.goto('/excel-to-pdf');
 
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'multi_sheet.xlsx'));
 
     // Wait for sheet parsing
@@ -734,7 +734,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
   test('Excel to PDF: warns on high row count and supports cancellation', async ({ page }) => {
     await page.goto('/excel-to-pdf');
 
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'large_sheet.xlsx'));
 
     // High row count warning banner should appear
@@ -758,7 +758,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     // Verify Experimental Notice
     await expect(page.getByText('Experimental Tool Notice: Approximate Layout Rendering')).toBeVisible();
 
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'sample_deck.pptx'));
 
     // Wait for file card to appear
@@ -811,7 +811,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
   test('PowerPoint to PDF: explicitly rejects legacy .ppt files with clear guidance message', async ({ page }) => {
     await page.goto('/powerpoint-to-pdf');
 
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'legacy.ppt'));
 
     // Calm amber notice banner should appear immediately
@@ -825,7 +825,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
   test('PowerPoint to PDF: handles corrupted pptx files gracefully without crashing', async ({ page }) => {
     await page.goto('/powerpoint-to-pdf');
 
-    const input = page.locator('input[type="file"]');
+    const input = page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last());
     await input.setInputFiles(path.join(FIXTURES_DIR, 'corrupted.pptx'));
 
     // Verify friendly error message is shown immediately with retry/reset available

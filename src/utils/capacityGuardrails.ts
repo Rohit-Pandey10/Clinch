@@ -166,3 +166,4 @@ export function evaluateCapacityGuardrail(options: {
     estimatedMemoryBytes: Math.round((width * finalScale) * (height * finalScale) * 4 * pageCount),
   };
 }
+

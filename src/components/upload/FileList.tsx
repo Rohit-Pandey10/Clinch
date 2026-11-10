@@ -70,12 +70,45 @@ export const FileList: React.FC<FileListProps> = ({
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
+  const [pointerDragIndex, setPointerDragIndex] = useState<number | null>(null);
 
   if (files.length === 0) return null;
 
   const totalBytes = files.reduce((acc, f) => acc + (f.size || 0), 0);
   const totalPages = files.reduce((acc, f) => acc + (f.pageCount || 1), 0);
   const hasPageCounts = files.some((f) => f.pageCount !== undefined);
+
+  const handlePointerDown = (e: React.PointerEvent, index: number) => {
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    setPointerDragIndex(index);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (pointerDragIndex === null) return;
+    const elements = document.elementsFromPoint(e.clientX, e.clientY);
+    const rowEl = elements.find((el) => el.getAttribute('data-row-index') !== null);
+    if (rowEl) {
+      const targetIdx = parseInt(rowEl.getAttribute('data-row-index') || '-1', 10);
+      if (targetIdx >= 0 && targetIdx !== pointerDragIndex && targetIdx < files.length) {
+        if (onReorder) {
+          onReorder(pointerDragIndex, targetIdx);
+        } else if (targetIdx < pointerDragIndex && onMoveUp) {
+          onMoveUp(pointerDragIndex);
+        } else if (targetIdx > pointerDragIndex && onMoveDown) {
+          onMoveDown(pointerDragIndex);
+        }
+        setPointerDragIndex(targetIdx);
+        setSelectedIndex(targetIdx);
+      }
+    }
+  };
+
+  const handlePointerUp = (e: React.PointerEvent) => {
+    try {
+      (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+    } catch {}
+    setPointerDragIndex(null);
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent, index: number) => {
     // Keyboard reorder: Alt + ArrowUp / Alt + ArrowDown
@@ -212,6 +245,7 @@ export const FileList: React.FC<FileListProps> = ({
           return (
             <div
               key={file.id}
+              data-row-index={index}
               role="listitem"
               tabIndex={0}
               draggable={true}
@@ -224,26 +258,30 @@ export const FileList: React.FC<FileListProps> = ({
               }}
               onClick={() => setSelectedIndex(index)}
               onKeyDown={(e) => handleKeyDown(e, index)}
-              className={`group relative h-auto sm:h-[44px] px-3 py-2 sm:py-0 flex flex-col sm:grid sm:grid-cols-[36px_40px_1fr_120px_90px_80px_40px] items-start sm:items-center transition-colors cursor-default focus-visible:ring-2 focus-visible:ring-mac-accent focus-visible:outline-none ${
-                isTarget ? 'drop-insertion-indicator' : ''
+              className={`group relative h-auto sm:h-[48px] px-3 py-2 sm:py-0 flex flex-wrap sm:grid sm:grid-cols-[36px_40px_1fr_110px_80px_70px_100px] items-center transition-colors cursor-default focus-visible:ring-2 focus-visible:ring-mac-accent focus-visible:outline-none ${
+                isTarget || pointerDragIndex === index ? 'drop-insertion-indicator bg-mac-accent/10' : ''
               } ${
                 isSelected
                   ? 'bg-black/5 dark:bg-white/10 font-medium'
                   : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
               }`}
-              aria-label={`${file.name}, ${kind}, ${formatFileSize(file.size)}, ${file.pageCount || 1} pages. Use Alt+Up or Alt+Down to reorder.`}
+              aria-label={`${file.name}, ${kind}, ${formatFileSize(file.size)}, ${file.pageCount || 1} pages. Use Move Up/Down or touch drag to reorder.`}
             >
-              {/* Drag Handle */}
+              {/* Col 1 / Mobile Order 1: Touch & Desktop Drag Handle with Pointer Events */}
               <div 
-                className="hidden sm:flex items-center justify-center text-mac-tertiary group-hover:text-mac-text cursor-grab active:cursor-grabbing"
-                title="Drag to reorder (or use Alt+Up/Down on keyboard)"
-                aria-hidden="true"
+                onPointerDown={(e) => handlePointerDown(e, index)}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerUp}
+                className="min-h-[44px] min-w-[36px] flex items-center justify-center text-mac-tertiary hover:text-mac-text cursor-grab active:cursor-grabbing touch-none select-none order-1 sm:order-none shrink-0"
+                title="Drag to reorder"
+                aria-label="Drag to reorder"
               >
-                <GripVertical className="w-3.5 h-3.5" />
+                <GripVertical className="w-4 h-4" />
               </div>
 
-              {/* Page-1 Thumbnail (Lazy with Shimmer Skeleton placeholder) */}
-              <div className="w-8 h-8 rounded-[6px] bg-black/5 dark:bg-white/10 border border-mac-separator/60 dark:border-white/15 flex items-center justify-center shrink-0 overflow-hidden shadow-xs mr-3 sm:mr-0">
+              {/* Col 2 / Mobile Order 2: Page-1 Thumbnail (Lazy with Shimmer Skeleton placeholder) */}
+              <div className="w-8 h-8 rounded-[6px] bg-black/5 dark:bg-white/10 border border-mac-separator/60 dark:border-white/15 flex items-center justify-center shrink-0 overflow-hidden shadow-xs mr-2.5 sm:mr-0 order-2 sm:order-none">
                 {file.previewUrl ? (
                   <img
                     src={file.previewUrl}
@@ -255,54 +293,77 @@ export const FileList: React.FC<FileListProps> = ({
                 )}
               </div>
 
-              {/* Name */}
-              <div className="min-w-0 pr-2 flex items-center">
-                <span className="text-xs text-mac-text truncate" title={file.name}>
+              {/* Col 3 / Mobile Order 3: Name & Mobile Metadata */}
+              <div className="min-w-0 pr-2 flex-1 sm:flex-initial flex flex-col sm:flex-row sm:items-center order-3 sm:order-none">
+                <span className="text-xs font-semibold sm:font-normal text-mac-text truncate" title={file.name}>
                   {file.name}
+                </span>
+                <span className="sm:hidden text-[11px] text-mac-secondary tabular-nums truncate mt-0.5">
+                  {kind} · {formatFileSize(file.size)}{file.pageCount !== undefined ? ` · ${file.pageCount} p.` : ''}
                 </span>
               </div>
 
-              {/* Desktop Column: Kind */}
+              {/* Col 4: Desktop Column: Kind */}
               <div className="hidden sm:block text-[11px] text-mac-secondary truncate">
                 {kind}
               </div>
 
-              {/* Desktop Column: Size */}
+              {/* Col 5: Desktop Column: Size */}
               <div className="hidden sm:block text-[11px] text-mac-secondary text-right font-mono">
                 {formatFileSize(file.size)}
               </div>
 
-              {/* Desktop Column: Pages */}
+              {/* Col 6: Desktop Column: Pages */}
               <div className="hidden sm:block text-[11px] text-mac-secondary text-right">
                 {file.pageCount !== undefined ? `${file.pageCount} p.` : '—'}
               </div>
 
-              {/* Mobile Sub-line */}
-              <div className="sm:hidden flex items-center gap-2 text-[11px] text-mac-tertiary mt-1">
-                <span>{kind}</span>
-                <span>•</span>
-                <span>{formatFileSize(file.size)}</span>
-                {file.pageCount !== undefined && (
-                  <>
-                    <span>•</span>
-                    <span>{file.pageCount} page{file.pageCount === 1 ? '' : 's'}</span>
-                  </>
+              {/* Col 7 / Mobile Order 4: Order and Action Controls with >= 44px touch targets */}
+              <div className="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-1 mt-1 sm:mt-0 pt-1 sm:pt-0 border-t sm:border-0 border-mac-separator/30 pl-11 sm:pl-0 order-4 sm:order-none">
+                {showOrderControls && (
+                  <div className="flex items-center gap-1 sm:gap-0.5">
+                    <button
+                      type="button"
+                      disabled={index === 0}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (onReorder) onReorder(index, index - 1);
+                        else if (onMoveUp) onMoveUp(index);
+                      }}
+                      className="min-h-[44px] min-w-[44px] sm:min-w-[36px] flex items-center justify-center text-mac-secondary hover:text-mac-text disabled:opacity-20 rounded-control transition-colors"
+                      title="Move up"
+                      aria-label={`Move ${file.name} up`}
+                    >
+                      <ArrowUp className="w-4 h-4 sm:w-3.5 sm:h-3.5 stroke-[2]" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={index === files.length - 1}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (onReorder) onReorder(index, index + 1);
+                        else if (onMoveDown) onMoveDown(index);
+                      }}
+                      className="min-h-[44px] min-w-[44px] sm:min-w-[36px] flex items-center justify-center text-mac-secondary hover:text-mac-text disabled:opacity-20 rounded-control transition-colors"
+                      title="Move down"
+                      aria-label={`Move ${file.name} down`}
+                    >
+                      <ArrowDown className="w-4 h-4 sm:w-3.5 sm:h-3.5 stroke-[2]" />
+                    </button>
+                  </div>
                 )}
-              </div>
 
-              {/* Actions: Remove Button */}
-              <div className="absolute right-2 top-2 sm:static flex items-center justify-end">
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     onRemove(file.id);
                   }}
-                  className="w-7 h-7 flex items-center justify-center text-mac-tertiary hover:text-danger hover:bg-danger/10 rounded-control transition-colors opacity-80 group-hover:opacity-100 focus:opacity-100"
+                  className="min-h-[44px] min-w-[44px] sm:min-w-[36px] flex items-center justify-center text-mac-secondary hover:text-danger hover:bg-danger/10 rounded-control transition-colors ml-auto sm:ml-0"
                   title="Remove file"
                   aria-label={`Remove ${file.name}`}
                 >
-                  <Trash2 className="w-3.5 h-3.5 stroke-[1.8]" />
+                  <Trash2 className="w-4 h-4 sm:w-3.5 sm:h-3.5 stroke-[1.8]" />
                 </button>
               </div>
             </div>

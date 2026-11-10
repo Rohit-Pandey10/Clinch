@@ -154,8 +154,8 @@ export const Home: React.FC = () => {
         }}
       />
 
-      {/* Native macOS Working Window Container */}
-      <div className={`mac-glass-window rounded-mac overflow-hidden flex flex-col shadow-2xl border border-white/20 dark:border-white/10 transition-all duration-200 ${
+      {/* Native macOS Working Window Container (responsive on mobile) */}
+      <div className={`mac-glass-window rounded-none sm:rounded-mac overflow-hidden flex flex-col shadow-none sm:shadow-2xl border-0 sm:border border-white/20 dark:border-white/10 transition-all duration-200 ${
         isMaximized ? 'min-h-[calc(100vh-100px)]' : 'min-h-[680px]'
       }`}>
         
@@ -164,12 +164,12 @@ export const Home: React.FC = () => {
            ========================================================================= */}
         <div 
           onDoubleClick={() => setIsMaximized(!isMaximized)}
-          className="h-11 sm:h-12 border-b border-mac-separator flex items-center justify-between px-3 sm:px-4 select-none shrink-0 bg-surface-raised/60 dark:bg-surface-raised/40 cursor-default"
+          className="h-11 sm:h-12 border-b border-mac-separator flex items-center justify-between px-2 sm:px-4 select-none shrink-0 bg-surface-raised/60 dark:bg-surface-raised/40 cursor-default"
         >
           {/* Left: Working macOS Traffic Lights & Chevrons */}
-          <div className="flex items-center gap-3 sm:gap-4">
-            {/* Real Working Traffic Light Dots */}
-            <div className="flex items-center gap-2 group">
+          <div className="flex items-center gap-1 sm:gap-4">
+            {/* Real Working Traffic Light Dots (Hidden on mobile <= 700px) */}
+            <div className="hidden min-[701px]:flex items-center gap-2 group">
               {/* Red dot: Reset search / view */}
               <button
                 type="button"
@@ -211,27 +211,27 @@ export const Home: React.FC = () => {
               </button>
             </div>
 
-            <div className="h-4 w-px bg-mac-separator mx-0.5" />
+            <div className="h-4 w-px bg-mac-separator mx-0.5 hidden min-[701px]:block" />
 
-            {/* Back / Forward Navigation Chevrons */}
-            <div className="flex items-center gap-0.5">
+            {/* Back / Forward Navigation Chevrons with >= 44px Touch Targets on Mobile */}
+            <div className="flex items-center">
               <button
                 type="button"
                 onClick={() => window.history.back()}
                 aria-label="Back"
                 title="Back"
-                className="w-6 h-6 rounded-control flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                className="min-h-[44px] min-w-[44px] sm:w-6 sm:h-6 rounded-control flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-5 h-5 sm:w-4 sm:h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => window.history.forward()}
                 aria-label="Forward"
                 title="Forward"
-                className="w-6 h-6 rounded-control flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                className="min-h-[44px] min-w-[44px] sm:w-6 sm:h-6 rounded-control flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
               >
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-5 h-5 sm:w-4 sm:h-4" />
               </button>
             </div>
 

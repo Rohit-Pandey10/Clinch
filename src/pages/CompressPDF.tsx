@@ -23,10 +23,11 @@ import {
   COMPRESSION_PRESETS,
   CompressionResult, 
   detectTextHeavy,
-  findPresetForTargetSize
+  findPresetForTargetSize,
+  findOptimalSettingsForTargetSize
 } from '../services/pdf/compress';
 import { formatFileSize } from '../utils/formatFileSize';
-import { downloadFile } from '../utils/download';
+import { downloadFile, shareOrDownloadFile } from '../utils/download';
 import { useObjectUrls } from '../hooks/useObjectUrls';
 import { evaluateCapacityGuardrail } from '../utils/capacityGuardrails';
 
@@ -42,9 +43,10 @@ export const CompressPDF: React.FC = () => {
   const [largeFileWarning, setLargeFileWarning] = useState<string | null>(null);
   const [capacityNotice, setCapacityNotice] = useState<string | null>(null);
 
-  // Target size mode (A6)
+  // Target size mode (A6 + Mobile Presets)
   const [enableTargetSize, setEnableTargetSize] = useState(false);
-  const [targetSizeMB, setTargetSizeMB] = useState<number>(5);
+  const [targetPreset, setTargetPreset] = useState<'200kb' | '500kb' | '1mb' | '2mb' | 'custom'>('1mb');
+  const [targetCustomKB, setTargetCustomKB] = useState<number>(350);
   const [targetSizeError, setTargetSizeError] = useState<string | null>(null);
 
   // Status & Progress
@@ -143,24 +145,41 @@ export const CompressPDF: React.FC = () => {
 
     try {
       let chosenPreset = preset;
+      let customDpi: number | undefined;
+      let customQuality: number | undefined;
+      let targetSizeBytes: number | undefined;
 
-      // Optional target size solver (A6)
-      if (enableTargetSize && targetSizeMB > 0) {
+      // Optional target size solver with mobile presets
+      if (enableTargetSize) {
+        let targetKB = 1024;
+        if (targetPreset === '200kb') targetKB = 200;
+        else if (targetPreset === '500kb') targetKB = 500;
+        else if (targetPreset === '1mb') targetKB = 1024;
+        else if (targetPreset === '2mb') targetKB = 2048;
+        else if (targetPreset === 'custom') targetKB = Math.max(20, targetCustomKB);
+
+        targetSizeBytes = targetKB * 1024;
         const fileBuffer = await file.arrayBuffer();
-        const targetCheck = await findPresetForTargetSize(new Uint8Array(fileBuffer), targetSizeMB);
+        const targetCheck = await findOptimalSettingsForTargetSize(new Uint8Array(fileBuffer), targetSizeBytes);
+        
+        customDpi = targetCheck.dpi;
+        customQuality = targetCheck.quality;
+
         if (!targetCheck.isReachable) {
-          setTargetSizeError(`The target size of ${targetSizeMB} MB cannot be reached without making text unreadable.`);
-          setStatus('idle');
-          return;
+          setTargetSizeError(
+            targetCheck.reason ||
+            `Target of under ${targetKB} KB cannot be reached without making text unreadable. Compressing to safest legible size.`
+          );
         }
-        chosenPreset = targetCheck.preset;
-        setPreset(chosenPreset);
       }
 
       const compressionResult = await compressPDF(file, {
         mode,
         preset: chosenPreset,
         preserveColor,
+        customDpi,
+        customQuality,
+        targetSizeBytes,
         signal: abortController.signal,
         onProgress: (curr, tot, estSecs) => {
           setCurrentPage(curr);
@@ -205,6 +224,12 @@ export const CompressPDF: React.FC = () => {
     if (!result || !file) return;
     const baseName = file.name.replace(/\.pdf$/i, '');
     downloadFile(result.pdfBytes, `${baseName}_compressed.pdf`);
+  };
+
+  const handleShare = async () => {
+    if (!result || !file) return;
+    const baseName = file.name.replace(/\.pdf$/i, '');
+    await shareOrDownloadFile(result.pdfBytes, `${baseName}_compressed.pdf`, 'application/pdf');
   };
 
   const handleDownloadOriginal = () => {
@@ -296,8 +321,11 @@ export const CompressPDF: React.FC = () => {
           presetLabel={mode === 'keep_text' ? 'Keep text selectable' : COMPRESSION_PRESETS[preset].label}
           pagesCount={result.details.pagesCount}
           details={result.details}
+          targetReached={result.targetReached}
+          targetUnreachableNote={result.targetUnreachableNote}
           thumbnails={result.firstPageThumbnails}
           onDownload={handleDownload}
+          onShare={handleShare}
           onAdjustQuality={handleAdjustQuality}
           onReset={handleReset}
           onSwitchToKeepText={result.details.pagesConvertedToImages ? handleSwitchToKeepText : undefined}
@@ -459,7 +487,10 @@ export const CompressPDF: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setMode('keep_text')}
+                  onClick={() => {
+                    setMode('keep_text');
+                    setEnableTargetSize(false);
+                  }}
                   className={`text-xs px-3 py-1 rounded-[5px] transition-colors ${
                     mode === 'keep_text'
                       ? 'bg-mac-accent text-white font-medium shadow-xs'
@@ -543,40 +574,75 @@ export const CompressPDF: React.FC = () => {
               </div>
             )}
 
-            {/* Row 4: Target size mode (A6) */}
-            {mode === 'raster' && (
-              <div className="mac-inset-row">
+            {/* Row 4: Target size mode (A6 + Mobile Presets) */}
+            <div className="p-3 border-b border-mac-separator/60 space-y-2.5">
+              <div className="flex items-center justify-between">
                 <div>
                   <div className="text-[13px] font-medium text-mac-text">Compress to target size</div>
-                  <div className="text-[11px] text-mac-secondary">Sample pages to automatically pick required DPI</div>
+                  <div className="text-[11px] text-mac-secondary">Automatically search DPI &amp; quality down to legibility floor</div>
                 </div>
-                <div className="flex items-center gap-2">
-                  {enableTargetSize && (
-                    <div className="flex items-center gap-1">
+                <label data-testid="target-size-toggle" className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    data-testid="target-size-checkbox"
+                    aria-label="Compress to target size"
+                    checked={enableTargetSize}
+                    onChange={(e) => {
+                      setEnableTargetSize(e.target.checked);
+                      if (e.target.checked && mode === 'keep_text') {
+                        setMode('raster');
+                      }
+                    }}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-black/15 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-mac-accent"></div>
+                </label>
+              </div>
+
+              {enableTargetSize && (
+                <div className="space-y-2 pt-1 animate-in fade-in duration-100">
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                    {[
+                      { id: '200kb' as const, label: 'Under 200 KB' },
+                      { id: '500kb' as const, label: 'Under 500 KB' },
+                      { id: '1mb' as const, label: 'Under 1 MB' },
+                      { id: '2mb' as const, label: 'Under 2 MB' },
+                      { id: 'custom' as const, label: 'Custom' },
+                    ].map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setTargetPreset(item.id)}
+                        className={`min-h-[44px] py-1.5 px-2 rounded-[6px] text-xs font-medium border text-center transition-colors flex items-center justify-center ${
+                          targetPreset === item.id
+                            ? 'bg-mac-accent text-white border-mac-accent shadow-xs'
+                            : 'bg-black/5 dark:bg-white/5 border-mac-separator/60 text-mac-text hover:bg-black/10 dark:hover:bg-white/10'
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {targetPreset === 'custom' && (
+                    <div className="flex items-center gap-2 pt-1">
+                      <span className="text-xs text-mac-secondary">Target size:</span>
                       <input
                         type="number"
-                        min="0.5"
-                        max="100"
-                        step="0.5"
-                        value={targetSizeMB}
-                        onChange={(e) => setTargetSizeMB(parseFloat(e.target.value) || 1)}
-                        className="w-16 px-2 py-0.5 text-xs text-right rounded-[4px] border border-mac-separator/60 bg-surface text-mac-text"
+                        min="20"
+                        max="20000"
+                        step="10"
+                        value={targetCustomKB}
+                        onChange={(e) => setTargetCustomKB(Math.max(20, parseInt(e.target.value) || 20))}
+                        className="w-24 px-2.5 py-1 text-xs text-right rounded-[6px] border border-mac-separator/60 bg-surface text-mac-text focus:outline-none focus:ring-1 focus:ring-mac-accent font-mono"
+                        aria-label="Target size in kilobytes"
                       />
-                      <span className="text-xs text-mac-secondary">MB</span>
+                      <span className="text-xs text-mac-secondary font-medium">KB</span>
                     </div>
                   )}
-                  <label className="relative inline-flex items-center cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={enableTargetSize}
-                      onChange={(e) => setEnableTargetSize(e.target.checked)}
-                      className="sr-only peer"
-                    />
-                    <div className="w-9 h-5 bg-black/15 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-mac-accent"></div>
-                  </label>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
 
             {/* Row 5: Pipeline description */}
             <div className="mac-inset-row">

@@ -61,6 +61,8 @@ export interface CompressionResult {
   reductionRatio: number; // e.g. 43.5 (%)
   isReduced: boolean;
   notes: string;
+  targetReached?: boolean;
+  targetUnreachableNote?: string;
   details: CompressionDetails;
   firstPageThumbnails?: {
     originalDataUrl?: string;
@@ -73,6 +75,9 @@ export interface CompressOptions {
   preset?: CompressionPreset;
   preserveColor?: boolean;
   targetSizeMB?: number;
+  targetSizeBytes?: number;
+  customDpi?: number;
+  customQuality?: number;
   onProgress?: (current: number, total: number, estimatedSecondsRemaining?: number) => void;
   signal?: AbortSignal;
 }
@@ -270,6 +275,92 @@ export function processScanPagePixels(
 }
 
 /**
+ * Finds optimal rendering DPI and JPEG quality to target a specific byte size.
+ * Searches over downsampling scales and quality parameters while enforcing a floor
+ * of 72 DPI and 0.32 quality to ensure document text remains legible.
+ */
+export interface TargetSizeAssessment {
+  dpi: number;
+  quality: number;
+  isReachable: boolean;
+  estimatedBytes: number;
+  reason?: string;
+}
+
+export async function findOptimalSettingsForTargetSize(
+  originalBytes: Uint8Array,
+  targetBytes: number
+): Promise<TargetSizeAssessment> {
+  const doc = await getPDFDocument(originalBytes);
+  try {
+    const totalPages = doc.numPages;
+    // Fast estimation: sample page 1
+    const samplePageIndices = [1];
+
+    const candidateSettings = [
+      { dpi: 150, quality: 0.70 },
+      { dpi: 110, quality: 0.50 },
+      { dpi: 72, quality: 0.35 }, // Legibility floor
+    ];
+
+    const bestSetting = candidateSettings[candidateSettings.length - 1];
+    let bestEstimatedBytes = 0;
+
+    for (const setting of candidateSettings) {
+      const renderScale = setting.dpi / 72;
+      let sampleBytesTotal = 0;
+
+      for (const pageIdx of samplePageIndices) {
+        const page = await doc.getPage(pageIdx);
+        const viewport = page.getViewport({ scale: renderScale });
+        const canvas = typeof OffscreenCanvas !== 'undefined'
+          ? new OffscreenCanvas(Math.round(viewport.width), Math.round(viewport.height))
+          : document.createElement('canvas');
+        canvas.width = Math.round(viewport.width);
+        canvas.height = Math.round(viewport.height);
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: ctx as any, viewport }).promise;
+          processScanPagePixels(ctx as any, canvas.width, canvas.height, false);
+
+          if ('convertToBlob' in canvas) {
+            const blob = await (canvas as OffscreenCanvas).convertToBlob({ type: 'image/jpeg', quality: setting.quality });
+            sampleBytesTotal += blob.size;
+          }
+        }
+        canvas.width = 0;
+        canvas.height = 0;
+      }
+
+      const avgPageBytes = sampleBytesTotal / samplePageIndices.length;
+      const estimatedTotalBytes = (avgPageBytes * totalPages) + 4096;
+      bestEstimatedBytes = estimatedTotalBytes;
+
+      if (estimatedTotalBytes <= targetBytes) {
+        return {
+          dpi: setting.dpi,
+          quality: setting.quality,
+          isReachable: true,
+          estimatedBytes: Math.round(estimatedTotalBytes),
+        };
+      }
+    }
+
+    return {
+      dpi: bestSetting.dpi,
+      quality: bestSetting.quality,
+      isReachable: false,
+      estimatedBytes: Math.round(bestEstimatedBytes),
+      reason: 'Target file size cannot be reached without making text unreadable. Using safest legible DPI and quality.',
+    };
+  } finally {
+    doc.destroy();
+  }
+}
+
+/**
  * Samples up to 5 pages to test if target size is reachable and returns recommended preset.
  */
 export async function findPresetForTargetSize(
@@ -444,7 +535,8 @@ export async function compressPDF(
   // MODE 2: "Scan-aware downsampling & auto-levels" (A1 & A2)
   // --------------------------------------------------------------------------
   const presetConfig = COMPRESSION_PRESETS[preset] || COMPRESSION_PRESETS.recommended;
-  const { dpi, quality } = presetConfig;
+  const dpi = options.customDpi || presetConfig.dpi;
+  const quality = options.customQuality || presetConfig.quality;
   const renderScale = dpi / 72; // e.g. 150/72 = 2.0833
 
   const doc = await getPDFDocument(originalBytes);
@@ -567,15 +659,23 @@ export async function compressPDF(
     const reductionRatio = isReduced ? ((originalSize - newSize) / originalSize) * 100 : 0;
     const durationMs = Date.now() - startTime;
 
+    const targetBytes = options.targetSizeBytes || (options.targetSizeMB ? options.targetSizeMB * 1024 * 1024 : undefined);
+    const targetReached = targetBytes ? newSize <= targetBytes : undefined;
+    const targetUnreachableNote = targetBytes && !targetReached
+      ? 'Cannot reach target size without making text unreadable. Compressed to closest readable size.'
+      : undefined;
+
     return {
       pdfBytes: isReduced ? generatedBytes : originalBytes,
       originalSize,
       newSize: isReduced ? newSize : originalSize,
       reductionRatio: Math.max(0, parseFloat(reductionRatio.toFixed(1))),
       isReduced,
-      notes: isReduced
+      targetReached,
+      targetUnreachableNote,
+      notes: targetUnreachableNote || (isReduced
         ? `Compressed ${totalPages} page(s) at ${dpi} DPI (${presetConfig.label}). Saved ${parseFloat(reductionRatio.toFixed(1))}% of original size.`
-        : 'The re-compressed output was not smaller than the original document. The original file has been preserved to avoid unnecessary bloat.',
+        : 'The re-compressed output was not smaller than the original document. The original file has been preserved to avoid unnecessary bloat.'),
       details: {
         dpi,
         quality,

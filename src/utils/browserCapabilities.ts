@@ -66,3 +66,4 @@ export function checkBrowserCapabilities(): BrowserCapabilityReport {
     noticeMessage,
   };
 }
+

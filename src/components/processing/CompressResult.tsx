@@ -6,7 +6,8 @@ import {
   ChevronDown, 
   AlertTriangle,
   FileCheck,
-  Split
+  Split,
+  Share2
 } from 'lucide-react';
 import { Button } from '../common/Button';
 import { formatFileSize } from '../../utils/formatFileSize';
@@ -21,11 +22,14 @@ interface CompressResultProps {
   presetLabel: string;
   pagesCount: number;
   details: CompressionDetails;
+  targetReached?: boolean;
+  targetUnreachableNote?: string;
   thumbnails?: {
     originalDataUrl?: string;
     compressedDataUrl?: string;
   };
   onDownload: () => void;
+  onShare?: () => void;
   onAdjustQuality: () => void;
   onReset: () => void;
   onSwitchToKeepText?: () => void;
@@ -39,8 +43,11 @@ export const CompressResult: React.FC<CompressResultProps> = ({
   presetLabel,
   pagesCount,
   details,
+  targetReached,
+  targetUnreachableNote,
   thumbnails,
   onDownload,
+  onShare,
   onAdjustQuality,
   onReset,
   onSwitchToKeepText,
@@ -95,6 +102,20 @@ export const CompressResult: React.FC<CompressResultProps> = ({
           </span>
         )}
       </div>
+
+      {/* Target Size Status Banner */}
+      {targetReached === false && (
+        <div data-testid="target-size-unreached-alert" className="p-3 rounded-[8px] bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+          <span>{targetUnreachableNote || 'Target size could not be reached without making text unreadable. Compressed to closest readable size.'}</span>
+        </div>
+      )}
+      {targetReached === true && (
+        <div data-testid="target-size-reached-badge" className="p-2.5 rounded-[8px] bg-success/10 border border-success/20 text-success text-xs font-medium flex items-center gap-2">
+          <FileCheck className="w-4 h-4 shrink-0" />
+          <span>✓ Target file size reached successfully</span>
+        </div>
+      )}
 
       {/* B8: "Get Info" Grouped List (System Settings style) */}
       <div className="rounded-[10px] border border-mac-separator/60 bg-black/[0.02] dark:bg-white/[0.02] overflow-hidden text-xs">
@@ -299,6 +320,18 @@ export const CompressResult: React.FC<CompressResultProps> = ({
           >
             Adjust quality
           </Button>
+
+          {onShare && (
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={onShare}
+              data-testid="compress-share-button"
+              leftIcon={<Share2 className="w-3.5 h-3.5" />}
+            >
+              Share / Save to Files
+            </Button>
+          )}
 
           <Button
             variant="primary"

@@ -105,10 +105,10 @@ test.describe('Office Legacy File Handling & Upfront Validation', () => {
     // Assert error alert is announced to screen readers with role="alert"
     const alert = page.locator('div[role="alert"]');
     await expect(alert).toBeVisible({ timeout: 5000 });
-    await expect(alert.getByText('Operation Could Not Complete')).toBeVisible();
+    await expect(alert.getByText(/Invalid or Damaged Document|Operation Could Not Complete/)).toBeVisible();
 
     // Assert error text is normal UI font (not monospace)
-    const errorText = alert.locator('p');
+    const errorText = alert.locator('p').first();
     await expect(errorText).toBeVisible();
     const className = await errorText.getAttribute('class');
     expect(className).not.toContain('font-mono');

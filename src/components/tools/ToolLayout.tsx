@@ -113,28 +113,28 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
   }
 
   return (
-    <div className={`mx-auto px-2 sm:px-4 py-2 transition-all duration-200 select-none ${
-      isMaximized ? 'max-w-none w-full px-2' : 'max-w-[1320px]'
+    <div className={`mx-auto px-0 sm:px-4 py-0 sm:py-2 transition-all duration-200 select-none ${
+      isMaximized ? 'max-w-none w-full px-0 sm:px-2' : 'max-w-[1320px]'
     }`}>
-      {/* B2: Native macOS Window Container: height calc(100dvh - 28px - 32px), radius 14px, hairline border, large soft shadow */}
+      {/* Native macOS Window Container (adapts to full-bleed at <= 700px) */}
       <div 
-        className={`mac-glass-window rounded-[14px] overflow-hidden flex flex-col shadow-2xl border border-white/25 dark:border-white/10 transition-all duration-200 relative ${
+        className={`mac-glass-window rounded-none sm:rounded-[14px] overflow-hidden flex flex-col shadow-none sm:shadow-2xl border-0 sm:border border-white/25 dark:border-white/10 transition-all duration-200 relative min-h-screen sm:min-h-[640px] ${
           isMaximized 
-            ? 'h-[calc(100dvh-28px-12px)] min-h-[580px]' 
-            : 'h-[calc(100dvh-28px-32px)] min-h-[640px]'
+            ? 'sm:h-[calc(100dvh-28px-12px)] sm:min-h-[580px]' 
+            : 'sm:h-[calc(100dvh-28px-32px)]'
         }`}
       >
         {/* =========================================================================
-            B5: UNIFIED TOOLBAR (52px, NO HEAVY BORDER)
+            B5: UNIFIED TOOLBAR (52px, Compact mobile bar at <= 700px)
            ========================================================================= */}
         <header 
           onDoubleClick={() => setIsMaximized(!isMaximized)}
-          className="h-[52px] border-b border-mac-separator/60 flex items-center justify-between px-3 sm:px-4 shrink-0 bg-surface-raised/40 dark:bg-surface-raised/20 cursor-default backdrop-blur-md z-20"
+          className="h-[52px] border-b border-mac-separator/60 flex items-center justify-between px-2 sm:px-4 shrink-0 bg-surface-raised/40 dark:bg-surface-raised/20 cursor-default backdrop-blur-md z-20"
         >
-          {/* Left Toolbar Cluster: Traffic Lights + Nav + Sidebar Toggle */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            {/* macOS Traffic Light Buttons */}
-            <div className="flex items-center gap-2 group mr-1">
+          {/* Left Toolbar Cluster: Traffic Lights + Nav + Tool Picker */}
+          <div className="flex items-center gap-1 sm:gap-3">
+            {/* macOS Traffic Light Buttons (Hidden on mobile <= 700px) */}
+            <div className="hidden min-[701px]:flex items-center gap-2 group mr-1">
               {/* Red dot: Close window -> Return to Home */}
               <Link
                 to="/"
@@ -172,7 +172,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
               </button>
             </div>
 
-            <div className="h-4 w-px bg-mac-separator/60 mx-0.5 hidden sm:block" />
+            <div className="h-4 w-px bg-mac-separator/60 mx-0.5 hidden min-[701px]:block" />
 
             {/* Sidebar Toggle Button (Cmd+Opt+S) */}
             <button
@@ -189,40 +189,32 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
               <PanelLeft className="w-4 h-4 stroke-[1.8]" />
             </button>
 
-            {/* Back / Forward Navigation Chevrons */}
-            <div className="flex items-center gap-0.5">
+            {/* Back Navigation Chevrons with >= 44px Touch Target on Mobile */}
+            <div className="flex items-center">
               <Link
                 to="/"
                 aria-label="Back to all tools"
                 title="Back to all tools"
-                className="w-7 h-7 rounded-[6px] flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                className="min-h-[44px] min-w-[44px] sm:w-7 sm:h-7 rounded-[6px] flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-5 h-5 sm:w-4 sm:h-4" />
               </Link>
-              <button
-                type="button"
-                onClick={() => window.history.forward()}
-                title="Forward"
-                className="w-7 h-7 rounded-[6px] flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
             </div>
 
-            {/* Mobile Sidebar Switcher (< 768px) */}
+            {/* Mobile Bottom-Sheet Tool Picker Button (>= 44px Touch Target) */}
             <button
               type="button"
               onClick={() => setMobilePickerOpen(true)}
-              className="md:hidden w-7 h-7 rounded-[6px] flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors ml-0.5"
+              className="md:hidden min-h-[44px] min-w-[44px] rounded-[6px] flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
               aria-label="Choose another PDF tool"
               title="All Tools"
             >
-              <PanelLeft className="w-4 h-4" />
+              <PanelLeft className="w-5 h-5 sm:w-4 sm:h-4" />
             </button>
           </div>
 
-          {/* Center Toolbar Title: Icon + Name (Page H1, single authoritative heading) */}
-          <div className="flex items-center gap-2 max-w-[420px] truncate">
+          {/* Center Toolbar Title: Icon + Name */}
+          <div className="flex items-center gap-2 max-w-[200px] min-[400px]:max-w-[280px] sm:max-w-[420px] truncate">
             <div 
               className="w-5 h-5 rounded-[5px] flex items-center justify-center text-white shrink-0 shadow-xs"
               style={{ backgroundColor: toolIconColor }}
@@ -233,14 +225,14 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
               {title}
             </h1>
             {badge && (
-              <span className="text-[9px] uppercase tracking-wider font-mono font-medium px-1.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-mac-tertiary border border-black/5 dark:border-white/10">
+              <span className="hidden sm:inline-block text-[9px] uppercase tracking-wider font-mono font-medium px-1.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-mac-tertiary border border-black/5 dark:border-white/10">
                 {badge}
               </span>
             )}
           </div>
 
-          {/* Right Toolbar Cluster: Contextual actions + Search + Security pill */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          {/* Right Toolbar Cluster: Contextual actions + Visible Search Button + Security pill */}
+          <div className="flex items-center gap-1 sm:gap-2">
             {/* Optional contextual tool buttons */}
             {toolbarActions && (
               <div className="flex items-center gap-1">
@@ -248,11 +240,23 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
               </div>
             )}
 
-            {/* macOS-style search field: placeholder "Search", Cmd+K hint, opens Spotlight */}
+            {/* Visible Mobile Search Button (>= 44px Touch Target, opens Spotlight full screen) */}
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('open-global-spotlight'))}
-              className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-[6px] bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-mac-secondary hover:text-mac-text transition-colors text-xs border border-mac-separator/40 shadow-xs"
+              data-testid="mobile-search-button"
+              className="min-[701px]:hidden min-h-[44px] min-w-[44px] rounded-[6px] flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+              aria-label="Search tools"
+              title="Search tools"
+            >
+              <Search className="w-4 h-4 stroke-[2]" />
+            </button>
+
+            {/* macOS-style desktop search field: placeholder "Search", Cmd+K hint, opens Spotlight */}
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('open-global-spotlight'))}
+              className="hidden min-[701px]:flex items-center gap-2 px-2.5 py-1 rounded-[6px] bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-mac-secondary hover:text-mac-text transition-colors text-xs border border-mac-separator/40 shadow-xs"
               title="Search tools (⌘K)"
             >
               <Search className="w-3 h-3 stroke-[2]" />
@@ -261,7 +265,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
             </button>
 
             {/* Security Pill: "Processed on your device", lock icon, system font, neutral green */}
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success/10 border border-success/20 text-xs text-success">
+            <div className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-full bg-success/10 border border-success/20 text-xs text-success">
               <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden md:inline font-medium text-[11px] whitespace-nowrap">
                 Processed on your device
@@ -383,8 +387,8 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
               </div>
             )}
 
-            {/* B6: Single column, max-width 680px, centered, vertically biased to upper third */}
-            <div className="w-full max-w-[680px] mx-auto px-4 sm:px-6 pt-5 pb-12 flex-1 flex flex-col justify-start">
+            {/* B6: Single column, max-width 680px, centered, with mobile sticky bar clearance */}
+            <div className="w-full max-w-[680px] mx-auto px-4 sm:px-6 pt-5 pb-24 sm:pb-12 flex-1 flex flex-col justify-start">
               {/* One-line description at 13px secondary under the toolbar */}
               <p className="text-[13px] text-mac-secondary mb-5 leading-normal">
                 {description}
@@ -480,8 +484,14 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
           >
             <div className="w-10 h-1 rounded-full bg-mac-tertiary/40 mx-auto mb-3" />
             <div className="flex items-center justify-between pb-2 border-b border-mac-separator text-xs font-semibold text-mac-text">
-              <span>Switch PDF Tool</span>
-              <button onClick={() => setMobilePickerOpen(false)} className="text-mac-secondary text-xs">Done</button>
+              <span className="text-sm font-semibold">Switch PDF Tool</span>
+              <button 
+                type="button" 
+                onClick={() => setMobilePickerOpen(false)} 
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-mac-accent text-xs font-semibold"
+              >
+                Done
+              </button>
             </div>
 
             <div className="space-y-4">

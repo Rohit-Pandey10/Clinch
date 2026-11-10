@@ -75,6 +75,28 @@ export const Privacy: React.FC = () => {
           </div>
         </div>
 
+        {/* Offline Proof & Airplane Mode (Requirement 8) */}
+        <div data-testid="airplane-mode-proof-card" className="p-4.5 rounded-[12px] bg-mac-accent/5 border border-mac-accent/25 space-y-3">
+          <div className="flex items-center gap-2 text-mac-text font-semibold text-xs">
+            <span className="text-base">✈️</span>
+            <h3>Offline Proof: Try Airplane Mode</h3>
+          </div>
+          <p className="text-xs text-mac-secondary leading-relaxed">
+            Want immediate physical proof that PaperForge never uploads your files? Turn on Airplane mode or disconnect your Wi-Fi right now. Every PDF tool—Merge, Compress, Organize, Add Text, Watermark, and Unlock—will continue functioning with 100% speed and precision because all document processing executes completely in local memory.
+          </p>
+        </div>
+
+        {/* Mobile PWA & Web Share Target Note (Requirement 6) */}
+        <div data-testid="share-target-privacy-note" className="p-4 mac-inset-group space-y-2">
+          <div className="flex items-center gap-2 text-mac-text font-semibold text-xs">
+            <ShieldCheck className="w-4 h-4 text-mac-accent stroke-[1.75]" />
+            <h3>Mobile Share Target &amp; Platform Support</h3>
+          </div>
+          <p className="text-xs text-mac-secondary leading-relaxed">
+            When installed as a Progressive Web App (PWA) on Android Chrome, PaperForge integrates with the native Android share menu via Web Share Target. Files shared into PaperForge are passed directly into browser RAM and the local Service Worker cache without transmitting a single byte over the network. On iOS Safari, Apple does not yet support the PWA Web Share Target standard; use the regular in-app file picker instead.
+          </p>
+        </div>
+
         {/* Technical architecture comparison */}
         <div className="mac-inset-group p-4 space-y-3">
           <h2 className="text-xs font-bold text-mac-text uppercase tracking-wider">

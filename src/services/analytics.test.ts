@@ -13,3 +13,4 @@ describe('Analytics Privacy Guardrails', () => {
     }).not.toThrow();
   });
 });
+

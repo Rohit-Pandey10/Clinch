@@ -21,3 +21,4 @@ export function useBeforeUnloadResult(hasUnsavedResult: boolean) {
     };
   }, [hasUnsavedResult]);
 }
+

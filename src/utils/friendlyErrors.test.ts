@@ -65,3 +65,4 @@ describe('Friendly Errors and Sanitized Reporting', () => {
     expect(url).toContain(encodeURIComponent('Compress PDF'));
   });
 });
+

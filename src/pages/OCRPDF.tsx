@@ -87,12 +87,23 @@ export const OCRPDF: React.FC = () => {
       )}
 
       {status === 'idle' && !file && (
-        <FileDropzone
-          onFilesSelected={handleFileSelected}
-          multiple={false}
-          title="Select a scanned PDF for OCR"
-          description="Drop any scanned document or picture-based PDF to recognize text."
-        />
+        <div className="space-y-4">
+          {/* Data-light engine notice */}
+          <div data-testid="ocr-engine-notice" className="p-3 rounded-[8px] bg-mac-accent/5 border border-mac-accent/20 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-mac-secondary">
+            <div className="flex items-center gap-2 font-medium text-mac-text">
+              <span>🧠 Neural OCR Engine</span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">~15 MB</span>
+            </div>
+            <span className="text-[11px] text-mac-tertiary">Downloaded once and cached in browser storage for instant offline use</span>
+          </div>
+
+          <FileDropzone
+            onFilesSelected={handleFileSelected}
+            multiple={false}
+            title="Select a scanned PDF for OCR"
+            description="Drop any scanned document or picture-based PDF to recognize text."
+          />
+        </div>
       )}
 
       {status === 'idle' && file && (

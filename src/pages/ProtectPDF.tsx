@@ -230,12 +230,22 @@ export const ProtectPDF: React.FC = () => {
       )}
 
       {status === 'idle' && !file && (
-        <FileDropzone
-          onFilesSelected={handleFileSelected}
-          multiple={false}
-          title="Select a PDF to password protect"
-          description="Drop any document here to apply standard AES-256 encryption."
-        />
+        <div className="space-y-4">
+          <div data-testid="qpdf-engine-notice" className="p-3 rounded-[8px] bg-mac-accent/5 border border-mac-accent/20 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-mac-secondary">
+            <div className="flex items-center gap-2 font-medium text-mac-text">
+              <span>🔒 QPDF WebAssembly Engine</span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">~1.8 MB WASM</span>
+            </div>
+            <span className="text-[11px] text-mac-tertiary">Cryptographic operations execute in local WebAssembly memory</span>
+          </div>
+
+          <FileDropzone
+            onFilesSelected={handleFileSelected}
+            multiple={false}
+            title="Select a PDF to password protect"
+            description="Drop any document here to apply standard AES-256 encryption."
+          />
+        </div>
       )}
 
       {status === 'idle' && file && (
