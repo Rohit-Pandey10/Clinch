@@ -88,6 +88,17 @@
   --row-hover: rgba(0, 0, 0, 0.035);
   --ghost-chip-bg: rgba(0, 0, 0, 0.06);
   --ghost-chip-text: #5A606E;
+
+  /* Segmented Control & Chip Semantic Tokens - Light */
+  --seg-bg: rgba(0, 0, 0, 0.05);
+  --seg-thumb: rgba(255, 255, 255, 0.92);
+  --seg-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.04);
+  --seg-label-selected: #121316;
+  --seg-label-unselected: #5A606E;
+  --seg-border: rgba(0, 0, 0, 0.06);
+
+  /* Dropzone Dashed Border (Contrast >= 3:1 in Light and Dark) */
+  --dropzone-border: #737B8B;
 }
 
 .dark {
@@ -176,6 +187,43 @@
   --row-hover: rgba(255, 255, 255, 0.05);
   --ghost-chip-bg: rgba(255, 255, 255, 0.10);
   --ghost-chip-text: #939EB0;
+
+  /* Segmented Control & Chip Semantic Tokens - Dark */
+  --seg-bg: rgba(255, 255, 255, 0.08);
+  --seg-thumb: rgba(255, 255, 255, 0.18);
+  --seg-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --seg-label-selected: #FFFFFF;
+  --seg-label-unselected: #9BA6B8;
+  --seg-border: rgba(255, 255, 255, 0.10);
+
+  /* Dropzone Dashed Border (Contrast >= 3:1 in Light and Dark) */
+  --dropzone-border: #8D99AB;
+}
+
+@layer components {
+  .mac-segmented-container {
+    background-color: var(--seg-bg);
+    border: 1px solid var(--seg-border);
+  }
+
+  .mac-segmented-tab-active {
+    background-color: var(--seg-thumb);
+    color: var(--seg-label-selected);
+    box-shadow: var(--seg-thumb-shadow);
+    font-weight: 600;
+  }
+
+  .mac-segmented-tab-inactive {
+    color: var(--seg-label-unselected);
+    font-weight: 500;
+  }
+  .mac-segmented-tab-inactive:hover {
+    color: var(--seg-label-selected);
+    background-color: rgba(0, 0, 0, 0.04);
+  }
+  .dark .mac-segmented-tab-inactive:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+  }
 }
 
 @layer base {

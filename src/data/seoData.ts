@@ -712,7 +712,7 @@ export const SEO_DATA: Record<string, RouteSEOInfo> = {
 
   '/licenses': {
     title: 'Open Source Licences — PaperForge',
-    description: 'Third-party open-source software libraries, packages, and licenses powering PaperForge Studio client-side PDF engine.',
+    description: 'Third-party open-source software libraries, packages, and licenses powering PaperForge client-side PDF engine.',
     keywords: [
       'paperforge licenses',
       'open source licenses',

@@ -19,7 +19,7 @@ test.describe('Live Production Verification Suite', () => {
     await page.goto('/');
 
     // Check Spotlight exists, is visible without interaction, and centered
-    const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
     await expect(searchInput).toBeVisible();
     await expect(page.getByText('What would you like to do?')).toBeVisible();
 
@@ -36,7 +36,7 @@ test.describe('Live Production Verification Suite', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
 
-    const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
     await searchInput.fill('comp');
 
     // Verify connected results panel with Top Hit and inline ghost chip

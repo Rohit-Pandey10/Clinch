@@ -8,17 +8,20 @@ import {
   ExternalLink, 
   ShieldCheck, 
   Command, 
-  ChevronRight,
   Menu,
   X
 } from 'lucide-react';
 import { TOOLS, CATEGORIES, getToolsByCategory } from '../../data/tools';
 import { DynamicIcon } from '../common/DynamicIcon';
 import { useTheme } from '../../context/ThemeContext';
+import { useDock } from '../../context/DockContext';
 import { ShortcutsModal } from './ShortcutsModal';
+import { TrustChip } from './TrustChip';
+import { APP_NAME } from '../../constants/app';
 
 export const Header: React.FC = () => {
   const { theme, themeMode, toggleTheme, setThemeMode } = useTheme();
+  const { showDock, toggleDock } = useDock();
   const [activeMenu, setActiveMenu] = useState<'tools' | 'view' | 'help' | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -88,7 +91,7 @@ export const Header: React.FC = () => {
             <div className="w-3.5 h-3.5 rounded-[3px] bg-mac-accent flex items-center justify-center text-white shrink-0">
               <FileText className="w-2.5 h-2.5" />
             </div>
-            <span className="tracking-tight text-[13px] font-bold">PaperForge</span>
+            <span className="tracking-tight text-[13px] font-bold">{APP_NAME}</span>
           </Link>
 
           {/* Desktop Working Menus */}
@@ -210,6 +213,22 @@ export const Header: React.FC = () => {
                     <span>Match System</span>
                     {themeMode === 'system' && <Check className="w-3.5 h-3.5" />}
                   </button>
+
+                  <div className="h-px bg-mac-separator my-1" />
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      toggleDock();
+                      setActiveMenu(null);
+                    }}
+                    className="w-full flex items-center justify-between px-2 py-1 rounded-control hover:bg-mac-accent hover:text-white text-left transition-colors text-[12px]"
+                    role="menuitemcheckbox"
+                    aria-checked={showDock}
+                  >
+                    <span>Show Dock</span>
+                    {showDock && <Check className="w-3.5 h-3.5" />}
+                  </button>
                 </div>
               )}
             </div>
@@ -285,17 +304,10 @@ export const Header: React.FC = () => {
           </div>
         </div>
 
-        {/* Right Side: Offline Indicator & Theme Toggle */}
+        {/* Right Side: Merged Trust Chip & Theme Toggle */}
         <div className="flex items-center gap-1.5 sm:gap-2">
-          {/* Offline status indicator */}
-          <div 
-            data-testid="offline-ready-indicator" 
-            className="hidden min-[480px]:flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-black/5 dark:bg-white/10 text-mac-secondary select-none"
-            title={isOnline ? "PaperForge works offline via client-side service worker cache" : "Currently offline — PaperForge works 100% locally"}
-          >
-            <span className={`w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-success' : 'bg-amber-500 animate-pulse'}`} />
-            <span>{isOnline ? 'Offline ready' : 'Airplane Mode'}</span>
-          </div>
+          {/* Merged Trust Chip with Popover */}
+          <TrustChip isOnline={isOnline} />
 
           {/* Mobile hamburger toggle */}
           <button

@@ -32,7 +32,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
       localStorage.setItem('paperforge-theme', 'dark');
     });
 
-    const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
     await expect(searchInput).toBeVisible();
 
     // Verify magnifier icon is visible on left, ⌘K is visible on right
@@ -57,7 +57,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
       localStorage.setItem('paperforge-theme', 'dark');
     });
 
-    const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
     await searchInput.fill('comp');
 
     // Verify inline ghost chip [ress PDF — Open]
@@ -86,7 +86,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
       localStorage.setItem('paperforge-theme', 'dark');
     });
 
-    const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
     await searchInput.fill('pdf');
 
     await expect(page.locator('#liquid-spotlight-results')).toBeVisible();
@@ -106,7 +106,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
       localStorage.setItem('paperforge-theme', 'dark');
     });
 
-    const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
     await searchInput.fill('QuantumEncryptionTool');
 
     await expect(page.getByText(/No matching tools found for/i)).toBeVisible();
@@ -127,7 +127,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
       localStorage.setItem('paperforge-theme', 'dark');
     });
 
-    const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
     await searchInput.focus();
 
     // Click 'Convert' chip inside Spotlight panel
@@ -149,7 +149,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
       localStorage.setItem('paperforge-theme', 'dark');
     });
 
-    const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
     await searchInput.fill('pdf');
 
     // Press ArrowDown to glide highlight to the next row
@@ -175,7 +175,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
     await page.keyboard.press('Meta+k');
 
     // Verify modal overlay is open
-    const modalInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    const modalInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
     await expect(modalInput).toBeVisible();
 
     const shotPath = path.join(OUT_DIR, 'tahoe_07_global_overlay_dark.png');
@@ -193,7 +193,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
       localStorage.setItem('paperforge-theme', 'light');
     });
 
-    const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
     await searchInput.fill('comp');
 
     await expect(page.getByText('ress PDF — Open')).toBeVisible();
@@ -231,7 +231,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
       localStorage.setItem('paperforge-theme', 'dark');
     });
 
-    const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
     await searchInput.fill('dpdf');
 
     await expect(page.locator('#liquid-spotlight-results')).toBeVisible();

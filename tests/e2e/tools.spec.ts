@@ -854,7 +854,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     await expect(page.getByRole('heading', { name: 'PowerPoint to PDF' })).toBeVisible();
 
     // 4. Verify footer mentions engine and privacy
-    await expect(page.getByText('PaperForge Studio')).toBeVisible();
+    await expect(page.getByText('PaperForge', { exact: true }).first()).toBeVisible();
     await expect(page.getByText('Origin-Isolated WebAssembly Engine')).toBeVisible();
     await expect(page.getByText('100% In-Memory RAM · Zero Cloud Uploads')).toBeVisible();
   });
@@ -1052,7 +1052,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     await page.goto('/');
 
     // 1. Spotlight Search & Filtering
-    const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+    const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
     await expect(searchInput).toBeVisible();
     await searchInput.fill('Protect');
     await expect(page.getByText('Protect PDF').first()).toBeVisible();

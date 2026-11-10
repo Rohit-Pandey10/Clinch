@@ -6,7 +6,7 @@ test.describe('Legal and Trust Pages', () => {
 
     const footer = page.locator('footer');
     await expect(footer).toBeVisible();
-    await expect(footer).toContainText('PaperForge Studio');
+    await expect(footer).toContainText('PaperForge');
     await expect(footer).toContainText('v1.0.0');
 
     // Check footer links

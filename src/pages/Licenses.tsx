@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronLeft, Award, ExternalLink, Search, CheckCircle } from 'lucide-react';
 import { OPEN_SOURCE_LICENSES } from '../data/licensesData';
 import { APP_VERSION, GITHUB_REPO_URL } from '../utils/friendlyErrors';
+import { APP_NAME } from '../constants/app';
 
 export const Licenses: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -44,7 +45,7 @@ export const Licenses: React.FC = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <CheckCircle className="w-4 h-4 text-mac-accent" />
-              <strong className="text-sm font-semibold text-mac-text">PaperForge Studio</strong>
+              <strong className="text-sm font-semibold text-mac-text">{APP_NAME}</strong>
               <span className="text-[11px] font-mono text-mac-secondary">v{APP_VERSION}</span>
             </div>
             <span className="px-2 py-0.5 rounded-full bg-mac-accent/20 text-mac-accent font-semibold text-[11px]">

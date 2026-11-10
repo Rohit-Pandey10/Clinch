@@ -24,6 +24,13 @@ export default {
           'control-hover': 'var(--mac-control-bg-hover)',
           border: 'var(--mac-control-border)',
         },
+        seg: {
+          bg: 'var(--seg-bg)',
+          thumb: 'var(--seg-thumb)',
+          'label-selected': 'var(--seg-label-selected)',
+          'label-unselected': 'var(--seg-label-unselected)',
+          border: 'var(--seg-border)',
+        },
         bg: {
           DEFAULT: 'var(--bg)',
           subtle: 'var(--surface-muted)',

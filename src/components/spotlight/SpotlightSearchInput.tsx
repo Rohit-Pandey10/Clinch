@@ -79,7 +79,7 @@ export const SpotlightSearchInput: React.FC<SpotlightSearchInputProps> = ({
             onChange={(e) => onQueryChange(e.target.value)}
             onFocus={onFocus}
             onKeyDown={onKeyDown}
-            placeholder="Search tools, actions, file types..."
+            placeholder="Search tools"
             data-testid="spotlight-search-input"
             aria-label="Search tools and features"
             className="w-full bg-transparent text-[18px] sm:text-[21px] h-[56px] sm:h-[66px] leading-[56px] sm:leading-[66px] font-normal text-[var(--glass-text-primary)] placeholder-[var(--glass-text-tertiary)] outline-none border-none tracking-[-0.015em] p-0 m-0 z-10"

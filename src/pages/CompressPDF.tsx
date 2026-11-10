@@ -144,7 +144,7 @@ export const CompressPDF: React.FC = () => {
     abortControllerRef.current = abortController;
 
     try {
-      let chosenPreset = preset;
+      const chosenPreset = preset;
       let customDpi: number | undefined;
       let customQuality: number | undefined;
       let targetSizeBytes: number | undefined;

@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
+import { DockProvider } from './context/DockContext';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { Dock } from './components/layout/Dock';
@@ -157,11 +158,13 @@ function AppShell() {
 export function App() {
   return (
     <ThemeProvider>
-      <BrowserRouter>
-        <RouteMetaManager />
-        <GlobalSpotlightManager />
-        <AppShell />
-      </BrowserRouter>
+      <DockProvider>
+        <BrowserRouter>
+          <RouteMetaManager />
+          <GlobalSpotlightManager />
+          <AppShell />
+        </BrowserRouter>
+      </DockProvider>
     </ThemeProvider>
   );
 }

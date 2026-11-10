@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { FileText, ChevronLeft, ShieldCheck, Cpu, Scale } from 'lucide-react';
 import { APP_VERSION } from '../utils/friendlyErrors';
+import { APP_NAME } from '../constants/app';
 
 export const Terms: React.FC = () => {
   return (
@@ -26,7 +27,7 @@ export const Terms: React.FC = () => {
             Terms of Service
           </h1>
           <p className="text-xs sm:text-[13px] text-mac-secondary leading-relaxed">
-            PaperForge Studio · Version {APP_VERSION} · Plain-English Terms
+            {APP_NAME} · Version {APP_VERSION} · Plain-English Terms
           </p>
         </div>
 
@@ -78,7 +79,7 @@ export const Terms: React.FC = () => {
         </div>
 
         <div className="text-center pt-2 text-[11px] text-mac-tertiary">
-          <span>Effective Date: 2026 · PaperForge Studio v{APP_VERSION}</span>
+          <span>Effective Date: 2026 · {APP_NAME} v{APP_VERSION}</span>
         </div>
       </div>
     </div>

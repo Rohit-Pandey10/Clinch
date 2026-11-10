@@ -2,24 +2,25 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLink, Bug, ShieldCheck, Scale, Award, Code2 } from 'lucide-react';
 import { APP_VERSION, GITHUB_REPO_URL } from '../../utils/friendlyErrors';
+import { APP_NAME, APP_TAGLINE } from '../../constants/app';
 
 export const Footer: React.FC = () => {
   return (
     <footer className="mt-auto py-5 px-4 text-center text-xs text-mac-secondary select-none tracking-tight border-t border-mac-separator/40 bg-black/[0.01] dark:bg-white/[0.01]">
       <div className="max-w-[1040px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 px-2">
-        {/* Left: App Branding & Version */}
-        <div className="flex items-center gap-2 text-[11px]">
-          <span className="font-semibold text-mac-text">PaperForge Studio</span>
+        {/* App Branding & Version */}
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px]">
+          <span className="font-semibold text-mac-text">{APP_NAME}</span>
           <span className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono text-mac-secondary font-medium">
             v{APP_VERSION}
           </span>
-          <span className="text-mac-tertiary">·</span>
+          <span className="hidden sm:inline text-mac-tertiary">·</span>
           <span className="text-mac-tertiary hidden sm:inline">Origin-Isolated WebAssembly Engine</span>
-          <span className="text-mac-tertiary hidden sm:inline">·</span>
-          <span className="text-mac-tertiary hidden sm:inline">100% In-Memory RAM · Zero Cloud Uploads</span>
+          <span className="hidden md:inline text-mac-tertiary">·</span>
+          <span className="text-mac-tertiary hidden md:inline">{APP_TAGLINE}</span>
         </div>
 
-        {/* Right: Legal & Trust Links, Repo, Issue Tracker */}
+        {/* Legal & Trust Links, Repo, Issue Tracker */}
         <nav aria-label="Legal and developer links" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-medium">
           <Link
             to="/privacy"

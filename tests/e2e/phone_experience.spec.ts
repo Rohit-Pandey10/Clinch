@@ -54,7 +54,7 @@ test.describe('Mobile Phone First-Class Experience', () => {
 
     // Clicking mobile search button opens Spotlight full-screen
     await searchBtn.click();
-    const spotlightInput = page.getByPlaceholder('Search tools, actions, file types...');
+    const spotlightInput = page.getByPlaceholder(/Search tools/i);
     await expect(spotlightInput).toBeVisible();
 
     // Done button closes spotlight

@@ -2,14 +2,16 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   Files, 
-  Search, 
   Sun, 
-  Moon
+  Moon, 
+  Search
 } from 'lucide-react';
-import { useTheme } from '../../context/ThemeContext';
 import { getToolById } from '../../data/tools';
 import { DynamicIcon } from '../common/DynamicIcon';
-import { getToolGradient, CATEGORY_GRADIENTS } from '../../utils/toolColors';
+import { CATEGORY_GRADIENTS, getToolGradient } from '../../utils/toolColors';
+import { useTheme } from '../../context/ThemeContext';
+import { useDock } from '../../context/DockContext';
+import { APP_NAME } from '../../constants/app';
 
 interface DockItem {
   id: string;
@@ -31,7 +33,7 @@ const DOCK_PRIMARY_TOOL_IDS = [
 const DOCK_ITEMS: DockItem[] = [
   {
     id: 'home',
-    name: 'PaperForge Studio',
+    name: APP_NAME,
     path: '/',
     icon: <Files className="w-5 h-5 stroke-[1.8]" />,
     gradient: CATEGORY_GRADIENTS.organize,
@@ -52,10 +54,11 @@ export const Dock: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { theme, toggleTheme } = useTheme();
+  const { showDock } = useDock();
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 
-  // B1: Remove the Dock from tool pages (the sidebar already navigates)
-  if (location.pathname !== '/') {
+  // User requirement: "Remove the Dock by default (keep it as an option in the View menu, hide it below 1200px wide)"
+  if (!showDock || location.pathname !== '/') {
     return null;
   }
 
@@ -78,7 +81,7 @@ export const Dock: React.FC = () => {
   return (
     <aside 
       aria-label="macOS Dock"
-      className="hidden min-[701px]:block fixed bottom-2.5 sm:bottom-3 left-1/2 -translate-x-1/2 z-40 select-none pointer-events-auto"
+      className="hidden min-[1200px]:block fixed bottom-2.5 sm:bottom-3 left-1/2 -translate-x-1/2 z-40 select-none pointer-events-auto"
     >
       <div className="bg-white/80 dark:bg-[#141720]/80 backdrop-blur-2xl border border-black/10 dark:border-white/15 px-2 sm:px-3 py-1.5 rounded-[20px] shadow-[0_16px_40px_rgba(0,0,0,0.22)] flex items-end gap-1.5 sm:gap-2">
         {/* Quick Access Apps */}
@@ -113,18 +116,18 @@ export const Dock: React.FC = () => {
                 {item.icon}
               </button>
 
-              {/* Active Indicator Dot */}
-              <div className="h-1.5 flex items-center justify-center mt-0.5">
-                {isActive && (
-                  <span className="w-1 h-1 rounded-full bg-mac-text dark:bg-white shadow-xs" />
-                )}
-              </div>
+              {/* Active App Indicator Dot */}
+              <div 
+                className={`w-1 h-1 rounded-full mt-1 transition-all ${
+                  isActive ? 'bg-mac-accent' : 'bg-transparent'
+                }`} 
+              />
             </div>
           );
         })}
 
-        {/* Divider */}
-        <div className="w-px h-7 bg-black/10 dark:bg-white/15 mx-0.5 self-center" />
+        {/* Separator Divider */}
+        <div className="w-px h-8 bg-black/10 dark:bg-white/10 mx-0.5 self-center" />
 
         {/* Spotlight Finder Trigger */}
         <div className="relative group flex flex-col items-center">
@@ -141,12 +144,12 @@ export const Dock: React.FC = () => {
             onClick={handleOpenSpotlight}
             onMouseEnter={() => setHoveredItem('spotlight')}
             onMouseLeave={() => setHoveredItem(null)}
-            aria-label="Open Spotlight Search"
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-[11px] bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-mac-text flex items-center justify-center shrink-0 transition-all duration-150 ease-out hover:scale-125 hover:-translate-y-2 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-mac-accent border border-black/5 dark:border-white/10"
+            aria-label="Spotlight Search"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-[11px] bg-gradient-to-b from-[#6B7280] to-[#374151] flex items-center justify-center text-white shrink-0 shadow-sm transition-all duration-150 ease-out hover:scale-125 hover:-translate-y-2 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-mac-accent border border-white/20"
           >
-            <Search className="w-4 h-4 stroke-[2]" />
+            <Search className="w-5 h-5 stroke-[2]" />
           </button>
-          <div className="h-1.5" />
+          <div className="w-1 h-1 rounded-full mt-1 bg-transparent" />
         </div>
 
         {/* Theme Switcher in Dock */}
@@ -156,7 +159,7 @@ export const Dock: React.FC = () => {
               role="tooltip"
               className="absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-md bg-black/85 dark:bg-white/95 text-white dark:text-black text-[11px] font-medium tracking-tight whitespace-nowrap shadow-lg pointer-events-none animate-in fade-in zoom-in-95 duration-100 z-50"
             >
-              {theme === 'dark' ? 'Switch to Light' : 'Switch to Dark'}
+              {theme === 'dark' ? 'Light Theme' : 'Dark Theme'}
             </div>
           )}
           <button
@@ -164,19 +167,18 @@ export const Dock: React.FC = () => {
             onClick={toggleTheme}
             onMouseEnter={() => setHoveredItem('theme')}
             onMouseLeave={() => setHoveredItem(null)}
-            aria-label="Toggle Theme"
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-[11px] bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-mac-text flex items-center justify-center shrink-0 transition-all duration-150 ease-out hover:scale-125 hover:-translate-y-2 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-mac-accent border border-black/5 dark:border-white/10"
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-[11px] bg-gradient-to-b from-[#4F46E5] to-[#3730A3] flex items-center justify-center text-white shrink-0 shadow-sm transition-all duration-150 ease-out hover:scale-125 hover:-translate-y-2 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-mac-accent border border-white/20"
           >
             {theme === 'dark' ? (
-              <Sun className="w-4 h-4 text-warning stroke-[2]" />
+              <Sun className="w-5 h-5 stroke-[1.8] text-amber-300" />
             ) : (
-              <Moon className="w-4 h-4 text-mac-secondary stroke-[2]" />
+              <Moon className="w-5 h-5 stroke-[1.8]" />
             )}
           </button>
-          <div className="h-1.5" />
+          <div className="w-1 h-1 rounded-full mt-1 bg-transparent" />
         </div>
       </div>
     </aside>
   );
 };
-

@@ -59,7 +59,7 @@ test.describe('macOS Redesign Screenshot Capture Suite', () => {
         }, theme);
         await page.reload();
         
-        const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+        const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
         await searchInput.focus();
         await searchInput.fill('comp');
         await expect(page.locator('[role="option"]').first()).toBeVisible();
@@ -83,7 +83,7 @@ test.describe('macOS Redesign Screenshot Capture Suite', () => {
         }, theme);
         await page.reload();
         
-        const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
+        const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
         await searchInput.focus();
         await searchInput.fill('rotate');
         await expect(page.locator('[role="option"]').first()).toBeVisible();
