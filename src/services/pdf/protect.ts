@@ -16,10 +16,19 @@ export interface ProtectPDFOptions {
 
 let cachedToolkit: any = null;
 
+export function setPdfToolkit(toolkit: any) {
+  cachedToolkit = toolkit;
+}
+
 export async function getPdfToolkit() {
   if (!cachedToolkit) {
     const { createPdfToolkit } = await import('pdfstudio');
-    cachedToolkit = await createPdfToolkit({ wasmUrl: '/qpdf.wasm' });
+    let wasmUrl = '/qpdf.wasm';
+    if (typeof process !== 'undefined' && process.versions?.node) {
+      const path = await import('path');
+      wasmUrl = path.resolve(process.cwd(), 'public/qpdf.wasm');
+    }
+    cachedToolkit = await createPdfToolkit({ wasmUrl });
   }
   return cachedToolkit;
 }
@@ -48,16 +57,18 @@ export async function unlockPasswordProtectedPDF(
       unlockedPdfBytes: unlocked,
     };
   } catch (err: any) {
-    const errMsg = err?.message || String(err);
-    if (
-      errMsg.includes('invalid password') ||
-      errMsg.includes('password') ||
-      errMsg.includes('Password') ||
-      err?.name === 'PdfPasswordError'
-    ) {
+    // Requirement 5: Use qpdf/pdf.js error codes or names, not message substrings
+    const isPasswordError =
+      err?.name === 'PdfPasswordError' ||
+      err?.name === 'PasswordException' ||
+      err?.exitCode === 2 ||
+      err?.code === 2 ||
+      err?.code === 1;
+
+    if (isPasswordError) {
       return { success: false, error: 'Incorrect password. Please verify and try again.' };
     }
-    return { success: false, error: errMsg || 'Failed to decrypt document.' };
+    return { success: false, error: err?.message || 'Failed to decrypt document.' };
   }
 }
 

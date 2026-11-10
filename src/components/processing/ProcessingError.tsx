@@ -1,18 +1,31 @@
 import React from 'react';
-import { AlertCircle, RefreshCw } from 'lucide-react';
+import { AlertCircle, RefreshCw, Unlock, ArrowRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '../common/Button';
 
 interface ProcessingErrorProps {
   message: string;
   onRetry?: () => void;
   onReset: () => void;
+  file?: File | null;
 }
 
 export const ProcessingError: React.FC<ProcessingErrorProps> = ({
   message,
   onRetry,
   onReset,
+  file,
 }) => {
+  const navigate = useNavigate();
+  const isEncrypted =
+    message.toLowerCase().includes('password-protected') ||
+    message.toLowerCase().includes('password protected') ||
+    message.toLowerCase().includes('encrypted');
+
+  const handleGoToUnlock = () => {
+    navigate('/unlock-pdf', { state: { file, initialFiles: file ? [file] : [] } });
+  };
+
   return (
     <div
       role="alert"
@@ -31,14 +44,25 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
       </p>
 
       <div className="flex items-center justify-center gap-2">
-        {onRetry && (
+        {isEncrypted ? (
+          <Button
+            onClick={handleGoToUnlock}
+            variant="primary"
+            size="md"
+            leftIcon={<Unlock className="w-3.5 h-3.5" />}
+            rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
+          >
+            Unlock PDF
+          </Button>
+        ) : onRetry ? (
           <Button onClick={onRetry} variant="secondary" size="md">
             Try Again
           </Button>
-        )}
+        ) : null}
+
         <Button
           onClick={onReset}
-          variant="primary"
+          variant={isEncrypted ? 'secondary' : 'primary'}
           size="md"
           leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
         >

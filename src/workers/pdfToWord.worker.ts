@@ -20,7 +20,7 @@ import {
 const ctx: Worker = self as any;
 
 if (typeof self !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = `/pdf.worker-${pdfjsLib.version}.mjs`;
 }
 
 /**

@@ -27,6 +27,7 @@ import {
 } from '../services/pdf/compress';
 import { formatFileSize } from '../utils/formatFileSize';
 import { downloadFile } from '../utils/download';
+import { useObjectUrls } from '../hooks/useObjectUrls';
 
 export const CompressPDF: React.FC = () => {
   const location = useLocation();
@@ -54,6 +55,7 @@ export const CompressPDF: React.FC = () => {
   const [result, setResult] = useState<CompressionResult | null>(null);
 
   const abortControllerRef = useRef<AbortController | null>(null);
+  const { trackUrl, revokeAll } = useObjectUrls();
 
   // A4: Document title management & beforeunload warning during compression
   useEffect(() => {
@@ -119,6 +121,7 @@ export const CompressPDF: React.FC = () => {
     setEstimatedSeconds(undefined);
     setErrorMessage('');
     setTargetSizeError(null);
+    revokeAll();
 
     const abortController = new AbortController();
     abortControllerRef.current = abortController;
@@ -153,6 +156,12 @@ export const CompressPDF: React.FC = () => {
       });
 
       setResult(compressionResult);
+      if (compressionResult.firstPageThumbnails?.originalDataUrl) {
+        trackUrl(compressionResult.firstPageThumbnails.originalDataUrl);
+      }
+      if (compressionResult.firstPageThumbnails?.compressedDataUrl) {
+        trackUrl(compressionResult.firstPageThumbnails.compressedDataUrl);
+      }
 
       if (compressionResult.isReduced) {
         setStatus('success');
@@ -197,6 +206,7 @@ export const CompressPDF: React.FC = () => {
   // Reset entirely (choose another file)
   const handleReset = () => {
     handleCancel();
+    revokeAll();
     setFile(null);
     setResult(null);
     setStatus('idle');

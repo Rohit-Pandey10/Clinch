@@ -10,6 +10,7 @@ export interface ValidationResult {
   valid: boolean;
   error?: string;
   warning?: string;
+  isEncrypted?: boolean;
   isLegacy?: boolean;
   legacyFormat?: 'ppt' | 'doc' | 'xls';
   suggestedTool?: SuggestedTool;
@@ -48,17 +49,61 @@ export function isZipHeader(bytes: Uint8Array): boolean {
 }
 
 /**
- * Checks if the bytes match the standard PDF header: %PDF-
+ * Checks if the bytes contain the standard PDF header %PDF- within the first 1024 bytes.
  */
 export function isPdfHeader(bytes: Uint8Array): boolean {
-  if (bytes.length < 5) return false;
-  return (
-    bytes[0] === 0x25 && // %
-    bytes[1] === 0x50 && // P
-    bytes[2] === 0x44 && // D
-    bytes[3] === 0x46 && // F
-    bytes[4] === 0x2d    // -
-  );
+  const limit = Math.min(bytes.length, 1024);
+  const sub = bytes.subarray(0, limit);
+  for (let i = 0; i <= sub.length - 5; i++) {
+    if (
+      sub[i] === 0x25 && // %
+      sub[i + 1] === 0x50 && // P
+      sub[i + 2] === 0x44 && // D
+      sub[i + 3] === 0x46 && // F
+      sub[i + 4] === 0x2d    // -
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Detects whether a PDF file is encrypted/password-protected.
+ * Checks for /Encrypt in the trailer or PDF.js PasswordException.
+ */
+export async function detectEncryption(bytes: Uint8Array): Promise<boolean> {
+  // 1. Trailer / dictionary check for /Encrypt
+  try {
+    const tailLimit = Math.min(bytes.length, 8192);
+    const tailBytes = bytes.subarray(bytes.length - tailLimit);
+    const latinText = new TextDecoder('latin1').decode(tailBytes);
+    if (/\/Encrypt\s*(\d+\s+\d+\s+R|<<)/.test(latinText) || /\/Encrypt\b/.test(latinText)) {
+      return true;
+    }
+  } catch {}
+
+  // 2. Authoritative verification via PDF.js PasswordException
+  try {
+    const { pdfjsLib } = await import('../services/pdf/pdfjsConfig');
+    const loadingTask = pdfjsLib.getDocument({
+      data: bytes.slice(),
+      stopAtErrors: false,
+    });
+    const doc = await loadingTask.promise;
+    await doc.destroy();
+    return false;
+  } catch (err: any) {
+    if (
+      err?.name === 'PasswordException' ||
+      err?.code === 1 || // NEED_PASSWORD
+      err?.code === 2 || // INCORRECT_PASSWORD
+      err?.message?.toLowerCase().includes('password')
+    ) {
+      return true;
+    }
+    return false;
+  }
 }
 
 export async function validatePDFFile(file: File): Promise<ValidationResult> {
@@ -74,17 +119,35 @@ export async function validatePDFFile(file: File): Promise<ValidationResult> {
     ? 'Large file detected (>100MB). Browser processing may take extra memory and time.'
     : undefined;
 
+  let bytes: Uint8Array;
   try {
-    const buffer = await file.slice(0, 8).arrayBuffer();
-    const header = new TextDecoder().decode(buffer);
-    if (!header.startsWith('%PDF-')) {
-      return {
-        valid: false,
-        error: 'File does not contain a valid PDF signature header (%PDF-).'
-      };
-    }
+    const buffer = await file.arrayBuffer();
+    bytes = new Uint8Array(buffer);
   } catch {
-    // If slice fails, let downstream parser attempt load
+    return { valid: false, error: 'Could not read file data.' };
+  }
+
+  // Requirement 8: Accept %PDF- within the first 1024 bytes
+  if (!isPdfHeader(bytes)) {
+    return {
+      valid: false,
+      error: 'File does not contain a valid PDF signature header (%PDF-).'
+    };
+  }
+
+  // Requirement 4: Detect password encryption
+  const isEncrypted = await detectEncryption(bytes);
+  if (isEncrypted) {
+    return {
+      valid: false,
+      isEncrypted: true,
+      error: 'This PDF is password-protected. Unlock it first',
+      suggestedTool: {
+        name: 'Unlock PDF',
+        path: '/unlock-pdf',
+        message: 'This PDF is password-protected. Unlock it first',
+      },
+    };
   }
 
   return { valid: true, warning };

@@ -108,7 +108,7 @@ test.describe('Production Smoke Test Suite', () => {
   });
 
   test('ErrorBoundary fallback prevents blank screen when an unrecoverable crash occurs', async ({ page }) => {
-    await page.goto(`${BASE_URL}/_test-crash`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${BASE_URL}/_test-crash?test=1`, { waitUntil: 'domcontentloaded' });
 
     // The ErrorBoundary fallback must render visibly with "Something went wrong. Reload"
     await expect(page.getByText('Something went wrong. Reload')).toBeVisible({ timeout: 10000 });

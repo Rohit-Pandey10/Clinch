@@ -15,7 +15,7 @@ export interface PDFMetadata {
 
 export async function readPDFMetadata(fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array): Promise<PDFMetadata> {
   const bytes = await readFileBytes(fileOrBuffer);
-  const pdfDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  const pdfDoc = await PDFDocument.load(bytes);
 
   return {
     title: pdfDoc.getTitle() || '',
@@ -35,7 +35,7 @@ export async function updatePDFMetadata(
   metadata: Partial<PDFMetadata>
 ): Promise<Uint8Array> {
   const bytes = await readFileBytes(fileOrBuffer);
-  const pdfDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  const pdfDoc = await PDFDocument.load(bytes);
 
   if (metadata.title !== undefined) pdfDoc.setTitle(metadata.title);
   if (metadata.author !== undefined) pdfDoc.setAuthor(metadata.author);

@@ -1,5 +1,7 @@
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { PDFDocument, rgb } from 'pdf-lib';
 import { readFileBytes } from '../../utils/readFile';
+import { getPageFrame } from './geometry';
+import { drawUnicodeRunsAt } from './fontManager';
 
 export interface TextAnnotationOptions {
   text: string;
@@ -8,6 +10,7 @@ export interface TextAnnotationOptions {
   xPercent: number; // 0-100%
   yPercent: number; // 0-100%
   pages: 'all' | number[];
+  onWarning?: (warning: string) => void;
 }
 
 function hexToRgb(hex: string) {
@@ -23,8 +26,8 @@ export async function addTextToPDF(
   options: TextAnnotationOptions
 ): Promise<Uint8Array> {
   const bytes = await readFileBytes(fileOrBuffer);
-  const pdfDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
-  const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+  // Requirement 4: remove ignoreEncryption: true
+  const pdfDoc = await PDFDocument.load(bytes);
   const color = hexToRgb(options.color);
 
   const pages = pdfDoc.getPages();
@@ -34,21 +37,39 @@ export async function addTextToPDF(
       : options.pages.map(p => p - 1)
   );
 
-  pages.forEach((page, index) => {
-    if (!targetIndices.has(index)) return;
+  let detectedWarning: string | undefined;
 
-    const { width, height } = page.getSize();
-    const x = (options.xPercent / 100) * width;
-    const y = (options.yPercent / 100) * height;
+  for (let index = 0; index < pages.length; index++) {
+    if (!targetIndices.has(index)) continue;
+    const page = pages[index];
 
-    page.drawText(options.text, {
+    // Requirement 3: Use getPageFrame(page) to handle /Rotate, CropBox, and non-zero origins
+    const frame = getPageFrame(page);
+
+    const x = frame.x + (options.xPercent / 100) * frame.width;
+    const y = frame.y + (options.yPercent / 100) * frame.height;
+
+    const result = await drawUnicodeRunsAt(
+      page,
+      pdfDoc,
+      options.text,
       x,
       y,
-      size: options.fontSize,
-      font,
-      color,
-    });
-  });
+      {
+        fontSize: options.fontSize,
+        color,
+        rotationAngle: 0,
+      }
+    );
+
+    if (result.warning && !detectedWarning) {
+      detectedWarning = result.warning;
+    }
+  }
+
+  if (detectedWarning && options.onWarning) {
+    options.onWarning(detectedWarning);
+  }
 
   return await pdfDoc.save({ useObjectStreams: true });
 }

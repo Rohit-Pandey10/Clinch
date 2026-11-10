@@ -430,6 +430,55 @@ async function generateAssets() {
   await page.screenshot({ path: icon512Path, type: 'png' });
   console.log(`Saved: ${icon512Path} (${fs.statSync(icon512Path).size} bytes)`);
 
+  // --------------------------------------------------------------------------
+  // 3b. MASKABLE PWA ICON (512 x 512, with safe-zone margin)
+  // --------------------------------------------------------------------------
+  console.log('Generating public/icon-maskable.png (512x512)...');
+  await page.setViewportSize({ width: 512, height: 512 });
+  await page.setContent(`
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="utf-8" />
+        <style>
+          * { box-sizing: border-box; margin: 0; padding: 0; }
+          body {
+            width: 512px;
+            height: 512px;
+            background: #0E0F14;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+          /* Safe-zone: Must fit comfortably inside inner 80% circle (diameter 409px) */
+          .icon-box {
+            width: 330px;
+            height: 330px;
+            background: linear-gradient(135deg, #0A84FF 0%, #0056B3 100%);
+            border-radius: 74px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 24px 60px rgba(0, 122, 255, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+          }
+        </style>
+      </head>
+      <body>
+        <div class="icon-box">
+          <svg width="180" height="180" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+        </div>
+      </body>
+    </html>
+  `);
+  const iconMaskablePath = path.join(PUBLIC_DIR, 'icon-maskable.png');
+  await page.screenshot({ path: iconMaskablePath, type: 'png' });
+  console.log(`Saved: ${iconMaskablePath} (${fs.statSync(iconMaskablePath).size} bytes)`);
+
   await browser.close();
 
   // --------------------------------------------------------------------------

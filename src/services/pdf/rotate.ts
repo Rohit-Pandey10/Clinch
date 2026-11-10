@@ -6,7 +6,7 @@ export async function rotatePDFPages(
   rotations: Map<number, number> | number // Map of 0-based index -> extra degrees, or single uniform rotation angle
 ): Promise<Uint8Array> {
   const bytes = await readFileBytes(fileOrBuffer);
-  const pdfDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  const pdfDoc = await PDFDocument.load(bytes);
   const pages = pdfDoc.getPages();
 
   pages.forEach((page, index) => {

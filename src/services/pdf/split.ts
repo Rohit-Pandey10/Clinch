@@ -54,16 +54,25 @@ export function parseMultiRangeGroups(rangeStr: string, maxPages: number): numbe
  */
 export async function extractPagesToSinglePDF(
   fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array,
-  pageNumbers: number[] // 1-based
+  pageNumbers: number[], // 1-based
+  signal?: AbortSignal
 ): Promise<Uint8Array> {
+  if (signal?.aborted) {
+    throw new DOMException('Operation cancelled', 'AbortError');
+  }
+
   const bytes = await readFileBytes(fileOrBuffer);
-  const srcDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  // Requirement 4: remove ignoreEncryption: true
+  const srcDoc = await PDFDocument.load(bytes);
   const newDoc = await PDFDocument.create();
 
   const zeroBasedIndices = pageNumbers.map(p => p - 1);
   const copiedPages = await newDoc.copyPages(srcDoc, zeroBasedIndices);
 
   for (const page of copiedPages) {
+    if (signal?.aborted) {
+      throw new DOMException('Operation cancelled', 'AbortError');
+    }
     newDoc.addPage(page);
   }
 
@@ -77,14 +86,24 @@ export async function splitPDFToZip(
   fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array,
   pageGroups: number[][], // array of 1-based page numbers per file
   baseName: string = 'document',
-  onProgress?: (current: number, total: number) => void
+  onProgress?: (current: number, total: number) => void,
+  signal?: AbortSignal
 ): Promise<Blob> {
+  if (signal?.aborted) {
+    throw new DOMException('Operation cancelled', 'AbortError');
+  }
+
   const bytes = await readFileBytes(fileOrBuffer);
-  const srcDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  // Requirement 4: remove ignoreEncryption: true
+  const srcDoc = await PDFDocument.load(bytes);
   const zip = new JSZip();
 
   const total = pageGroups.length;
   for (let i = 0; i < total; i++) {
+    if (signal?.aborted) {
+      throw new DOMException('Operation cancelled', 'AbortError');
+    }
+
     const group = pageGroups[i];
     if (group.length === 0) continue;
 
@@ -93,6 +112,9 @@ export async function splitPDFToZip(
     const copiedPages = await newDoc.copyPages(srcDoc, zeroBasedIndices);
 
     for (const page of copiedPages) {
+      if (signal?.aborted) {
+        throw new DOMException('Operation cancelled', 'AbortError');
+      }
       newDoc.addPage(page);
     }
 

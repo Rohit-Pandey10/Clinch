@@ -104,7 +104,9 @@ export function App() {
             <main className="flex-grow pb-16 sm:pb-20">
               <Suspense fallback={<PageLoader />}>
                 <Routes>
-                  <Route path="/_test-crash" element={<TestCrash />} />
+                  {(import.meta.env.DEV || import.meta.env.MODE === 'test' || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('test') === '1')) && (
+                    <Route path="/_test-crash" element={<TestCrash />} />
+                  )}
                   <Route path="/" element={<Home />} />
                   <Route path="/merge-pdf" element={<MergePDF />} />
                   <Route path="/split-pdf" element={<SplitPDF />} />

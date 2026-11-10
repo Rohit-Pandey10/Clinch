@@ -10,6 +10,7 @@ import { ProcessingError } from '../components/processing/ProcessingError';
 import { convertImagesToPDF, ImageToPDFOptions } from '../services/pdf/images';
 import { validateImageFile } from '../utils/fileValidation';
 import { downloadFile } from '../utils/download';
+import { useObjectUrls } from '../hooks/useObjectUrls';
 
 interface ImageItem {
   id: string;
@@ -28,6 +29,7 @@ export const JPGToPDF: React.FC = () => {
   const [progress, setProgress] = useState(0);
   const [errorMessage, setErrorMessage] = useState('');
   const [outputBytes, setOutputBytes] = useState<Uint8Array | null>(null);
+  const { createUrl, revokeUrl, revokeAll } = useObjectUrls();
 
   const handleImagesSelected = (newFiles: File[]) => {
     const valid: ImageItem[] = [];
@@ -37,7 +39,7 @@ export const JPGToPDF: React.FC = () => {
         valid.push({
           id: `${f.name}-${Date.now()}-${Math.random()}`,
           file: f,
-          previewUrl: URL.createObjectURL(f),
+          previewUrl: createUrl(f),
         });
       }
     }
@@ -53,7 +55,7 @@ export const JPGToPDF: React.FC = () => {
   const handleRemoveImage = (id: string) => {
     setImages(prev => {
       const item = prev.find(i => i.id === id);
-      if (item) URL.revokeObjectURL(item.previewUrl);
+      if (item) revokeUrl(item.previewUrl);
       return prev.filter(i => i.id !== id);
     });
   };
@@ -116,7 +118,7 @@ export const JPGToPDF: React.FC = () => {
   };
 
   const handleReset = () => {
-    images.forEach(i => URL.revokeObjectURL(i.previewUrl));
+    revokeAll();
     setImages([]);
     setOutputBytes(null);
     setStatus('idle');

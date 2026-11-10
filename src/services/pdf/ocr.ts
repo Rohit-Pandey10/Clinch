@@ -9,15 +9,33 @@ export interface OCRResult {
 export async function runOCROnPDF(
   fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array,
   language: string = 'eng',
-  onProgress?: (progress: number, statusText: string) => void
+  onProgress?: (progress: number, statusText: string) => void,
+  signal?: AbortSignal
 ): Promise<{ fullText: string; pageResults: { page: number; text: string }[] }> {
+  if (signal?.aborted) {
+    throw new DOMException('Operation cancelled', 'AbortError');
+  }
+
   const doc = await getPDFDocument(fileOrBuffer);
   let worker: any = null;
+
+  const abortHandler = () => {
+    if (worker) {
+      try {
+        worker.terminate();
+      } catch {}
+    }
+  };
+  signal?.addEventListener('abort', abortHandler, { once: true });
 
   try {
     const total = doc.numPages;
 
     if (onProgress) onProgress(5, 'Loading local OCR engine...');
+
+    if (signal?.aborted) {
+      throw new DOMException('Operation cancelled', 'AbortError');
+    }
 
     // Use strictly local bundled assets so no network requests leave origin
     worker = await createWorker(language, 1, {
@@ -43,6 +61,10 @@ export async function runOCROnPDF(
     let fullText = '';
 
     for (let i = 1; i <= total; i++) {
+      if (signal?.aborted) {
+        throw new DOMException('Operation cancelled', 'AbortError');
+      }
+
       if (onProgress) onProgress(35 + Math.round(((i - 1) / total) * 60), `Rendering page ${i} of ${total}...`);
 
       const page = await doc.getPage(i);
@@ -60,6 +82,10 @@ export async function runOCROnPDF(
 
       await page.render({ canvasContext: ctx, viewport }).promise;
 
+      if (signal?.aborted) {
+        throw new DOMException('Operation cancelled', 'AbortError');
+      }
+
       if (onProgress) onProgress(40 + Math.round(((i - 0.5) / total) * 60), `Recognizing text on page ${i} of ${total}...`);
 
       const { data: { text } } = await worker.recognize(canvas);
@@ -71,6 +97,7 @@ export async function runOCROnPDF(
 
     return { fullText, pageResults };
   } finally {
+    signal?.removeEventListener('abort', abortHandler);
     if (worker) {
       await worker.terminate();
     }

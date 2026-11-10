@@ -19,9 +19,6 @@ try {
   }
 } catch (e) {}
 
-// Ensure PDF.js worker is registered early
-import './services/pdf/pdfjsConfig';
-
 // Register Service Worker in production for offline capability
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {

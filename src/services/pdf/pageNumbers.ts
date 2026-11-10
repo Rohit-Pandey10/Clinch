@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { readFileBytes } from '../../utils/readFile';
+import { getPageFrame } from './geometry';
 
 export interface PageNumberOptions {
   position: 'top' | 'bottom';
@@ -16,7 +17,8 @@ export async function addPageNumbersToPDF(
   options: PageNumberOptions
 ): Promise<Uint8Array> {
   const bytes = await readFileBytes(fileOrBuffer);
-  const pdfDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  // Requirement 4: remove ignoreEncryption: true
+  const pdfDoc = await PDFDocument.load(bytes);
   const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
   const color = rgb(0.2, 0.2, 0.2); // subtle dark gray
 
@@ -35,7 +37,8 @@ export async function addPageNumbersToPDF(
       return;
     }
 
-    const { width, height } = page.getSize();
+    // Requirement 3: Use getPageFrame(page) to respect CropBox, rotation, and non-zero origins
+    const frame = getPageFrame(page);
 
     let text = `${currentNumber}`;
     if (options.format === 'page_of_total') {
@@ -47,18 +50,18 @@ export async function addPageNumbersToPDF(
     const textWidth = font.widthOfTextAtSize(text, options.fontSize);
     const textHeight = font.heightAtSize(options.fontSize);
 
-    // Calculate X
-    let x = options.margin;
+    // Calculate X within frame
+    let x = frame.x + options.margin;
     if (options.align === 'center') {
-      x = (width - textWidth) / 2;
+      x = frame.x + (frame.width - textWidth) / 2;
     } else if (options.align === 'right') {
-      x = width - options.margin - textWidth;
+      x = frame.x + frame.width - options.margin - textWidth;
     }
 
-    // Calculate Y
-    let y = options.margin;
+    // Calculate Y within frame
+    let y = frame.y + options.margin;
     if (options.position === 'top') {
-      y = height - options.margin - textHeight;
+      y = frame.y + frame.height - options.margin - textHeight;
     }
 
     page.drawText(text, {

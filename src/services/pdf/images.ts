@@ -132,14 +132,21 @@ export async function convertPDFToImages(
   format: 'image/jpeg' | 'image/png' = 'image/jpeg',
   quality: number = 0.9,
   scale: number = 1.5,
-  onProgress?: (current: number, total: number) => void
+  onProgress?: (current: number, total: number) => void,
+  signal?: AbortSignal
 ): Promise<RenderedPageImage[]> {
+  if (signal?.aborted) {
+    throw new DOMException('Operation cancelled', 'AbortError');
+  }
   const doc = await getPDFDocument(fileOrBuffer);
   try {
     const total = doc.numPages;
     const results: RenderedPageImage[] = [];
 
     for (let i = 1; i <= total; i++) {
+      if (signal?.aborted) {
+        throw new DOMException('Operation cancelled', 'AbortError');
+      }
       const page = await doc.getPage(i);
       const viewport = page.getViewport({ scale });
 

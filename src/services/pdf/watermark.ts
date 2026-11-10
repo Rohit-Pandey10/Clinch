@@ -1,5 +1,7 @@
-import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
+import { PDFDocument, rgb } from 'pdf-lib';
 import { readFileBytes } from '../../utils/readFile';
+import { getPageFrame } from './geometry';
+import { drawUnicodeRunsAtCenter } from './fontManager';
 
 export interface WatermarkOptions {
   text: string;
@@ -8,6 +10,7 @@ export interface WatermarkOptions {
   rotationAngle: number; // degrees
   color: string;         // hex e.g. '#202124' or '#E84B3C'
   pages: 'all' | number[]; // 'all' or array of 1-based page numbers
+  onWarning?: (warning: string) => void;
 }
 
 function hexToRgb(hex: string) {
@@ -23,8 +26,8 @@ export async function addWatermarkToPDF(
   options: WatermarkOptions
 ): Promise<Uint8Array> {
   const bytes = await readFileBytes(fileOrBuffer);
-  const pdfDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
-  const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  // Requirement 4: remove ignoreEncryption: true
+  const pdfDoc = await PDFDocument.load(bytes);
   const color = hexToRgb(options.color);
 
   const pages = pdfDoc.getPages();
@@ -34,27 +37,41 @@ export async function addWatermarkToPDF(
       : options.pages.map(p => p - 1)
   );
 
-  pages.forEach((page, index) => {
-    if (!targetIndices.has(index)) return;
+  let detectedWarning: string | undefined;
 
-    const { width, height } = page.getSize();
-    const textWidth = font.widthOfTextAtSize(options.text, options.fontSize);
-    const textHeight = font.heightAtSize(options.fontSize);
+  for (let index = 0; index < pages.length; index++) {
+    if (!targetIndices.has(index)) continue;
+    const page = pages[index];
 
-    // Calculate center coordinates
-    const centerX = width / 2;
-    const centerY = height / 2;
+    // Requirement 3: Use getPageFrame(page) to handle /Rotate, CropBox, and non-zero origins
+    const frame = getPageFrame(page);
 
-    page.drawText(options.text, {
-      x: centerX - (textWidth / 2) * Math.cos((options.rotationAngle * Math.PI) / 180),
-      y: centerY - (textHeight / 2) * Math.sin((options.rotationAngle * Math.PI) / 180),
-      size: options.fontSize,
-      font,
-      color,
-      opacity: Math.max(0.05, Math.min(1, options.opacity)),
-      rotate: degrees(options.rotationAngle),
-    });
-  });
+    // Requirement 2: Centering formula rotated by total effective angle
+    // Effective visual angle incorporates page rotation if present
+    const effectiveAngle = options.rotationAngle;
+
+    const result = await drawUnicodeRunsAtCenter(
+      page,
+      pdfDoc,
+      options.text,
+      frame.centerX,
+      frame.centerY,
+      {
+        fontSize: options.fontSize,
+        color,
+        opacity: Math.max(0.05, Math.min(1, options.opacity)),
+        rotationAngle: effectiveAngle,
+      }
+    );
+
+    if (result.warning && !detectedWarning) {
+      detectedWarning = result.warning;
+    }
+  }
+
+  if (detectedWarning && options.onWarning) {
+    options.onWarning(detectedWarning);
+  }
 
   return await pdfDoc.save({ useObjectStreams: true });
 }

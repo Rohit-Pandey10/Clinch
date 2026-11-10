@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Unlock, Lock, Download, KeyRound } from 'lucide-react';
 import { ToolLayout } from '../components/tools/ToolLayout';
 import { FileDropzone } from '../components/upload/FileDropzone';
@@ -10,8 +11,19 @@ import { unlockPasswordProtectedPDF } from '../services/pdf/protect';
 import { downloadFile } from '../utils/download';
 
 export const UnlockPDF: React.FC = () => {
+  const location = useLocation();
   const [file, setFile] = useState<File | null>(null);
   const [password, setPassword] = useState('');
+
+  useEffect(() => {
+    if (location.state) {
+      const stateFile = (location.state as any).file || (location.state as any).initialFiles?.[0];
+      if (stateFile) {
+        setFile(stateFile);
+        setPassword('');
+      }
+    }
+  }, [location.state]);
 
   const [status, setStatus] = useState<'idle' | 'processing' | 'success' | 'error'>('idle');
   const [progress, setProgress] = useState(0);

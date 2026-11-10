@@ -367,7 +367,7 @@ export async function compressPDF(
   if (mode === 'keep_text') {
     if (onProgress) onProgress(1, 10, 2);
 
-    const pdfDoc = await PDFDocument.load(originalBytes, { ignoreEncryption: true });
+    const pdfDoc = await PDFDocument.load(originalBytes);
     let imagesRecompressed = 0;
     const totalObjects = pdfDoc.context.enumerateIndirectObjects().length;
     let processedObjects = 0;

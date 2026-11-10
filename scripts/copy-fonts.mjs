@@ -68,22 +68,63 @@ try {
     path.join(rootDir, 'node_modules/@fontsource/noto-sans/files/noto-sans-latin-400-normal.woff'),
     path.join(fontsDir, 'NotoSans-Regular.woff')
   );
+  if (fs.existsSync(path.join(rootDir, 'node_modules/@fontsource/noto-sans/files/noto-sans-devanagari-400-normal.woff'))) {
+    fs.copyFileSync(
+      path.join(rootDir, 'node_modules/@fontsource/noto-sans/files/noto-sans-devanagari-400-normal.woff'),
+      path.join(fontsDir, 'NotoSansDevanagari-Regular.woff')
+    );
+  }
 } catch (e) {
   console.warn('Warning copying Noto Sans:', e.message);
 }
 
 // 5. Arabic fallback from @stll/folio-fonts
 try {
-  const arabicFiles = fs.readdirSync(path.join(rootDir, 'node_modules/@stll/folio-fonts/fonts/noto-sans-arabic/files'));
-  const arabicWoff = arabicFiles.find((f) => f.includes('400-normal.woff') || f.endsWith('.woff'));
-  if (arabicWoff) {
-    fs.copyFileSync(
-      path.join(rootDir, 'node_modules/@stll/folio-fonts/fonts/noto-sans-arabic/files', arabicWoff),
-      path.join(fontsDir, 'NotoSansArabic-Regular.woff')
-    );
+  const arabicDir = path.join(rootDir, 'node_modules/@stll/folio-fonts/fonts/noto-sans-arabic/files');
+  if (fs.existsSync(arabicDir)) {
+    const arabicFiles = fs.readdirSync(arabicDir);
+    const arabicWoff = arabicFiles.find((f) => f.includes('400-normal.woff') || f.endsWith('.woff'));
+    if (arabicWoff) {
+      fs.copyFileSync(
+        path.join(arabicDir, arabicWoff),
+        path.join(fontsDir, 'NotoSansArabic-Regular.woff')
+      );
+    }
   }
 } catch (e) {
   console.warn('Warning copying Noto Sans Arabic:', e.message);
+}
+
+// 6. CJK (Chinese) fallback from @fontsource/noto-sans-sc
+try {
+  const scWoffPath = path.join(rootDir, 'node_modules/@fontsource/noto-sans-sc/files/noto-sans-sc-118-400-normal.woff');
+  if (fs.existsSync(scWoffPath)) {
+    fs.copyFileSync(scWoffPath, path.join(fontsDir, 'NotoSansSC-Regular.woff'));
+  }
+} catch (e) {
+  console.warn('Warning copying Noto Sans SC:', e.message);
+}
+
+// 7. Copy versioned and unversioned pdf.worker
+try {
+  const pdfjsPkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'node_modules/pdfjs-dist/package.json'), 'utf8'));
+  const version = pdfjsPkg.version;
+  const workerSrc = path.join(rootDir, 'node_modules/pdfjs-dist/build/pdf.worker.min.mjs');
+  fs.copyFileSync(workerSrc, path.join(rootDir, 'public/pdf.worker.min.mjs'));
+  fs.copyFileSync(workerSrc, path.join(rootDir, `public/pdf.worker-${version}.mjs`));
+  console.log(`Copied pdf.worker-${version}.mjs and pdf.worker.min.mjs.`);
+} catch (e) {
+  console.warn('Warning copying pdf.worker:', e.message);
+}
+
+// 8. Copy qpdf.wasm
+try {
+  const qpdfSrc = path.join(rootDir, 'node_modules/pdfstudio/dist/wasm/qpdf.wasm');
+  if (fs.existsSync(qpdfSrc)) {
+    fs.copyFileSync(qpdfSrc, path.join(rootDir, 'public/qpdf.wasm'));
+  }
+} catch (e) {
+  console.warn('Warning copying qpdf.wasm:', e.message);
 }
 
 console.log('Fonts populated successfully.');

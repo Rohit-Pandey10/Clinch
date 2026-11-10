@@ -1,5 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
 import { readFileBytes } from '../../utils/readFile';
+import { getPageFrame } from './geometry';
 
 export interface CropMargins {
   top: number;
@@ -14,7 +15,8 @@ export async function cropPDFPages(
   margins: CropMargins
 ): Promise<Uint8Array> {
   const bytes = await readFileBytes(fileOrBuffer);
-  const pdfDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  // Requirement 4: remove ignoreEncryption: true
+  const pdfDoc = await PDFDocument.load(bytes);
   const pages = pdfDoc.getPages();
 
   const targetIndices = new Set(
@@ -26,11 +28,12 @@ export async function cropPDFPages(
   pages.forEach((page, index) => {
     if (!targetIndices.has(index)) return;
 
-    const { width, height } = page.getSize();
-    const newX = margins.left;
-    const newY = margins.bottom;
-    const newWidth = Math.max(20, width - margins.left - margins.right);
-    const newHeight = Math.max(20, height - margins.top - margins.bottom);
+    // Requirement 3: Use getPageFrame(page) to compute crop bounds relative to existing frame
+    const frame = getPageFrame(page);
+    const newX = frame.x + margins.left;
+    const newY = frame.y + margins.bottom;
+    const newWidth = Math.max(20, frame.width - margins.left - margins.right);
+    const newHeight = Math.max(20, frame.height - margins.top - margins.bottom);
 
     page.setCropBox(newX, newY, newWidth, newHeight);
   });

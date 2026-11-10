@@ -1,5 +1,5 @@
 import React from 'react';
-import { Loader2, Shield, XCircle } from 'lucide-react';
+import { Loader2, XCircle } from 'lucide-react';
 
 interface ProcessingIndicatorProps {
   progress?: number; // 0 to 100
@@ -17,6 +17,14 @@ export const ProcessingIndicator: React.FC<ProcessingIndicatorProps> = ({
   cancelLabel = 'Cancel operation',
 }) => {
   const clampPercent = progress !== undefined ? Math.min(100, Math.max(0, Math.round(progress))) : undefined;
+
+  const handleCancel = () => {
+    if (onCancel) {
+      onCancel();
+    } else {
+      window.dispatchEvent(new CustomEvent('cancel-processing'));
+    }
+  };
 
   return (
     <div
@@ -53,22 +61,17 @@ export const ProcessingIndicator: React.FC<ProcessingIndicatorProps> = ({
         </div>
       )}
 
-      {onCancel && (
-        <div className="mt-4 pt-3 border-t border-mac-separator/40 dark:border-white/10">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="inline-flex items-center gap-1.5 text-xs text-mac-secondary hover:text-danger font-medium transition-colors focus-visible:ring-2 focus-visible:ring-danger rounded-control px-2 py-1 outline-none"
-          >
-            <XCircle className="w-3.5 h-3.5" />
-            <span>{cancelLabel}</span>
-          </button>
-        </div>
-      )}
-
-      <div className="mt-4 pt-3 border-t border-mac-separator/40 dark:border-white/10 flex items-center justify-center gap-1.5 text-[11px] text-mac-tertiary">
-        <Shield className="w-3.5 h-3.5 text-success shrink-0" />
-        <span>100% Client-Side In-Memory Processing</span>
+      {/* Always render Cancel button for user control */}
+      <div className="mt-4 pt-3 border-t border-mac-separator/40 dark:border-white/10">
+        <button
+          type="button"
+          onClick={handleCancel}
+          aria-label={cancelLabel}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-mac-secondary hover:text-danger hover:bg-danger/10 dark:hover:bg-danger/20 rounded-control transition-colors"
+        >
+          <XCircle className="w-3.5 h-3.5 stroke-[2]" />
+          Cancel
+        </button>
       </div>
     </div>
   );

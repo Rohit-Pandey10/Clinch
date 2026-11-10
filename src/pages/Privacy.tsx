@@ -101,9 +101,14 @@ export const Privacy: React.FC = () => {
                   <td className="py-2.5 text-mac-text font-medium">0 seconds (never written to server disk)</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-medium text-mac-text">Data Interception Risk</td>
-                  <td className="py-2.5">Subject to network interception</td>
-                  <td className="py-2.5 text-mac-text font-medium">None (data stays offline on device)</td>
+                  <td className="py-2.5 font-medium text-mac-text">Network Exposure Risk</td>
+                  <td className="py-2.5">Document bytes transmitted across third-party networks</td>
+                  <td className="py-2.5 text-mac-text font-medium">Document data remains entirely local within your browser session</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 font-medium text-mac-text">Hosting & Delivery</td>
+                  <td className="py-2.5">Proprietary server backends processing file uploads</td>
+                  <td className="py-2.5 text-mac-text font-medium">Static application assets hosted on Vercel and delivered securely over HTTPS</td>
                 </tr>
                 <tr>
                   <td className="py-2.5 font-medium text-mac-text">Offline Capability</td>

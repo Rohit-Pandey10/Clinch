@@ -6,9 +6,24 @@ export default defineConfig({
   plugins: [react()],
   build: {
     target: 'es2022',
+    modulePreload: {
+      resolveDependencies(filename, deps) {
+        return deps.filter(
+          (dep) =>
+            !dep.includes('vendor-pdflib') &&
+            !dep.includes('vendor-pdfjs') &&
+            !dep.includes('vendor-office') &&
+            !dep.includes('vendor-tesseract') &&
+            !dep.includes('fontManager')
+        );
+      },
+    },
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (id.includes('commonjsHelpers') || id.includes('tslib')) {
+            return 'vendor-helpers';
+          }
           if (id.includes('node_modules/pdfjs-dist')) {
             return 'vendor-pdfjs';
           }
