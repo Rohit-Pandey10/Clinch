@@ -5,6 +5,7 @@ import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { Dock } from './components/layout/Dock';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { UnsupportedBrowserBanner } from './components/common/UnsupportedBrowserBanner';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 import { Loader2 } from 'lucide-react';
 import { GlobalSpotlightModal } from './components/spotlight/GlobalSpotlightModal';
@@ -34,6 +35,8 @@ const ProtectPDF = lazyWithRetry(() => import('./pages/ProtectPDF').then(m => ({
 const ExcelToPDF = lazyWithRetry(() => import('./pages/ExcelToPDF').then(m => ({ default: m.ExcelToPDF })));
 const PowerPointToPDF = lazyWithRetry(() => import('./pages/PowerPointToPDF').then(m => ({ default: m.PowerPointToPDF })));
 const Privacy = lazyWithRetry(() => import('./pages/Privacy').then(m => ({ default: m.Privacy })));
+const Terms = lazyWithRetry(() => import('./pages/Terms').then(m => ({ default: m.Terms })));
+const Licenses = lazyWithRetry(() => import('./pages/Licenses').then(m => ({ default: m.Licenses })));
 const NotFound = lazyWithRetry(() => import('./pages/NotFound').then(m => ({ default: m.NotFound })));
 
 function RouteMetaManager() {
@@ -103,6 +106,7 @@ function AppShell() {
         Skip to main content
       </a>
       <div className="flex flex-col min-h-screen bg-transparent text-mac-text">
+        <UnsupportedBrowserBanner />
         <Header />
         <main id="main-content" tabIndex={-1} className="flex-grow pb-16 sm:pb-20 outline-none">
           <ErrorBoundary resetKey={location.pathname}>
@@ -134,6 +138,8 @@ function AppShell() {
                 <Route path="/excel-to-pdf" element={<ExcelToPDF />} />
                 <Route path="/powerpoint-to-pdf" element={<PowerPointToPDF />} />
                 <Route path="/privacy" element={<Privacy />} />
+                <Route path="/terms" element={<Terms />} />
+                <Route path="/licenses" element={<Licenses />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>

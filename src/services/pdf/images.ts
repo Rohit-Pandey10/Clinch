@@ -2,6 +2,7 @@ import { PDFDocument, PageSizes } from 'pdf-lib';
 import JSZip from 'jszip';
 import { getPDFDocument } from './thumbnail';
 import { readFileBytes } from '../../utils/readFile';
+import { checkCanvasLimits } from '../../utils/capacityGuardrails';
 
 export interface ImageToPDFOptions {
   orientation: 'portrait' | 'landscape';
@@ -148,11 +149,13 @@ export async function convertPDFToImages(
         throw new DOMException('Operation cancelled', 'AbortError');
       }
       const page = await doc.getPage(i);
-      const viewport = page.getViewport({ scale });
+      const unscaledViewport = page.getViewport({ scale: 1.0 });
+      const { safeScale } = checkCanvasLimits(unscaledViewport.width, unscaledViewport.height, scale);
+      const viewport = page.getViewport({ scale: safeScale });
 
       const canvas = document.createElement('canvas');
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
+      canvas.width = Math.max(1, Math.round(viewport.width));
+      canvas.height = Math.max(1, Math.round(viewport.height));
       const ctx = canvas.getContext('2d');
 
       if (!ctx) throw new Error('Canvas 2D context not available');
@@ -169,6 +172,10 @@ export async function convertPDFToImages(
       const blob = await new Promise<Blob>((resolve) => {
         canvas.toBlob((b) => resolve(b || new Blob()), format, quality);
       });
+
+      // Free canvas backing memory immediately to prevent mobile/Safari memory exhaustion
+      canvas.width = 0;
+      canvas.height = 0;
 
       results.push({
         pageNumber: i,

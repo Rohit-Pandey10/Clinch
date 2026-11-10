@@ -28,6 +28,7 @@ import {
 import { formatFileSize } from '../utils/formatFileSize';
 import { downloadFile } from '../utils/download';
 import { useObjectUrls } from '../hooks/useObjectUrls';
+import { evaluateCapacityGuardrail } from '../utils/capacityGuardrails';
 
 export const CompressPDF: React.FC = () => {
   const location = useLocation();
@@ -39,6 +40,7 @@ export const CompressPDF: React.FC = () => {
   const [preserveColor, setPreserveColor] = useState(false);
   const [isTextHeavy, setIsTextHeavy] = useState(false);
   const [largeFileWarning, setLargeFileWarning] = useState<string | null>(null);
+  const [capacityNotice, setCapacityNotice] = useState<string | null>(null);
 
   // Target size mode (A6)
   const [enableTargetSize, setEnableTargetSize] = useState(false);
@@ -95,13 +97,26 @@ export const CompressPDF: React.FC = () => {
     }
 
     // A2: Fast text-heavy detection to auto-suggest "Keep text selectable" mode
-    const { isTextHeavy: textHeavy } = await detectTextHeavy(selected);
+    const { isTextHeavy: textHeavy, pageCount } = await detectTextHeavy(selected);
     setIsTextHeavy(textHeavy);
     if (textHeavy) {
       setMode('keep_text');
     } else {
       setMode('raster');
     }
+
+    // Capacity guardrail assessment for weak/mobile devices
+    const guardrail = evaluateCapacityGuardrail({
+      pageCount,
+      requestedPreset: 'recommended',
+    });
+    if (guardrail.isRisky && guardrail.userNotice) {
+      setCapacityNotice(guardrail.userNotice);
+      setPreset(guardrail.recommendedPreset);
+    } else {
+      setCapacityNotice(null);
+    }
+
     setFile(selected);
   };
 
@@ -212,6 +227,7 @@ export const CompressPDF: React.FC = () => {
     setStatus('idle');
     setProgress(0);
     setIsTextHeavy(false);
+    setCapacityNotice(null);
     setErrorMessage('');
     setTargetSizeError(null);
   };
@@ -407,6 +423,17 @@ export const CompressPDF: React.FC = () => {
                   Switch to Keep Text
                 </button>
               )}
+            </div>
+          )}
+
+          {/* Capacity Guardrail: Weak / Low Memory Device Notice */}
+          {capacityNotice && (
+            <div data-testid="capacity-guardrail-notice" className="flex items-start gap-2.5 p-3 bg-blue-500/10 border border-blue-500/25 rounded-[8px] text-xs text-mac-text">
+              <Info className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <strong className="block font-semibold mb-0.5 text-blue-600 dark:text-blue-400">Device Optimization</strong>
+                {capacityNotice}
+              </div>
             </div>
           )}
 

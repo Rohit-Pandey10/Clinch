@@ -57,10 +57,10 @@ export const Privacy: React.FC = () => {
           <div className="p-4 mac-inset-group space-y-2">
             <div className="flex items-center gap-2 text-mac-text font-semibold text-xs">
               <EyeOff className="w-4 h-4 text-mac-accent stroke-[1.75]" />
-              <h3>No Analytics or Trackers</h3>
+              <h3>No Analytics, Trackers, or Cookies</h3>
             </div>
             <p className="text-xs text-mac-secondary leading-relaxed">
-              We do not use Google Analytics, advertising tracking pixels, telemetry scripts, or behavior recorders. We do not know who you are or what documents you open.
+              We do not use Google Analytics, advertising tracking pixels, or third-party behavior recorders. An optional cookieless, self-hosted aggregate event counter (for anonymous page views and completed tool totals only) is strictly disabled by default. It never transmits file names, file contents, or personal data.
             </p>
           </div>
 

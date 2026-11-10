@@ -694,5 +694,33 @@ export const SEO_DATA: Record<string, RouteSEOInfo> = {
         answer: 'Zero telemetry, zero analytics tracking document contents, and zero external trackers.'
       }
     ]
+  },
+
+  '/terms': {
+    title: 'Terms of Service — PaperForge',
+    description: 'Plain-English terms of service for PaperForge. 100% in-browser processing, you retain exclusive document ownership, free and open-source under MIT.',
+    keywords: [
+      'paperforge terms',
+      'terms of service',
+      'pdf tool terms',
+      'mit license pdf',
+      'client side terms'
+    ],
+    canonical: `${SITE_URL}/terms`,
+    category: 'General',
+  },
+
+  '/licenses': {
+    title: 'Open Source Licences — PaperForge',
+    description: 'Third-party open-source software libraries, packages, and licenses powering PaperForge Studio client-side PDF engine.',
+    keywords: [
+      'paperforge licenses',
+      'open source licenses',
+      'pdf-lib license',
+      'pdf.js license',
+      'tesseract license'
+    ],
+    canonical: `${SITE_URL}/licenses`,
+    category: 'General',
   }
 };

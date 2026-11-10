@@ -42,6 +42,7 @@ export const TOOLS: ToolDefinition[] = [
     iconName: 'Combine',
     isPopular: true,
     status: 'ready',
+    guidanceParagraph: 'Combines multiple PDF files into a single unified document with custom page ordering. Supports standard PDF files up to 200MB (recommended 50MB per file for best mobile browser performance). Form fields, bookmarks, and document outlines from input files may be unified or flattened, but selectable text and vector graphics are fully preserved.',
   },
   {
     id: 'split-pdf',
@@ -53,6 +54,7 @@ export const TOOLS: ToolDefinition[] = [
     iconName: 'Scissors',
     isPopular: true,
     status: 'ready',
+    guidanceParagraph: 'Extracts individual pages or custom page ranges into distinct standalone PDF documents. Supports standard PDF files up to 150MB. Interactive JavaScript scripts or dynamic forms embedded in parent pages may not carry over to split child files, while text fonts and embedded images are fully preserved.',
   },
   {
     id: 'rotate-pdf',
@@ -63,6 +65,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'organize',
     iconName: 'RotateCw',
     status: 'ready',
+    guidanceParagraph: 'Rotates select or all pages clockwise by 90°, 180°, or 270° and updates page viewing orientation. Supports PDF files up to 150MB. Modifies viewport display geometry without re-encoding page content; original unrotated crop coordinates and non-standard print trim boxes may be normalized, while page text and vector graphics are fully preserved.',
   },
   {
     id: 'organize-pdf',
@@ -74,6 +77,7 @@ export const TOOLS: ToolDefinition[] = [
     iconName: 'LayoutGrid',
     isPopular: true,
     status: 'ready',
+    guidanceParagraph: 'Reorders, duplicates, or rotates individual pages visually via drag-and-drop. Supports standard PDF files up to 100MB and up to 250 pages in browser memory. Document outline trees and bookmarks might not automatically mirror custom page reordering, though all page visual elements and typography are preserved.',
   },
   {
     id: 'delete-pages',
@@ -84,6 +88,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'organize',
     iconName: 'Trash2',
     status: 'ready',
+    guidanceParagraph: 'Permanently deletes unwanted pages from a PDF document to create a lean new file. Supports PDF files up to 150MB. Discarded pages and their associated private metadata are permanently stripped and cannot be recovered, while retained page contents and fonts are preserved.',
   },
   {
     id: 'extract-pages',
@@ -94,6 +99,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'organize',
     iconName: 'FileSymlink',
     status: 'ready',
+    guidanceParagraph: 'Pulls specific pages or page intervals from an existing PDF into a new targeted document. Supports PDF files up to 150MB. Parent document level attachments and global outline bookmarks are not transferred, but extracted page text and embedded graphics are fully preserved.',
   },
   {
     id: 'add-page-numbers',
@@ -104,6 +110,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'organize',
     iconName: 'Hash',
     status: 'ready',
+    guidanceParagraph: 'Stamps customizable page numbers (e.g. Page 1 of 10) across pages with configurable placement and format. Supports PDF files up to 150MB. Page typography and layout geometry are fully preserved; stamps are positioned using the page visible media box, though existing content directly underneath the numbering stamp area may be obscured if page margins are small.',
   },
 
   // Optimize
@@ -117,6 +124,7 @@ export const TOOLS: ToolDefinition[] = [
     iconName: 'Minimize2',
     isPopular: true,
     status: 'ready',
+    guidanceParagraph: 'Reduces file size using scan-aware raster downsampling or lossless image stream recompression. Supports PDF files up to 100MB. In raster mode, vector text and fonts are converted to optimized high-DPI images to achieve maximum compression; choose Keep text selectable mode so searchable typography is preserved.',
   },
 
   // Convert
@@ -130,6 +138,7 @@ export const TOOLS: ToolDefinition[] = [
     iconName: 'FileImage',
     isPopular: true,
     status: 'ready',
+    guidanceParagraph: 'Renders each PDF page into high-resolution JPG or PNG images with customizable scale and quality. Supports standard PDF files up to 100MB and up to 100 pages. Output is pure raster imagery, so selectable vector typography, searchable text strings, hyperlinks, and interactive form fields are not preserved.',
   },
   {
     id: 'jpg-to-pdf',
@@ -141,6 +150,7 @@ export const TOOLS: ToolDefinition[] = [
     iconName: 'Image',
     isPopular: true,
     status: 'ready',
+    guidanceParagraph: 'Packages multiple images (JPG, PNG, WebP, GIF) into a multi-page PDF with configurable margins and orientations. Supports image collections up to 100MB total. Original image resolution and aspect ratio are preserved; generates an image-backed PDF without an optical text layer, so text inside images is not searchable until processed with OCR.',
   },
   {
     id: 'pdf-to-word',
@@ -152,6 +162,7 @@ export const TOOLS: ToolDefinition[] = [
     iconName: 'FileText',
     badge: 'Beta',
     status: 'beta',
+    guidanceParagraph: 'Converts searchable PDF documents into editable Microsoft Word (.docx) files. Supports documents under 50MB. Text content and paragraph flow are preserved, but complex multi-column magazine layouts, non-standard embedded font glyphs, and decorative vector masks may be simplified or reflowed into standard Word paragraphs.',
   },
   {
     id: 'word-to-pdf',
@@ -163,6 +174,7 @@ export const TOOLS: ToolDefinition[] = [
     iconName: 'FileType2',
     badge: 'Beta',
     status: 'beta',
+    guidanceParagraph: 'Converts modern Microsoft Word (.docx) documents into viewable and printable PDF files. Supports .docx files up to 50MB. Document body text, tables, and standard headings are preserved; legacy binary .doc files (Word 97-2003) and dynamic Word macro scripts (.docm) are not supported; proprietary Word-specific drawing canvas smart art may render with simplified styling.',
   },
   {
     id: 'excel-to-pdf',
@@ -174,6 +186,7 @@ export const TOOLS: ToolDefinition[] = [
     iconName: 'FileSpreadsheet',
     badge: 'Beta',
     status: 'beta',
+    guidanceParagraph: 'Renders modern Microsoft Excel (.xlsx) spreadsheets and worksheets into printable PDF documents. Supports .xlsx files up to 50MB. Cell values, formula results, and tabular grids are preserved; legacy binary .xls formats and dynamic visual basic macros are not supported; complex 3D charts, external live data links, and pivot tables may render with simplified static styling.',
   },
   {
     id: 'powerpoint-to-pdf',
@@ -185,6 +198,7 @@ export const TOOLS: ToolDefinition[] = [
     iconName: 'Presentation',
     badge: 'Beta',
     status: 'beta',
+    guidanceParagraph: 'Converts PowerPoint presentations (.pptx) into clean PDF slideshow handouts. Supports .pptx files up to 50MB. Legacy binary .ppt files and dynamic presentation animations, slide transitions, audio, and embedded video clips are not preserved in the static PDF output.',
   },
 
   // Edit
@@ -197,6 +211,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'edit',
     iconName: 'Stamp',
     status: 'ready',
+    guidanceParagraph: 'Overlays custom text watermarks across PDF pages with full control over angle, opacity, font size, and centering. Supports PDF files up to 150MB and Latin, Devanagari, Arabic, and CJK text. Overlays are drawn onto existing pages; existing vector artwork is preserved beneath the watermark layer.',
   },
   {
     id: 'add-text',
@@ -207,6 +222,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'edit',
     iconName: 'Type',
     status: 'ready',
+    guidanceParagraph: 'Inserts custom typography, annotations, or labels onto existing PDF pages. Supports PDF files up to 150MB and multilingual Unicode text. Existing background vector artwork and text are fully preserved beneath your annotations; underlying font program files are subsetted, but existing text underneath your insertion is not replaced or reflowed.',
   },
   {
     id: 'crop-pdf',
@@ -217,6 +233,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'edit',
     iconName: 'Crop',
     status: 'ready',
+    guidanceParagraph: 'Trims page margins or adjusts visible viewing boundaries across PDF pages. Supports PDF files up to 150MB. Modifies the PDF CropBox boundary without destroying underlying vector content outside the box; page typography and elements inside the crop box are preserved.',
   },
   {
     id: 'metadata',
@@ -227,6 +244,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'edit',
     iconName: 'Info',
     status: 'ready',
+    guidanceParagraph: 'Views and edits PDF document metadata including Title, Author, Subject, Keywords, Creator, and Producer tags. Supports standard PDF files up to 150MB. Updates standard document catalog metadata; all page text and graphics are preserved, though proprietary custom third-party XMP schemas may be stripped or normalized.',
   },
 
   // Advanced
@@ -240,6 +258,7 @@ export const TOOLS: ToolDefinition[] = [
     iconName: 'ScanText',
     badge: 'OCR',
     status: 'ready',
+    guidanceParagraph: 'Extracts searchable machine-readable text from scanned PDFs and images using in-browser neural network OCR. Supports PDF files up to 50MB and up to 30 pages at a time. Generates plain text transcripts and recognized page text; original visual styling is not preserved in the plain text output.',
   },
   {
     id: 'unlock-pdf',
@@ -250,6 +269,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'advanced',
     iconName: 'Unlock',
     status: 'ready',
+    guidanceParagraph: 'Removes password protection and usage restrictions from encrypted PDF documents when you provide the valid password. Supports standard PDF files up to 150MB. Original page vectors and fonts are fully preserved; proprietary enterprise DRM protections (e.g. Adobe LiveCycle Policy Server) are not supported.',
   },
   {
     id: 'protect-pdf',
@@ -260,5 +280,6 @@ export const TOOLS: ToolDefinition[] = [
     category: 'advanced',
     iconName: 'Lock',
     status: 'ready',
+    guidanceParagraph: 'Encrypts PDF documents with 128-bit or 256-bit AES encryption and user/owner passwords. Supports standard PDF files up to 150MB. Document vector graphics and typography are preserved, though existing digital signatures may be invalidated when encryption envelopes are applied, and passwords cannot be recovered if forgotten.',
   },
 ];

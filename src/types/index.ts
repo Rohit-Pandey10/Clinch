@@ -31,5 +31,6 @@ export interface ToolDefinition {
   badge?: string;
   status: 'ready' | 'beta' | 'experimental' | 'unsupported';
   isPopular?: boolean;
+  guidanceParagraph?: string;
 }
 

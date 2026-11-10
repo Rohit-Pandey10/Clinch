@@ -36,7 +36,11 @@ export const MergePDF: React.FC = () => {
 
     for (const file of newFiles) {
       const validation = await validatePDFFile(file);
-      if (!validation.valid) continue;
+      if (!validation.valid) {
+        setErrorMessage(validation.error || 'Invalid or encrypted PDF file.');
+        setStatus('error');
+        return;
+      }
       if (validation.warning) {
         setWarningMessage(validation.warning);
       }

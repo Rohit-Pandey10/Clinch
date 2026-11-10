@@ -92,4 +92,12 @@
     <loc>https://paper-toolkit.vercel.app/privacy</loc>
     <lastmod>2026-11-10</lastmod>
   </url>
+  <url>
+    <loc>https://paper-toolkit.vercel.app/terms</loc>
+    <lastmod>2026-11-10</lastmod>
+  </url>
+  <url>
+    <loc>https://paper-toolkit.vercel.app/licenses</loc>
+    <lastmod>2026-11-10</lastmod>
+  </url>
 </urlset>

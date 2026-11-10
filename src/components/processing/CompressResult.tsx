@@ -11,6 +11,7 @@ import {
 import { Button } from '../common/Button';
 import { formatFileSize } from '../../utils/formatFileSize';
 import { CompressionDetails } from '../../services/pdf/compress';
+import { useBeforeUnloadResult } from '../../hooks/useBeforeUnloadResult';
 
 interface CompressResultProps {
   fileName: string;
@@ -47,6 +48,20 @@ export const CompressResult: React.FC<CompressResultProps> = ({
   const [showCompare, setShowCompare] = useState(false);
   const [sliderPosition, setSliderPosition] = useState(50); // percentage 0..100
   const [isDragging, setIsDragging] = useState(false);
+  const [hasDownloaded, setHasDownloaded] = useState(false);
+
+  // Safety: Prevent accidental loss of unsaved compressed document
+  useBeforeUnloadResult(!hasDownloaded);
+
+  const handleDownloadClick = () => {
+    onDownload();
+    setHasDownloaded(true);
+  };
+
+  const handleResetClick = () => {
+    setHasDownloaded(true);
+    onReset();
+  };
 
   const savedBytes = Math.max(0, originalSize - newSize);
 
@@ -258,11 +273,17 @@ export const CompressResult: React.FC<CompressResultProps> = ({
       )}
 
       {/* B7: Action Buttons: side by side, primary on right, equal heights */}
+      {hasDownloaded && (
+        <div data-testid="compress-downloaded-status" className="py-1 px-2.5 rounded-[6px] bg-success/10 border border-success/20 text-success text-[11px] font-medium flex items-center justify-center gap-1.5">
+          <span>✓ Saved to your device · Document kept in memory</span>
+        </div>
+      )}
+
       <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-2.5">
         <Button
           variant="secondary"
           size="md"
-          onClick={onReset}
+          onClick={handleResetClick}
           className="w-full sm:w-auto"
         >
           Compress another file
@@ -282,11 +303,12 @@ export const CompressResult: React.FC<CompressResultProps> = ({
           <Button
             variant="primary"
             size="md"
-            onClick={onDownload}
-            aria-label="Download Compressed PDF"
+            onClick={handleDownloadClick}
+            data-testid="compress-download-button"
+            aria-label={hasDownloaded ? 'Download Again' : 'Download Compressed PDF'}
             leftIcon={<Download className="w-4 h-4" />}
           >
-            Download
+            {hasDownloaded ? 'Download Again' : 'Download'}
           </Button>
         </div>
       </div>

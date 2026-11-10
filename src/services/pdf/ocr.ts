@@ -1,5 +1,6 @@
 import { createWorker } from 'tesseract.js';
 import { getPDFDocument } from './thumbnail';
+import { checkCanvasLimits } from '../../utils/capacityGuardrails';
 
 export interface OCRResult {
   text: string;
@@ -68,11 +69,13 @@ export async function runOCROnPDF(
       if (onProgress) onProgress(35 + Math.round(((i - 1) / total) * 60), `Rendering page ${i} of ${total}...`);
 
       const page = await doc.getPage(i);
-      const viewport = page.getViewport({ scale: 2.0 }); // High res for OCR accuracy
+      const unscaledViewport = page.getViewport({ scale: 1.0 });
+      const { safeScale } = checkCanvasLimits(unscaledViewport.width, unscaledViewport.height, 2.0);
+      const viewport = page.getViewport({ scale: safeScale }); // High res for OCR accuracy clamped to safe memory
 
       const canvas = document.createElement('canvas');
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
+      canvas.width = Math.max(1, Math.round(viewport.width));
+      canvas.height = Math.max(1, Math.round(viewport.height));
       const ctx = canvas.getContext('2d');
 
       if (!ctx) continue;
@@ -83,12 +86,19 @@ export async function runOCROnPDF(
       await page.render({ canvasContext: ctx, viewport }).promise;
 
       if (signal?.aborted) {
+        canvas.width = 0;
+        canvas.height = 0;
         throw new DOMException('Operation cancelled', 'AbortError');
       }
 
       if (onProgress) onProgress(40 + Math.round(((i - 0.5) / total) * 60), `Recognizing text on page ${i} of ${total}...`);
 
       const { data: { text } } = await worker.recognize(canvas);
+      
+      // Explicitly free canvas memory between pages
+      canvas.width = 0;
+      canvas.height = 0;
+
       pageResults.push({ page: i, text: text.trim() });
       fullText += `--- Page ${i} ---\n${text.trim()}\n\n`;
     }

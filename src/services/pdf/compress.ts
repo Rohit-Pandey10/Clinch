@@ -1,6 +1,7 @@
 import { PDFDocument, PDFName, PDFRawStream, PDFNumber } from 'pdf-lib';
 import { getPDFDocument } from './thumbnail';
 import { readFileBytes } from '../../utils/readFile';
+import { checkCanvasLimits } from '../../utils/capacityGuardrails';
 
 export type CompressionMode = 'keep_text' | 'raster';
 export type CompressionPreset = 'light' | 'recommended' | 'strong' | 'maximum';
@@ -130,11 +131,12 @@ async function recompressImageStream(rawBytes: Uint8Array, quality: number = 0.6
  */
 export async function detectTextHeavy(
   fileOrBuffer: File | Blob | ArrayBuffer | Uint8Array
-): Promise<{ isTextHeavy: boolean; charCount: number; hasScannedPages: boolean }> {
+): Promise<{ isTextHeavy: boolean; charCount: number; hasScannedPages: boolean; pageCount: number }> {
   try {
     const doc = await getPDFDocument(fileOrBuffer);
     try {
-      const pagesToScan = Math.min(doc.numPages, 5);
+      const pageCount = doc.numPages;
+      const pagesToScan = Math.min(pageCount, 5);
       let charCount = 0;
       let hasScannedPages = false;
 
@@ -162,12 +164,13 @@ export async function detectTextHeavy(
         isTextHeavy: charCount > 60,
         charCount,
         hasScannedPages,
+        pageCount,
       };
     } finally {
       doc.destroy();
     }
   } catch {
-    return { isTextHeavy: false, charCount: 0, hasScannedPages: false };
+    return { isTextHeavy: false, charCount: 0, hasScannedPages: false, pageCount: 1 };
   }
 }
 
@@ -470,7 +473,9 @@ export async function compressPDF(
         isDocumentScanned = true;
       }
 
-      const viewport = page.getViewport({ scale: renderScale });
+      const unscaledViewport = page.getViewport({ scale: 1.0 });
+      const { safeScale } = checkCanvasLimits(unscaledViewport.width, unscaledViewport.height, renderScale);
+      const viewport = page.getViewport({ scale: safeScale });
       const targetW = Math.max(1, Math.round(viewport.width));
       const targetH = Math.max(1, Math.round(viewport.height));
 

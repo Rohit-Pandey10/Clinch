@@ -1,14 +1,70 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { ExternalLink, Bug, ShieldCheck, Scale, Award, Code2 } from 'lucide-react';
+import { APP_VERSION, GITHUB_REPO_URL } from '../../utils/friendlyErrors';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="mt-auto py-4 px-4 text-center text-[11px] font-mono text-mac-tertiary select-none tracking-tight overflow-hidden border-t border-border/40">
-      <div className="max-w-[1040px] mx-auto flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 opacity-75 hover:opacity-100 transition-opacity text-center px-2">
-        <span className="font-semibold text-mac-secondary">PaperForge Studio</span>
-        <span>·</span>
-        <span>Origin-Isolated WebAssembly Engine</span>
-        <span>·</span>
-        <span>100% In-Memory RAM · Zero Cloud Uploads</span>
+    <footer className="mt-auto py-5 px-4 text-center text-xs text-mac-secondary select-none tracking-tight border-t border-mac-separator/40 bg-black/[0.01] dark:bg-white/[0.01]">
+      <div className="max-w-[1040px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 px-2">
+        {/* Left: App Branding & Version */}
+        <div className="flex items-center gap-2 text-[11px]">
+          <span className="font-semibold text-mac-text">PaperForge Studio</span>
+          <span className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono text-mac-secondary font-medium">
+            v{APP_VERSION}
+          </span>
+          <span className="text-mac-tertiary">·</span>
+          <span className="text-mac-tertiary hidden sm:inline">100% In-Memory RAM · Zero Cloud Uploads</span>
+        </div>
+
+        {/* Right: Legal & Trust Links, Repo, Issue Tracker */}
+        <nav aria-label="Legal and developer links" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-medium">
+          <Link
+            to="/privacy"
+            className="text-mac-secondary hover:text-mac-text transition-colors flex items-center gap-1"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-success" />
+            <span>Privacy</span>
+          </Link>
+
+          <Link
+            to="/terms"
+            className="text-mac-secondary hover:text-mac-text transition-colors flex items-center gap-1"
+          >
+            <Scale className="w-3.5 h-3.5 text-mac-accent" />
+            <span>Terms</span>
+          </Link>
+
+          <Link
+            to="/licenses"
+            className="text-mac-secondary hover:text-mac-text transition-colors flex items-center gap-1"
+          >
+            <Award className="w-3.5 h-3.5 text-mac-accent" />
+            <span>Licences</span>
+          </Link>
+
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-mac-secondary hover:text-mac-text transition-colors inline-flex items-center gap-1"
+          >
+            <Code2 className="w-3.5 h-3.5" />
+            <span>GitHub</span>
+            <ExternalLink className="w-2.5 h-2.5 text-mac-tertiary" />
+          </a>
+
+          <a
+            href={`${GITHUB_REPO_URL}/issues`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-mac-secondary hover:text-mac-text transition-colors inline-flex items-center gap-1"
+          >
+            <Bug className="w-3.5 h-3.5 text-mac-secondary" />
+            <span>Report Issue</span>
+            <ExternalLink className="w-2.5 h-2.5 text-mac-tertiary" />
+          </a>
+        </nav>
       </div>
     </footer>
   );

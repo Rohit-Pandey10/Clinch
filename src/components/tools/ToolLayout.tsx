@@ -13,7 +13,8 @@ import {
   Search,
   AppWindow,
   AlertCircle,
-  RefreshCw
+  RefreshCw,
+  Info
 } from 'lucide-react';
 import { TOOLS, CATEGORIES, getToolsByCategory, getToolByPath } from '../../data/tools';
 import { DynamicIcon } from '../common/DynamicIcon';
@@ -393,6 +394,22 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
               <div className="w-full">
                 {children}
               </div>
+
+              {/* Tool Guidance & Limits plain paragraph */}
+              {currentTool?.guidanceParagraph && (
+                <div 
+                  data-testid="tool-guidance-limits"
+                  className="mt-8 p-3.5 rounded-[10px] bg-black/[0.02] dark:bg-white/[0.02] border border-mac-separator/60 text-xs text-mac-secondary leading-relaxed"
+                >
+                  <div className="flex items-center gap-1.5 font-semibold text-mac-text mb-1 text-[11px] uppercase tracking-wider text-mac-tertiary">
+                    <Info className="w-3.5 h-3.5 text-mac-accent stroke-[2]" />
+                    <span>Tool Guidance &amp; Limits</span>
+                  </div>
+                  <p className="text-mac-secondary">
+                    {currentTool.guidanceParagraph}
+                  </p>
+                </div>
+              )}
 
               {/* On-Page SEO: Accessible Information & FAQs for Crawlers & Users */}
               {seoInfo && (seoInfo.howToSteps || seoInfo.faqs) && (

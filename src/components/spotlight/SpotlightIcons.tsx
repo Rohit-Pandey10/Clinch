@@ -179,3 +179,4 @@ export const NewsThumbnailIcon: React.FC = () => (
     </div>
   </div>
 );
+

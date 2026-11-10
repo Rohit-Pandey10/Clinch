@@ -1,7 +1,8 @@
-import React from 'react';
-import { CheckCircle2, Download, RefreshCw, FileCheck, ArrowRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { CheckCircle2, Download, RefreshCw, FileCheck, ArrowRight, Check } from 'lucide-react';
 import { Button } from '../common/Button';
 import { formatFileSize } from '../../utils/formatFileSize';
+import { useBeforeUnloadResult } from '../../hooks/useBeforeUnloadResult';
 
 interface ProcessingSuccessProps {
   filename: string;
@@ -26,6 +27,21 @@ export const ProcessingSuccess: React.FC<ProcessingSuccessProps> = ({
   downloadLabel = 'Download Ready Document',
   resetLabel = 'Start Over',
 }) => {
+  const [hasDownloaded, setHasDownloaded] = useState(false);
+
+  // Results safety: Warn before leaving if document hasn't been saved yet
+  useBeforeUnloadResult(!hasDownloaded);
+
+  const handleDownload = () => {
+    onDownload();
+    setHasDownloaded(true);
+  };
+
+  const handleReset = () => {
+    setHasDownloaded(true); // dismiss unload warning
+    onReset();
+  };
+
   return (
     <div className="mac-glass-window rounded-mac p-6 text-center max-w-md mx-auto shadow-2xl border border-white/20 animate-in slide-in-from-top-4 duration-150 select-none">
       <div className="w-12 h-12 rounded-full bg-success/15 text-success flex items-center justify-center mx-auto mb-3">
@@ -69,6 +85,13 @@ export const ProcessingSuccess: React.FC<ProcessingSuccessProps> = ({
         </div>
       </div>
 
+      {hasDownloaded && (
+        <div data-testid="downloaded-status-badge" className="mb-4 py-1.5 px-3 rounded-[6px] bg-success/10 border border-success/20 text-success text-xs font-medium flex items-center justify-center gap-1.5">
+          <Check className="w-3.5 h-3.5" />
+          <span>Saved to your device · Document kept in memory</span>
+        </div>
+      )}
+
       {reductionNotes && (
         <p className="text-[11px] text-mac-secondary mb-5 italic bg-black/5 dark:bg-white/5 p-2 rounded-control border border-mac-separator text-left">
           {reductionNotes}
@@ -77,17 +100,18 @@ export const ProcessingSuccess: React.FC<ProcessingSuccessProps> = ({
 
       <div className="space-y-2">
         <Button
-          onClick={onDownload}
+          onClick={handleDownload}
           variant="primary"
           size="lg"
           className="w-full"
+          data-testid="primary-download-button"
           leftIcon={<Download className="w-4 h-4" />}
         >
-          {downloadLabel}
+          {hasDownloaded ? 'Download Again' : downloadLabel}
         </Button>
 
         <Button
-          onClick={onReset}
+          onClick={handleReset}
           variant="secondary"
           size="sm"
           className="w-full"
