@@ -88,3 +88,4 @@ if (errorsFound > 0) {
 } else {
   console.log('\x1b[32m✓ All Tailwind utilities and opacities in src/ are valid and generate CSS.\x1b[0m');
 }
+

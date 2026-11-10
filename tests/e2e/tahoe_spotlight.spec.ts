@@ -39,7 +39,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
     await expect(page.locator('kbd:has-text("⌘K")')).toBeVisible();
 
     // Verify all 21 tools in grid
-    const toolCards = page.locator('main a[href^="/"]');
+    const toolCards = page.locator('[data-testid="tool-card"]');
     expect(await toolCards.count()).toBe(21);
 
     const shotPath = path.join(OUT_DIR, 'tahoe_01_home_idle_dark.png');

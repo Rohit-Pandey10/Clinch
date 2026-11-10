@@ -2,8 +2,9 @@ import React, { Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { DockProvider } from './context/DockContext';
+import { WindowProvider } from './context/WindowContext';
+import { AppWindowLayout } from './components/layout/AppWindowLayout';
 import { Header } from './components/layout/Header';
-import { Footer } from './components/layout/Footer';
 import { Dock } from './components/layout/Dock';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { UnsupportedBrowserBanner } from './components/common/UnsupportedBrowserBanner';
@@ -110,45 +111,46 @@ function AppShell() {
       <div className="flex flex-col min-h-screen bg-transparent text-mac-text">
         <UnsupportedBrowserBanner />
         <Header />
-        <main id="main-content" tabIndex={-1} className="flex-grow pb-16 sm:pb-20 outline-none">
+        <main id="main-content" tabIndex={-1} className="flex-grow outline-none flex flex-col">
           <ErrorBoundary resetKey={location.pathname}>
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 {(import.meta.env.DEV || import.meta.env.MODE === 'test' || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('test') === '1')) && (
                   <Route path="/_test-crash" element={<TestCrash />} />
                 )}
-                <Route path="/" element={<Home />} />
-                <Route path="/merge-pdf" element={<MergePDF />} />
-                <Route path="/split-pdf" element={<SplitPDF />} />
-                <Route path="/compress-pdf" element={<CompressPDF />} />
-                <Route path="/pdf-to-jpg" element={<PDFToJPG />} />
-                <Route path="/jpg-to-pdf" element={<JPGToPDF />} />
-                <Route path="/rotate-pdf" element={<RotatePDF />} />
-                <Route path="/organize-pdf" element={<OrganizePDF />} />
-                <Route path="/delete-pages" element={<DeletePages />} />
-                <Route path="/extract-pages" element={<ExtractPages />} />
-                <Route path="/add-page-numbers" element={<AddPageNumbers />} />
-                <Route path="/watermark" element={<WatermarkPDF />} />
-                <Route path="/pdf-to-word" element={<PDFToWord />} />
-                <Route path="/word-to-pdf" element={<WordToPDF />} />
-                <Route path="/add-text" element={<AddTextPDF />} />
-                <Route path="/crop-pdf" element={<CropPDF />} />
-                <Route path="/metadata" element={<PDFMetadata />} />
-                <Route path="/ocr-pdf" element={<OCRPDF />} />
-                <Route path="/unlock-pdf" element={<UnlockPDF />} />
-                <Route path="/protect-pdf" element={<ProtectPDF />} />
-                <Route path="/excel-to-pdf" element={<ExcelToPDF />} />
-                <Route path="/powerpoint-to-pdf" element={<PowerPointToPDF />} />
-                <Route path="/privacy" element={<Privacy />} />
-                <Route path="/terms" element={<Terms />} />
-                <Route path="/licenses" element={<Licenses />} />
-                <Route path="/share-target" element={<ShareTarget />} />
-                <Route path="*" element={<NotFound />} />
+                <Route element={<AppWindowLayout />}>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/merge-pdf" element={<MergePDF />} />
+                  <Route path="/split-pdf" element={<SplitPDF />} />
+                  <Route path="/compress-pdf" element={<CompressPDF />} />
+                  <Route path="/pdf-to-jpg" element={<PDFToJPG />} />
+                  <Route path="/jpg-to-pdf" element={<JPGToPDF />} />
+                  <Route path="/rotate-pdf" element={<RotatePDF />} />
+                  <Route path="/organize-pdf" element={<OrganizePDF />} />
+                  <Route path="/delete-pages" element={<DeletePages />} />
+                  <Route path="/extract-pages" element={<ExtractPages />} />
+                  <Route path="/add-page-numbers" element={<AddPageNumbers />} />
+                  <Route path="/watermark" element={<WatermarkPDF />} />
+                  <Route path="/pdf-to-word" element={<PDFToWord />} />
+                  <Route path="/word-to-pdf" element={<WordToPDF />} />
+                  <Route path="/add-text" element={<AddTextPDF />} />
+                  <Route path="/crop-pdf" element={<CropPDF />} />
+                  <Route path="/metadata" element={<PDFMetadata />} />
+                  <Route path="/ocr-pdf" element={<OCRPDF />} />
+                  <Route path="/unlock-pdf" element={<UnlockPDF />} />
+                  <Route path="/protect-pdf" element={<ProtectPDF />} />
+                  <Route path="/excel-to-pdf" element={<ExcelToPDF />} />
+                  <Route path="/powerpoint-to-pdf" element={<PowerPointToPDF />} />
+                  <Route path="/privacy" element={<Privacy />} />
+                  <Route path="/terms" element={<Terms />} />
+                  <Route path="/licenses" element={<Licenses />} />
+                  <Route path="/share-target" element={<ShareTarget />} />
+                  <Route path="*" element={<NotFound />} />
+                </Route>
               </Routes>
             </Suspense>
           </ErrorBoundary>
         </main>
-        <Footer />
         <Dock />
       </div>
     </>
@@ -159,11 +161,13 @@ export function App() {
   return (
     <ThemeProvider>
       <DockProvider>
-        <BrowserRouter>
-          <RouteMetaManager />
-          <GlobalSpotlightManager />
-          <AppShell />
-        </BrowserRouter>
+        <WindowProvider>
+          <BrowserRouter>
+            <RouteMetaManager />
+            <GlobalSpotlightManager />
+            <AppShell />
+          </BrowserRouter>
+        </WindowProvider>
       </DockProvider>
     </ThemeProvider>
   );

@@ -655,3 +655,27 @@
 ::-webkit-scrollbar-thumb:hover {
   background: var(--mac-text-tertiary);
 }
+
+/* =========================================================================
+   DESKTOP APP SHELL (>= 900px)
+   macOS window shell: body does not scroll on desktop; inner panes scroll
+   ========================================================================= */
+@media (min-width: 900px) {
+  html, body {
+    overflow: hidden !important;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+@media (max-width: 899px) {
+  html, body {
+    overflow-y: auto;
+    overflow-x: hidden;
+    height: auto;
+    min-height: 100vh;
+  }
+}
+

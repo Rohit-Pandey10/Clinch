@@ -4,10 +4,13 @@ import { ShieldCheck, Wifi, WifiOff, CheckCircle2, ChevronRight, Lock } from 'lu
 
 interface TrustChipProps {
   className?: string;
-  isOnline: boolean;
+  isOnline?: boolean;
 }
 
-export const TrustChip: React.FC<TrustChipProps> = ({ className = '', isOnline }) => {
+export const TrustChip: React.FC<TrustChipProps> = ({ 
+  className = '', 
+  isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true 
+}) => {
   const [isOpen, setIsOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -124,3 +127,4 @@ export const TrustChip: React.FC<TrustChipProps> = ({ className = '', isOnline }
     </div>
   );
 };
+

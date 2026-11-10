@@ -27,8 +27,7 @@ const CATEGORIES = [
   { id: 'organize', label: 'Organize' },
   { id: 'convert', label: 'Convert' },
   { id: 'edit', label: 'Edit' },
-  { id: 'optimize', label: 'Optimize' },
-  { id: 'advanced', label: 'Advanced' },
+  { id: 'optimize-secure', label: 'Optimize & Secure' },
 ];
 
 const FORMAT_CARDS = [

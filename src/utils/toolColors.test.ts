@@ -5,11 +5,10 @@ import { ToolCategory } from '../types';
 
 describe('Tool Colors & Category Consistency', () => {
   const EXPECTED_GRADIENTS: Record<ToolCategory, string> = {
-    advanced: 'linear-gradient(180deg, #9B6BFF 0%, #6E45E0 100%)',
-    optimize: 'linear-gradient(180deg, #5E6CFF 0%, #3F46D6 100%)',
     organize: 'linear-gradient(180deg, #4C9BFF 0%, #2D6BE0 100%)',
     convert: 'linear-gradient(180deg, #52D1C0 0%, #2AA698 100%)',
     edit: 'linear-gradient(180deg, #FFB044 0%, #E67E22 100%)',
+    'optimize-secure': 'linear-gradient(180deg, #5E6CFF 0%, #6E45E0 100%)',
   };
 
   it('matches category gradient specification', () => {
@@ -19,7 +18,7 @@ describe('Tool Colors & Category Consistency', () => {
   });
 
   it('verifies all tools have canonical categories and matching gradients', () => {
-    const VALID_CATEGORIES = new Set<string>(['organize', 'convert', 'edit', 'optimize', 'advanced']);
+    const VALID_CATEGORIES = new Set<string>(['organize', 'convert', 'edit', 'optimize-secure']);
 
     for (const tool of TOOLS) {
       expect(VALID_CATEGORIES.has(tool.category)).toBe(true);

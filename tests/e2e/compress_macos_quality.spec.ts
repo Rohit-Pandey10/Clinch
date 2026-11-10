@@ -24,21 +24,19 @@ test.describe('PaperForge Compress PDF — Part A (Functionality) & Part B (macO
   // --------------------------------------------------------------------------
   // A7: REGISTRY HYGIENE & ONE COLOUR FUNCTION
   // --------------------------------------------------------------------------
-  test('A7 & B4: Sidebar has zero duplicates, exactly 5 categories, beta badges and unified brand mark', async ({ page }) => {
+  test('A7 & B4: Sidebar has zero duplicates, exactly 4 categories, beta badges and unified brand mark', async ({ page }) => {
     await page.goto('/compress-pdf');
 
-    // 1. Check sidebar sections
+    // 1. Check sidebar sections (4 consolidated categories)
     const organizeHeader = page.getByRole('button', { name: 'Organize' });
     const convertHeader = page.getByRole('button', { name: 'Convert' });
     const editHeader = page.getByRole('button', { name: 'Edit' });
-    const optimizeHeader = page.getByRole('button', { name: 'Optimize' });
-    const advancedHeader = page.getByRole('button', { name: 'Advanced' });
+    const optimizeSecureHeader = page.getByRole('button', { name: /Optimize & Secure/i });
 
     await expect(organizeHeader).toBeVisible();
     await expect(convertHeader).toBeVisible();
     await expect(editHeader).toBeVisible();
-    await expect(optimizeHeader).toBeVisible();
-    await expect(advancedHeader).toBeVisible();
+    await expect(optimizeSecureHeader).toBeVisible();
 
     // 2. No duplicate "Favorites" or duplicate tool links in the sidebar
     const favoritesHeader = page.getByRole('button', { name: 'Favorites' });
