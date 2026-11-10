@@ -33,7 +33,7 @@ test.describe('Capture 2x Retina macOS UI Screenshots for Compress PDF', () => {
         }
       }, theme);
       await page.reload();
-      await page.waitForTimeout(400);
+      await expect(page.locator('main')).toBeVisible();
 
       // 1. Empty Dropzone
       const emptyPath = path.join(SCREENSHOT_DIR, `01_empty_dropzone_${theme}.png`);
@@ -43,8 +43,10 @@ test.describe('Capture 2x Retina macOS UI Screenshots for Compress PDF', () => {
       // 2. File loaded with presets
       const fileInput = page.locator('input[type="file"]');
       await fileInput.setInputFiles(HIGHRES_DOC);
-      await page.getByRole('button', { name: /Scan-aware/i }).click();
-      await page.waitForTimeout(300);
+      const scanBtn = page.getByRole('button', { name: /Scan-aware/i });
+      await expect(scanBtn).toBeVisible();
+      await scanBtn.click();
+      await expect(page.getByRole('button', { name: 'Compress PDF' })).toBeVisible();
 
       const presetsPath = path.join(SCREENSHOT_DIR, `02_file_loaded_presets_${theme}.png`);
       await page.screenshot({ path: presetsPath });
@@ -53,18 +55,18 @@ test.describe('Capture 2x Retina macOS UI Screenshots for Compress PDF', () => {
       // 3. Sidebar Collapsed
       const toggleBtn = page.getByRole('button', { name: /Toggle Sidebar/i });
       await toggleBtn.click();
-      await page.waitForTimeout(250);
+      await expect(page.locator('main')).toBeVisible();
       const collapsedPath = path.join(SCREENSHOT_DIR, `03_sidebar_collapsed_${theme}.png`);
       await page.screenshot({ path: collapsedPath });
       console.log(`Saved: ${collapsedPath}`);
 
       // Restore sidebar
       await toggleBtn.click();
-      await page.waitForTimeout(250);
+      await expect(page.locator('main')).toBeVisible();
 
       // 4a. Processing at 0%
       await page.getByRole('button', { name: 'Compress PDF' }).click();
-      await page.waitForTimeout(30);
+      await expect(page.locator('[role="progressbar"]').first()).toBeVisible({ timeout: 5000 });
       const proc0Path = path.join(SCREENSHOT_DIR, `04_processing_0pct_${theme}.png`);
       await page.screenshot({ path: proc0Path });
       console.log(`Saved: ${proc0Path}`);
@@ -78,7 +80,7 @@ test.describe('Capture 2x Retina macOS UI Screenshots for Compress PDF', () => {
 
       // 6. Adjust Quality Flow
       await page.getByRole('button', { name: /Adjust quality/i }).click();
-      await page.waitForTimeout(300);
+      await expect(page.getByRole('button', { name: 'Compress PDF' })).toBeVisible();
       const adjustPath = path.join(SCREENSHOT_DIR, `06_adjust_quality_flow_${theme}.png`);
       await page.screenshot({ path: adjustPath });
       console.log(`Saved: ${adjustPath}`);
@@ -134,7 +136,7 @@ test.describe('Capture 2x Retina macOS UI Screenshots for Compress PDF', () => {
           `;
         }
       });
-      await page.waitForTimeout(300);
+      await expect(page.locator('[role="progressbar"]').first()).toBeVisible();
       const proc48Path = path.join(SCREENSHOT_DIR, `04b_processing_48pct_${theme}.png`);
       await page.screenshot({ path: proc48Path });
       console.log(`Saved: ${proc48Path}`);
@@ -164,7 +166,7 @@ test.describe('Capture 2x Retina macOS UI Screenshots for Compress PDF', () => {
           main.appendChild(sheet);
         }
       });
-      await page.waitForTimeout(300);
+      await expect(page.getByRole('alert')).toBeVisible();
       const errorPath = path.join(SCREENSHOT_DIR, `07_error_sheet_${theme}.png`);
       await page.screenshot({ path: errorPath });
       console.log(`Saved: ${errorPath}`);
@@ -182,7 +184,7 @@ test.describe('Capture 2x Retina macOS UI Screenshots for Compress PDF', () => {
         }
       }, theme);
       await page.reload();
-      await page.waitForTimeout(300);
+      await expect(page.locator('main')).toBeVisible();
       const mobilePath = path.join(SCREENSHOT_DIR, `08_mobile_390px_${theme}.png`);
       await page.screenshot({ path: mobilePath });
       console.log(`Saved: ${mobilePath}`);

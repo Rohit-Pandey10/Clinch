@@ -38,7 +38,7 @@ test.describe('macOS Redesign Screenshot Capture Suite', () => {
           }
         }, theme);
         await page.reload();
-        await page.waitForTimeout(300);
+        await expect(page.locator('main')).toBeVisible();
 
         const outPath = path.join(OUT_DIR, `home_${theme}_${vp.name}.png`);
         await page.screenshot({ path: outPath, fullPage: false });
@@ -62,7 +62,7 @@ test.describe('macOS Redesign Screenshot Capture Suite', () => {
         const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
         await searchInput.focus();
         await searchInput.fill('comp');
-        await page.waitForTimeout(300);
+        await expect(page.locator('[role="option"]').first()).toBeVisible();
 
         const outPath = path.join(OUT_DIR, `home_search_comp_${theme}_${vp.name}.png`);
         await page.screenshot({ path: outPath, fullPage: false });
@@ -86,7 +86,7 @@ test.describe('macOS Redesign Screenshot Capture Suite', () => {
         const searchInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);
         await searchInput.focus();
         await searchInput.fill('rotate');
-        await page.waitForTimeout(300);
+        await expect(page.locator('[role="option"]').first()).toBeVisible();
 
         const outPath = path.join(OUT_DIR, `home_search_rotate_${theme}_${vp.name}.png`);
         await page.screenshot({ path: outPath, fullPage: false });
@@ -106,7 +106,7 @@ test.describe('macOS Redesign Screenshot Capture Suite', () => {
           }
         }, theme);
         await page.reload();
-        await page.waitForTimeout(300);
+        await expect(page.locator('main')).toBeVisible();
 
         const outPath = path.join(OUT_DIR, `merge_${theme}_${vp.name}.png`);
         await page.screenshot({ path: outPath, fullPage: false });
@@ -126,7 +126,7 @@ test.describe('macOS Redesign Screenshot Capture Suite', () => {
           }
         }, theme);
         await page.reload();
-        await page.waitForTimeout(300);
+        await expect(page.locator('main')).toBeVisible();
 
         const outPath = path.join(OUT_DIR, `compress_${theme}_${vp.name}.png`);
         await page.screenshot({ path: outPath, fullPage: false });
@@ -150,7 +150,7 @@ test.describe('macOS Redesign Screenshot Capture Suite', () => {
         // Upload sample PDF to enter settings state
         const fileInput = page.locator('input[type="file"]');
         await fileInput.setInputFiles(path.join(FIXTURES_DIR, 'sample1.pdf'));
-        await page.waitForTimeout(400);
+        await expect(page.locator('input[placeholder*="CONFIDENTIAL"], input[type="text"]').first()).toBeVisible();
 
         const outPath = path.join(OUT_DIR, `watermark_settings_${theme}_${vp.name}.png`);
         await page.screenshot({ path: outPath, fullPage: false });

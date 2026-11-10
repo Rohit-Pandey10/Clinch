@@ -40,7 +40,7 @@ async function loadFontBytes(url: string): Promise<Uint8Array | null> {
 // ARGB hex color parser
 function parseExcelColor(colorObj: any): { r: number; g: number; b: number } | null {
   if (!colorObj) return null;
-  let argb = typeof colorObj === 'string' ? colorObj : colorObj.argb;
+  const argb = typeof colorObj === 'string' ? colorObj : colorObj.argb;
   if (!argb) return null;
   let hex = String(argb).replace(/^#/, '');
   if (hex.length === 8) {
@@ -153,7 +153,7 @@ function wrapTextLines(text: string, maxWidth: number, font: PDFFont, fontSize: 
 
   for (const word of words) {
     const candidate = currentLine ? `${currentLine} ${word}` : word;
-    let candidateWidth = 0;
+    let candidateWidth: number;
     try {
       candidateWidth = font.widthOfTextAtSize(candidate, fontSize);
     } catch {
@@ -232,7 +232,7 @@ ctx.onmessage = async (event: MessageEvent<ExcelWorkerRequest>) => {
     const isOle = fileBytes[0] === 0xd0 && fileBytes[1] === 0xcf;
 
     let worksheets: ExcelJS.Worksheet[] = [];
-    let chartsSkippedTotal = 0;
+    const chartsSkippedTotal = 0;
 
     // 3. Parse workbook (XLSX via ExcelJS, XLS/CSV via SheetJS into ExcelJS)
     if (isZip) {

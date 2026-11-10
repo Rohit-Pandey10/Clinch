@@ -15,7 +15,7 @@ import {
   AlertCircle,
   RefreshCw
 } from 'lucide-react';
-import { TOOLS } from '../../data/tools';
+import { TOOLS, CATEGORIES, getToolsByCategory, getToolByPath } from '../../data/tools';
 import { DynamicIcon } from '../common/DynamicIcon';
 import { getCategoryColor } from '../../utils/toolColors';
 import { Button } from '../common/Button';
@@ -78,18 +78,19 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
     return () => window.removeEventListener('restore-macos-window', handleRestore);
   }, []);
 
-  // Single registry, 5 canonical categories: Organize, Convert, Edit, Optimize, Advanced
-  const sidebarCategories = useMemo(() => [
-    { id: 'organize', label: 'Organize', category: 'organize', tools: TOOLS.filter(t => t.category === 'organize') },
-    { id: 'convert', label: 'Convert', category: 'convert', tools: TOOLS.filter(t => t.category === 'convert') },
-    { id: 'edit', label: 'Edit', category: 'edit', tools: TOOLS.filter(t => t.category === 'edit') },
-    { id: 'optimize', label: 'Optimize', category: 'optimize', tools: TOOLS.filter(t => t.category === 'optimize') },
-    { id: 'advanced', label: 'Advanced', category: 'advanced', tools: TOOLS.filter(t => t.category === 'advanced') },
-  ], []);
+  // Single registry-driven source: 5 canonical categories
+  const sidebarCategories = useMemo(() => {
+    return CATEGORIES.map(cat => ({
+      id: cat.id,
+      label: cat.label,
+      category: cat.id,
+      tools: getToolsByCategory(cat.id),
+    }));
+  }, []);
 
-  // Find current tool category for toolbar icon tinting
+  // Find current tool category for toolbar icon tinting from registry
   const currentTool = useMemo(() => {
-    return TOOLS.find(t => t.path === location.pathname);
+    return getToolByPath(location.pathname);
   }, [location.pathname]);
 
   const toolCategory = currentTool?.category || 'optimize';

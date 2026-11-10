@@ -12,7 +12,7 @@ import {
   Menu,
   X
 } from 'lucide-react';
-import { TOOLS } from '../../data/tools';
+import { TOOLS, CATEGORIES, getToolsByCategory } from '../../data/tools';
 import { DynamicIcon } from '../common/DynamicIcon';
 import { useTheme } from '../../context/ThemeContext';
 import { ShortcutsModal } from './ShortcutsModal';
@@ -51,14 +51,11 @@ export const Header: React.FC = () => {
     navigate(path);
   };
 
-  // Group tools by category for the Tools menu (5 canonical categories)
-  const categories = [
-    { id: 'organize', label: 'Organize', tools: TOOLS.filter(t => t.category === 'organize') },
-    { id: 'convert', label: 'Convert', tools: TOOLS.filter(t => t.category === 'convert') },
-    { id: 'edit', label: 'Edit', tools: TOOLS.filter(t => t.category === 'edit') },
-    { id: 'optimize', label: 'Optimize', tools: TOOLS.filter(t => t.category === 'optimize') },
-    { id: 'advanced', label: 'Advanced', tools: TOOLS.filter(t => t.category === 'advanced') },
-  ];
+  // Group tools by category for the Tools menu (5 canonical categories from registry)
+  const categories = CATEGORIES.map(cat => ({
+    ...cat,
+    tools: getToolsByCategory(cat.id),
+  }));
 
   return (
     <>

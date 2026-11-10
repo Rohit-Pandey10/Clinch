@@ -584,8 +584,8 @@ ctx.onmessage = async (e: MessageEvent) => {
             const isLarge = avgFontSize >= medianFontSize * 1.4;
             const isMediumHeading = avgFontSize >= medianFontSize * 1.15 && (l.fragments[0].bold || isLarge);
 
-            const bulletMatch = /^[•–—\*▪▫○\u2022\u25E6\u25AA\u2013]\s*(.*)/.exec(lineText);
-            const numberedMatch = /^(\d+|[a-zA-Z]|[ivxIVX]+)[\.\)]\s+(.*)/.exec(lineText);
+            const bulletMatch = /^[•–—*▪▫○\u2022\u25E6\u25AA\u2013]\s*(.*)/.exec(lineText);
+            const numberedMatch = /^(\d+|[a-zA-Z]|[ivxIVX]+)[.)]\s+(.*)/.exec(lineText);
 
             const isNewParagraph =
               lastLineBottom !== null &&
@@ -603,11 +603,11 @@ ctx.onmessage = async (e: MessageEvent) => {
               isBullet = true;
             }
 
-            let remainingFrags = [...l.fragments];
+            const remainingFrags = [...l.fragments];
             if (bulletMatch && remainingFrags.length > 0) {
               remainingFrags[0] = {
                 ...remainingFrags[0],
-                str: remainingFrags[0].str.replace(/^[•–—\*▪▫○\u2022\u25E6\u25AA\u2013]\s*/, ''),
+                str: remainingFrags[0].str.replace(/^[•–—*▪▫○\u2022\u25E6\u25AA\u2013]\s*/, ''),
               };
             }
 

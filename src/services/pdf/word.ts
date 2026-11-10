@@ -430,7 +430,7 @@ export async function convertWordToPDF(
         if (!text.trim()) continue;
 
         const fontUrl = resolveFontUrl(cs.fontFamily, cs.fontWeight, cs.fontStyle);
-        let activeFont = await getOrEmbedFont(fontUrl);
+        const activeFont = await getOrEmbedFont(fontUrl);
         const textColor = parseCssColor(cs.color) || rgb(0.1, 0.1, 0.1);
         const fontSizePt = Math.max(6, parseFloat(cs.fontSize) * scale);
 

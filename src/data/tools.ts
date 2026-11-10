@@ -1,4 +1,34 @@
-import { ToolDefinition } from '../types';
+import { ToolDefinition, ToolCategory } from '../types';
+
+export interface ToolCategoryInfo {
+  id: ToolCategory;
+  label: string;
+  description: string;
+}
+
+export const CATEGORIES: ToolCategoryInfo[] = [
+  { id: 'organize', label: 'Organize', description: 'Merge, split, rotate, and arrange pages' },
+  { id: 'convert', label: 'Convert', description: 'Convert PDF to and from office formats and images' },
+  { id: 'edit', label: 'Edit', description: 'Watermark, add text, crop, and edit metadata' },
+  { id: 'optimize', label: 'Optimize', description: 'Compress and downsample file size' },
+  { id: 'advanced', label: 'Advanced', description: 'OCR, password protect, and unlock documents' },
+];
+
+export function getToolsByCategory(category: ToolCategory): ToolDefinition[] {
+  return TOOLS.filter(t => t.category === category);
+}
+
+export function getToolByPath(path: string): ToolDefinition | undefined {
+  return TOOLS.find(t => t.path === path);
+}
+
+export function getToolById(id: string): ToolDefinition | undefined {
+  return TOOLS.find(t => t.id === id);
+}
+
+export function getPopularTools(): ToolDefinition[] {
+  return TOOLS.filter(t => t.isPopular);
+}
 
 export const TOOLS: ToolDefinition[] = [
   // Organize

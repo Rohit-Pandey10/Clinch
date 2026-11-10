@@ -22,6 +22,11 @@ tests/fixtures/compressed_120p_test_out.pdf
 docs/verification/*.pdf
 scripts/*.docx
 
+# Generated artifacts and large binary captures
+docs/screenshots/
+graphify-out/
+review-output/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

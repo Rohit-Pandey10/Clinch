@@ -1,153 +1,161 @@
-# PaperForge — 100% Client-Side Personal PDF Suite
+# PaperForge — 100% Client-Side PDF Workstation
 
-> A complete, private, production-grade PDF utility suite inspired by iLovePDF. Zero server dependencies, zero document uploads, zero tracking, and ₹0/month deployment on Vercel.
->
-> **Live Production**: Deployed on [Vercel](https://vercel.com) (configured via `vercel.json`)
+<div align="center">
 
----
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/Rohit-Pandey10/file-toolkit/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
+[![WCAG AA](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-success)](https://www.w3.org/WAI/WCAG21/quickref/)
+[![Offline First](https://img.shields.io/badge/PWA-Offline%20First-green)](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps)
+[![Zero Cloud Uploads](https://img.shields.io/badge/Privacy-100%25%20On--Device-brightgreen)](#zero-upload-privacy-guarantee)
 
-## Key Highlights
+**A professional, authentic macOS Sequoia/Tahoe desktop PDF suite running entirely in browser RAM.**  
+Zero cloud uploads · Zero document telemetry · Zero server costs · Instant execution.
 
-- **Modern Desktop Utility UI/UX**: Designed for professional desktop workflows with tailored Light and Dark themes, semantic CSS color tokens, 4px spacing grid, fast tool search, category filters, and zero authentication clutter.
-- **Your Files Are Never Uploaded**: Processing happens entirely on your device. All stream decoding, rasterization, OCR, decryption, and encryption executes inside browser RAM via audited libraries (`pdf-lib`, `PDF.js`, `SheetJS`), Web Workers, and WebAssembly (`qpdf`, local Tesseract neural net).
-- **Offline Capable & Installable (PWA)**: Includes a Web App Manifest and Service Worker that precaches static application shell assets. The service worker is strictly configured to never intercept or cache user file bytes or blob URLs.
-- **Genuine AES-256 Encryption & Decryption**: Password protect and unlock documents with standard ISO 32000 Revision 6 ciphers (V=5, R=6, 256-bit AES) compatible with Adobe Acrobat, Chrome, and Apple Preview. Passwords are wiped from memory immediately after encryption.
-- **100% Origin-Isolated OCR**: Tesseract worker, WASM neural core, and English traineddata models are bundled locally as static assets. Zero network requests leave your origin during OCR.
-- **Selectable Text Preservation**: Unlocking and text-safe compression modes preserve 100% of original vector typography, font metrics, and searchable text without rasterization.
-- **Honest Metrics**: When compressing, PaperForge calculates exact before/after byte savings. If a document is already optimized, it honestly reports this and preserves the original file rather than delivering bloated output.
-- **Zero Document Telemetry**: Verified with automated Playwright network interception tests that assert 0 outbound requests and 0 payload bytes transmitted.
+[**Explore Live Production App**](https://paper-toolkit.vercel.app)
+
+</div>
 
 ---
 
-## Tool Capabilities & Status
+## Overview
 
-| Tool                  | Route                | Status           | Technology                             | Text Selectable?           |
-| :-------------------- | :------------------- | :--------------- | :------------------------------------- | :------------------------- |
-| **Merge PDF**         | `/merge-pdf`         | **Ready**        | `pdf-lib`                              | Yes                        |
-| **Split PDF**         | `/split-pdf`         | **Ready**        | `pdf-lib` + `jszip`                    | Yes                        |
-| **Organize PDF**      | `/organize-pdf`      | **Ready**        | `pdf-lib` + `pdfjs-dist`               | Yes                        |
-| **Rotate PDF**        | `/rotate-pdf`        | **Ready**        | `pdf-lib`                              | Yes                        |
-| **Delete Pages**      | `/delete-pages`      | **Ready**        | `pdf-lib`                              | Yes                        |
-| **Extract Pages**     | `/extract-pages`     | **Ready**        | `pdf-lib` + `jszip`                    | Yes                        |
-| **Compress PDF**      | `/compress-pdf`      | **Ready**        | Dual-mode: `qpdf` WASM + Canvas        | Mode choice (Yes / No)     |
-| **Protect PDF**       | `/protect-pdf`       | **Ready**        | `@pdfsmaller/pdf-encrypt` (AES-256)    | Yes                        |
-| **Unlock PDF**        | `/unlock-pdf`        | **Ready**        | `qpdf` WASM                            | Yes                        |
-| **PDF to JPG/PNG**    | `/pdf-to-jpg`        | **Ready**        | `pdfjs-dist` + Canvas + `jszip`        | N/A (Image output)         |
-| **JPG to PDF**        | `/jpg-to-pdf`        | **Ready**        | `pdf-lib`                              | Yes                        |
-| **Watermark**         | `/watermark`         | **Ready**        | `pdf-lib`                              | Yes                        |
-| **Page Numbers**      | `/add-page-numbers`  | **Ready**        | `pdf-lib`                              | Yes                        |
-| **Add Text**          | `/add-text`          | **Ready**        | `pdf-lib`                              | Yes                        |
-| **Crop PDF**          | `/crop-pdf`          | **Ready**        | `pdf-lib` `setCropBox`                 | Yes                        |
-| **PDF Metadata**      | `/metadata`          | **Ready**        | `pdf-lib` Info dictionary              | Yes                        |
-| **OCR PDF**           | `/ocr-pdf`           | **Ready**        | `tesseract.js` (bundled local WASM)    | Output is plain text       |
-| **PDF to Word**       | `/pdf-to-word`       | **Ready**        | `pdfjs-dist` + `docx` in Web Worker    | Generates editable `.docx` |
-| **Word to PDF**       | `/word-to-pdf`       | **Experimental** | `mammoth.js` + `pdf-lib`               | Yes                        |
-| **Excel to PDF**      | `/excel-to-pdf`      | **Experimental** | SheetJS (`xlsx`) + `pdf-lib` + fontkit | Yes                        |
-| **PowerPoint to PDF** | `/powerpoint-to-pdf` | **Experimental** | JSZip + `pdf-lib` + fontkit            | Yes                        |
-| **Add Image to PDF**  | `/add-image`         | **Planned**      | `pdf-lib` image embedder               | Planned                    |
+**PaperForge** is a production-grade personal document toolkit modeled after the macOS desktop paradigm. It provides 21 essential PDF manipulation tools directly in the browser using WebAssembly and Web Workers.
 
----
+Your documents **never leave your device**. All decompression, rasterization, OCR neural network execution, AES-256 encryption, and format conversion happens in local browser memory.
 
-## Known Limitations
-
-- **Experimental Office Converters**: Word (`.docx`), PowerPoint (`.pptx`), and Excel (`.xlsx`/`.xls`) converters operate entirely in browser JavaScript. Proprietary features (SmartArt, dynamic chart rendering, complex macros, and custom Office gradients) are skipped or approximated as values and tables.
-- **Large Files**: In-memory browser limits apply. PaperForge warns on files exceeding ~100 MB. Stress-tested up to 50 MB PDFs for UI responsiveness.
-- **Local Security Boundaries**: The static site code is hosted on Vercel Edge. While no document bytes leave your device, third-party browser extensions or packet sniffers on your own local device/network can monitor page DOM interactions.
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                             macOS Menubar & Toolbar                         │
+├──────────────────┬──────────────────────────────────────────────────────────┤
+│                  │  Tahoe Liquid Glass Spotlight (⌘K)                       │
+│  macOS           │  ┌─────────────────────────────────────────────────────┐ │
+│  Source List     │  │ 🔍 Search tools, actions, file types...         ⌘K  │ │
+│  Sidebar         │  └─────────────────────────────────────────────────────┘ │
+│                  │                                                          │
+│  • Organize (5)  │  Interactive Tool Canvas                                 │
+│  • Convert (6)   │  ┌─────────────────────────────────────────────────────┐ │
+│  • Edit (5)      │  │                                                     │ │
+│  • Optimize (1)  │  │  Client-Side WebAssembly & Web Workers Engine       │ │
+│  • Advanced (4)  │  │  (pdf-lib, PDF.js, QPDF WASM, Tesseract.js)          │ │
+│                  │  │                                                     │ │
+│                  │  └─────────────────────────────────────────────────────┘ │
+├──────────────────┴──────────────────────────────────────────────────────────┤
+│                           macOS Interactive Dock                            │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
 
 ---
 
-## Local Setup & Development
+## Complete Tool Matrix (21 Native Tools)
+
+| Category | Tool | Route | Engine / Technology | Text Preserved? |
+| :--- | :--- | :--- | :--- | :--- |
+| **Organize** | **Merge PDF** | `/merge-pdf` | `pdf-lib` vector page merging | Yes |
+| | **Split PDF** | `/split-pdf` | `pdf-lib` + `jszip` archive generation | Yes |
+| | **Rotate PDF** | `/rotate-pdf` | `pdf-lib` `/Rotate` matrix transforms | Yes |
+| | **Organize Pages** | `/organize-pdf` | `pdf-lib` + `pdfjs-dist` visual reordering | Yes |
+| | **Delete Pages** | `/delete-pages` | `pdf-lib` selective page exclusion | Yes |
+| | **Extract Pages** | `/extract-pages` | `pdf-lib` range extraction | Yes |
+| **Convert** | **PDF to JPG/PNG** | `/pdf-to-jpg` | `pdfjs-dist` Canvas renderer + `jszip` | N/A (Image) |
+| | **JPG to PDF** | `/jpg-to-pdf` | `pdf-lib` image embedder | Yes |
+| | **PDF to Word** | `/pdf-to-word` | `pdfjs-dist` + `docx` in Web Worker | Yes (Editable docx) |
+| | **Word to PDF** | `/word-to-pdf` | `mammoth` + `pdf-lib` | Yes |
+| | **Excel to PDF** | `/excel-to-pdf` | `exceljs` + `pdf-lib` + `@pdf-lib/fontkit` | Yes |
+| | **PowerPoint to PDF**| `/powerpoint-to-pdf`| `jszip` OpenXML + `pdf-lib` + fontkit | Yes |
+| **Edit** | **Watermark** | `/watermark` | `pdf-lib` with rotated offset geometry & Noto Sans Unicode | Yes |
+| | **Add Page Numbers**| `/add-page-numbers` | `pdf-lib` with CropBox/Rotate frame geometry | Yes |
+| | **Add Text** | `/add-text` | `pdf-lib` + `@pdf-lib/fontkit` (Latin + Devanagari + CJK) | Yes |
+| | **Crop PDF** | `/crop-pdf` | `pdf-lib` `/CropBox` geometry calculation | Yes |
+| | **Edit Metadata** | `/metadata` | `pdf-lib` Info Dictionary & XMP metadata | Yes |
+| **Optimize** | **Compress PDF** | `/compress-pdf` | Dual-mode: `qpdf` WASM + Canvas downsampler | Choice (Yes/No) |
+| **Advanced** | **Protect PDF** | `/protect-pdf` | ISO 32000-1 AES-256 encryption (`@pdfsmaller/pdf-encrypt`) | Yes |
+| | **Unlock PDF** | `/unlock-pdf` | `qpdf` WebAssembly decryption engine | Yes |
+| | **OCR PDF** | `/ocr-pdf` | Bundled `tesseract.js` neural network WASM | Plain Text Output |
+
+---
+
+## Architecture & Design Highlights
+
+### 1. Single Source of Truth
+All menus, sidebars, dock launchers, spotlight results, footers, and routing derive from a unified tool registry in [`src/data/tools.ts`](src/data/tools.ts), ensuring zero duplication across components.
+
+### 2. Decomposed Spotlight Search
+Spotlight search is modularized into high-cohesion subcomponents:
+- `SpotlightSearchInput`: Capsule input with inline ghost completion chip (2px visual gap).
+- `SpotlightPanel`: Filter chips, dynamic format definitions (PDF, Word, Excel, PPTX), and result rows.
+- `SpotlightRow`: Top-hit row, subsequent tool rows, and quick actions.
+- `useSpotlightKeyboard`: Arrow navigation, glider animation mathematics, Tab completion, and Enter activation.
+- `SpotlightIcons`: Handcrafted SVG Tahoe icons.
+
+### 3. Route-Level Error Boundary
+Every tool runs within an isolated error boundary. If a corrupted PDF throws an uncaught error in a worker, the outer macOS Menubar and bottom Dock remain fully responsive, allowing users to switch tools or return to Home effortlessly without a browser crash.
+
+### 4. WCAG 2.1 AA Accessibility
+- **Semantic Headings**: Authentic `<h1>` on Home and consistent hierarchy across all tool views.
+- **Accessible Skip Link**: Allows keyboard navigation to jump directly to `#main-content`.
+- **High-Contrast Design Tokens**: All badges, tertiary labels, and secondary texts pass WCAG AA (> 4.5:1 ratio).
+- **Clean ARIA Attributes**: `aria-activedescendant` is populated strictly when the combobox listbox is visible.
+
+---
+
+## Zero-Upload Privacy Guarantee
+
+1. **Origin-Isolated Processing**: Document streams and array buffers are decoded inside browser memory using WebAssembly (`qpdf.wasm`) and local Web Workers (`tesseract.js`, `pdfToWord.worker.ts`).
+2. **Zero Cloud Uploads**: The application has zero backend API endpoints for document storage.
+3. **No File Telemetry**: Network activity is restricted to static asset retrieval (JS chunks, WASM binaries, font subsets).
+4. **Immediate Memory Cleanup**: Revocation hooks (`useObjectUrls`) automatically release browser object URLs and Blob references upon completion or unmount.
+
+---
+
+## Local Development & Testing
 
 ### Prerequisites
-
-- Node.js 18+ (tested on Node 20 and 24)
+- Node.js 20 or higher
 - npm or pnpm
 
-### Quickstart
-
+### Setup
 ```bash
-# 1. Clone repository
+# Clone the repository
 git clone https://github.com/Rohit-Pandey10/file-toolkit.git
 cd file-toolkit
 
-# 2. Install dependencies
+# Install dependencies
 npm install
 
-# 3. Start development server
+# Run development server
 npm run dev
 ```
 
-Visit `http://localhost:5173` in your browser.
-
-### Type Check & Production Build
+### Verification & Quality Commands
 
 ```bash
-# Type check and lint
+# 1. Type check & ESLint
 npm run lint
 
-# Production build
+# 2. Vitest Unit & Integration Suite (14 files, 63 tests)
+npm test
+
+# 3. Production Build & Static SEO Prerendering
 npm run build
 
-# Preview production build locally
-npm run preview
-```
-
-### Automated End-to-End Tests
-
-PaperForge includes a 32-test Playwright suite testing all tools with real files, checking downloads with `pdf-lib` and `PDF.js`, auditing network requests, and verifying offline manifests:
-
-```bash
-npm run test:e2e
+# 4. Playwright End-to-End Suite & Axe WCAG AA Audit
+npx playwright test
 ```
 
 ---
 
-## Deployment Guide: Vercel (Zero Cost)
+## Continuous Integration (CI)
 
-PaperForge is preconfigured with `vercel.json`, ensuring all SPA deep links (such as `/merge-pdf`, `/excel-to-pdf`, `/powerpoint-to-pdf`) survive page refreshes without 404 errors and with hardened security headers.
-
-### Deploying to Vercel
-
-1. **Push your repository**: Ensure the latest changes are committed and pushed to GitHub:
-   ```bash
-   git push origin main
-   ```
-2. **Log in to Vercel**: Go to [vercel.com](https://vercel.com/) and sign in with your GitHub account.
-3. **Import Project**:
-   - Click **Add New...** → **Project**.
-   - Choose **GitHub** and import your `file-toolkit` repository.
-4. **Build settings**:
-   - **Framework Preset**: Vite (detected automatically).
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-   - **Environment variables**: None required.
-5. **Deploy**:
-   - Click **Deploy**. Vercel will install dependencies (running the `postinstall` script to set up WASM, fonts, and workers), build the Vite application bundle, and serve it via Vercel Edge.
-   - All SPA deep links and rewrites are managed automatically through `vercel.json`.
-
----
-
-## Verification on the Live Production URL
-
-Once your live URL is generated, verify the following:
-
-1. **Deep Links & Refresh**:
-   - Open a direct deep link: `/merge-pdf`, `/excel-to-pdf`, or `/powerpoint-to-pdf`.
-   - Refresh the page (F5 / Cmd+R). The page should re-render cleanly without a 404 error (handled by `_redirects` on Netlify and `vercel.json` on Vercel).
-2. **Web Worker & WASM Asset Loading**:
-   - Navigate to `/ocr-pdf`, open your browser's Developer Tools Network tab, and run OCR on a document. Verify `tesseract.js` worker assets initialize without CORS issues.
-   - Navigate to `/protect-pdf` or `/unlock-pdf`. Verify `qpdf.wasm` loads locally from `/qpdf.wasm` or chunk assets with status `200 OK`.
-3. **Large File Stress Test (50 MB+ PDF)**:
-   - Upload a large PDF (50 MB–100 MB).
-   - Test `/merge-pdf` or `/rotate-pdf`.
-   - Verify there are no "Detached ArrayBuffer" exceptions, thumbnails render smoothly in chunks, and memory is freed immediately upon file change or reset.
-4. **Network Privacy Verification**:
-   - Open the Network tab and filter for `Fetch/XHR`.
-   - Perform any operation (Rotate, Compress, Protect, Unlock).
-   - Verify that **zero** requests contain document payload data (all processing happens strictly in the client runtime).
+Every commit and pull request triggers a multi-stage GitHub Actions pipeline (`.github/workflows/ci.yml`):
+1. **TypeScript Typecheck**: `tsc --noEmit`
+2. **ESLint**: Flat config validation with 0 errors
+3. **Vitest Unit Suite**: Full coverage across `services/*`, workers, and utilities
+4. **Production Build**: Vite build + SEO prerendering + SW hash generation
+5. **Playwright E2E & Axe**: End-to-end user workflows and automated WCAG AA accessibility audits against `vite preview`
+6. **Artifact Upload**: Automated test report uploads on failure for fast diagnosis
 
 ---
 
 ## License
 
-MIT License. Free and open source for personal and commercial use.
+PaperForge is open source software licensed under the [MIT License](LICENSE).

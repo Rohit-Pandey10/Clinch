@@ -154,7 +154,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
 
     // Press ArrowDown to glide highlight to the next row
     await page.keyboard.press('ArrowDown');
-    await page.waitForTimeout(200);
+    await expect(page.locator('[role="option"], a[href*="pdf"]').first()).toBeVisible();
 
     const shotPath = path.join(OUT_DIR, 'tahoe_06_glider_selection_dark.png');
     await page.screenshot({ path: shotPath });
@@ -173,7 +173,6 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
 
     // Press Cmd+K to open global overlay
     await page.keyboard.press('Meta+k');
-    await page.waitForTimeout(300);
 
     // Verify modal overlay is open
     const modalInput = page.getByPlaceholder(/Search (tools, actions|for a PDF tool)/i);

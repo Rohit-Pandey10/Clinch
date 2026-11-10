@@ -27,7 +27,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({ tool }) => {
               </span>
             )}
             {tool.badge && (
-              <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary-soft text-primary border border-primary/20">
+              <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary-soft text-[#0055D4] dark:text-[#60A5FA] border border-primary/20">
                 {tool.badge}
               </span>
             )}

@@ -258,7 +258,7 @@ export async function measureUnicodeTextWidth(
 
   for (const run of runs) {
     const font = await getOrEmbedFont(pdfDoc, run.script);
-    let runWidth = 0;
+    let runWidth: number;
     try {
       runWidth = font.widthOfTextAtSize(run.text, fontSize);
     } catch {

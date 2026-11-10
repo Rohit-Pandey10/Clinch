@@ -15,18 +15,14 @@ import {
   AppWindow,
   Sparkles
 } from 'lucide-react';
-import { TOOLS } from '../data/tools';
+import { TOOLS, CATEGORIES as REGISTRY_CATEGORIES, getToolsByCategory, getPopularTools } from '../data/tools';
 import { DynamicIcon } from '../components/common/DynamicIcon';
 import { getToolGradient } from '../utils/toolColors';
 import { Spotlight } from '../components/spotlight/Spotlight';
 
 const CATEGORIES = [
   { id: 'all', label: 'All Tools' },
-  { id: 'organize', label: 'Organize' },
-  { id: 'convert', label: 'Convert' },
-  { id: 'edit', label: 'Edit' },
-  { id: 'optimize', label: 'Optimize' },
-  { id: 'advanced', label: 'Advanced' },
+  ...REGISTRY_CATEGORIES.map(c => ({ id: c.id, label: c.label })),
 ];
 
 export const Home: React.FC = () => {
@@ -64,24 +60,26 @@ export const Home: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Categories for the macOS Source List Sidebar (grouped exactly like Home categories, each tool appears once)
-  const sidebarCategories = useMemo(() => [
-    { id: 'organize', label: 'Organize', tools: TOOLS.filter(t => t.category === 'organize') },
-    { id: 'convert', label: 'Convert', tools: TOOLS.filter(t => t.category === 'convert') },
-    { id: 'edit', label: 'Edit', tools: TOOLS.filter(t => t.category === 'edit') },
-    { id: 'optimize', label: 'Optimize', tools: TOOLS.filter(t => t.category === 'optimize') },
-    { id: 'advanced', label: 'Advanced', tools: TOOLS.filter(t => t.category === 'advanced') },
-  ], []);
+  // Categories for the macOS Source List Sidebar derived from registry
+  const sidebarCategories = useMemo(() => {
+    return REGISTRY_CATEGORIES.map(cat => ({
+      id: cat.id,
+      label: cat.label,
+      tools: getToolsByCategory(cat.id),
+    }));
+  }, []);
 
-  // Quick Action popular tools displayed in the main workbench
-  const quickActions = useMemo(() => [
-    { id: 'merge-pdf', name: 'Merge PDF', desc: 'Combine multiple documents', path: '/merge-pdf', icon: 'Layers', gradient: getToolGradient('organize') },
-    { id: 'compress-pdf', name: 'Compress PDF', desc: 'Reduce file size cleanly', path: '/compress-pdf', icon: 'Minimize2', gradient: getToolGradient('optimize') },
-    { id: 'split-pdf', name: 'Split PDF', desc: 'Extract ranges or pages', path: '/split-pdf', icon: 'Scissors', gradient: getToolGradient('organize') },
-    { id: 'organize-pdf', name: 'Organize PDF', desc: 'Reorder, rotate & delete', path: '/organize-pdf', icon: 'Grid', gradient: getToolGradient('organize') },
-    { id: 'pdf-to-word', name: 'PDF to Word', desc: 'Extract to editable DOCX', path: '/pdf-to-word', icon: 'FileText', gradient: getToolGradient('convert') },
-    { id: 'protect-pdf', name: 'Protect PDF', desc: 'AES-256 encryption', path: '/protect-pdf', icon: 'ShieldCheck', gradient: getToolGradient('advanced') },
-  ], []);
+  // Quick Action popular tools displayed in the main workbench derived from registry
+  const quickActions = useMemo(() => {
+    return getPopularTools().slice(0, 6).map(tool => ({
+      id: tool.id,
+      name: tool.name,
+      desc: tool.shortSubtitle || tool.description,
+      path: tool.path,
+      icon: tool.iconName,
+      gradient: getToolGradient(tool.category),
+    }));
+  }, []);
 
   // Handle quick file drops onto Home
   const handleQuickUpload = (files: File[]) => {
@@ -251,9 +249,9 @@ export const Home: React.FC = () => {
 
           {/* Center: Window Title & Quick Search Pill */}
           <div className="flex items-center gap-2 sm:gap-3">
-            <span className="font-display font-semibold text-xs sm:text-[13px] text-mac-text tracking-tight truncate">
+            <h1 className="font-display font-semibold text-xs sm:text-[13px] text-mac-text tracking-tight truncate m-0">
               PaperForge Studio
-            </span>
+            </h1>
 
             {/* Spotlight Finder Trigger */}
             <button
@@ -309,7 +307,7 @@ export const Home: React.FC = () => {
                         />
                         <span className="truncate text-[12px]">{tool.name}</span>
                         {tool.badge && (
-                          <span className="ml-auto text-[9px] uppercase font-mono px-1 py-0.2 rounded bg-mac-accent/10 text-mac-accent">
+                          <span className="ml-auto text-[9px] uppercase font-mono px-1 py-0.2 rounded bg-mac-accent/10 text-[#0055D4] dark:text-[#60A5FA] font-medium">
                             {tool.badge}
                           </span>
                         )}

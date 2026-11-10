@@ -273,8 +273,8 @@ test.describe('Vibrant Design Tool Page Interactions Suite', () => {
 
     // Verify skeleton elements appear during rendering
     const skeletons = page.locator('.mac-skeleton');
-    // Wait for pages to load
-    await page.waitForTimeout(600);
+    // Wait for pages to load via web-first assertion
+    await expect(skeletons.first().or(page.getByAltText(/Page 1/i))).toBeVisible({ timeout: 5000 });
 
     const shotDark = path.join(OUT_DIR, 'vibrant_05_skeleton_state_dark.png');
     await page.screenshot({ path: shotDark });
@@ -397,6 +397,7 @@ test.describe('Vibrant Design Tool Page Interactions Suite', () => {
     });
 
     await page.goto('/merge-pdf');
+    await expect(page.locator('h1')).toBeVisible();
 
     // Run Axe on Dark Mode
     await page.evaluate(() => {

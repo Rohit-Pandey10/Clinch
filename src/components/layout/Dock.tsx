@@ -2,18 +2,13 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   Files, 
-  Layers, 
-  Scissors, 
-  Minimize2, 
-  Grid, 
-  FileText, 
-  ShieldCheck, 
   Search, 
   Sun, 
-  Moon,
-  AppWindow
+  Moon
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
+import { getToolById } from '../../data/tools';
+import { DynamicIcon } from '../common/DynamicIcon';
 import { getToolGradient, CATEGORY_GRADIENTS } from '../../utils/toolColors';
 
 interface DockItem {
@@ -24,6 +19,15 @@ interface DockItem {
   gradient: string;
 }
 
+const DOCK_PRIMARY_TOOL_IDS = [
+  'merge-pdf',
+  'split-pdf',
+  'compress-pdf',
+  'organize-pdf',
+  'pdf-to-word',
+  'protect-pdf'
+];
+
 const DOCK_ITEMS: DockItem[] = [
   {
     id: 'home',
@@ -32,48 +36,16 @@ const DOCK_ITEMS: DockItem[] = [
     icon: <Files className="w-5 h-5 stroke-[1.8]" />,
     gradient: CATEGORY_GRADIENTS.organize,
   },
-  {
-    id: 'merge-pdf',
-    name: 'Merge PDF',
-    path: '/merge-pdf',
-    icon: <Layers className="w-5 h-5 stroke-[1.8]" />,
-    gradient: CATEGORY_GRADIENTS.organize,
-  },
-  {
-    id: 'split-pdf',
-    name: 'Split PDF',
-    path: '/split-pdf',
-    icon: <Scissors className="w-5 h-5 stroke-[1.8]" />,
-    gradient: CATEGORY_GRADIENTS.organize,
-  },
-  {
-    id: 'compress-pdf',
-    name: 'Compress PDF',
-    path: '/compress-pdf',
-    icon: <Minimize2 className="w-5 h-5 stroke-[1.8]" />,
-    gradient: CATEGORY_GRADIENTS.optimize,
-  },
-  {
-    id: 'organize-pdf',
-    name: 'Organize PDF',
-    path: '/organize-pdf',
-    icon: <Grid className="w-5 h-5 stroke-[1.8]" />,
-    gradient: CATEGORY_GRADIENTS.organize,
-  },
-  {
-    id: 'pdf-to-word',
-    name: 'PDF to Word',
-    path: '/pdf-to-word',
-    icon: <FileText className="w-5 h-5 stroke-[1.8]" />,
-    gradient: CATEGORY_GRADIENTS.convert,
-  },
-  {
-    id: 'protect-pdf',
-    name: 'Protect PDF',
-    path: '/protect-pdf',
-    icon: <ShieldCheck className="w-5 h-5 stroke-[1.8]" />,
-    gradient: CATEGORY_GRADIENTS.advanced,
-  },
+  ...DOCK_PRIMARY_TOOL_IDS.map(id => {
+    const tool = getToolById(id);
+    return {
+      id: tool ? tool.id : id,
+      name: tool ? tool.name : id,
+      path: tool ? tool.path : `/${id}`,
+      icon: tool ? <DynamicIcon name={tool.iconName} className="w-5 h-5 stroke-[1.8]" /> : <Files className="w-5 h-5 stroke-[1.8]" />,
+      gradient: tool ? getToolGradient(tool.category) : CATEGORY_GRADIENTS.organize,
+    };
+  })
 ];
 
 export const Dock: React.FC = () => {

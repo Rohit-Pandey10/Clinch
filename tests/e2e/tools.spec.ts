@@ -513,7 +513,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
     // Should immediately display clear error message without attempting to re-encrypt
     await expect(
-      page.getByText('This document is already password protected. Unlock it first before applying new encryption.')
+      page.getByText(/This PDF is password-protected\. Unlock it first/i)
     ).toBeVisible({ timeout: 10000 });
   });
 

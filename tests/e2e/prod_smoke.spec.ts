@@ -64,7 +64,7 @@ test.describe('Production Smoke Test Suite', () => {
 
     // 1. Visit root to register SW
     await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(1000);
+    await expect(page.locator('main')).toBeVisible();
 
     // 2. Direct navigate to /organize-pdf and reload
     const organizeRes = await page.goto(`${BASE_URL}/organize-pdf`, { waitUntil: 'networkidle' });

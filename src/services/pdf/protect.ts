@@ -154,7 +154,7 @@ async function runDirect(
       err?.message?.toLowerCase().includes('already password-protected') ||
       err?.message?.toLowerCase().includes('already encrypted')
     ) {
-      throw new Error('This document is already password protected. Unlock it first before applying new encryption.');
+      throw new Error('This document is already password protected. Unlock it first before applying new encryption.', { cause: err });
     }
     throw err;
   }
@@ -188,7 +188,7 @@ export async function protectPDF(
       err?.name === 'PasswordException' ||
       err?.message?.toLowerCase().includes('password')
     ) {
-      throw new Error('This document is already password protected. Unlock it first before applying new encryption.');
+      throw new Error('This document is already password protected. Unlock it first before applying new encryption.', { cause: err });
     }
   }
 

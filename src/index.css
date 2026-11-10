@@ -10,7 +10,7 @@
   --surface-muted: #EFECE3;
   --text: #121316;
   --text-muted: #5A606E;
-  --text-subtle: #878E9C;
+  --text-subtle: #59606D;
   --border: #E2DDD3;
   --border-strong: #CCC5B8;
   --primary: #007AFF;
@@ -54,7 +54,7 @@
 
   --mac-text-primary: #121316;
   --mac-text-secondary: #5A606E;
-  --mac-text-tertiary: #878E9C;
+  --mac-text-tertiary: #59606D;
 
   --mac-separator: #E5E1D8;
   --mac-separator-strong: #CDC6B8;
@@ -81,9 +81,9 @@
   --glass-shadow: 0 20px 48px -10px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.06);
   --glass-text-primary: #121316;
   --glass-text-secondary: #5A606E;
-  --glass-text-tertiary: #878E9C;
+  --glass-text-tertiary: #59606D;
   --chip-bg: rgba(0, 0, 0, 0.05);
-  --chip-bg-active: #007AFF;
+  --chip-bg-active: #0058C6;
   --row-selected: rgba(0, 0, 0, 0.08);
   --row-hover: rgba(0, 0, 0, 0.035);
   --ghost-chip-bg: rgba(0, 0, 0, 0.06);
@@ -98,7 +98,7 @@
   --surface-muted: #1E2533;
   --text: #F2F4F8;
   --text-muted: #939EB0;
-  --text-subtle: #667285;
+  --text-subtle: #9BA6B8;
   --border: #232B3A;
   --border-strong: #354156;
   --primary: #0A84FF;
@@ -142,7 +142,7 @@
 
   --mac-text-primary: #F2F4F8;
   --mac-text-secondary: #939EB0;
-  --mac-text-tertiary: #667285;
+  --mac-text-tertiary: #9BA6B8;
 
   --mac-separator: #232B3A;
   --mac-separator-strong: #354156;
@@ -169,7 +169,7 @@
   --glass-shadow: 0 30px 80px -10px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
   --glass-text-primary: #F2F4F8;
   --glass-text-secondary: #939EB0;
-  --glass-text-tertiary: #667285;
+  --glass-text-tertiary: #9BA6B8;
   --chip-bg: rgba(255, 255, 255, 0.08);
   --chip-bg-active: #0A84FF;
   --row-selected: rgba(255, 255, 255, 0.12);

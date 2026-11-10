@@ -450,7 +450,7 @@ export async function compressPDF(
     const totalPages = doc.numPages;
     const newDoc = await PDFDocument.create();
 
-    let pageTimes: number[] = [];
+    const pageTimes: number[] = [];
     let isDocumentScanned = false;
     let firstPageOrigThumb: string | undefined;
     let firstPageCompThumb: string | undefined;

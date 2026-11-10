@@ -47,7 +47,7 @@ describe('PDF.js Worker Versioning and Update Safety', () => {
     const swContent = fs.readFileSync(swPath, 'utf-8');
 
     // CACHE_NAME must contain dynamic build hash
-    expect(swContent).toMatch(/const CACHE_NAME = 'paperforge-app-v[a-z0-9\-]+';/);
+    expect(swContent).toMatch(/const CACHE_NAME = 'paperforge-app-v[a-z0-9-]+';/);
 
     // PRECACHE_ASSETS must include the versioned worker
     const versionedWorkerName = `/pdf.worker-${pdfjsLib.version}.mjs`;

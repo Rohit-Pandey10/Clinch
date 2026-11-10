@@ -80,7 +80,9 @@ test.describe('PaperForge SEO & Meta Tags Audit', () => {
     expect(sitemapText).toContain('<loc>https://paper-toolkit.vercel.app/compress-pdf</loc>');
     expect(sitemapText).toContain('<loc>https://paper-toolkit.vercel.app/merge-pdf</loc>');
     expect(sitemapText).toContain('<loc>https://paper-toolkit.vercel.app/pdf-to-word</loc>');
-    expect(sitemapText).toContain('<priority>1.0</priority>');
+    expect(sitemapText).toContain('<lastmod>');
+    expect(sitemapText).not.toContain('<priority>');
+    expect(sitemapText).not.toContain('<changefreq>');
 
     // 3. og-image.png (1200x630)
     const ogImgRes = await page.request.get('/og-image.png');

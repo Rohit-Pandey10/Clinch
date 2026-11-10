@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const ARTIFACT_DIR = '/Users/rohitpandey/.gemini/antigravity/brain/b9a5b5d9-b27f-4683-8ab0-52b51bbd7241';
+const ARTIFACT_DIR = process.env.ARTIFACT_DIR || path.resolve(__dirname, '../temp_downloads');
 const FIXTURES_DIR = path.resolve(__dirname, '../fixtures');
 
 test.describe('Generate Sample Screenshots', () => {
@@ -53,51 +53,12 @@ test.describe('Generate Sample Screenshots', () => {
     const pptxPdfPath = path.join(ARTIFACT_DIR, 'sample_pptx_output.pdf');
     await pptxDownload.saveAs(pptxPdfPath);
 
-    // --- 3. Render pages to PNG using PDF.js inside the browser ---
-    const renderPdf = async (pdfPath: string, prefix: string) => {
-      const pdfBytes = fs.readFileSync(pdfPath);
-      const base64 = pdfBytes.toString('base64');
+    // Verify downloaded PDFs are valid and non-empty
+    expect(fs.existsSync(excelPdfPath)).toBe(true);
+    expect(fs.statSync(excelPdfPath).size).toBeGreaterThan(1000);
 
-      const pngList = await page.evaluate(async (b64) => {
-        // Load pdfjsLib
-        const pdfjsLib = (window as any).pdfjsLib || await import('pdfjs-dist');
-        if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
-          pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
-        }
-        const bin = atob(b64);
-        const u8 = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) {
-          u8[i] = bin.charCodeAt(i);
-        }
-
-        const doc = await pdfjsLib.getDocument({ data: u8 }).promise;
-        const images: string[] = [];
-
-        for (let p = 1; p <= doc.numPages; p++) {
-          const pageObj = await doc.getPage(p);
-          const viewport = pageObj.getViewport({ scale: 2.0 });
-          const canvas = document.createElement('canvas');
-          canvas.width = viewport.width;
-          canvas.height = viewport.height;
-          const ctx = canvas.getContext('2d')!;
-          await pageObj.render({ canvasContext: ctx, viewport }).promise;
-          images.push(canvas.toDataURL('image/png'));
-        }
-        await doc.destroy();
-        return images;
-      }, base64);
-
-      for (let i = 0; i < pngList.length; i++) {
-        const base64Data = pngList[i].replace(/^data:image\/png;base64,/, '');
-        const filename = `${prefix}_page_${i + 1}.png`;
-        const dest = path.join(ARTIFACT_DIR, filename);
-        fs.writeFileSync(dest, Buffer.from(base64Data, 'base64'));
-        console.log(`Rendered: ${filename} (${(fs.statSync(dest).size / 1024).toFixed(1)} KB)`);
-      }
-    };
-
-    await renderPdf(excelPdfPath, 'sample_excel');
-    await renderPdf(pptxPdfPath, 'sample_pptx');
+    expect(fs.existsSync(pptxPdfPath)).toBe(true);
+    expect(fs.statSync(pptxPdfPath).size).toBeGreaterThan(1000);
   });
 });
 

@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
@@ -33,7 +33,6 @@ const UnlockPDF = lazyWithRetry(() => import('./pages/UnlockPDF').then(m => ({ d
 const ProtectPDF = lazyWithRetry(() => import('./pages/ProtectPDF').then(m => ({ default: m.ProtectPDF })));
 const ExcelToPDF = lazyWithRetry(() => import('./pages/ExcelToPDF').then(m => ({ default: m.ExcelToPDF })));
 const PowerPointToPDF = lazyWithRetry(() => import('./pages/PowerPointToPDF').then(m => ({ default: m.PowerPointToPDF })));
-const UnsupportedOffice = lazyWithRetry(() => import('./pages/UnsupportedOffice').then(m => ({ default: m.UnsupportedOffice })));
 const Privacy = lazyWithRetry(() => import('./pages/Privacy').then(m => ({ default: m.Privacy })));
 const NotFound = lazyWithRetry(() => import('./pages/NotFound').then(m => ({ default: m.NotFound })));
 
@@ -92,52 +91,68 @@ function TestCrash(): JSX.Element {
   throw new Error('Simulated unrecoverable crash');
 }
 
+function AppShell() {
+  const location = useLocation();
+
+  return (
+    <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-mac-accent focus:text-white focus:rounded-control text-xs font-medium shadow-lg transition-transform"
+      >
+        Skip to main content
+      </a>
+      <div className="flex flex-col min-h-screen bg-transparent text-mac-text">
+        <Header />
+        <main id="main-content" tabIndex={-1} className="flex-grow pb-16 sm:pb-20 outline-none">
+          <ErrorBoundary resetKey={location.pathname}>
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                {(import.meta.env.DEV || import.meta.env.MODE === 'test' || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('test') === '1')) && (
+                  <Route path="/_test-crash" element={<TestCrash />} />
+                )}
+                <Route path="/" element={<Home />} />
+                <Route path="/merge-pdf" element={<MergePDF />} />
+                <Route path="/split-pdf" element={<SplitPDF />} />
+                <Route path="/compress-pdf" element={<CompressPDF />} />
+                <Route path="/pdf-to-jpg" element={<PDFToJPG />} />
+                <Route path="/jpg-to-pdf" element={<JPGToPDF />} />
+                <Route path="/rotate-pdf" element={<RotatePDF />} />
+                <Route path="/organize-pdf" element={<OrganizePDF />} />
+                <Route path="/delete-pages" element={<DeletePages />} />
+                <Route path="/extract-pages" element={<ExtractPages />} />
+                <Route path="/add-page-numbers" element={<AddPageNumbers />} />
+                <Route path="/watermark" element={<WatermarkPDF />} />
+                <Route path="/pdf-to-word" element={<PDFToWord />} />
+                <Route path="/word-to-pdf" element={<WordToPDF />} />
+                <Route path="/add-text" element={<AddTextPDF />} />
+                <Route path="/crop-pdf" element={<CropPDF />} />
+                <Route path="/metadata" element={<PDFMetadata />} />
+                <Route path="/ocr-pdf" element={<OCRPDF />} />
+                <Route path="/unlock-pdf" element={<UnlockPDF />} />
+                <Route path="/protect-pdf" element={<ProtectPDF />} />
+                <Route path="/excel-to-pdf" element={<ExcelToPDF />} />
+                <Route path="/powerpoint-to-pdf" element={<PowerPointToPDF />} />
+                <Route path="/privacy" element={<Privacy />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </ErrorBoundary>
+        </main>
+        <Footer />
+        <Dock />
+      </div>
+    </>
+  );
+}
+
 export function App() {
   return (
     <ThemeProvider>
       <BrowserRouter>
         <RouteMetaManager />
         <GlobalSpotlightManager />
-        <ErrorBoundary>
-          <div className="flex flex-col min-h-screen bg-transparent text-mac-text">
-            <Header />
-            <main className="flex-grow pb-16 sm:pb-20">
-              <Suspense fallback={<PageLoader />}>
-                <Routes>
-                  {(import.meta.env.DEV || import.meta.env.MODE === 'test' || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('test') === '1')) && (
-                    <Route path="/_test-crash" element={<TestCrash />} />
-                  )}
-                  <Route path="/" element={<Home />} />
-                  <Route path="/merge-pdf" element={<MergePDF />} />
-                  <Route path="/split-pdf" element={<SplitPDF />} />
-                  <Route path="/compress-pdf" element={<CompressPDF />} />
-                  <Route path="/pdf-to-jpg" element={<PDFToJPG />} />
-                  <Route path="/jpg-to-pdf" element={<JPGToPDF />} />
-                  <Route path="/rotate-pdf" element={<RotatePDF />} />
-                  <Route path="/organize-pdf" element={<OrganizePDF />} />
-                  <Route path="/delete-pages" element={<DeletePages />} />
-                  <Route path="/extract-pages" element={<ExtractPages />} />
-                  <Route path="/add-page-numbers" element={<AddPageNumbers />} />
-                  <Route path="/watermark" element={<WatermarkPDF />} />
-                  <Route path="/pdf-to-word" element={<PDFToWord />} />
-                  <Route path="/word-to-pdf" element={<WordToPDF />} />
-                  <Route path="/add-text" element={<AddTextPDF />} />
-                  <Route path="/crop-pdf" element={<CropPDF />} />
-                  <Route path="/metadata" element={<PDFMetadata />} />
-                  <Route path="/ocr-pdf" element={<OCRPDF />} />
-                  <Route path="/unlock-pdf" element={<UnlockPDF />} />
-                  <Route path="/protect-pdf" element={<ProtectPDF />} />
-                  <Route path="/excel-to-pdf" element={<ExcelToPDF />} />
-                  <Route path="/powerpoint-to-pdf" element={<PowerPointToPDF />} />
-                  <Route path="/privacy" element={<Privacy />} />
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </Suspense>
-            </main>
-            <Footer />
-            <Dock />
-          </div>
-        </ErrorBoundary>
+        <AppShell />
       </BrowserRouter>
     </ThemeProvider>
   );
