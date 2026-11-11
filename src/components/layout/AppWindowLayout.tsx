@@ -131,8 +131,8 @@ export const AppWindowLayout: React.FC = () => {
         className={`mx-auto select-none transition-all duration-200 ${
           isDesktop
             ? isMaximized
-              ? 'w-full max-w-none h-[calc(100dvh-52px)] my-3 px-2 flex flex-col justify-center'
-              : 'w-full max-w-[min(1320px,calc(100vw-32px))] h-[calc(100dvh-52px)] my-3 px-0 flex flex-col justify-center'
+              ? 'w-full max-w-none h-[calc(100dvh-68px)] my-3 px-2 flex flex-col justify-center'
+              : 'w-full max-w-[min(1320px,calc(100vw-32px))] h-[calc(100dvh-68px)] my-3 px-0 flex flex-col justify-center'
             : 'w-full min-h-screen my-0 px-0 flex flex-col'
         }`}
       >
@@ -140,7 +140,7 @@ export const AppWindowLayout: React.FC = () => {
         <div
           className={`mac-glass-window flex flex-col transition-all duration-200 relative ${
             isDesktop
-              ? 'rounded-[14px] overflow-hidden shadow-2xl border border-white/25 dark:border-white/10 h-full'
+              ? 'rounded-[14px] overflow-hidden shadow-2xl border border-black/[0.08] dark:border-white/[0.12] h-full'
               : 'rounded-none border-0 shadow-none min-h-screen'
           }`}
         >

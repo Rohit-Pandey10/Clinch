@@ -71,8 +71,13 @@
   --mac-spotlight-bg-solid: var(--bg-card);
   --mac-spotlight-shadow: 0 20px 48px -10px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.08);
 
-  --mac-menubar-bg: rgba(255, 255, 255, 0.95);
-  --mac-menubar-border: var(--border);
+  --mac-menubar-bg: rgba(255, 255, 255, 0.88);
+  --mac-menubar-border: rgba(0, 0, 0, 0.08);
+
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: rgba(0, 0, 0, 0.20);
+  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.35);
+  --scrollbar-thumb-active: rgba(0, 0, 0, 0.50);
 
   --mac-sidebar-bg: var(--bg-sidebar);
   --mac-sidebar-bg-solid: var(--bg-sidebar);
@@ -186,8 +191,13 @@
   --mac-spotlight-bg-solid: var(--bg-card);
   --mac-spotlight-shadow: 0 28px 70px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.10);
 
-  --mac-menubar-bg: rgba(30, 30, 30, 0.95);
-  --mac-menubar-border: var(--border);
+  --mac-menubar-bg: rgba(26, 26, 28, 0.88);
+  --mac-menubar-border: rgba(255, 255, 255, 0.08);
+
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: rgba(255, 255, 255, 0.20);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.35);
+  --scrollbar-thumb-active: rgba(255, 255, 255, 0.50);
 
   --mac-sidebar-bg: var(--bg-sidebar);
   --mac-sidebar-bg-solid: var(--bg-sidebar);
@@ -270,6 +280,11 @@
 @layer base {
   * {
     border-color: var(--mac-separator);
+  }
+
+  ::selection {
+    background-color: var(--mac-accent);
+    color: #ffffff;
   }
 
   html {
@@ -682,20 +697,34 @@
   border-bottom: none;
 }
 
-/* Thin overlay scrollbar (8px, transparent track, thumb rgba 0.25, 0.4 on hover) */
+/* Refined macOS Sequoia / Tahoe floating inset scrollbar system */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--scrollbar-track);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(128, 128, 128, 0.25);
+  background-color: var(--scrollbar-thumb);
   border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  transition: background-color 150ms ease;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(128, 128, 128, 0.4);
+  background-color: var(--scrollbar-thumb-hover);
+}
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb-active);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 /* =========================================================================

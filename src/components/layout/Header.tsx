@@ -78,20 +78,20 @@ export const Header: React.FC = () => {
     <>
       <header 
         ref={menuBarRef} 
-        className="sticky top-0 z-50 h-[28px] mac-glass-menubar select-none flex items-center justify-between px-2 sm:px-3 text-caption font-medium transition-colors"
+        className="sticky top-0 z-50 h-[44px] mac-glass-menubar select-none flex items-center justify-between px-3 sm:px-4 text-xs font-medium transition-colors"
       >
         {/* Left Side: Logo & Working macOS Menus */}
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-3">
           {/* PaperForge Mark & Wordmark */}
           <Link 
             to="/" 
-            className="flex items-center gap-1.5 px-2 py-0.5 rounded-control hover:bg-black/5 dark:hover:bg-white/10 transition-colors text-mac-text font-bold"
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-control hover:bg-black/5 dark:hover:bg-white/10 transition-colors text-mac-text font-bold"
             title="PaperForge Home"
           >
-            <div className="w-3.5 h-3.5 rounded-[3px] bg-mac-accent flex items-center justify-center text-white shrink-0">
-              <FileText className="w-2.5 h-2.5" />
+            <div className="w-5 h-5 rounded-[5px] bg-mac-accent flex items-center justify-center text-white shrink-0 shadow-xs">
+              <FileText className="w-3 h-3 stroke-[2.2]" />
             </div>
-            <span className="tracking-tight text-caption font-bold">{APP_NAME}</span>
+            <span className="tracking-tight text-sm font-semibold">{APP_NAME}</span>
           </Link>
 
           {/* Desktop Working Menus */}
@@ -101,9 +101,9 @@ export const Header: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleMenuClick('tools')}
-                className={`px-2 py-0.5 rounded-control transition-colors ${
+                className={`px-2.5 py-1 rounded-control text-xs font-medium transition-colors ${
                   activeMenu === 'tools' 
-                    ? 'bg-mac-accent text-white' 
+                    ? 'bg-mac-accent text-white shadow-xs' 
                     : 'hover:bg-black/5 dark:hover:bg-white/10 text-mac-text'
                 }`}
                 aria-haspopup="true"
@@ -114,7 +114,7 @@ export const Header: React.FC = () => {
 
               {activeMenu === 'tools' && (
                 <div 
-                  className="absolute top-[26px] left-0 w-[480px] mac-glass-window rounded-mac p-3 grid grid-cols-2 gap-3 text-mac-text shadow-xl border border-white/20 animate-in fade-in zoom-in-95 duration-100 z-50"
+                  className="absolute top-[42px] left-0 w-[480px] mac-glass-window rounded-mac p-3 grid grid-cols-2 gap-3 text-mac-text shadow-xl border border-black/[0.08] dark:border-white/[0.12] animate-in fade-in zoom-in-95 duration-100 z-50"
                   role="menu"
                 >
                   {categories.map((cat) => (
@@ -153,9 +153,9 @@ export const Header: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleMenuClick('view')}
-                className={`px-2 py-0.5 rounded-control transition-colors ${
+                className={`px-2.5 py-1 rounded-control text-xs font-medium transition-colors ${
                   activeMenu === 'view' 
-                    ? 'bg-mac-accent text-white' 
+                    ? 'bg-mac-accent text-white shadow-xs' 
                     : 'hover:bg-black/5 dark:hover:bg-white/10 text-mac-text'
                 }`}
                 aria-haspopup="true"
@@ -166,7 +166,7 @@ export const Header: React.FC = () => {
 
               {activeMenu === 'view' && (
                 <div 
-                  className="absolute top-[26px] left-0 w-[190px] mac-glass-window rounded-mac p-1.5 shadow-xl border border-white/20 animate-in fade-in zoom-in-95 duration-100 z-50 text-mac-text"
+                  className="absolute top-[42px] left-0 w-[190px] mac-glass-window rounded-mac p-1.5 shadow-xl border border-black/[0.08] dark:border-white/[0.12] animate-in fade-in zoom-in-95 duration-100 z-50 text-mac-text"
                   role="menu"
                 >
                   <div className="text-xs font-semibold text-mac-tertiary px-2 py-1">
@@ -285,9 +285,9 @@ export const Header: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleMenuClick('help')}
-                className={`px-2 py-0.5 rounded-control transition-colors ${
+                className={`px-2.5 py-1 rounded-control text-xs font-medium transition-colors ${
                   activeMenu === 'help' 
-                    ? 'bg-mac-accent text-white' 
+                    ? 'bg-mac-accent text-white shadow-xs' 
                     : 'hover:bg-black/5 dark:hover:bg-white/10 text-mac-text'
                 }`}
                 aria-haspopup="true"
@@ -298,7 +298,7 @@ export const Header: React.FC = () => {
 
               {activeMenu === 'help' && (
                 <div 
-                  className="absolute top-[26px] left-0 w-[210px] mac-glass-window rounded-mac p-1.5 shadow-xl border border-white/20 animate-in fade-in zoom-in-95 duration-100 z-50 text-mac-text"
+                  className="absolute top-[42px] left-0 w-[210px] mac-glass-window rounded-mac p-1.5 shadow-xl border border-black/[0.08] dark:border-white/[0.12] animate-in fade-in zoom-in-95 duration-100 z-50 text-mac-text"
                   role="menu"
                 >
                   <button
@@ -360,24 +360,24 @@ export const Header: React.FC = () => {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="sm:hidden w-6 h-6 rounded-control flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+            className="sm:hidden w-8 h-8 rounded-control flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
             aria-label="Toggle mobile navigation menu"
           >
-            {mobileMenuOpen ? <X className="w-3.5 h-3.5" /> : <Menu className="w-3.5 h-3.5" />}
+            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
 
           {/* Theme Toggle Button - matching E2E selector requirement */}
           <button
             type="button"
             onClick={toggleTheme}
-            className="w-6 h-6 rounded-control flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors select-none"
+            className="w-8 h-8 rounded-control flex items-center justify-center text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10 transition-colors select-none"
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
           >
             {theme === 'dark' ? (
-              <Sun className="w-3.5 h-3.5 text-warning" />
+              <Sun className="w-4 h-4 text-warning" />
             ) : (
-              <Moon className="w-3.5 h-3.5 text-mac-secondary" />
+              <Moon className="w-4 h-4 text-mac-secondary" />
             )}
           </button>
         </div>
@@ -385,7 +385,7 @@ export const Header: React.FC = () => {
 
       {/* Mobile Collapsible Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="sm:hidden fixed inset-x-0 top-[28px] bottom-0 z-40 bg-black/40 backdrop-blur-sm animate-in fade-in duration-100" onClick={() => setMobileMenuOpen(false)}>
+        <div className="sm:hidden fixed inset-x-0 top-[44px] bottom-0 z-40 bg-black/40 backdrop-blur-sm animate-in fade-in duration-100" onClick={() => setMobileMenuOpen(false)}>
           <div 
             className="w-full max-h-[80vh] overflow-y-auto mac-glass-window border-b border-white/20 p-4 space-y-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}

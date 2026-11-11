@@ -12,8 +12,10 @@ PaperForge is an authentic macOS-grade personal PDF workstation running 100% ins
 ### Concept: macOS Sequoia / Tahoe Desktop Architecture
 PaperForge translates the ergonomics, tactility, and visual language of macOS Sequoia and the emerging Tahoe design paradigm into a high-performance web experience:
 - **Translucent Glass Materials**: Dual-mode liquid glass window frames (`mac-glass-window`), frosted source list sidebars (`mac-glass-sidebar`), floating search capsules (`liquid-glass-capsule`), and dynamic results panels (`liquid-glass-panel`).
-- **Functional Window Management**: Real, interactive traffic lights (Red resets filters/state, Yellow minimizes window to the Dock with smooth scaling, Green toggles full-screen / maximized workspace).
-- **macOS Global Menubar**: Authentic Sequoia menubar with Apple logo, application menu, File, Edit, Tools (grouped by category), Window, and Help menus, theme toggle, and live battery / security status.
+- **Functional Window Management**: Real, interactive traffic lights (Red resets filters/state, Yellow minimizes window to the Dock with smooth scaling, Green toggles full-screen / maximized workspace). Window container scales proportionally at `calc(100dvh - 68px)` with zero body overflow on desktop.
+- **macOS Global Menubar**: Authentic Sequoia/Tahoe menubar elevated to 44px height with Apple HIG ergonomic touch targets, application menu, File, Edit, Tools (grouped by category), Window, and Help menus, theme toggle, and live trust status.
+- **Floating Inset Scrollbars**: Custom 9px scrollbars with 2px transparent inset padding (`background-clip: padding-box`) for an authentic macOS floating capsule thumb with zero track collisions.
+- **Refined Hairline Border System**: Calibrated subtle translucent boundaries (`rgba(0,0,0,0.08)` light / `rgba(255,255,255,0.08)` dark) with inner specular highlights.
 - **macOS Source List Sidebar**: Collapsible two-level category navigation displaying all 21 PDF tools with status indicators.
 - **Liquid Glass Spotlight**: Floating 700px search capsule with inline ghost completion (2px kerning gap), fluid gliding selection pill, format cards, and quick actions (Finder, Web, Siri).
 - **Interactive macOS Dock**: Glass floating dock with 3D squircle icons, tooltip labels, active indicator pips, and minimize/restore spring animations.

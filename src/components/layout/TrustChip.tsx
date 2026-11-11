@@ -49,7 +49,7 @@ export const TrustChip: React.FC<TrustChipProps> = ({
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         aria-label="Security and offline status"
-        className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-mac-secondary hover:text-mac-text transition-colors select-none border border-mac-separator/60"
+        className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-mac-secondary hover:text-mac-text transition-colors select-none border border-mac-separator/60"
       >
         <ShieldCheck className="w-3.5 h-3.5 text-success shrink-0" />
         <span 
@@ -65,7 +65,7 @@ export const TrustChip: React.FC<TrustChipProps> = ({
           ref={popoverRef}
           role="dialog"
           aria-label="Security and offline status details"
-          className="absolute right-0 top-[28px] w-[310px] mac-glass-window rounded-mac p-4 shadow-2xl border border-white/20 dark:border-white/10 text-mac-text z-50 animate-in fade-in zoom-in-95 duration-120"
+          className="absolute right-0 top-[40px] w-[310px] mac-glass-window rounded-mac p-4 shadow-2xl border border-black/[0.08] dark:border-white/[0.12] text-mac-text z-50 animate-in fade-in zoom-in-95 duration-120"
         >
           <div className="flex items-center justify-between pb-2 mb-3 border-b border-mac-separator">
             <div className="flex items-center gap-2">
