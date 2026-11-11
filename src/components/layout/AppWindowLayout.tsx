@@ -10,15 +10,12 @@ import {
   Maximize2,
   Minimize2,
   Search,
-  AppWindow,
-  ExternalLink,
-  FileText
+  AppWindow
 } from 'lucide-react';
 import { CATEGORIES, getToolsByCategory, getToolByPath } from '../../data/tools';
 import { DynamicIcon } from '../common/DynamicIcon';
+import { PaperForgeLogo } from '../common/PaperForgeLogo';
 import { getCategoryColor } from '../../utils/toolColors';
-import { APP_NAME, APP_TAGLINE } from '../../constants/app';
-import { APP_VERSION, GITHUB_REPO_URL } from '../../utils/friendlyErrors';
 import { Footer } from './Footer';
 import { useWindowContext } from '../../context/WindowContext';
 
@@ -238,9 +235,7 @@ export const AppWindowLayout: React.FC = () => {
             {/* Center Toolbar Title: Icon + Name */}
             <div className="flex items-center gap-2 max-w-[200px] min-[400px]:max-w-[280px] sm:max-w-[420px] truncate">
               {isHome ? (
-                <div className="w-5 h-5 rounded-[5px] bg-mac-accent flex items-center justify-center text-white shrink-0 shadow-xs">
-                  <FileText className="w-3 h-3 stroke-[2]" />
-                </div>
+                <PaperForgeLogo size={20} />
               ) : (
                 <div
                   className="w-5 h-5 rounded-[5px] flex items-center justify-center text-white shrink-0 shadow-xs"
@@ -388,56 +383,6 @@ export const AppWindowLayout: React.FC = () => {
                     );
                   })}
                 </div>
-
-                {/* Footer Links pinned to bottom of sidebar on desktop */}
-                {isDesktop && (
-                  <footer
-                    aria-label="Desktop footer"
-                    className="shrink-0 p-3 border-t border-mac-separator/40 text-xs bg-black/[0.02] dark:bg-white/[0.02] select-none flex flex-col gap-2"
-                  >
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-mac-text">{APP_NAME}</span>
-                      <span className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-mac-secondary font-medium text-xs">
-                        v{APP_VERSION}
-                      </span>
-                    </div>
-
-                    <div className="text-xs text-text-2 truncate">
-                      {APP_TAGLINE}
-                    </div>
-
-                    <nav
-                      aria-label="Legal and developer links"
-                      className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-caption font-medium pt-1 border-t border-mac-separator/30"
-                    >
-                      <Link to="/privacy" className="text-mac-secondary hover:text-mac-text transition-colors min-h-[28px] inline-flex items-center">
-                        Privacy
-                      </Link>
-                      <Link to="/terms" className="text-mac-secondary hover:text-mac-text transition-colors min-h-[28px] inline-flex items-center">
-                        Terms
-                      </Link>
-                      <Link to="/licenses" className="text-mac-secondary hover:text-mac-text transition-colors min-h-[28px] inline-flex items-center">
-                        Licences
-                      </Link>
-                      <a
-                        href={GITHUB_REPO_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-mac-secondary hover:text-mac-text transition-colors min-h-[28px] inline-flex items-center gap-0.5"
-                      >
-                        GitHub <ExternalLink className="w-2.5 h-2.5 text-mac-tertiary" />
-                      </a>
-                      <a
-                        href={`${GITHUB_REPO_URL}/issues`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-mac-secondary hover:text-mac-text transition-colors min-h-[28px] inline-flex items-center gap-0.5"
-                      >
-                        Report <ExternalLink className="w-2.5 h-2.5 text-mac-tertiary" />
-                      </a>
-                    </nav>
-                  </footer>
-                )}
               </aside>
             )}
 
@@ -450,14 +395,14 @@ export const AppWindowLayout: React.FC = () => {
                 isDesktop ? 'overflow-y-auto h-full' : 'overflow-visible h-auto'
               }`}
             >
-              <Outlet />
+              <div className="flex-1 flex flex-col min-w-0">
+                <Outlet />
+              </div>
+              <Footer />
             </div>
           </div>
         </div>
       </div>
-
-      {/* Mobile Page-End Footer (< 900px) */}
-      {!isDesktop && <Footer />}
 
       {/* Mobile Bottom-Sheet Tool Picker (< 900px) */}
       {mobilePickerOpen && (

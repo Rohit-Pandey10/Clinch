@@ -135,7 +135,7 @@ for (const vp of VIEWPORTS) {
         await expect(toolsGrid.locator('[data-testid="tool-card"]')).toHaveCount(21);
       });
 
-      test('no empty sidebar half: sidebar content plus bottom links fill the column', async ({ page }) => {
+      test('clean sidebar navigation and workspace footer displays legal and trust links', async ({ page }) => {
         await page.goto('/');
         await page.waitForLoadState('networkidle');
 
@@ -145,21 +145,14 @@ for (const vp of VIEWPORTS) {
         const sidebarBox = await sidebar.boundingBox();
         expect(sidebarBox).not.toBeNull();
 
-        // Footer is pinned at the bottom of the sidebar
-        const sidebarFooter = sidebar.locator('footer');
-        await expect(sidebarFooter).toBeVisible();
-        const footerBox = await sidebarFooter.boundingBox();
-        expect(footerBox).not.toBeNull();
-
-        // Verify bottom of footer aligns near bottom of sidebar (no empty half)
-        const sidebarBottom = sidebarBox!.y + sidebarBox!.height;
-        const footerBottom = footerBox!.y + footerBox!.height;
-        expect(Math.abs(sidebarBottom - footerBottom)).toBeLessThanOrEqual(4);
+        // Footer is positioned cleanly in the workspace area
+        const footer = page.locator('#main-scroll-pane footer');
+        await expect(footer).toBeVisible();
 
         // Confirm footer links are visible and functional
-        await expect(sidebarFooter.locator('a[href="/privacy"]')).toBeVisible();
-        await expect(sidebarFooter.locator('a[href="/terms"]')).toBeVisible();
-        await expect(sidebarFooter.locator('a[href="/licenses"]')).toBeVisible();
+        await expect(footer.locator('a[href="/privacy"]')).toBeVisible();
+        await expect(footer.locator('a[href="/terms"]')).toBeVisible();
+        await expect(footer.locator('a[href="/licenses"]')).toBeVisible();
       });
 
       test('sidebar preserves scroll position across routes via persistent layout route', async ({ page }) => {

@@ -120,7 +120,7 @@ export const TOOLS: ToolDefinition[] = [
     shortSubtitle: 'Convert PDF text into Word DOCX',
     path: '/pdf-to-word',
     category: 'convert',
-    iconName: 'FileText',
+    iconName: 'FileEdit',
     badge: 'Beta',
     status: 'beta',
     guidanceParagraph: 'Converts searchable PDF documents into editable Microsoft Word (.docx) files. Supports documents under 50MB. Text content and paragraph flow are preserved, but complex multi-column magazine layouts, non-standard embedded font glyphs, and decorative vector masks may be simplified or reflowed into standard Word paragraphs.',

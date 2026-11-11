@@ -145,7 +145,7 @@ export const PDFToWord: React.FC = () => {
     <ToolLayout
       title="PDF to Word"
       description="Convert PDF text, tables, columns, and figures into an editable Microsoft Word (.docx) document 100% in your browser."
-      iconName="FileText"
+      iconName="FileEdit"
     >
       {/* Suggested Tool Notice if user picked wrong format */}
       {suggestedTool && (

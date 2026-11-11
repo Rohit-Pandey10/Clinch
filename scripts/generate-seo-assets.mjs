@@ -6,6 +6,38 @@ import { chromium } from '@playwright/test';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 
+function getPaperForgeSvg(size) {
+  return `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="${size}" height="${size}" fill="none">
+      <defs>
+        <linearGradient id="pf-bg-${size}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#1E2330" />
+          <stop offset="100%" stop-color="#0E1017" />
+        </linearGradient>
+        <linearGradient id="pf-back-${size}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#38BDF8" />
+          <stop offset="100%" stop-color="#2563EB" />
+        </linearGradient>
+        <linearGradient id="pf-front-${size}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFFFFF" />
+          <stop offset="100%" stop-color="#E2E8F0" />
+        </linearGradient>
+        <linearGradient id="pf-accent-${size}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0071E3" />
+          <stop offset="100%" stop-color="#004FB8" />
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="30" height="30" rx="7" fill="url(#pf-bg-${size})" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+      <path d="M12 6.5H19.5L24 11V21C24 21.8284 23.3284 22.5 22.5 22.5H12C11.1716 22.5 10.5 21.8284 10.5 21V8C10.5 7.17157 11.1716 6.5 12 6.5Z" fill="url(#pf-back-${size})" opacity="0.95"/>
+      <path d="M19.5 6.5V11H24L19.5 6.5Z" fill="#93C5FD"/>
+      <path d="M8 9.5H15.5L20 14V24C20 24.8284 19.3284 25.5 18.5 25.5H8C7.17157 25.5 6.5 24.8284 6.5 24V11C6.5 10.1716 7.17157 9.5 8 9.5Z" fill="url(#pf-front-${size})"/>
+      <path d="M15.5 9.5V14H20L15.5 9.5Z" fill="#CBD5E1"/>
+      <path d="M9.5 14H14.2C15.3 14 16.2 14.9 16.2 16C16.2 17.1 15.3 18 14.2 18H11.5V22H9.5V14ZM11.5 16.3H13.8C14.1 16.3 14.3 16.1 14.3 15.9C14.3 15.7 14.1 15.5 13.8 15.5H11.5V16.3Z" fill="url(#pf-accent-${size})"/>
+      <circle cx="17.5" cy="20.5" r="1.3" fill="#38BDF8"/>
+    </svg>
+  `;
+}
+
 async function generateAssets() {
   console.log('Launching headless browser to generate SEO & PWA image assets...');
   const browser = await chromium.launch();
@@ -228,13 +260,8 @@ async function generateAssets() {
 
           <div class="window-body">
             <div class="brand-row">
-              <div class="brand-logo">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                  <polyline points="14 2 14 8 20 8"/>
-                  <line x1="16" y1="13" x2="8" y2="13"/>
-                  <line x1="16" y1="17" x2="8" y2="17"/>
-                </svg>
+              <div class="brand-logo" style="background:transparent;box-shadow:none;">
+                ${getPaperForgeSvg(38)}
               </div>
               <span class="brand-name">PaperForge</span>
 
@@ -304,32 +331,15 @@ async function generateAssets() {
           body {
             width: 180px;
             height: 180px;
-            background: linear-gradient(145deg, #1A1B23 0%, #0E0F14 100%);
+            background: #0E0F14;
             display: flex;
             align-items: center;
             justify-content: center;
-          }
-          .icon-box {
-            width: 136px;
-            height: 136px;
-            background: linear-gradient(135deg, #0A84FF 0%, #0056B3 100%);
-            border-radius: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 14px 30px rgba(0, 122, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
           }
         </style>
       </head>
       <body>
-        <div class="icon-box">
-          <svg width="74" height="74" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <line x1="16" y1="13" x2="8" y2="13"/>
-            <line x1="16" y1="17" x2="8" y2="17"/>
-          </svg>
-        </div>
+        ${getPaperForgeSvg(160)}
       </body>
     </html>
   `);
@@ -357,27 +367,10 @@ async function generateAssets() {
             align-items: center;
             justify-content: center;
           }
-          .icon-box {
-            width: 148px;
-            height: 148px;
-            background: linear-gradient(135deg, #0A84FF 0%, #0056B3 100%);
-            border-radius: 34px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 16px 36px rgba(0, 122, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-          }
         </style>
       </head>
       <body>
-        <div class="icon-box">
-          <svg width="82" height="82" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <line x1="16" y1="13" x2="8" y2="13"/>
-            <line x1="16" y1="17" x2="8" y2="17"/>
-          </svg>
-        </div>
+        ${getPaperForgeSvg(172)}
       </body>
     </html>
   `);
@@ -402,27 +395,10 @@ async function generateAssets() {
             align-items: center;
             justify-content: center;
           }
-          .icon-box {
-            width: 396px;
-            height: 396px;
-            background: linear-gradient(135deg, #0A84FF 0%, #0056B3 100%);
-            border-radius: 90px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 40px 90px rgba(0, 122, 255, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.35);
-          }
         </style>
       </head>
       <body>
-        <div class="icon-box">
-          <svg width="220" height="220" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <line x1="16" y1="13" x2="8" y2="13"/>
-            <line x1="16" y1="17" x2="8" y2="17"/>
-          </svg>
-        </div>
+        ${getPaperForgeSvg(460)}
       </body>
     </html>
   `);
@@ -450,28 +426,10 @@ async function generateAssets() {
             align-items: center;
             justify-content: center;
           }
-          /* Safe-zone: Must fit comfortably inside inner 80% circle (diameter 409px) */
-          .icon-box {
-            width: 330px;
-            height: 330px;
-            background: linear-gradient(135deg, #0A84FF 0%, #0056B3 100%);
-            border-radius: 74px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 24px 60px rgba(0, 122, 255, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.35);
-          }
         </style>
       </head>
       <body>
-        <div class="icon-box">
-          <svg width="180" height="180" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <line x1="16" y1="13" x2="8" y2="13"/>
-            <line x1="16" y1="17" x2="8" y2="17"/>
-          </svg>
-        </div>
+        ${getPaperForgeSvg(380)}
       </body>
     </html>
   `);
@@ -482,18 +440,11 @@ async function generateAssets() {
   await browser.close();
 
   // --------------------------------------------------------------------------
-  // 4. Update favicon.svg stroke to #007AFF
+  // 4. Update favicon.svg with authentic PaperForge icon
   // --------------------------------------------------------------------------
-  const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#007AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-  <polyline points="14 2 14 8 20 8"/>
-  <line x1="16" y1="13" x2="8" y2="13"/>
-  <line x1="16" y1="17" x2="8" y2="17"/>
-  <polyline points="10 9 9 9 8 9"/>
-</svg>
-`;
-  fs.writeFileSync(path.join(PUBLIC_DIR, 'favicon.svg'), faviconSvg);
-  console.log('Updated public/favicon.svg to #007AFF.');
+  const faviconSvg = getPaperForgeSvg(32).trim() + '\n';
+  fs.writeFileSync(path.join(PUBLIC_DIR, 'favicon.svg'), faviconSvg, 'utf8');
+  console.log('Saved: public/favicon.svg');
 
   console.log('All SEO & PWA image assets generated successfully!');
 }

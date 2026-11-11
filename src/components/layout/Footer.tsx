@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ExternalLink, Bug, ShieldCheck, Scale, Award, Code2 } from 'lucide-react';
 import { APP_VERSION, GITHUB_REPO_URL } from '../../utils/friendlyErrors';
 import { APP_NAME, APP_TAGLINE } from '../../constants/app';
+import { PaperForgeLogo } from '../common/PaperForgeLogo';
 
 export const Footer: React.FC = () => {
   return (
@@ -10,6 +11,7 @@ export const Footer: React.FC = () => {
       <div className="max-w-[1040px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 px-2">
         {/* App Branding & Version */}
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs">
+          <PaperForgeLogo size={18} />
           <span className="font-semibold text-mac-text">{APP_NAME}</span>
           <span className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-mac-secondary font-medium text-xs">
             v{APP_VERSION}
