@@ -443,7 +443,7 @@ export const Header: React.FC = () => {
                 <span className={`w-1.5 h-1.5 rounded-full ml-auto ${isOnline ? 'bg-success' : 'bg-amber-500'}`} />
                 <span className="text-xs font-normal">{isOnline ? 'Offline ready' : 'Offline'}</span>
               </div>
-              <p>Turn on Airplane mode anytime. All PDF processing happens 100% locally on your phone.</p>
+              <p>Turn on Airplane mode anytime. All PDF processing happens locally on your phone.</p>
             </div>
           </div>
         </div>

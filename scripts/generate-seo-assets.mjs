@@ -437,6 +437,68 @@ async function generateAssets() {
   await page.screenshot({ path: iconMaskablePath, type: 'png' });
   console.log(`Saved: ${iconMaskablePath} (${fs.statSync(iconMaskablePath).size} bytes)`);
 
+  // --------------------------------------------------------------------------
+  // 3c. FAVICON 32x32 PNG
+  // --------------------------------------------------------------------------
+  console.log('Generating public/favicon-32x32.png (32x32)...');
+  await page.setViewportSize({ width: 32, height: 32 });
+  await page.setContent(`
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="utf-8" />
+        <style>
+          * { box-sizing: border-box; margin: 0; padding: 0; }
+          body {
+            width: 32px;
+            height: 32px;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+        </style>
+      </head>
+      <body>
+        ${getPaperForgeSvg(32)}
+      </body>
+    </html>
+  `);
+  const favicon32Path = path.join(PUBLIC_DIR, 'favicon-32x32.png');
+  await page.screenshot({ path: favicon32Path, type: 'png', omitBackground: true });
+  console.log(`Saved: ${favicon32Path} (${fs.statSync(favicon32Path).size} bytes)`);
+
+  // --------------------------------------------------------------------------
+  // 3d. FAVICON 16x16 PNG
+  // --------------------------------------------------------------------------
+  console.log('Generating public/favicon-16x16.png (16x16)...');
+  await page.setViewportSize({ width: 16, height: 16 });
+  await page.setContent(`
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="utf-8" />
+        <style>
+          * { box-sizing: border-box; margin: 0; padding: 0; }
+          body {
+            width: 16px;
+            height: 16px;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+        </style>
+      </head>
+      <body>
+        ${getPaperForgeSvg(16)}
+      </body>
+    </html>
+  `);
+  const favicon16Path = path.join(PUBLIC_DIR, 'favicon-16x16.png');
+  await page.screenshot({ path: favicon16Path, type: 'png', omitBackground: true });
+  console.log(`Saved: ${favicon16Path} (${fs.statSync(favicon16Path).size} bytes)`);
+
   await browser.close();
 
   // --------------------------------------------------------------------------
@@ -445,6 +507,27 @@ async function generateAssets() {
   const faviconSvg = getPaperForgeSvg(32).trim() + '\n';
   fs.writeFileSync(path.join(PUBLIC_DIR, 'favicon.svg'), faviconSvg, 'utf8');
   console.log('Saved: public/favicon.svg');
+
+  // --------------------------------------------------------------------------
+  // 5. Generate favicon.ico (Standard ICO container wrapping 32x32 PNG)
+  // --------------------------------------------------------------------------
+  const png32Buffer = fs.readFileSync(favicon32Path);
+  const icoHeader = Buffer.alloc(22);
+  icoHeader.writeUInt16LE(0, 0); // reserved
+  icoHeader.writeUInt16LE(1, 2); // ICO type (1)
+  icoHeader.writeUInt16LE(1, 4); // 1 image
+  icoHeader.writeUInt8(32, 6);   // width 32
+  icoHeader.writeUInt8(32, 7);   // height 32
+  icoHeader.writeUInt8(0, 8);    // color count
+  icoHeader.writeUInt8(0, 9);    // reserved
+  icoHeader.writeUInt16LE(1, 10); // color planes
+  icoHeader.writeUInt16LE(32, 12); // bpp
+  icoHeader.writeUInt32LE(png32Buffer.length, 14); // data size
+  icoHeader.writeUInt32LE(22, 18); // offset
+  const icoBuffer = Buffer.concat([icoHeader, png32Buffer]);
+  const icoPath = path.join(PUBLIC_DIR, 'favicon.ico');
+  fs.writeFileSync(icoPath, icoBuffer);
+  console.log(`Saved: ${icoPath} (${icoBuffer.length} bytes)`);
 
   console.log('All SEO & PWA image assets generated successfully!');
 }

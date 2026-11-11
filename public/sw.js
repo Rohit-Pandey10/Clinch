@@ -3,6 +3,8 @@ const CACHE_NAME = 'paperforge-app-v4';
 const PRECACHE_ASSETS = [
   '/index.html',
   '/favicon.svg',
+  '/favicon-32x32.png',
+  '/favicon.ico',
   '/manifest.webmanifest',
   '/pdf.worker.min.mjs',
   '/fonts/LiberationSans-Regular.ttf',

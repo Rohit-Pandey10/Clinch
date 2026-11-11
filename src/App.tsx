@@ -48,6 +48,16 @@ function RouteMetaManager() {
   useEffect(() => {
     window.scrollTo(0, 0);
     updateRouteSEO(pathname);
+
+    // Ensure favicon links include cache-busting version parameter to defeat stale browser icon cache
+    const faviconLinks = document.querySelectorAll<HTMLLinkElement>("link[rel='icon'], link[rel='shortcut icon']");
+    faviconLinks.forEach(link => {
+      const rawHref = link.getAttribute('href');
+      if (rawHref && !rawHref.includes('v=')) {
+        const separator = rawHref.includes('?') ? '&' : '?';
+        link.setAttribute('href', `${rawHref}${separator}v=3`);
+      }
+    });
   }, [pathname]);
   return null;
 }

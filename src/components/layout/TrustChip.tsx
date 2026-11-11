@@ -57,7 +57,7 @@ export const TrustChip: React.FC<TrustChipProps> = ({
             isOnline ? 'bg-success' : 'bg-amber-500 animate-pulse'
           }`} 
         />
-        <span>{isOnline ? 'Offline ready · On-device' : 'Airplane Mode · 100% Local'}</span>
+        <span>{isOnline ? 'Offline ready · On-device' : 'Airplane Mode · On-device'}</span>
       </button>
 
       {isOpen && (
@@ -84,7 +84,7 @@ export const TrustChip: React.FC<TrustChipProps> = ({
               <CheckCircle2 className="w-4 h-4 text-success shrink-0 mt-0.5" />
               <div>
                 <strong className="text-mac-text block font-semibold text-xs">
-                  100% On-Device Processing
+                  Private On-Device Processing
                 </strong>
                 All PDF tasks execute exclusively inside your browser's RAM via WebAssembly. Your files are never sent to any server.
               </div>

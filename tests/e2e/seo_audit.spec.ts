@@ -10,7 +10,7 @@ test.describe('PaperForge SEO & Meta Tags Audit', () => {
     await page.goto('/');
 
     // 1. Title & Meta Description
-    await expect(page).toHaveTitle('PaperForge — 100% Client-Side PDF Toolkit');
+    await expect(page).toHaveTitle('PaperForge');
     const desc = await page.locator('meta[name="description"]').getAttribute('content');
     expect(desc).toContain('Merge, split, compress');
     expect(desc?.length).toBeGreaterThan(50);
@@ -151,14 +151,14 @@ test.describe('PaperForge SEO & Meta Tags Audit', () => {
     expect(faq.mainEntity.length).toBeGreaterThanOrEqual(3);
 
     // 4. On-Page Accessible SEO Accordion
-    const seoSection = page.locator('section[aria-label="About this tool and FAQs"]');
+    const seoSection = page.locator('section[aria-label="Frequently asked questions"]');
     await expect(seoSection).toBeVisible();
-    await expect(seoSection.getByText(/About Compress PDF & Frequently Asked Questions/i)).toBeVisible();
+    await expect(seoSection.getByRole('heading', { level: 2, name: /Frequently asked questions/i })).toBeVisible();
 
-    // Open disclosure to verify semantic headings
-    await seoSection.locator('summary').click();
-    await expect(seoSection.getByRole('heading', { level: 2, name: /How to/i })).toBeVisible();
-    await expect(seoSection.getByRole('heading', { level: 2, name: /Frequently Asked Questions/i })).toBeVisible();
+    // Open first details disclosure
+    const firstFaq = seoSection.locator('details').first();
+    await firstFaq.locator('summary').click();
+    await expect(firstFaq.locator('p')).toBeVisible();
   });
 
   // --------------------------------------------------------------------------

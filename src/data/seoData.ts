@@ -25,7 +25,7 @@ export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
 
 export const SEO_DATA: Record<string, RouteSEOInfo> = {
   '/': {
-    title: 'PaperForge — 100% Client-Side PDF Toolkit',
+    title: 'PaperForge',
     description: 'Merge, split, compress, organize, convert, and protect PDF files directly in your web browser. Zero server uploads, private and local processing.',
     keywords: [
       'pdf tools',
