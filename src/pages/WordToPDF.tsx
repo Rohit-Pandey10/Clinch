@@ -135,11 +135,11 @@ export const WordToPDF: React.FC = () => {
         <div className="space-y-4 max-w-2xl mx-auto">
           {/* Data-light engine size notice */}
           <div data-testid="office-engine-notice" className="p-3 rounded-[8px] bg-mac-accent/5 border border-mac-accent/20 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-mac-secondary">
-            <div className="flex items-center gap-2 font-medium text-mac-text">
+            <div className="flex items-center gap-2 font-medium text-text-1">
               <span>📄 Client-Side Office Engine</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">~1.5 MB</span>
+              <span className="text-xs px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 tabular-nums">~1.5 MB</span>
             </div>
-            <span className="text-[11px] text-mac-tertiary">Converts documents locally in browser RAM without cloud uploads</span>
+            <span className="text-caption text-text-3">Converts documents locally in browser RAM without cloud uploads</span>
           </div>
 
           {suggestedTool && (

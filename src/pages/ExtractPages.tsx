@@ -189,9 +189,9 @@ export const ExtractPages: React.FC = () => {
                 value={rangeInput}
                 onChange={(e) => handleRangeInputChange(e.target.value)}
                 placeholder="e.g. 1-3, 5"
-                className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-main font-mono focus:outline-none focus:ring-1 focus:ring-accent"
+                className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-base text-text-1 font-mono focus:outline-none focus:ring-1 focus:ring-accent"
               />
-              <span className="text-[11px] text-secondary mt-1 block">
+              <span className="text-caption text-text-2 mt-1 block tabular-nums">
                 {selectedPages.size} page(s) selected
               </span>
             </div>

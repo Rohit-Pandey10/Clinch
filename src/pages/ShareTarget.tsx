@@ -127,10 +127,10 @@ export const ShareTarget: React.FC = () => {
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-xs font-semibold text-mac-text truncate" title={f.name}>
+                      <div className="text-base font-medium text-text-1 truncate" title={f.name}>
                         {f.name}
                       </div>
-                      <div className="text-[11px] text-mac-secondary tabular-nums">
+                      <div className="text-caption text-text-2 tabular-nums">
                         {formatFileSize(f.size)}
                       </div>
                     </div>
@@ -141,7 +141,7 @@ export const ShareTarget: React.FC = () => {
 
             {/* Action Tool Chooser */}
             <div className="space-y-2.5">
-              <h4 className="text-xs font-semibold text-mac-text">
+              <h4 className="text-sm font-semibold text-text-1">
                 {strings.shareTarget.chooseToolPrompt}
               </h4>
 
@@ -157,11 +157,11 @@ export const ShareTarget: React.FC = () => {
                         <ImageIcon className="w-4 h-4" />
                       </div>
                       <div>
-                        <span className="text-xs font-semibold text-mac-text block">JPG to PDF</span>
-                        <span className="text-[11px] text-mac-secondary">Convert images into a clean PDF</span>
+                        <span className="text-sm font-semibold text-text-1 block">JPG to PDF</span>
+                        <span className="text-caption text-text-2">Convert images into a clean PDF</span>
                       </div>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-mac-secondary group-hover:text-mac-text" />
+                    <ArrowRight className="w-4 h-4 text-text-2 group-hover:text-text-1" />
                   </button>
                 ) : (
                   <>
@@ -175,11 +175,11 @@ export const ShareTarget: React.FC = () => {
                           <Minimize2 className="w-4 h-4" />
                         </div>
                         <div>
-                          <span className="text-xs font-semibold text-mac-text block">Compress PDF</span>
-                          <span className="text-[11px] text-mac-secondary">Shrink file size for easy sharing</span>
+                          <span className="text-sm font-semibold text-text-1 block">Compress PDF</span>
+                          <span className="text-caption text-text-2">Shrink file size for easy sharing</span>
                         </div>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-mac-secondary group-hover:text-mac-text" />
+                      <ArrowRight className="w-4 h-4 text-text-2 group-hover:text-text-1" />
                     </button>
 
                     <button
@@ -192,11 +192,11 @@ export const ShareTarget: React.FC = () => {
                           <Layers className="w-4 h-4" />
                         </div>
                         <div>
-                          <span className="text-xs font-semibold text-mac-text block">Merge PDF</span>
-                          <span className="text-[11px] text-mac-secondary">Combine with other documents</span>
+                          <span className="text-sm font-semibold text-text-1 block">Merge PDF</span>
+                          <span className="text-caption text-text-2">Combine with other documents</span>
                         </div>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-mac-secondary group-hover:text-mac-text" />
+                      <ArrowRight className="w-4 h-4 text-text-2 group-hover:text-text-1" />
                     </button>
 
                     <button
@@ -209,11 +209,11 @@ export const ShareTarget: React.FC = () => {
                           <LayoutGrid className="w-4 h-4" />
                         </div>
                         <div>
-                          <span className="text-xs font-semibold text-mac-text block">Organize Pages</span>
-                          <span className="text-[11px] text-mac-secondary">Rearrange, rotate, delete</span>
+                          <span className="text-sm font-semibold text-text-1 block">Organize Pages</span>
+                          <span className="text-caption text-text-2">Rearrange, rotate, delete</span>
                         </div>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-mac-secondary group-hover:text-mac-text" />
+                      <ArrowRight className="w-4 h-4 text-text-2 group-hover:text-text-1" />
                     </button>
 
                     <button
@@ -226,11 +226,11 @@ export const ShareTarget: React.FC = () => {
                           <Scissors className="w-4 h-4" />
                         </div>
                         <div>
-                          <span className="text-xs font-semibold text-mac-text block">Split PDF</span>
-                          <span className="text-[11px] text-mac-secondary">Extract specific page ranges</span>
+                          <span className="text-sm font-semibold text-text-1 block">Split PDF</span>
+                          <span className="text-caption text-text-2">Extract specific page ranges</span>
                         </div>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-mac-secondary group-hover:text-mac-text" />
+                      <ArrowRight className="w-4 h-4 text-text-2 group-hover:text-text-1" />
                     </button>
 
                     <button
@@ -243,11 +243,11 @@ export const ShareTarget: React.FC = () => {
                           <ScanText className="w-4 h-4" />
                         </div>
                         <div>
-                          <span className="text-xs font-semibold text-mac-text block">OCR PDF</span>
-                          <span className="text-[11px] text-mac-secondary">Extract text from scanned PDF</span>
+                          <span className="text-sm font-semibold text-text-1 block">OCR PDF</span>
+                          <span className="text-caption text-text-2">Extract text from scanned PDF</span>
                         </div>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-mac-secondary group-hover:text-mac-text" />
+                      <ArrowRight className="w-4 h-4 text-text-2 group-hover:text-text-1" />
                     </button>
 
                     <button
@@ -260,11 +260,11 @@ export const ShareTarget: React.FC = () => {
                           <Lock className="w-4 h-4" />
                         </div>
                         <div>
-                          <span className="text-xs font-semibold text-mac-text block">Protect PDF</span>
-                          <span className="text-[11px] text-mac-secondary">Encrypt with password</span>
+                          <span className="text-sm font-semibold text-text-1 block">Protect PDF</span>
+                          <span className="text-caption text-text-2">Encrypt with password</span>
                         </div>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-mac-secondary group-hover:text-mac-text" />
+                      <ArrowRight className="w-4 h-4 text-text-2 group-hover:text-text-1" />
                     </button>
                   </>
                 )}
@@ -274,13 +274,13 @@ export const ShareTarget: React.FC = () => {
         )}
 
         {/* Privacy & OS Compatibility Note */}
-        <div className="p-3.5 rounded-[10px] bg-black/[0.02] dark:bg-white/[0.02] border border-mac-separator/60 text-xs text-mac-secondary space-y-2">
-          <div className="flex items-center gap-2 font-semibold text-mac-text text-[11px] uppercase tracking-wider">
-            <Info className="w-3.5 h-3.5 text-mac-accent" />
-            <span>PWA Share Target &amp; iOS Compatibility Note</span>
+        <div className="p-3.5 rounded-[10px] bg-black/[0.02] dark:bg-white/[0.02] border border-border text-sm text-text-2 space-y-2">
+          <div className="flex items-center gap-2 font-semibold text-text-1 text-xs capitalize tracking-normal">
+            <Info className="w-3.5 h-3.5 text-accent" />
+            <span>PWA share target &amp; iOS compatibility note</span>
           </div>
           <p>{strings.shareTarget.iosNote}</p>
-          <p className="text-[11px] text-mac-tertiary">
+          <p className="text-sm text-text-3">
             {strings.common.zeroUploadsNotice}
           </p>
         </div>

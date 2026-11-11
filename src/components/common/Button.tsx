@@ -20,20 +20,20 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props
 }) => {
-  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-[8px] transition-all duration-120 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-mac-accent disabled:opacity-40 disabled:cursor-not-allowed select-none text-[13px]';
+  const baseStyles = 'inline-flex items-center justify-center rounded-btn transition-all duration-120 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-accent disabled:opacity-40 disabled:cursor-not-allowed select-none';
 
   const sizeStyles = {
-    sm: 'text-xs px-3 h-8 gap-1.5',
-    md: 'text-[13px] px-4 h-[34px] gap-2',
-    lg: 'text-[13px] px-5 h-9 gap-2 shadow-sm font-medium',
+    sm: 'text-xs px-3 h-8 gap-1.5 font-medium',
+    md: 'text-base px-4 h-[36px] sm:h-[36px] gap-2 font-medium',
+    lg: 'text-base px-5 h-[48px] sm:h-[40px] gap-2 shadow-sm font-semibold',
   };
 
   const variantStyles = {
-    primary: 'bg-gradient-to-b from-[#007AFF] to-[#0066D6] dark:from-[#0A84FF] dark:to-[#0071E3] hover:brightness-105 active:brightness-95 text-white shadow-sm border border-black/10 dark:border-white/10',
-    secondary: 'bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-mac-text border border-black/10 dark:border-white/15 shadow-xs',
-    outline: 'border border-mac-separator-strong hover:bg-black/5 dark:hover:bg-white/10 text-mac-text',
-    ghost: 'text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/10',
-    danger: 'bg-danger hover:opacity-90 active:opacity-100 text-white shadow-sm border border-black/10',
+    primary: 'bg-accent hover:brightness-105 active:brightness-95 text-white shadow-sm border border-transparent font-semibold',
+    secondary: 'bg-bg-inset hover:bg-black/10 dark:hover:bg-white/10 text-text-1 border border-border shadow-xs font-medium',
+    outline: 'border border-border-strong hover:bg-bg-inset text-text-1 font-medium',
+    ghost: 'text-text-2 hover:text-text-1 hover:bg-bg-inset font-medium',
+    danger: 'bg-danger hover:opacity-90 active:opacity-100 text-white shadow-sm border border-black/10 font-semibold',
   };
 
   return (

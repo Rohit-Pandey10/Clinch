@@ -53,7 +53,6 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(diagnosticText);
       } else {
-        // Fallback for non-secure contexts
         const textarea = document.createElement('textarea');
         textarea.value = diagnosticText;
         document.body.appendChild(textarea);
@@ -64,7 +63,6 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      // Fallback
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
@@ -83,9 +81,9 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
     <div
       role="alert"
       aria-live="assertive"
-      className="mac-glass-window rounded-mac p-6 text-center max-w-lg mx-auto shadow-2xl border border-danger/30 animate-in slide-in-from-top-4 duration-150 space-y-4"
+      className="mac-glass-window rounded-card p-6 text-center max-w-lg mx-auto shadow-2xl border border-danger/30 animate-in slide-in-from-top-4 duration-150 space-y-4"
     >
-      <div className="w-10 h-10 rounded-full bg-danger/10 text-danger flex items-center justify-center mx-auto mb-2">
+      <div className="w-12 h-12 rounded-full bg-danger/10 text-danger flex items-center justify-center mx-auto mb-2">
         <AlertCircle className="w-6 h-6 stroke-[2]" />
       </div>
 
@@ -93,36 +91,43 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
         <div className="flex items-center justify-center gap-2 mb-1.5">
           <span 
             data-testid="error-code-badge" 
-            className="px-2 py-0.5 rounded-full bg-danger/15 text-danger font-mono font-semibold text-[11px] tracking-tight border border-danger/20"
+            className="px-2 py-0.5 rounded-full bg-danger/15 text-danger font-semibold text-xs tracking-tight border border-danger/20"
           >
             {displayCode}
           </span>
         </div>
-        <h3 className="text-sm font-semibold text-mac-text">
+        {/* Title: 17px / 600 (Section 4.E) */}
+        <h2 className="text-[1.0625rem] font-semibold text-text-1">
           {errorInfo.title}
-        </h3>
+        </h2>
       </div>
 
-      {/* What happened & What to do next */}
-      <div className="text-xs text-left bg-black/[0.03] dark:bg-white/[0.03] border border-mac-separator/60 rounded-control p-3.5 space-y-2 font-sans">
-        <div>
-          <span className="font-semibold text-mac-text block text-[11px] uppercase tracking-wider text-mac-secondary mb-0.5">
-            What happened:
-          </span>
-          <p className="font-sans text-mac-text leading-relaxed">
-            {errorInfo.whatHappened}
-          </p>
-        </div>
+      {/* One sentence description / What happened (Section 4.E) */}
+      <p className="text-base text-text-2 max-w-md mx-auto leading-relaxed">
+        {errorInfo.whatHappened || message}
+      </p>
 
-        <div className="pt-1.5 border-t border-mac-separator/40">
-          <span className="font-semibold text-mac-text block text-[11px] uppercase tracking-wider text-mac-secondary mb-0.5">
+      {/* What to do next paragraph */}
+      {errorInfo.whatToDoNext && (
+        <div className="text-sm text-left bg-bg-inset border border-border rounded-control p-3.5 space-y-1">
+          <span className="font-semibold text-text-1 block text-xs text-text-2 mb-0.5">
             What to do next:
           </span>
-          <p className="text-mac-secondary leading-relaxed">
+          <p className="text-text-2 leading-relaxed">
             {errorInfo.whatToDoNext}
           </p>
         </div>
-      </div>
+      )}
+
+      {/* Details Disclosure (Section 4.E: content may use mono 13px) */}
+      <details className="text-left w-full pt-1 border-t border-border">
+        <summary className="text-caption font-medium text-text-3 cursor-pointer hover:text-text-1 py-1 select-none">
+          Details
+        </summary>
+        <pre className="text-caption font-mono bg-bg-inset p-3 rounded-control border border-border overflow-x-auto whitespace-pre-wrap text-text-1 max-h-48 leading-tight select-text mt-1.5">
+          {diagnosticText}
+        </pre>
+      </details>
 
       {/* Utility Actions: Copy Details & Report Problem */}
       <div className="flex items-center justify-center gap-2 pt-1 text-xs">
@@ -130,7 +135,7 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
           type="button"
           onClick={handleCopyDetails}
           data-testid="copy-details-button"
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] border border-mac-separator/60 text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/5 transition-colors font-medium text-[11px]"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border border-border text-text-2 hover:text-text-1 hover:bg-bg-inset transition-colors font-medium text-xs"
           title="Copies sanitized diagnostic info (no file names or contents)"
         >
           {copied ? (
@@ -150,15 +155,15 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
           type="button"
           onClick={() => setShowReportModal(true)}
           data-testid="report-problem-button"
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] border border-mac-separator/60 text-mac-secondary hover:text-mac-text hover:bg-black/5 dark:hover:bg-white/5 transition-colors font-medium text-[11px]"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border border-border text-text-2 hover:text-text-1 hover:bg-bg-inset transition-colors font-medium text-xs"
         >
           <HelpCircle className="w-3.5 h-3.5" />
           <span>Report a problem</span>
         </button>
       </div>
 
-      {/* Main Resolution Actions */}
-      <div className="flex items-center justify-center gap-2 pt-2 border-t border-mac-separator/40">
+      {/* Main Resolution Actions (Section 4.E: "Try again" / "Choose another file") */}
+      <div className="flex items-center justify-center gap-2 pt-2 border-t border-border">
         {isEncrypted ? (
           <Button
             onClick={handleGoToUnlock}
@@ -171,7 +176,7 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
           </Button>
         ) : onRetry ? (
           <Button onClick={onRetry} variant="secondary" size="md">
-            Try Again
+            Try again
           </Button>
         ) : null}
 
@@ -181,7 +186,7 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
           size="md"
           leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
         >
-          Select Another File
+          Choose another file
         </Button>
       </div>
 
@@ -192,29 +197,29 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
           onClick={() => setShowReportModal(false)}
         >
           <div 
-            className="mac-glass-window rounded-mac p-5 max-w-md w-full shadow-2xl border border-white/20 text-left space-y-3.5"
+            className="mac-glass-window rounded-card p-5 max-w-md w-full shadow-2xl border border-border text-left space-y-3.5"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-labelledby="report-modal-title"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-mac-separator/60">
-              <h4 id="report-modal-title" className="text-xs font-semibold text-mac-text">
+            <div className="flex items-center justify-between pb-2 border-b border-border">
+              <h3 id="report-modal-title" className="text-sm font-semibold text-text-1">
                 Report a Problem
-              </h4>
+              </h3>
               <button 
                 onClick={() => setShowReportModal(false)}
-                className="w-6 h-6 rounded flex items-center justify-center text-mac-secondary hover:text-mac-text"
+                className="w-6 h-6 rounded flex items-center justify-center text-text-2 hover:text-text-1"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-[11px] text-mac-secondary leading-relaxed">
+            <p className="text-caption text-text-2 leading-relaxed">
               We never collect your files or personal data. Below is the exact diagnostic information that will be prefilled:
             </p>
 
-            <pre className="text-[11px] font-mono bg-black/5 dark:bg-black/30 p-2.5 rounded-[6px] border border-mac-separator/60 overflow-x-auto whitespace-pre-wrap text-mac-text max-h-48 leading-tight select-text">
+            <pre className="text-caption font-mono bg-bg-inset p-2.5 rounded-[6px] border border-border overflow-x-auto whitespace-pre-wrap text-text-1 max-h-48 leading-tight select-text">
               {diagnosticText}
             </pre>
 
@@ -231,7 +236,7 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setShowReportModal(false)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-mac-accent text-white font-medium text-xs hover:brightness-105 transition-all shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-accent text-white font-medium text-xs hover:brightness-105 transition-all shadow-xs"
               >
                 <span>Open GitHub Issue</span>
                 <ExternalLink className="w-3.5 h-3.5" />

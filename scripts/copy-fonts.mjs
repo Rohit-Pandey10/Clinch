@@ -105,7 +105,18 @@ try {
   console.warn('Warning copying Noto Sans SC:', e.message);
 }
 
-// 7. Copy versioned and unversioned pdf.worker
+// 7. Inter Variable (Latin subset, woff2, < 120 KB)
+try {
+  const interWoff2 = path.join(rootDir, 'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2');
+  if (fs.existsSync(interWoff2)) {
+    fs.copyFileSync(interWoff2, path.join(fontsDir, 'Inter-Variable.woff2'));
+    console.log('Copied Inter-Variable.woff2.');
+  }
+} catch (e) {
+  console.warn('Warning copying Inter Variable:', e.message);
+}
+
+// 8. Copy versioned and unversioned pdf.worker
 try {
   const pdfjsPkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'node_modules/pdfjs-dist/package.json'), 'utf8'));
   const version = pdfjsPkg.version;

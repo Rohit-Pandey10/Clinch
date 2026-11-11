@@ -141,11 +141,11 @@ export const UnlockPDF: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter the document password..."
-                  className="w-full bg-surface border border-border rounded-btn pl-9 pr-3 py-2 text-xs text-main focus:outline-none focus:ring-1 focus:ring-accent"
+                  className="w-full bg-surface border border-border rounded-btn pl-9 pr-3 py-2 text-base text-text-1 focus:outline-none focus:ring-1 focus:ring-accent"
                   onKeyDown={(e) => e.key === 'Enter' && handleUnlock()}
                 />
               </div>
-              <span className="text-[11px] text-secondary mt-1 block">
+              <span className="text-caption text-text-2 mt-1 block">
                 PaperForge decrypts files locally and never transmits passwords or document contents over the internet.
               </span>
             </div>

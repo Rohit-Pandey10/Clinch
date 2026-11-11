@@ -49,7 +49,7 @@ export const TrustChip: React.FC<TrustChipProps> = ({
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         aria-label="Security and offline status"
-        className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-mac-secondary hover:text-mac-text transition-colors select-none border border-mac-separator/60"
+        className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-mac-secondary hover:text-mac-text transition-colors select-none border border-mac-separator/60"
       >
         <ShieldCheck className="w-3.5 h-3.5 text-success shrink-0" />
         <span 
@@ -74,16 +74,16 @@ export const TrustChip: React.FC<TrustChipProps> = ({
               </div>
               <span className="font-semibold text-xs text-mac-text">Local & Private</span>
             </div>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-success/10 text-success font-medium">
+            <span className="text-xs px-1.5 py-0.5 rounded bg-success/10 text-success font-medium">
               Verified 0 Network Leaks
             </span>
           </div>
 
-          <div className="space-y-3 text-[11.5px] leading-relaxed text-mac-secondary">
+          <div className="space-y-3 text-xs leading-relaxed text-mac-secondary">
             <div className="flex items-start gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-success shrink-0 mt-0.5" />
               <div>
-                <strong className="text-mac-text block font-semibold text-[12px]">
+                <strong className="text-mac-text block font-semibold text-xs">
                   100% On-Device Processing
                 </strong>
                 All PDF tasks execute exclusively inside your browser's RAM via WebAssembly. Your files are never sent to any server.
@@ -97,7 +97,7 @@ export const TrustChip: React.FC<TrustChipProps> = ({
                 <WifiOff className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
               )}
               <div>
-                <strong className="text-mac-text block font-semibold text-[12px]">
+                <strong className="text-mac-text block font-semibold text-xs">
                   {isOnline ? 'Offline Service Worker Active' : 'Currently Offline (Airplane Mode)'}
                 </strong>
                 PaperForge is cached locally and runs entirely without an internet connection.
@@ -105,7 +105,7 @@ export const TrustChip: React.FC<TrustChipProps> = ({
             </div>
           </div>
 
-          <div className="mt-3 pt-2.5 border-t border-mac-separator flex items-center justify-between text-[11px]">
+          <div className="mt-3 pt-2.5 border-t border-mac-separator flex items-center justify-between text-xs">
             <Link
               to="/privacy"
               onClick={() => setIsOpen(false)}

@@ -90,11 +90,11 @@ export const OCRPDF: React.FC = () => {
         <div className="space-y-4">
           {/* Data-light engine notice */}
           <div data-testid="ocr-engine-notice" className="p-3 rounded-[8px] bg-mac-accent/5 border border-mac-accent/20 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-mac-secondary">
-            <div className="flex items-center gap-2 font-medium text-mac-text">
+            <div className="flex items-center gap-2 font-medium text-text-1">
               <span>🧠 Neural OCR Engine</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">~15 MB</span>
+              <span className="text-xs px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 tabular-nums">~15 MB</span>
             </div>
-            <span className="text-[11px] text-mac-tertiary">Downloaded once and cached in browser storage for instant offline use</span>
+            <span className="text-caption text-text-3">Downloaded once and cached in browser storage for instant offline use</span>
           </div>
 
           <FileDropzone
@@ -111,8 +111,8 @@ export const OCRPDF: React.FC = () => {
           <div className="bg-surface rounded-card border border-border p-6 space-y-4 shadow-subtle">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-semibold text-main">{file.name}</h3>
-                <p className="text-xs text-secondary mt-0.5">Ready for client-side OCR analysis</p>
+                <h3 className="text-base font-semibold text-text-1">{file.name}</h3>
+                <p className="text-caption text-text-2 mt-0.5">Ready for client-side OCR analysis</p>
               </div>
 
               <Button variant="ghost" size="sm" onClick={() => setFile(null)}>
@@ -121,17 +121,17 @@ export const OCRPDF: React.FC = () => {
             </div>
 
             <div className="pt-3 border-t border-border space-y-2">
-              <label className="block text-xs font-semibold text-main">
+              <label className="block text-sm font-semibold text-text-1">
                 Recognition Language
               </label>
               <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
-                className="bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-main focus:outline-none focus:ring-1 focus:ring-accent"
+                className="bg-surface border border-border rounded-btn px-3 py-1.5 text-base text-text-1 focus:outline-none focus:ring-1 focus:ring-accent"
               >
                 <option value="eng">English (bundled offline)</option>
               </select>
-              <p className="text-[11px] text-secondary">
+              <p className="text-sm text-text-2">
                 OCR models run 100% locally on your machine with zero server uploads. Note that the first run may take a few seconds to load neural network weights into browser memory.
               </p>
             </div>

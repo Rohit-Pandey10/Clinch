@@ -15,12 +15,12 @@ export const Licenses: React.FC = () => {
   );
 
   return (
-    <div className="max-w-[840px] mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6 select-none">
+    <div className="max-w-[760px] mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6 select-none">
       <div>
         <Link
           to="/"
           aria-label="Back to all tools"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-mac-secondary hover:text-mac-text transition-colors"
+          className="inline-flex items-center gap-1.5 text-caption font-medium text-text-2 hover:text-text-1 transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>Back to all tools</span>
@@ -28,31 +28,31 @@ export const Licenses: React.FC = () => {
       </div>
 
       <div className="mac-glass-window rounded-mac p-6 sm:p-10 shadow-2xl border border-white/20 space-y-8">
-        <div className="text-center max-w-xl mx-auto space-y-2">
-          <div className="w-12 h-12 rounded-full bg-mac-accent/15 text-mac-accent flex items-center justify-center mx-auto mb-2">
+        <div className="text-center max-w-[68ch] mx-auto space-y-2">
+          <div className="w-12 h-12 rounded-full bg-accent/15 text-accent flex items-center justify-center mx-auto mb-2">
             <Award className="w-6 h-6 stroke-[2]" />
           </div>
-          <h1 className="text-xl sm:text-[26px] font-bold tracking-tight text-mac-text">
+          <h1 className="text-4xl font-bold tracking-tight text-text-1">
             Open Source Licences
           </h1>
-          <p className="text-xs sm:text-[13px] text-mac-secondary leading-relaxed">
-            PaperForge is powered by world-class open-source software libraries. Generated via <code className="font-mono text-mac-text">license-checker</code> audit.
+          <p className="text-md leading-[1.65] text-text-2 max-w-[62ch] mx-auto">
+            PaperForge is powered by world-class open-source software libraries. Generated via <code className="font-mono text-text-1">license-checker</code> audit.
           </p>
         </div>
 
         {/* PaperForge MIT Card */}
-        <div className="p-4 rounded-[10px] bg-mac-accent/10 border border-mac-accent/30 space-y-2">
+        <div className="p-4 rounded-[10px] bg-accent/10 border border-accent/30 space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 text-mac-accent" />
-              <strong className="text-sm font-semibold text-mac-text">{APP_NAME}</strong>
-              <span className="text-[11px] font-mono text-mac-secondary">v{APP_VERSION}</span>
+              <CheckCircle className="w-4 h-4 text-accent" />
+              <strong className="text-base font-semibold text-text-1">{APP_NAME}</strong>
+              <span className="text-xs text-text-2 tabular-nums">v{APP_VERSION}</span>
             </div>
-            <span className="px-2 py-0.5 rounded-full bg-mac-accent/20 text-mac-accent font-semibold text-[11px]">
+            <span className="px-2 py-0.5 rounded-full bg-accent/20 text-accent-text font-semibold text-xs">
               MIT Licence
             </span>
           </div>
-          <p className="text-xs text-mac-secondary">
+          <p className="text-sm text-text-2 max-w-[68ch]">
             Copyright © 2026 PaperForge Contributors. Free, origin-isolated, 100% in-browser client-side PDF tool suite.
           </p>
           <div className="pt-1">
@@ -60,59 +60,59 @@ export const Licenses: React.FC = () => {
               href={GITHUB_REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs text-mac-accent hover:underline font-medium"
+              className="inline-flex items-center gap-1 text-sm text-accent-text hover:underline font-medium"
             >
               <span>GitHub Repository</span>
-              <ExternalLink className="w-3 h-3" />
+              <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>
         </div>
 
         {/* Search Input */}
         <div className="relative">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-mac-secondary pointer-events-none" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-2 pointer-events-none" />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filter dependencies by package name or license..."
             aria-label="Filter dependencies by package name or license"
-            className="w-full pl-9 pr-4 py-2 text-xs rounded-[8px] bg-black/5 dark:bg-white/5 border border-mac-separator/60 text-mac-text placeholder-mac-tertiary focus:outline-none focus:ring-2 focus:ring-mac-accent/40"
+            className="w-full pl-9 pr-4 py-2 text-base rounded-[8px] bg-black/5 dark:bg-white/5 border border-border text-text-1 placeholder-text-3 focus:outline-none focus:ring-2 focus:ring-accent/40"
           />
         </div>
 
         {/* Dependency Licenses List */}
         <div className="space-y-3">
-          <h2 className="text-xs font-bold text-mac-text uppercase tracking-wider">
-            Third-Party Dependencies ({filteredLicenses.length})
+          <h2 className="text-base font-semibold text-text-1 capitalize tracking-normal">
+            Third-party dependencies ({filteredLicenses.length})
           </h2>
 
-          <div className="divide-y divide-mac-separator/50 border border-mac-separator/60 rounded-[10px] overflow-hidden bg-black/[0.015] dark:bg-white/[0.015]">
+          <div className="divide-y divide-border border border-border rounded-[10px] overflow-hidden bg-black/[0.015] dark:bg-white/[0.015]">
             {filteredLicenses.map((pkg) => (
               <div key={pkg.name} className="p-3.5 space-y-1.5 hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-xs text-mac-text">{pkg.name}</span>
-                    <span className="text-[11px] font-mono text-mac-secondary">v{pkg.version}</span>
+                    <span className="font-semibold text-sm text-text-1">{pkg.name}</span>
+                    <span className="text-xs text-text-2 tabular-nums">v{pkg.version}</span>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-mac-text font-mono font-medium text-[10px] border border-mac-separator/60">
+                  <span className="px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-text-1 font-medium text-xs border border-border">
                     {pkg.license}
                   </span>
                 </div>
 
-                <p className="text-[11px] text-mac-secondary leading-normal">
+                <p className="text-sm text-text-2 leading-normal max-w-[68ch]">
                   {pkg.description}
                 </p>
 
-                <div className="flex items-center gap-4 pt-1 text-[11px]">
+                <div className="flex items-center gap-4 pt-1 text-caption text-text-3">
                   {pkg.publisher && (
-                    <span className="text-mac-tertiary">Author: {pkg.publisher}</span>
+                    <span>Author: {pkg.publisher}</span>
                   )}
                   <a
                     href={pkg.repository}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-mac-accent hover:underline inline-flex items-center gap-1 font-medium ml-auto"
+                    className="text-accent-text hover:underline inline-flex items-center gap-1 font-medium ml-auto"
                   >
                     <span>Source code</span>
                     <ExternalLink className="w-2.5 h-2.5" />

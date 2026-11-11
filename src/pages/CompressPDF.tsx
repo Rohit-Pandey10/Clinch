@@ -352,30 +352,35 @@ export const CompressPDF: React.FC = () => {
             PaperForge never displays false savings or delivers bloated files. The original file ({formatFileSize(result.originalSize)}) is smaller than re-encoding. You can download the original file or adjust presets.
           </p>
 
-          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2">
+          <div className="pt-2 flex flex-col gap-2.5 w-full">
             <Button
-              variant="secondary"
+              variant="primary"
               size="md"
+              className="w-full text-base font-semibold"
               onClick={handleDownloadOriginal}
               leftIcon={<Download className="w-4 h-4" />}
             >
               Download Original ({formatFileSize(result.originalSize)})
             </Button>
-            <Button
-              variant="secondary"
-              size="md"
-              onClick={handleAdjustQuality}
-              leftIcon={<Sliders className="w-3.5 h-3.5" />}
-            >
-              Adjust quality
-            </Button>
-            <Button
-              variant="ghost"
-              size="md"
-              onClick={handleReset}
-            >
-              Compress another file
-            </Button>
+            <div className="flex items-center gap-2 w-full">
+              <Button
+                variant="secondary"
+                size="md"
+                className="flex-1"
+                onClick={handleAdjustQuality}
+                leftIcon={<Sliders className="w-3.5 h-3.5" />}
+              >
+                Adjust quality
+              </Button>
+              <Button
+                variant="secondary"
+                size="md"
+                className="flex-1"
+                onClick={handleReset}
+              >
+                Start over
+              </Button>
+            </div>
           </div>
         </div>
       )}
@@ -400,13 +405,13 @@ export const CompressPDF: React.FC = () => {
                 <FileText className="w-4 h-4" />
               </div>
               <div className="truncate">
-                <span className="font-semibold text-mac-text truncate block">{file.name}</span>
-                <span className="text-[11px] text-mac-secondary tabular-nums">Original: {formatFileSize(file.size)}</span>
+                <span className="font-semibold text-text-1 truncate block">{file.name}</span>
+                <span className="text-caption text-text-2 tabular-nums">Original: {formatFileSize(file.size)}</span>
               </div>
             </div>
             <button
               onClick={() => setFile(null)}
-              className="text-mac-secondary hover:text-mac-text text-[11px] underline ml-2 shrink-0"
+              className="text-text-2 hover:text-text-1 text-caption underline ml-2 shrink-0"
             >
               Change file
             </button>
@@ -470,17 +475,17 @@ export const CompressPDF: React.FC = () => {
             {/* Row 1: Compression Strategy Mode */}
             <div className="mac-inset-row">
               <div>
-                <div className="text-[13px] font-medium text-mac-text">Mode</div>
-                <div className="text-[11px] text-mac-secondary">Selectable text vs scan rasterization</div>
+                <div className="text-base font-medium text-text-1">Mode</div>
+                <div className="text-caption text-text-2">Selectable text vs scan rasterization</div>
               </div>
-              <div className="inline-flex p-0.5 rounded-[6px] bg-black/5 dark:bg-white/10 border border-mac-separator/60">
+              <div className="inline-flex p-0.5 rounded-[6px] bg-black/5 dark:bg-white/10 border border-border">
                 <button
                   type="button"
                   onClick={() => setMode('raster')}
-                  className={`text-xs px-3 py-1 rounded-[5px] transition-colors ${
+                  className={`text-sm px-3 py-1 rounded-[5px] transition-colors ${
                     mode === 'raster'
-                      ? 'bg-mac-accent text-white font-medium shadow-xs'
-                      : 'text-mac-secondary hover:text-mac-text'
+                      ? 'bg-accent text-white font-medium shadow-xs'
+                      : 'text-text-2 hover:text-text-1'
                   }`}
                 >
                   Scan-aware (Raster)<span className="sr-only"> / Maximum Compression</span>
@@ -491,10 +496,10 @@ export const CompressPDF: React.FC = () => {
                     setMode('keep_text');
                     setEnableTargetSize(false);
                   }}
-                  className={`text-xs px-3 py-1 rounded-[5px] transition-colors ${
+                  className={`text-sm px-3 py-1 rounded-[5px] transition-colors ${
                     mode === 'keep_text'
-                      ? 'bg-mac-accent text-white font-medium shadow-xs'
-                      : 'text-mac-secondary hover:text-mac-text'
+                      ? 'bg-accent text-white font-medium shadow-xs'
+                      : 'text-text-2 hover:text-text-1'
                   }`}
                 >
                   Keep text selectable
@@ -504,11 +509,11 @@ export const CompressPDF: React.FC = () => {
 
             {/* Row 2: DPI-defined Presets (A1) */}
             {mode === 'raster' && (
-              <div className="p-3 border-b border-mac-separator/60 space-y-2">
+              <div className="p-3 border-b border-border space-y-2">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-[13px] font-medium text-mac-text">Preset Quality</div>
-                    <div className="text-[11px] text-mac-secondary">Defined in DPI with proportional JPEG quality</div>
+                    <div className="text-base font-medium text-text-1">Preset Quality</div>
+                    <div className="text-caption text-text-2">Defined in DPI with proportional JPEG quality</div>
                   </div>
                 </div>
 
@@ -525,19 +530,19 @@ export const CompressPDF: React.FC = () => {
                         onClick={() => setPreset(pKey)}
                         className={`p-2.5 rounded-[8px] text-left transition-all border ${
                           isSelected
-                            ? 'bg-mac-accent/10 border-mac-accent text-mac-text shadow-xs ring-1 ring-mac-accent/30'
-                            : 'bg-black/[0.02] dark:bg-white/[0.02] border-mac-separator/60 hover:bg-black/5 dark:hover:bg-white/5 text-mac-secondary'
+                            ? 'bg-accent/10 border-accent text-text-1 shadow-xs ring-1 ring-accent/30'
+                            : 'bg-black/[0.02] dark:bg-white/[0.02] border-border hover:bg-black/5 dark:hover:bg-white/5 text-text-2'
                         }`}
                       >
                         <div className="flex items-center justify-between mb-1">
-                          <span className={`text-xs font-semibold ${isSelected ? 'text-mac-accent' : 'text-mac-text'}`}>
+                          <span className={`text-sm font-semibold ${isSelected ? 'text-accent' : 'text-text-1'}`}>
                             {p.label}
                           </span>
-                          <span className="text-[10px] text-mac-secondary font-mono">
+                          <span className="text-xs text-text-2 tabular-nums">
                             {p.dpi} DPI
                           </span>
                         </div>
-                        <div className="text-[11px] text-mac-secondary leading-tight">
+                        <div className="text-caption text-text-2 leading-tight">
                           {p.description}
                         </div>
                       </button>
@@ -547,7 +552,7 @@ export const CompressPDF: React.FC = () => {
 
                 {/* Maximum preset inline warning */}
                 {preset === 'maximum' && (
-                  <div className="flex items-center gap-2 text-xs text-amber-500 pt-1 font-medium">
+                  <div className="flex items-center gap-2 text-sm text-amber-500 pt-1 font-medium">
                     <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                     <span>Small text may become hard to read.</span>
                   </div>
@@ -559,8 +564,8 @@ export const CompressPDF: React.FC = () => {
             {mode === 'raster' && (
               <div className="mac-inset-row">
                 <div>
-                  <div className="text-[13px] font-medium text-mac-text">Preserve colour</div>
-                  <div className="text-[11px] text-mac-secondary">Keep original colour even for scan pages without colour</div>
+                  <div className="text-base font-medium text-text-1">Preserve colour</div>
+                  <div className="text-caption text-text-2">Keep original colour even for scan pages without colour</div>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input
@@ -569,17 +574,17 @@ export const CompressPDF: React.FC = () => {
                     onChange={(e) => setPreserveColor(e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-9 h-5 bg-black/15 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-mac-accent"></div>
+                  <div className="w-9 h-5 bg-black/15 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-accent"></div>
                 </label>
               </div>
             )}
 
             {/* Row 4: Target size mode (A6 + Mobile Presets) */}
-            <div className="p-3 border-b border-mac-separator/60 space-y-2.5">
+            <div className="p-3 border-b border-border space-y-2.5">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-[13px] font-medium text-mac-text">Compress to target size</div>
-                  <div className="text-[11px] text-mac-secondary">Automatically search DPI &amp; quality down to legibility floor</div>
+                  <div className="text-base font-medium text-text-1">Compress to target size</div>
+                  <div className="text-caption text-text-2">Automatically search DPI &amp; quality down to legibility floor</div>
                 </div>
                 <label data-testid="target-size-toggle" className="relative inline-flex items-center cursor-pointer">
                   <input
@@ -595,7 +600,7 @@ export const CompressPDF: React.FC = () => {
                     }}
                     className="sr-only peer"
                   />
-                  <div className="w-9 h-5 bg-black/15 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-mac-accent"></div>
+                  <div className="w-9 h-5 bg-black/15 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-accent"></div>
                 </label>
               </div>
 
@@ -613,10 +618,10 @@ export const CompressPDF: React.FC = () => {
                         key={item.id}
                         type="button"
                         onClick={() => setTargetPreset(item.id)}
-                        className={`min-h-[44px] py-1.5 px-2 rounded-[6px] text-xs font-medium border text-center transition-colors flex items-center justify-center ${
+                        className={`min-h-[44px] py-1.5 px-2 rounded-[6px] text-sm font-medium border text-center transition-colors flex items-center justify-center ${
                           targetPreset === item.id
-                            ? 'bg-mac-accent text-white border-mac-accent shadow-xs'
-                            : 'bg-black/5 dark:bg-white/5 border-mac-separator/60 text-mac-text hover:bg-black/10 dark:hover:bg-white/10'
+                            ? 'bg-accent text-white border-accent shadow-xs'
+                            : 'bg-black/5 dark:bg-white/5 border-border text-text-1 hover:bg-black/10 dark:hover:bg-white/10'
                         }`}
                       >
                         {item.label}
@@ -626,7 +631,7 @@ export const CompressPDF: React.FC = () => {
 
                   {targetPreset === 'custom' && (
                     <div className="flex items-center gap-2 pt-1">
-                      <span className="text-xs text-mac-secondary">Target size:</span>
+                      <span className="text-sm text-text-2">Target size:</span>
                       <input
                         type="number"
                         min="20"
@@ -634,10 +639,10 @@ export const CompressPDF: React.FC = () => {
                         step="10"
                         value={targetCustomKB}
                         onChange={(e) => setTargetCustomKB(Math.max(20, parseInt(e.target.value) || 20))}
-                        className="w-24 px-2.5 py-1 text-xs text-right rounded-[6px] border border-mac-separator/60 bg-surface text-mac-text focus:outline-none focus:ring-1 focus:ring-mac-accent font-mono"
+                        className="w-24 px-2.5 py-1 text-sm text-right rounded-[6px] border border-border bg-surface text-text-1 focus:outline-none focus:ring-1 focus:ring-accent tabular-nums"
                         aria-label="Target size in kilobytes"
                       />
-                      <span className="text-xs text-mac-secondary font-medium">KB</span>
+                      <span className="text-sm text-text-2 font-medium">KB</span>
                     </div>
                   )}
                 </div>
@@ -646,12 +651,12 @@ export const CompressPDF: React.FC = () => {
 
             {/* Row 5: Pipeline description */}
             <div className="mac-inset-row">
-              <span className="text-[12px] text-mac-secondary">
+              <span className="text-caption text-text-2">
                 {mode === 'keep_text' 
                   ? 'Object streams and embedded images recompressed; selectable text preserved.' 
                   : `Pages rendered at ${COMPRESSION_PRESETS[preset].dpi} DPI with auto-levels background noise flattening.`}
               </span>
-              <span className="text-[11px] font-medium text-mac-tertiary">100% on device</span>
+              <span className="text-caption font-medium text-text-3">100% on device</span>
             </div>
           </div>
 

@@ -100,7 +100,7 @@ export const PageGrid: React.FC<PageGridProps> = ({
           >
             {/* Top Toolbar overlay */}
             <div className="absolute top-2 left-2 right-2 flex items-center justify-between z-10 opacity-90 group-hover:opacity-100 transition-opacity">
-              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm border ${
+              <span className={`text-xs font-semibold tabular-nums px-1.5 py-0.5 rounded shadow-sm border ${
                 isSelected 
                   ? 'bg-primary text-white border-primary' 
                   : 'bg-surface/90 text-main border-border backdrop-blur-xs'

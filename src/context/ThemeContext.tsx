@@ -2,23 +2,36 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 
 export type Theme = 'light' | 'dark';
 export type ThemeMode = 'light' | 'dark' | 'system';
+export type TextSize = 'smaller' | 'default' | 'larger';
 
 interface ThemeContextType {
   theme: Theme;
   themeMode: ThemeMode;
+  textSize: TextSize;
   toggleTheme: () => void;
   setTheme: (theme: Theme) => void;
   setThemeMode: (mode: ThemeMode) => void;
+  setTextSize: (size: TextSize) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [textSize, setTextSizeState] = useState<TextSize>(() => {
+    try {
+      const saved = localStorage.getItem('paperforge-text-size');
+      if (saved === 'smaller' || saved === 'default' || saved === 'larger') return saved as TextSize;
+    } catch {
+      // Fallback
+    }
+    return 'default';
+  });
+
   const [themeMode, setThemeModeState] = useState<ThemeMode>(() => {
     try {
       const saved = localStorage.getItem('paperforge-theme-mode') || localStorage.getItem('paperforge-theme');
       if (saved === 'dark' || saved === 'light' || saved === 'system') return saved as ThemeMode;
-    } catch (e) {
+    } catch {
       // Fallback
     }
     return 'system';
@@ -54,8 +67,16 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
       localStorage.setItem('paperforge-theme', activeTheme);
       localStorage.setItem('paperforge-theme-mode', themeMode);
-    } catch (e) {}
+    } catch {}
   }, [activeTheme, themeMode]);
+
+  useEffect(() => {
+    try {
+      const pxSize = textSize === 'smaller' ? '15px' : textSize === 'larger' ? '18px' : '16px';
+      document.documentElement.style.fontSize = pxSize;
+      localStorage.setItem('paperforge-text-size', textSize);
+    } catch {}
+  }, [textSize]);
 
   const toggleTheme = () => {
     const nextTheme: Theme = activeTheme === 'dark' ? 'light' : 'dark';
@@ -70,8 +91,12 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setThemeModeState(mode);
   };
 
+  const setTextSize = (size: TextSize) => {
+    setTextSizeState(size);
+  };
+
   return (
-    <ThemeContext.Provider value={{ theme: activeTheme, themeMode, toggleTheme, setTheme, setThemeMode }}>
+    <ThemeContext.Provider value={{ theme: activeTheme, themeMode, textSize, toggleTheme, setTheme, setThemeMode, setTextSize }}>
       {children}
     </ThemeContext.Provider>
   );

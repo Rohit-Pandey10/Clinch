@@ -232,11 +232,11 @@ export const ProtectPDF: React.FC = () => {
       {status === 'idle' && !file && (
         <div className="space-y-4">
           <div data-testid="qpdf-engine-notice" className="p-3 rounded-[8px] bg-mac-accent/5 border border-mac-accent/20 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-mac-secondary">
-            <div className="flex items-center gap-2 font-medium text-mac-text">
+            <div className="flex items-center gap-2 font-medium text-text-1">
               <span>🔒 QPDF WebAssembly Engine</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">~1.8 MB WASM</span>
+              <span className="text-xs px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 tabular-nums">~1.8 MB WASM</span>
             </div>
-            <span className="text-[11px] text-mac-tertiary">Cryptographic operations execute in local WebAssembly memory</span>
+            <span className="text-caption text-text-3">Cryptographic operations execute in local WebAssembly memory</span>
           </div>
 
           <FileDropzone
@@ -290,8 +290,8 @@ export const ProtectPDF: React.FC = () => {
                 {/* Password Strength Indicator */}
                 {password.length > 0 && (
                   <div className="mt-2 space-y-1">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-secondary font-normal">Password Strength:</span>
+                    <div className="flex items-center justify-between text-caption">
+                      <span className="text-text-2 font-normal">Password Strength:</span>
                       <span className={`font-medium ${strength.colorClass.split(' ')[1]}`}>
                         {strength.label}
                       </span>
@@ -313,31 +313,31 @@ export const ProtectPDF: React.FC = () => {
                         }`}
                       />
                     </div>
-                    <p className="text-[10px] text-secondary">{strength.hint}</p>
+                    <p className="text-xs text-text-2">{strength.hint}</p>
                   </div>
                 )}
               </div>
 
               {/* Confirm Password Field */}
               <div>
-                <label className="block text-xs font-semibold text-main mb-1.5">
+                <label className="block text-sm font-semibold text-text-1 mb-1.5">
                   Confirm Password
                 </label>
                 <div className="relative">
-                  <KeyRound className="w-4 h-4 text-secondary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <KeyRound className="w-4 h-4 text-text-2 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type={showConfirmPassword ? 'text' : 'password'}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter password to confirm..."
-                    className="w-full bg-surface border border-border rounded-btn pl-9 pr-10 py-2 text-xs text-main focus:outline-none focus:ring-1 focus:ring-accent"
+                    className="w-full bg-surface border border-border rounded-btn pl-9 pr-10 py-2 text-base text-text-1 focus:outline-none focus:ring-1 focus:ring-accent"
                     onKeyDown={(e) => e.key === 'Enter' && handleProtect()}
                     autoComplete="new-password"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-main transition-colors focus:outline-none"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-text-2 hover:text-text-1 transition-colors focus:outline-none"
                     aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                   >
                     {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -345,12 +345,12 @@ export const ProtectPDF: React.FC = () => {
                 </div>
 
                 {passwordsMatch && (
-                  <p className="mt-1.5 text-[11px] text-green-600 dark:text-green-400 flex items-center gap-1 font-medium">
+                  <p className="mt-1.5 text-sm text-green-600 dark:text-green-400 flex items-center gap-1 font-medium">
                     <Check className="w-3.5 h-3.5" /> Passwords match
                   </p>
                 )}
                 {passwordsMismatch && (
-                  <p className="mt-1.5 text-[11px] text-red-500 font-medium">
+                  <p className="mt-1.5 text-sm text-danger font-medium">
                     Passwords do not match
                   </p>
                 )}
@@ -359,62 +359,62 @@ export const ProtectPDF: React.FC = () => {
               {/* Optional Permissions Checkboxes */}
               <div className="pt-3 border-t border-border space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-main">Document Permissions</span>
-                  <span className="text-[10px] text-secondary">Optional restrictions</span>
+                  <span className="text-sm font-semibold text-text-1">Document Permissions</span>
+                  <span className="text-xs text-text-3">Optional restrictions</span>
                 </div>
-                <p className="text-[11px] text-secondary">
+                <p className="text-sm text-text-2">
                   Optionally restrict user actions enforced directly via standard PDF encryption flags (/P bitmask).
                 </p>
 
                 <div className="space-y-2 pt-1">
-                  <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-main">
+                  <label className="flex items-center gap-2 cursor-pointer select-none text-sm text-text-1">
                     <input
                       type="checkbox"
                       checked={blockPrinting}
                       onChange={(e) => setBlockPrinting(e.target.checked)}
                       className="rounded border-border text-accent focus:ring-accent w-4 h-4"
                     />
-                    <Printer className="w-3.5 h-3.5 text-secondary" />
+                    <Printer className="w-3.5 h-3.5 text-text-2" />
                     <span>Block Printing</span>
-                    <span className="text-[10px] text-secondary">(prevents printing document)</span>
+                    <span className="text-xs text-text-3">(prevents printing document)</span>
                   </label>
 
-                  <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-main">
+                  <label className="flex items-center gap-2 cursor-pointer select-none text-sm text-text-1">
                     <input
                       type="checkbox"
                       checked={blockCopying}
                       onChange={(e) => setBlockCopying(e.target.checked)}
                       className="rounded border-border text-accent focus:ring-accent w-4 h-4"
                     />
-                    <Copy className="w-3.5 h-3.5 text-secondary" />
+                    <Copy className="w-3.5 h-3.5 text-text-2" />
                     <span>Block Copying</span>
-                    <span className="text-[10px] text-secondary">(prevents text/image extraction)</span>
+                    <span className="text-xs text-text-3">(prevents text/image extraction)</span>
                   </label>
 
-                  <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-main">
+                  <label className="flex items-center gap-2 cursor-pointer select-none text-sm text-text-1">
                     <input
                       type="checkbox"
                       checked={blockModifying}
                       onChange={(e) => setBlockModifying(e.target.checked)}
                       className="rounded border-border text-accent focus:ring-accent w-4 h-4"
                     />
-                    <FileEdit className="w-3.5 h-3.5 text-secondary" />
+                    <FileEdit className="w-3.5 h-3.5 text-text-2" />
                     <span>Block Editing</span>
-                    <span className="text-[10px] text-secondary">(prevents modifying page contents)</span>
+                    <span className="text-xs text-text-3">(prevents modifying page contents)</span>
                   </label>
                 </div>
               </div>
 
               {/* Privacy and Security Notice */}
-              <div className="bg-surface-muted p-3 rounded-card border border-border text-[11px] text-secondary space-y-1">
-                <div className="flex items-center gap-1.5 font-medium text-main">
+              <div className="bg-surface-muted p-3 rounded-card border border-border text-sm text-text-2 space-y-1">
+                <div className="flex items-center gap-1.5 font-medium text-text-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-accent" />
                   Genuine AES-256 ISO 32000 Cryptography
                 </div>
                 <p>
                   Standard password protection compatible with Adobe Acrobat, Apple Preview, Google Chrome, and mobile PDF readers.
                 </p>
-                <p className="italic text-[10px]">
+                <p className="text-caption text-text-3">
                   Processed 100% locally in your browser. Passwords are never sent across the network and are cleared from memory immediately.
                 </p>
               </div>

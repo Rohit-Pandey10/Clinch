@@ -20,7 +20,7 @@ import { TrustChip } from './TrustChip';
 import { APP_NAME } from '../../constants/app';
 
 export const Header: React.FC = () => {
-  const { theme, themeMode, toggleTheme, setThemeMode } = useTheme();
+  const { theme, themeMode, toggleTheme, setThemeMode, textSize, setTextSize } = useTheme();
   const { showDock, toggleDock } = useDock();
   const [activeMenu, setActiveMenu] = useState<'tools' | 'view' | 'help' | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -78,7 +78,7 @@ export const Header: React.FC = () => {
     <>
       <header 
         ref={menuBarRef} 
-        className="sticky top-0 z-50 h-[28px] mac-glass-menubar select-none flex items-center justify-between px-2 sm:px-3 text-[13px] font-medium transition-colors"
+        className="sticky top-0 z-50 h-[28px] mac-glass-menubar select-none flex items-center justify-between px-2 sm:px-3 text-caption font-medium transition-colors"
       >
         {/* Left Side: Logo & Working macOS Menus */}
         <div className="flex items-center gap-1 sm:gap-2">
@@ -91,7 +91,7 @@ export const Header: React.FC = () => {
             <div className="w-3.5 h-3.5 rounded-[3px] bg-mac-accent flex items-center justify-center text-white shrink-0">
               <FileText className="w-2.5 h-2.5" />
             </div>
-            <span className="tracking-tight text-[13px] font-bold">{APP_NAME}</span>
+            <span className="tracking-tight text-caption font-bold">{APP_NAME}</span>
           </Link>
 
           {/* Desktop Working Menus */}
@@ -119,7 +119,7 @@ export const Header: React.FC = () => {
                 >
                   {categories.map((cat) => (
                     <div key={cat.id} className="space-y-0.5">
-                      <div className="text-[10px] font-semibold uppercase tracking-wider text-mac-tertiary px-2 py-1">
+                      <div className="text-xs font-semibold text-mac-tertiary px-2 py-1">
                         {cat.label}
                       </div>
                       {cat.tools.map((tool) => (
@@ -134,9 +134,9 @@ export const Header: React.FC = () => {
                             name={tool.iconName} 
                             className="w-3.5 h-3.5 text-mac-secondary group-hover:text-white transition-colors shrink-0" 
                           />
-                          <span className="text-[12px] font-normal truncate">{tool.name}</span>
+                          <span className="text-caption font-normal truncate">{tool.name}</span>
                           {tool.badge && (
-                            <span className="ml-auto text-[9px] px-1 py-0.2 rounded bg-black/5 dark:bg-white/10 group-hover:bg-white/20 text-mac-secondary group-hover:text-white">
+                            <span className="ml-auto text-xs px-1 py-0.2 rounded bg-black/5 dark:bg-white/10 group-hover:bg-white/20 text-mac-secondary group-hover:text-white">
                               {tool.badge}
                             </span>
                           )}
@@ -166,10 +166,10 @@ export const Header: React.FC = () => {
 
               {activeMenu === 'view' && (
                 <div 
-                  className="absolute top-[26px] left-0 w-[180px] mac-glass-window rounded-mac p-1.5 shadow-xl border border-white/20 animate-in fade-in zoom-in-95 duration-100 z-50 text-mac-text"
+                  className="absolute top-[26px] left-0 w-[190px] mac-glass-window rounded-mac p-1.5 shadow-xl border border-white/20 animate-in fade-in zoom-in-95 duration-100 z-50 text-mac-text"
                   role="menu"
                 >
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-mac-tertiary px-2 py-1">
+                  <div className="text-xs font-semibold text-mac-tertiary px-2 py-1">
                     Theme
                   </div>
                   <button
@@ -178,7 +178,7 @@ export const Header: React.FC = () => {
                       setThemeMode('light');
                       setActiveMenu(null);
                     }}
-                    className="w-full flex items-center justify-between px-2 py-1 rounded-control hover:bg-mac-accent hover:text-white text-left transition-colors text-[12px]"
+                    className="w-full flex items-center justify-between px-2 py-1 rounded-control hover:bg-mac-accent hover:text-white text-left transition-colors text-caption"
                     role="menuitemradio"
                     aria-checked={themeMode === 'light'}
                   >
@@ -192,7 +192,7 @@ export const Header: React.FC = () => {
                       setThemeMode('dark');
                       setActiveMenu(null);
                     }}
-                    className="w-full flex items-center justify-between px-2 py-1 rounded-control hover:bg-mac-accent hover:text-white text-left transition-colors text-[12px]"
+                    className="w-full flex items-center justify-between px-2 py-1 rounded-control hover:bg-mac-accent hover:text-white text-left transition-colors text-caption"
                     role="menuitemradio"
                     aria-checked={themeMode === 'dark'}
                   >
@@ -206,12 +206,59 @@ export const Header: React.FC = () => {
                       setThemeMode('system');
                       setActiveMenu(null);
                     }}
-                    className="w-full flex items-center justify-between px-2 py-1 rounded-control hover:bg-mac-accent hover:text-white text-left transition-colors text-[12px]"
+                    className="w-full flex items-center justify-between px-2 py-1 rounded-control hover:bg-mac-accent hover:text-white text-left transition-colors text-caption"
                     role="menuitemradio"
                     aria-checked={themeMode === 'system'}
                   >
                     <span>Match System</span>
                     {themeMode === 'system' && <Check className="w-3.5 h-3.5" />}
+                  </button>
+
+                  <div className="h-px bg-mac-separator my-1" />
+
+                  <div className="text-xs font-semibold text-mac-tertiary px-2 py-1">
+                    Text size
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTextSize('smaller');
+                      setActiveMenu(null);
+                    }}
+                    className="w-full flex items-center justify-between px-2 py-1 rounded-control hover:bg-mac-accent hover:text-white text-left transition-colors text-caption"
+                    role="menuitemradio"
+                    aria-checked={textSize === 'smaller'}
+                  >
+                    <span>Smaller (15px)</span>
+                    {textSize === 'smaller' && <Check className="w-3.5 h-3.5" />}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTextSize('default');
+                      setActiveMenu(null);
+                    }}
+                    className="w-full flex items-center justify-between px-2 py-1 rounded-control hover:bg-mac-accent hover:text-white text-left transition-colors text-caption"
+                    role="menuitemradio"
+                    aria-checked={textSize === 'default'}
+                  >
+                    <span>Default (16px)</span>
+                    {textSize === 'default' && <Check className="w-3.5 h-3.5" />}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTextSize('larger');
+                      setActiveMenu(null);
+                    }}
+                    className="w-full flex items-center justify-between px-2 py-1 rounded-control hover:bg-mac-accent hover:text-white text-left transition-colors text-caption"
+                    role="menuitemradio"
+                    aria-checked={textSize === 'larger'}
+                  >
+                    <span>Larger (18px)</span>
+                    {textSize === 'larger' && <Check className="w-3.5 h-3.5" />}
                   </button>
 
                   <div className="h-px bg-mac-separator my-1" />
@@ -222,7 +269,7 @@ export const Header: React.FC = () => {
                       toggleDock();
                       setActiveMenu(null);
                     }}
-                    className="w-full flex items-center justify-between px-2 py-1 rounded-control hover:bg-mac-accent hover:text-white text-left transition-colors text-[12px]"
+                    className="w-full flex items-center justify-between px-2 py-1 rounded-control hover:bg-mac-accent hover:text-white text-left transition-colors text-caption"
                     role="menuitemcheckbox"
                     aria-checked={showDock}
                   >
@@ -260,14 +307,14 @@ export const Header: React.FC = () => {
                       setShortcutsOpen(true);
                       setActiveMenu(null);
                     }}
-                    className="w-full flex items-center justify-between px-2 py-1.5 rounded-control hover:bg-mac-accent hover:text-white text-left transition-colors text-[12px]"
+                    className="w-full flex items-center justify-between px-2 py-1.5 rounded-control hover:bg-mac-accent hover:text-white text-left transition-colors text-caption"
                     role="menuitem"
                   >
                     <div className="flex items-center gap-2">
                       <Command className="w-3.5 h-3.5" />
                       <span>Keyboard Shortcuts</span>
                     </div>
-                    <span className="text-[10px] opacity-60">⌘?</span>
+                    <span className="text-xs opacity-60">⌘?</span>
                   </button>
 
                   <div className="h-px bg-mac-separator my-1" />
@@ -278,7 +325,7 @@ export const Header: React.FC = () => {
                       navigate('/privacy');
                       setActiveMenu(null);
                     }}
-                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded-control hover:bg-mac-accent hover:text-white text-left transition-colors text-[12px]"
+                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded-control hover:bg-mac-accent hover:text-white text-left transition-colors text-caption"
                     role="menuitem"
                   >
                     <ShieldCheck className="w-3.5 h-3.5" />
@@ -290,7 +337,7 @@ export const Header: React.FC = () => {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setActiveMenu(null)}
-                    className="w-full flex items-center justify-between px-2 py-1.5 rounded-control hover:bg-mac-accent hover:text-white text-left transition-colors text-[12px]"
+                    className="w-full flex items-center justify-between px-2 py-1.5 rounded-control hover:bg-mac-accent hover:text-white text-left transition-colors text-caption"
                     role="menuitem"
                   >
                     <div className="flex items-center gap-2">
@@ -392,11 +439,11 @@ export const Header: React.FC = () => {
             </div>
 
             {/* Offline Proof & Airplane Mode Tip */}
-            <div data-testid="mobile-offline-proof-tip" className="p-3 rounded-control bg-black/5 dark:bg-white/5 border border-mac-separator/60 text-[11px] text-mac-secondary space-y-1">
+            <div data-testid="mobile-offline-proof-tip" className="p-3 rounded-control bg-black/5 dark:bg-white/5 border border-mac-separator/60 text-xs text-mac-secondary space-y-1">
               <div className="flex items-center gap-1.5 font-semibold text-mac-text">
                 <span>✈️ Offline Proof Tip</span>
                 <span className={`w-1.5 h-1.5 rounded-full ml-auto ${isOnline ? 'bg-success' : 'bg-amber-500'}`} />
-                <span className="text-[10px] font-normal">{isOnline ? 'Offline ready' : 'Offline'}</span>
+                <span className="text-xs font-normal">{isOnline ? 'Offline ready' : 'Offline'}</span>
               </div>
               <p>Turn on Airplane mode anytime. All PDF processing happens 100% locally on your phone.</p>
             </div>

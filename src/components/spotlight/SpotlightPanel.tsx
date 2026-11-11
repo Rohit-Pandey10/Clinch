@@ -118,7 +118,7 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
                     key={cat.id}
                     type="button"
                     aria-pressed={isActive}
-                    className={`h-[32px] px-3.5 rounded-full text-[13px] font-medium shrink-0 transition-all duration-120 select-none flex items-center justify-center ${
+                    className={`h-[32px] px-3.5 rounded-full text-caption font-medium shrink-0 transition-all duration-120 select-none flex items-center justify-center ${
                       isActive
                         ? 'bg-[var(--chip-bg-active)] text-[var(--glass-text-primary)] shadow-sm'
                         : 'bg-[var(--chip-bg)] text-[var(--glass-text-secondary)] hover:text-[var(--glass-text-primary)] hover:bg-[var(--chip-bg-active)]'
@@ -137,7 +137,7 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => onSelectCategory(cat.id)}
-                    className={`h-[32px] px-3.5 rounded-full text-[13px] font-medium shrink-0 transition-all duration-120 select-none flex items-center justify-center ${
+                    className={`h-[32px] px-3.5 rounded-full text-caption font-medium shrink-0 transition-all duration-120 select-none flex items-center justify-center ${
                       isActive
                         ? 'bg-[var(--chip-bg-active)] text-[var(--glass-text-primary)] shadow-sm'
                         : 'bg-[var(--chip-bg)] text-[var(--glass-text-secondary)] hover:text-[var(--glass-text-primary)] hover:bg-[var(--chip-bg-active)]'
@@ -163,10 +163,10 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
             <div className="w-12 h-12 rounded-full bg-[var(--chip-bg)] flex items-center justify-center text-[var(--glass-text-secondary)] mb-3">
               <Search className="w-6 h-6 stroke-[1.6]" />
             </div>
-            <h4 className="text-[15px] font-semibold text-[var(--glass-text-primary)] mb-1">
+            <h4 className="text-base font-semibold text-[var(--glass-text-primary)] mb-1">
               No matching tools found for "{query}"
             </h4>
-            <p className="text-[12px] text-[var(--glass-text-secondary)] max-w-sm mb-4">
+            <p className="text-sm text-[var(--glass-text-secondary)] max-w-sm mb-4">
               No tools found for '{query}'. Try another search term or pick from popular tools:
             </p>
 
@@ -178,7 +178,7 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
                     key={rec.id}
                     type="button"
                     onClick={() => onSelectTool(rec)}
-                    className="px-3 py-1.5 rounded-full bg-[var(--chip-bg)] hover:bg-[var(--chip-bg-active)] text-[12px] font-medium text-[var(--glass-text-primary)] transition-colors flex items-center gap-1.5"
+                    className="px-3 py-1.5 rounded-full bg-[var(--chip-bg)] hover:bg-[var(--chip-bg-active)] text-caption font-medium text-[var(--glass-text-primary)] transition-colors flex items-center gap-1.5"
                   >
                     <PaperForgeAppIcon iconName={rec.iconName} category={rec.category} size={16} />
                     <span>{rec.name}</span>
@@ -189,7 +189,7 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
             <button
               type="button"
               onClick={onResetFilters}
-              className="px-4 py-1.5 rounded-lg bg-[var(--chip-bg-active)] hover:bg-[var(--row-selected)] text-[12px] font-medium text-[var(--glass-text-primary)] transition-colors"
+              className="px-4 py-1.5 rounded-lg bg-[var(--chip-bg-active)] hover:bg-[var(--row-selected)] text-caption font-medium text-[var(--glass-text-primary)] transition-colors"
             >
               Reset search filters
             </button>
@@ -206,10 +206,10 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
               <div className="flex items-center gap-3 min-w-0">
                 <NewsThumbnailIcon />
                 <div className="flex flex-col min-w-0">
-                  <span className="text-[14px] font-medium text-[var(--glass-text-primary)] tracking-tight truncate">
+                  <span className="text-base font-medium text-[var(--glass-text-primary)] tracking-tight truncate">
                     CISCE Class 10, 12 Date Sheet LIVE: Direct Link To Download ICSE,...
                   </span>
-                  <span className="text-[12px] text-[var(--glass-text-secondary)] truncate">
+                  <span className="text-caption text-[var(--glass-text-secondary)] truncate">
                     ndtv.com · 24m ago
                   </span>
                 </div>
@@ -226,19 +226,19 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
               <div className="flex items-center gap-3 min-w-0">
                 <StockWaveformIcon />
                 <div className="flex flex-col min-w-0">
-                  <span className="text-[14px] font-semibold text-[var(--glass-text-primary)] tracking-tight flex items-center gap-1.5">
-                    <span className="text-[#30D158] text-[10px]">▲</span> PDFS
+                  <span className="text-base font-semibold text-[var(--glass-text-primary)] tracking-tight flex items-center gap-1.5">
+                    <span className="text-[#30D158] text-xs">▲</span> PDFS
                   </span>
-                  <span className="text-[12px] text-[var(--glass-text-secondary)] truncate">
+                  <span className="text-caption text-[var(--glass-text-secondary)] truncate">
                     PDF Solutions, Inc.
                   </span>
                 </div>
               </div>
               <div className="flex flex-col items-end shrink-0 ml-3">
-                <span className="text-[14px] font-semibold text-[var(--glass-text-primary)] tracking-tight">
+                <span className="text-base tabular-nums font-semibold text-[var(--glass-text-primary)] tracking-tight">
                   42.19
                 </span>
-                <span className="text-[12px] font-medium text-[#30D158]">
+                <span className="text-caption tabular-nums font-medium text-[#30D158]">
                   +3.22 (8.26%)
                 </span>
               </div>
@@ -254,10 +254,10 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
               <div className="flex items-center gap-3 min-w-0">
                 <PdfFormatIcon />
                 <div className="flex flex-col min-w-0">
-                  <span className="text-[14px] font-medium text-[var(--glass-text-primary)] tracking-tight">
+                  <span className="text-base font-medium text-[var(--glass-text-primary)] tracking-tight">
                     PDF
                   </span>
-                  <span className="text-[12px] text-[var(--glass-text-secondary)] truncate">
+                  <span className="text-caption text-[var(--glass-text-secondary)] truncate">
                     Family of file formats used to present documents
                   </span>
                 </div>
@@ -274,7 +274,7 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <FinderIcon />
-                  <span className="text-[14px] font-medium text-[var(--glass-text-primary)] tracking-tight">
+                  <span className="text-base font-medium text-[var(--glass-text-primary)] tracking-tight">
                     Search in Finder
                   </span>
                 </div>
@@ -288,7 +288,7 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <WebChromeIcon />
-                  <span className="text-[14px] font-medium text-[var(--glass-text-primary)] tracking-tight">
+                  <span className="text-base font-medium text-[var(--glass-text-primary)] tracking-tight">
                     Search The Web
                   </span>
                 </div>
@@ -302,7 +302,7 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <SiriOrbIcon />
-                  <span className="text-[14px] font-medium text-[var(--glass-text-primary)] tracking-tight">
+                  <span className="text-base font-medium text-[var(--glass-text-primary)] tracking-tight">
                     Ask Siri
                   </span>
                 </div>

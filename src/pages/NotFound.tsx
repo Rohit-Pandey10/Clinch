@@ -12,13 +12,13 @@ export const NotFound: React.FC = () => {
         </div>
 
         <div>
-          <span className="inline-block px-2 py-0.5 rounded-control text-[11px] font-mono font-semibold bg-black/5 dark:bg-white/10 text-mac-secondary mb-2 border border-mac-separator">
+          <span className="inline-block px-2 py-0.5 rounded-control text-xs font-semibold bg-black/5 dark:bg-white/10 text-text-2 mb-2 border border-border">
             404 Error
           </span>
-          <h1 className="text-xl font-bold tracking-tight text-mac-text">
+          <h1 className="text-4xl font-bold tracking-tight text-text-1">
             Page Not Found
           </h1>
-          <p className="text-xs text-mac-secondary mt-1.5 leading-relaxed">
+          <p className="text-md leading-[1.65] text-text-2 mt-1.5 max-w-[62ch]">
             The page or tool route you are looking for does not exist or may have been moved.
           </p>
         </div>

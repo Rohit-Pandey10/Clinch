@@ -211,27 +211,27 @@ export const PDFToWord: React.FC = () => {
 
           {/* Conversion Metrics Summary */}
           <div className="mac-glass-card rounded-mac p-5 border border-white/10 space-y-3">
-            <h4 className="text-xs font-semibold text-mac-secondary uppercase tracking-wider">
+            <h4 className="text-xs font-semibold text-text-3 capitalize tracking-normal">
               Document Reconstruction Summary
             </h4>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
               <div className="bg-white/5 dark:bg-black/20 rounded-lg p-3 border border-white/5">
-                <p className="text-xl font-bold text-mac-text">{result.summary.pageCount}</p>
-                <p className="text-[11px] text-mac-secondary mt-0.5">Pages Processed</p>
+                <p className="text-xl font-bold text-text-1 tabular-nums">{result.summary.pageCount}</p>
+                <p className="text-caption text-text-2 mt-0.5">Pages Processed</p>
               </div>
               <div className="bg-white/5 dark:bg-black/20 rounded-lg p-3 border border-white/5">
-                <p className="text-xl font-bold text-mac-text">{result.summary.wordCount.toLocaleString()}</p>
-                <p className="text-[11px] text-mac-secondary mt-0.5">Words Extracted</p>
+                <p className="text-xl font-bold text-text-1 tabular-nums">{result.summary.wordCount.toLocaleString()}</p>
+                <p className="text-caption text-text-2 mt-0.5">Words Extracted</p>
               </div>
               <div className="bg-white/5 dark:bg-black/20 rounded-lg p-3 border border-white/5">
-                <p className="text-xl font-bold text-mac-text">{result.summary.tableCount}</p>
-                <p className="text-[11px] text-mac-secondary mt-0.5">Tables Formatted</p>
+                <p className="text-xl font-bold text-text-1 tabular-nums">{result.summary.tableCount}</p>
+                <p className="text-caption text-text-2 mt-0.5">Tables Formatted</p>
               </div>
               <div className="bg-white/5 dark:bg-black/20 rounded-lg p-3 border border-white/5">
-                <p className="text-xl font-bold text-mac-text">
+                <p className="text-xl font-bold text-text-1 tabular-nums">
                   {(result.summary.durationMs / 1000).toFixed(1)}s
                 </p>
-                <p className="text-[11px] text-mac-secondary mt-0.5">Processing Time</p>
+                <p className="text-caption text-text-2 mt-0.5">Processing Time</p>
               </div>
             </div>
           </div>

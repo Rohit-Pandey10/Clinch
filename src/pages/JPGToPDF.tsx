@@ -391,7 +391,7 @@ export const JPGToPDF: React.FC = () => {
                 >
                   {/* Top Bar with Number & Touch Drag Handle */}
                   <div className="absolute top-1.5 left-1.5 right-1.5 z-10 flex items-center justify-between">
-                    <div className="text-[10px] font-bold bg-surface/90 text-main px-1.5 py-0.5 rounded border border-border shadow-xs">
+                    <div className="text-xs font-semibold tabular-nums bg-surface/90 text-text-1 px-1.5 py-0.5 rounded border border-border shadow-xs">
                       #{idx + 1}
                     </div>
 

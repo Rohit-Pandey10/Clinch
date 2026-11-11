@@ -245,12 +245,12 @@ export const ExcelToPDF: React.FC = () => {
           )}
 
           {/* Experimental Notice Banner */}
-          <div className="bg-amber-500/10 border border-amber-500/20 rounded-card p-4 text-xs text-amber-600 dark:text-amber-400 space-y-1">
+          <div className="bg-warning-bg border border-warning-text/30 rounded-card p-4 text-base text-warning-text space-y-1.5">
             <div className="flex items-center gap-2 font-semibold">
-              <AlertTriangle className="w-4 h-4 text-amber-500 flex-shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-warning-text flex-shrink-0" />
               <span>Experimental Tool Notice</span>
             </div>
-            <p className="leading-relaxed">
+            <p className="leading-relaxed text-text-2">
               Spreadsheet cell values, calculated formula values, numbers, and dates are rendered into formatted tabular PDF pages.
               Visual charts, embedded floating images, conditional formatting colors, and proprietary macros are not rendered; cell values only.
             </p>
@@ -333,7 +333,7 @@ export const ExcelToPDF: React.FC = () => {
                   <Layers className="w-4 h-4 text-secondary" />
                   Select Sheets to Include
                 </span>
-                <span className="text-[11px] text-secondary font-normal">
+                <span className="text-caption text-text-2 font-normal tabular-nums">
                   {selectedSheets.length} of {sheets.length} selected
                 </span>
               </div>
@@ -344,7 +344,7 @@ export const ExcelToPDF: React.FC = () => {
                   return (
                     <label
                       key={sheet.name}
-                      className={`flex items-center justify-between p-2.5 rounded-lg border text-xs cursor-pointer transition-colors ${
+                      className={`flex items-center justify-between p-2.5 rounded-lg border text-sm cursor-pointer transition-colors ${
                         isChecked
                           ? 'border-accent/40 bg-accent-subtle/30 text-main'
                           : 'border-border/60 bg-surface hover:bg-surface-muted text-secondary'
@@ -362,11 +362,11 @@ export const ExcelToPDF: React.FC = () => {
 
                       <div className="flex items-center gap-2 flex-shrink-0">
                         {sheet.isEmpty ? (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-muted text-secondary font-mono">
+                          <span className="text-xs px-1.5 py-0.5 rounded bg-surface-muted text-text-2">
                             Empty
                           </span>
                         ) : (
-                          <span className="text-[10px] text-secondary font-mono">
+                          <span className="text-xs text-text-2 tabular-nums">
                             {sheet.rowCount.toLocaleString()} rows • {sheet.colCount} cols
                           </span>
                         )}

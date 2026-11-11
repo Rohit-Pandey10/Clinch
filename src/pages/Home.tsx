@@ -168,7 +168,7 @@ export const Home: React.FC = () => {
           }}
         >
           {/* Greeting Line */}
-          <div className="text-center text-[13px] font-medium text-mac-secondary dark:text-white/70 mb-2 tracking-normal">
+          <div className="text-center text-caption font-medium text-text-2 mb-2 tracking-normal">
             What would you like to do?
           </div>
 
@@ -208,10 +208,10 @@ export const Home: React.FC = () => {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => handleSelectCategory(cat.id)}
-                    className={`snap-center shrink-0 min-h-[36px] px-3.5 py-1.5 text-[12px] rounded-full transition-all duration-120 whitespace-nowrap border ${
+                    className={`snap-center shrink-0 min-h-[36px] px-3.5 py-1.5 text-caption font-medium rounded-full transition-all duration-120 whitespace-nowrap border ${
                       isActive 
-                        ? 'mac-segmented-tab-active border-mac-accent/30 shadow-xs' 
-                        : 'mac-segmented-tab-inactive border-black/5 dark:border-white/10'
+                        ? 'mac-segmented-tab-active border-accent/30 shadow-xs text-text-1' 
+                        : 'mac-segmented-tab-inactive border-black/5 dark:border-white/10 text-text-2'
                     }`}
                   >
                     {cat.label}
@@ -264,13 +264,13 @@ export const Home: React.FC = () => {
               <span>Choose files</span>
             </div>
 
-            {/* Title: 15px, text-mac-text */}
-            <div className="text-[15px] font-semibold text-mac-text [@media(pointer:coarse)]:hidden">
+            {/* Title: 20px desktop / 18px mobile, text-text-1 */}
+            <div className="text-lg sm:text-xl font-semibold text-text-1 [@media(pointer:coarse)]:hidden">
               Drop any document or image here
             </div>
 
-            {/* Help text: 13px, text-mac-secondary */}
-            <p className="text-[13px] text-mac-secondary mt-1">
+            {/* Help text: 15px, text-text-2 */}
+            <p className="text-base text-text-2 mt-1">
               <span className="[@media(pointer:coarse)]:hidden">or click to choose files from device</span>
               <span className="hidden [@media(pointer:coarse)]:inline">Processed 100% locally on your phone</span>
             </p>
@@ -280,7 +280,7 @@ export const Home: React.FC = () => {
               {['.pdf', '.docx', '.xlsx', '.pptx', '.jpg', '.png'].map((ext) => (
                 <span 
                   key={ext} 
-                  className="font-sans px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[12px] font-medium text-mac-secondary"
+                  className="font-sans px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-xs font-semibold text-text-2"
                 >
                   {ext}
                 </span>
@@ -300,7 +300,7 @@ export const Home: React.FC = () => {
              ========================================================================= */}
           {activeCategory === 'all' && (
             <div className="space-y-2 pt-1" data-testid="popular-strip">
-              <div className="flex items-center gap-1.5 px-1 text-[11px] font-semibold uppercase tracking-wider text-mac-tertiary">
+              <div className="flex items-center gap-1.5 px-1 text-xs font-semibold uppercase tracking-wider text-text-3">
                 <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                 <span>Popular Shortcuts</span>
               </div>
@@ -310,7 +310,7 @@ export const Home: React.FC = () => {
                     key={`popular-strip-${tool.id}`}
                     type="button"
                     onClick={() => navigate(tool.path)}
-                    className="flex flex-col items-center justify-center p-2 rounded-[10px] bg-black/[0.02] dark:bg-white/[0.03] hover:bg-black/[0.05] dark:hover:bg-white/[0.06] border border-mac-separator/60 hover:border-mac-accent/40 text-center transition-all group cursor-pointer"
+                    className="flex flex-col items-center justify-center p-2 rounded-[10px] bg-black/[0.02] dark:bg-white/[0.03] hover:bg-black/[0.05] dark:hover:bg-white/[0.06] border border-border hover:border-accent/40 text-center transition-all group cursor-pointer"
                   >
                     <div 
                       className="w-7 h-7 rounded-[7px] flex items-center justify-center text-white shrink-0 group-hover:scale-105 transition-transform shadow-xs mb-1.5"
@@ -318,7 +318,7 @@ export const Home: React.FC = () => {
                     >
                       <DynamicIcon name={tool.iconName} className="w-3.5 h-3.5 stroke-[1.8]" />
                     </div>
-                    <span className="text-[11px] font-medium text-mac-text group-hover:text-mac-accent transition-colors truncate w-full">
+                    <span className="text-caption font-medium text-text-1 group-hover:text-accent transition-colors truncate w-full">
                       {tool.name}
                     </span>
                   </button>
@@ -336,9 +336,9 @@ export const Home: React.FC = () => {
               <div key={group.id} className="space-y-3">
                 {/* Section Header (No redundant tool counter) */}
                 <div className="flex items-center justify-between px-1">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-mac-tertiary">
+                  <h2 className="text-lg font-semibold capitalize text-text-1">
                     {group.label}
-                  </div>
+                  </h2>
                 </div>
 
                 {/* CSS Grid with repeat(auto-fill, minmax(220px, 1fr)) */}
@@ -356,7 +356,7 @@ export const Home: React.FC = () => {
                         data-testid="tool-card"
                         type="button"
                         onClick={() => navigate(tool.path)}
-                        className="p-3 sm:p-3.5 rounded-[13px] bg-black/[0.02] dark:bg-white/[0.03] hover:bg-black/[0.05] dark:hover:bg-white/[0.07] border border-mac-separator hover:border-mac-accent/40 text-left transition-all duration-120 group flex flex-col justify-between shadow-xs h-full min-h-[96px] cursor-pointer"
+                        className="p-3 sm:p-3.5 rounded-[13px] bg-black/[0.02] dark:bg-white/[0.03] hover:bg-black/[0.05] dark:hover:bg-white/[0.07] border border-border hover:border-accent/40 text-left transition-all duration-120 group flex flex-col justify-between shadow-xs h-full min-h-[96px] cursor-pointer"
                       >
                         <div className="flex items-start gap-2.5 w-full">
                           <div 
@@ -367,7 +367,7 @@ export const Home: React.FC = () => {
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between gap-1">
-                              <span className="text-[12.5px] sm:text-[13px] font-semibold text-mac-text group-hover:text-mac-accent transition-colors truncate">
+                              <span className="text-base font-semibold text-text-1 group-hover:text-accent transition-colors truncate">
                                 {tool.name}
                               </span>
                               <div className="flex items-center gap-1 shrink-0">
@@ -377,13 +377,13 @@ export const Home: React.FC = () => {
                                   </span>
                                 )}
                                 {tool.badge && (
-                                  <span className="text-[8.5px] uppercase font-mono px-1 py-0.2 rounded bg-mac-accent/10 text-mac-accent font-semibold">
+                                  <span className="text-xs uppercase px-1.5 py-0.5 rounded bg-warning-bg text-warning-text border border-warning-text/30 font-semibold">
                                     {tool.badge}
                                   </span>
                                 )}
                               </div>
                             </div>
-                            <p className="text-[11px] text-mac-secondary mt-1 line-clamp-2 min-h-[30px] leading-snug">
+                            <p className="text-caption leading-[1.4] text-text-2 mt-1 line-clamp-2 min-h-[30px]">
                               {tool.shortSubtitle || tool.description}
                             </p>
                           </div>

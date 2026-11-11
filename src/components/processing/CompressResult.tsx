@@ -87,10 +87,10 @@ export const CompressResult: React.FC<CompressResultProps> = ({
             <FileCheck className="w-5 h-5 stroke-[2]" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-mac-text">
+            <h3 className="text-base font-semibold text-text-1">
               Document Compressed
             </h3>
-            <p className="text-[11px] text-mac-secondary">
+            <p className="text-caption text-text-2">
               Processed on your device
             </p>
           </div>
@@ -105,20 +105,20 @@ export const CompressResult: React.FC<CompressResultProps> = ({
 
       {/* Target Size Status Banner */}
       {targetReached === false && (
-        <div data-testid="target-size-unreached-alert" className="p-3 rounded-[8px] bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs flex items-start gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+        <div data-testid="target-size-unreached-alert" className="p-3 rounded-[8px] bg-warning-bg border border-warning-text/30 text-warning-text text-sm flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-warning-text" />
           <span>{targetUnreachableNote || 'Target size could not be reached without making text unreadable. Compressed to closest readable size.'}</span>
         </div>
       )}
       {targetReached === true && (
-        <div data-testid="target-size-reached-badge" className="p-2.5 rounded-[8px] bg-success/10 border border-success/20 text-success text-xs font-medium flex items-center gap-2">
+        <div data-testid="target-size-reached-badge" className="p-2.5 rounded-[8px] bg-success/10 border border-success/20 text-success text-sm font-medium flex items-center gap-2">
           <FileCheck className="w-4 h-4 shrink-0" />
           <span>✓ Target file size reached successfully</span>
         </div>
       )}
 
       {/* B8: "Get Info" Grouped List (System Settings style) */}
-      <div className="rounded-[10px] border border-mac-separator/60 bg-black/[0.02] dark:bg-white/[0.02] overflow-hidden text-xs">
+      <div className="rounded-[10px] border border-mac-separator/60 bg-black/[0.02] dark:bg-white/[0.02] overflow-hidden text-caption">
         <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-mac-separator/40">
           <span className="text-mac-secondary">Name</span>
           <span className="font-medium text-mac-text truncate max-w-[240px]" title={fileName}>
@@ -164,13 +164,13 @@ export const CompressResult: React.FC<CompressResultProps> = ({
 
       {/* B8: Visible Amber Banner: Text is not selectable */}
       {details.pagesConvertedToImages && (
-        <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-[8px] text-xs text-mac-text flex items-start gap-2.5 animate-in fade-in duration-150">
-          <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+        <div className="p-3.5 bg-warning-bg border border-warning-text/30 rounded-[8px] text-base text-text-1 flex items-start gap-2.5 animate-in fade-in duration-150">
+          <AlertTriangle className="w-5 h-5 text-warning-text shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
-            <strong className="block font-semibold text-amber-500 mb-0.5">
+            <strong className="block font-semibold text-warning-text mb-0.5 text-base">
               Pages were converted to images, so text can&apos;t be selected.
             </strong>
-            <p className="text-[11px] text-mac-secondary leading-relaxed">
+            <p className="text-base text-text-2 leading-relaxed">
               To keep text crisp and searchable, choose Keep text mode.
             </p>
           </div>
@@ -179,7 +179,7 @@ export const CompressResult: React.FC<CompressResultProps> = ({
               variant="outline"
               size="sm"
               onClick={onSwitchToKeepText}
-              className="shrink-0 text-xs ml-1"
+              className="shrink-0 text-sm ml-1"
             >
               Keep text mode
             </Button>
@@ -188,31 +188,31 @@ export const CompressResult: React.FC<CompressResultProps> = ({
       )}
 
       {/* Details Disclosure */}
-      <details className="group rounded-[8px] border border-mac-separator/40 px-3 py-2 text-xs bg-black/[0.01] dark:bg-white/[0.01]">
-        <summary className="cursor-pointer font-medium text-mac-secondary group-hover:text-mac-text flex items-center justify-between outline-none">
+      <details className="group rounded-[8px] border border-border px-3 py-2 text-caption bg-black/[0.01] dark:bg-white/[0.01]">
+        <summary className="cursor-pointer font-medium text-text-2 group-hover:text-text-1 flex items-center justify-between outline-none">
           <span>Technical details</span>
-          <ChevronDown className="w-3.5 h-3.5 text-mac-tertiary transition-transform group-open:rotate-180" />
+          <ChevronDown className="w-3.5 h-3.5 text-text-3 transition-transform group-open:rotate-180" />
         </summary>
-        <div className="pt-2.5 space-y-1.5 text-[11px] text-mac-secondary border-t border-mac-separator/40 mt-2">
+        <div className="pt-2.5 space-y-1.5 text-caption font-mono text-text-2 border-t border-border mt-2">
           {details.dpi && (
             <div className="flex justify-between">
               <span>Resolution:</span>
-              <span className="font-mono text-mac-text">{details.dpi} DPI</span>
+              <span className="text-text-1">{details.dpi} DPI</span>
             </div>
           )}
           {details.quality && (
             <div className="flex justify-between">
               <span>JPEG Quality:</span>
-              <span className="font-mono text-mac-text">{Math.round(details.quality * 100)}%</span>
+              <span className="text-text-1">{Math.round(details.quality * 100)}%</span>
             </div>
           )}
           <div className="flex justify-between">
             <span>Duration:</span>
-            <span className="font-mono text-mac-text">{(details.durationMs / 1000).toFixed(1)}s</span>
+            <span className="text-text-1">{(details.durationMs / 1000).toFixed(1)}s</span>
           </div>
           <div className="flex justify-between">
             <span>Pipeline:</span>
-            <span className="font-mono text-mac-text">
+            <span className="text-text-1">
               {details.mode === 'keep_text' ? 'Vector Object Stream' : 'Scan Auto-Levels & Downsample'}
             </span>
           </div>
@@ -225,22 +225,22 @@ export const CompressResult: React.FC<CompressResultProps> = ({
           <button
             type="button"
             onClick={() => setShowCompare(prev => !prev)}
-            className="w-full flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium text-mac-secondary hover:text-mac-text transition-colors rounded-[6px] border border-mac-separator/40"
+            className="w-full flex items-center justify-center gap-1.5 py-1.5 text-caption font-medium text-text-2 hover:text-text-1 transition-colors rounded-[6px] border border-border"
           >
             <Split className="w-3.5 h-3.5" />
             <span>{showCompare ? 'Hide Comparison' : 'Compare Page 1 Before & After (100% Zoom)'}</span>
           </button>
 
           {showCompare && (
-            <div className="mt-3 p-3 bg-black/5 dark:bg-white/5 rounded-[8px] border border-mac-separator/60 animate-in fade-in duration-150">
-              <div className="text-[11px] text-mac-secondary mb-2 flex items-center justify-between">
+            <div className="mt-3 p-3 bg-black/5 dark:bg-white/5 rounded-[8px] border border-border animate-in fade-in duration-150">
+              <div className="text-caption text-text-2 mb-2 flex items-center justify-between">
                 <span>Original (Left)</span>
                 <span>Drag slider to compare</span>
                 <span>Compressed (Right)</span>
               </div>
 
               <div 
-                className="relative w-full h-[260px] overflow-hidden rounded-[6px] border border-mac-separator cursor-ew-resize select-none bg-white"
+                className="relative w-full h-[260px] overflow-hidden rounded-[6px] border border-border cursor-ew-resize select-none bg-white"
                 onMouseMove={(e) => {
                   if (e.buttons === 1) {
                     handleSliderMove(e.clientX, e.currentTarget.getBoundingClientRect());
@@ -280,10 +280,10 @@ export const CompressResult: React.FC<CompressResultProps> = ({
 
                 {/* Draggable Divider Line */}
                 <div
-                  className="absolute top-0 bottom-0 w-0.5 bg-mac-accent pointer-events-none shadow-md"
+                  className="absolute top-0 bottom-0 w-0.5 bg-accent pointer-events-none shadow-md"
                   style={{ left: `${sliderPosition}%` }}
                 >
-                  <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-white dark:bg-[#1E1E1E] border border-mac-accent shadow-lg flex items-center justify-center text-[10px] text-mac-accent font-bold">
+                  <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-white dark:bg-[#1E1E1E] border border-accent shadow-lg flex items-center justify-center text-xs text-accent font-bold">
                     ↔
                   </div>
                 </div>
@@ -295,7 +295,7 @@ export const CompressResult: React.FC<CompressResultProps> = ({
 
       {/* B7: Action Buttons: side by side, primary on right, equal heights */}
       {hasDownloaded && (
-        <div data-testid="compress-downloaded-status" className="py-1 px-2.5 rounded-[6px] bg-success/10 border border-success/20 text-success text-[11px] font-medium flex items-center justify-center gap-1.5">
+        <div data-testid="compress-downloaded-status" className="py-1 px-2.5 rounded-[6px] bg-success/10 border border-success/20 text-success text-caption font-medium flex items-center justify-center gap-1.5">
           <span>✓ Saved to your device · Document kept in memory</span>
         </div>
       )}

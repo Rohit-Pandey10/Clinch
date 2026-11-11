@@ -39,6 +39,34 @@ function scanFile(filePath) {
   const lines = content.split('\n');
 
   lines.forEach((line, lineIdx) => {
+    const relPath = path.relative(ROOT_DIR, filePath);
+
+    // Guard 1: Forbid text-[Npx] in components
+    const pxFontRegex = /\btext-\[([0-9]+(\.[0-9]+)?)px\]/g;
+    let pxMatch;
+    while ((pxMatch = pxFontRegex.exec(line)) !== null) {
+      console.error(
+        `\x1b[31m[Typography Lint Error]\x1b[0m ${relPath}:${lineIdx + 1}\n` +
+        `  Arbitrary pixel font size "${pxMatch[0]}" is forbidden!\n` +
+        `  Use rem-based typography scale (e.g. text-xs, text-sm, text-[0.9375rem], text-[1.25rem], etc.).\n`
+      );
+      errorsFound++;
+    }
+
+    // Guard 2: Forbid font-size below 0.75rem (12px) in src/
+    const remFontRegex = /\btext-\[([0-9]+(\.[0-9]+)?)rem\]/g;
+    let remMatch;
+    while ((remMatch = remFontRegex.exec(line)) !== null) {
+      const remVal = parseFloat(remMatch[1]);
+      if (remVal < 0.75) {
+        console.error(
+          `\x1b[31m[Typography Lint Error]\x1b[0m ${relPath}:${lineIdx + 1}\n` +
+          `  Font size "${remMatch[0]}" is below the minimum allowed scale 0.75rem (12px)!\n`
+        );
+        errorsFound++;
+      }
+    }
+
     // Check for utility classes with non-standard opacity (e.g. bg-white/18, text-black/12)
     // Matches e.g. dark:bg-white/18, hover:text-black/12, etc.
     const regex = /(?:[a-zA-Z0-9_\-:]+)?(bg|text|border|ring|divide|from|to|via|placeholder|accent|stroke|fill)-([a-zA-Z0-9_\-]+)\/([0-9]+)\b/g;

@@ -64,7 +64,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ isOpen, onClose 
               className="flex items-center justify-between py-2 px-2.5 rounded-control hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-xs"
             >
               <span className="text-mac-secondary">{item.description}</span>
-              <kbd className="px-2 py-0.5 rounded bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/10 font-mono text-[11px] font-medium text-mac-text shadow-sm">
+              <kbd className="px-2 py-0.5 rounded bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/10 text-xs font-medium text-mac-text shadow-sm">
                 {item.key}
               </kbd>
             </div>

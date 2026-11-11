@@ -4,6 +4,7 @@ import { RotateCw, RotateCcw, Download, RefreshCw, Check } from 'lucide-react';
 import { ToolLayout } from '../components/tools/ToolLayout';
 import { FileDropzone } from '../components/upload/FileDropzone';
 import { Button } from '../components/common/Button';
+import { FileCard } from '../components/common/FileCard';
 import { PageGrid, PageGridItem } from '../components/pdf/PageGrid';
 import { ProcessingIndicator } from '../components/processing/ProcessingIndicator';
 import { ProcessingSuccess } from '../components/processing/ProcessingSuccess';
@@ -169,53 +170,54 @@ export const RotatePDF: React.FC = () => {
         />
       )}
 
-      {status === 'ready' && (
+      {status === 'ready' && file && (
         <div className="space-y-6">
-          {/* Global Rotation Actions Header */}
-          <div className="bg-surface rounded-card border border-border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-subtle">
-            <div>
-              <h3 className="text-sm font-semibold text-main">
-                Bulk Rotation Controls
-              </h3>
-              <p className="text-xs text-secondary">
-                Rotate all {pages.length} pages simultaneously or click the rotate button on any card below.
-              </p>
-            </div>
+          {/* File Card (Section 4.B) */}
+          <FileCard
+            file={file}
+            pageCount={pages.length}
+            onRemove={handleReset}
+          />
 
-            <div className="flex items-center gap-2 flex-wrap">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => handleRotateAll(90)}
-                leftIcon={<RotateCw className="w-3.5 h-3.5" />}
-              >
-                All +90°
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => handleRotateAll(180)}
-                leftIcon={<RotateCw className="w-3.5 h-3.5" />}
-              >
-                All 180°
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => handleRotateAll(270)}
-                leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
-              >
-                All +270°
-              </Button>
-              {hasRotations && (
+          {/* Grouped Inset Options (Section 4.B) */}
+          <div className="mac-inset-group">
+            <div className="mac-inset-row">
+              <span className="text-base font-medium text-text-1">Bulk rotation</span>
+              <div className="flex items-center gap-2 flex-wrap">
                 <Button
-                  variant="ghost"
+                  variant="secondary"
                   size="sm"
-                  onClick={handleResetRotations}
+                  onClick={() => handleRotateAll(90)}
+                  leftIcon={<RotateCw className="w-3.5 h-3.5" />}
                 >
-                  Reset
+                  All +90°
                 </Button>
-              )}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => handleRotateAll(180)}
+                  leftIcon={<RotateCw className="w-3.5 h-3.5" />}
+                >
+                  All 180°
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => handleRotateAll(270)}
+                  leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
+                >
+                  All +270°
+                </Button>
+                {hasRotations && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleResetRotations}
+                  >
+                    Reset
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
 
@@ -226,10 +228,10 @@ export const RotatePDF: React.FC = () => {
             onRotatePage={handleRotatePage}
           />
 
-          {/* Bottom Toolbar */}
-          <div className="sticky bottom-0 z-20 bg-bg/95 backdrop-blur-md -mx-4 px-4 py-3 sm:mx-0 sm:px-0 sm:py-4 sm:static sm:bg-transparent border-t border-border flex items-center justify-between shadow-card sm:shadow-none">
-            <Button variant="ghost" size="sm" onClick={handleReset}>
-              Choose Another File
+          {/* Sticky Bottom Action Bar (Section 4.B) */}
+          <div className="sticky bottom-0 z-20 bg-bg-card/95 backdrop-blur-md -mx-4 px-4 py-3 sm:mx-0 sm:px-4 sm:py-3.5 rounded-card border border-border flex items-center justify-between shadow-lg">
+            <Button variant="secondary" size="md" onClick={handleReset}>
+              Choose another file
             </Button>
             <Button
               variant="primary"

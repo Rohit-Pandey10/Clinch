@@ -52,7 +52,7 @@ export const SpotlightSearchInput: React.FC<SpotlightSearchInputProps> = ({
       {/* Hidden text measurer for inline ghost chip placement */}
       <span
         ref={measureRef}
-        className="invisible absolute whitespace-pre font-normal text-[21px] tracking-[-0.015em] pointer-events-none"
+        className="invisible absolute whitespace-pre font-normal text-xl tracking-[-0.015em] pointer-events-none"
         aria-hidden="true"
       >
         {query}
@@ -82,7 +82,7 @@ export const SpotlightSearchInput: React.FC<SpotlightSearchInputProps> = ({
             placeholder="Search tools"
             data-testid="spotlight-search-input"
             aria-label="Search tools and features"
-            className="w-full bg-transparent text-[18px] sm:text-[21px] h-[56px] sm:h-[66px] leading-[56px] sm:leading-[66px] font-normal text-[var(--glass-text-primary)] placeholder-[var(--glass-text-tertiary)] outline-none border-none tracking-[-0.015em] p-0 m-0 z-10"
+            className="w-full bg-transparent text-lg sm:text-xl h-[56px] sm:h-[66px] leading-[56px] sm:leading-[66px] font-normal text-[var(--glass-text-primary)] placeholder-[var(--glass-text-tertiary)] outline-none border-none tracking-[-0.015em] p-0 m-0 z-10"
             role="combobox"
             aria-autocomplete="list"
             aria-expanded={isPanelOpen}
@@ -97,7 +97,7 @@ export const SpotlightSearchInput: React.FC<SpotlightSearchInputProps> = ({
               style={{ left: `${Math.min(textWidth + 2, 420)}px` }}
               aria-hidden="true"
             >
-              <span className="inline-flex items-center text-[18px] sm:text-[21px] leading-[18px] sm:leading-[21px] text-[rgba(60,60,67,0.60)] dark:text-[rgba(245,245,247,0.55)] bg-[rgba(0,0,0,0.07)] dark:bg-[rgba(255,255,255,0.14)] rounded-[8px] px-2 py-0.5 select-none whitespace-nowrap shadow-xs">
+              <span className="inline-flex items-center text-lg sm:text-xl leading-none text-[rgba(60,60,67,0.60)] dark:text-[rgba(245,245,247,0.55)] bg-[rgba(0,0,0,0.07)] dark:bg-[rgba(255,255,255,0.14)] rounded-[8px] px-2 py-0.5 select-none whitespace-nowrap shadow-xs">
                 {ghostCompletion.displayText}
               </span>
             </div>
@@ -107,7 +107,7 @@ export const SpotlightSearchInput: React.FC<SpotlightSearchInputProps> = ({
           {isDpdf && (
             <div className="absolute left-2.5 bottom-1 sm:bottom-1.5 flex items-center gap-1 z-20 pointer-events-none">
               <div className="w-[18px] h-[18px] rounded-full bg-[#007AFF] text-white flex items-center justify-center shadow-xs">
-                <span className="text-[10px] font-bold leading-none">⇧</span>
+                <span className="text-xs font-bold leading-none">⇧</span>
               </div>
             </div>
           )}
@@ -158,8 +158,8 @@ export const SpotlightSearchInput: React.FC<SpotlightSearchInputProps> = ({
               </div>
             ) : null
           ) : (
-            <kbd className="hidden sm:inline-flex items-center justify-center gap-0.5 h-[24px] px-2 text-[12px] font-medium rounded-[6px] bg-black/5 dark:bg-white/15 text-black/60 dark:text-white/70 border border-black/10 dark:border-white/10 shadow-xs">
-              <span className="text-[12px] font-medium">⌘</span>K
+            <kbd className="hidden sm:inline-flex items-center justify-center gap-0.5 h-[24px] px-2 text-xs font-medium rounded-[6px] bg-black/5 dark:bg-white/15 text-black/60 dark:text-white/70 border border-black/10 dark:border-white/10 shadow-xs">
+              <span className="text-xs font-medium">⌘</span>K
             </kbd>
           )}
         </div>

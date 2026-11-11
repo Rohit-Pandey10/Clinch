@@ -1,10 +1,12 @@
 import React from 'react';
 import { Loader2, XCircle } from 'lucide-react';
+import { Button } from '../common/Button';
 
 interface ProcessingIndicatorProps {
   progress?: number; // 0 to 100
   statusText?: string;
   subText?: string;
+  countText?: string;
   onCancel?: () => void;
   cancelLabel?: string;
 }
@@ -13,8 +15,9 @@ export const ProcessingIndicator: React.FC<ProcessingIndicatorProps> = ({
   progress,
   statusText = 'Processing document...',
   subText = 'Executing local operations in memory on your device.',
+  countText,
   onCancel,
-  cancelLabel = 'Cancel operation',
+  cancelLabel = 'Cancel',
 }) => {
   const clampPercent = progress !== undefined ? Math.min(100, Math.max(0, Math.round(progress))) : undefined;
 
@@ -33,45 +36,49 @@ export const ProcessingIndicator: React.FC<ProcessingIndicatorProps> = ({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label={statusText}
-      className="mac-glass-window rounded-mac p-6 text-center max-w-md mx-auto shadow-lg border border-white/20 animate-in fade-in duration-150 select-none"
+      className="mac-glass-window rounded-card p-6 text-center max-w-md mx-auto shadow-lg border border-border animate-in fade-in duration-150 select-none"
     >
-      <div className="w-10 h-10 rounded-full bg-mac-accent/10 text-mac-accent flex items-center justify-center mx-auto mb-3">
-        <Loader2 className="w-5 h-5 animate-spin stroke-[2]" />
+      <div className="w-12 h-12 rounded-full bg-accent/10 text-accent flex items-center justify-center mx-auto mb-3">
+        <Loader2 className="w-6 h-6 animate-spin stroke-[2]" />
       </div>
 
-      <h3 className="text-sm font-semibold text-mac-text mb-1">
+      {/* Title: 20px / 600 (Section 4.C) */}
+      <h2 className="text-xl font-semibold text-text-1 mb-1.5 tracking-tight">
         {statusText}
-      </h3>
-      <p className="text-xs text-mac-secondary mb-4 leading-relaxed">
+      </h2>
+
+      {/* Step text: 15px secondary (Section 4.C) */}
+      <p className="text-base text-text-2 mb-4 leading-relaxed">
         {subText}
       </p>
 
-      {/* Determinate Thin Rounded Progress Bar tied to REAL progress */}
+      {/* Determinate 6px Rounded Progress Bar tied to REAL progress (Section 4.C) */}
       {clampPercent !== undefined && (
-        <div className="space-y-1.5 max-w-xs mx-auto">
-          <div className="w-full bg-black/10 dark:bg-white/15 rounded-full h-1.5 overflow-hidden">
+        <div className="space-y-1.5 max-w-xs mx-auto mb-4">
+          <div className="w-full bg-border rounded-full h-1.5 overflow-hidden">
             <div
-              className="bg-mac-accent h-full transition-all duration-150 ease-out rounded-full"
+              className="bg-accent h-full transition-all duration-150 ease-out rounded-full"
               style={{ width: `${clampPercent}%` }}
             />
           </div>
-          <div className="text-[10px] font-mono text-mac-tertiary text-right">
-            {clampPercent}%
+          <div className="flex items-center justify-between text-sm text-text-3 tabular-nums font-normal">
+            <span>{countText || ''}</span>
+            <span className="ml-auto">{clampPercent}%</span>
           </div>
         </div>
       )}
 
-      {/* Always render Cancel button for user control */}
-      <div className="mt-4 pt-3 border-t border-mac-separator/40 dark:border-white/10">
-        <button
+      {/* Cancel as a secondary button (Section 4.C) */}
+      <div className="mt-4 pt-3 border-t border-border flex justify-center">
+        <Button
           type="button"
+          variant="secondary"
+          size="md"
           onClick={handleCancel}
-          aria-label={cancelLabel}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-mac-secondary hover:text-danger hover:bg-danger/10 dark:hover:bg-danger/20 rounded-control transition-colors"
+          leftIcon={<XCircle className="w-4 h-4 stroke-[2]" />}
         >
-          <XCircle className="w-3.5 h-3.5 stroke-[2]" />
-          Cancel
-        </button>
+          {cancelLabel}
+        </Button>
       </div>
     </div>
   );

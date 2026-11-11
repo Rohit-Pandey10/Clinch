@@ -43,83 +43,83 @@ export const LegacyOfficeNotice: React.FC<LegacyOfficeNoticeProps> = ({
       </div>
 
       {/* Required Copy in normal UI typography */}
-      <p className="text-xs text-mac-text dark:text-zinc-200 leading-relaxed mb-5 max-w-md mx-auto font-normal font-sans">
+      <p className="text-sm text-text-1 leading-relaxed mb-5 max-w-md mx-auto font-normal font-sans">
         {copy}
       </p>
 
       {/* Collapsible How to Convert Section */}
-      <div className="w-full text-left bg-black/[0.03] dark:bg-white/[0.04] rounded-control border border-mac-separator/60 p-3.5 mb-5 transition-all">
+      <div className="w-full text-left bg-black/[0.03] dark:bg-white/[0.04] rounded-control border border-border p-3.5 mb-5 transition-all">
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
           aria-expanded={isExpanded}
-          className="w-full flex items-center justify-between text-xs font-semibold text-mac-text hover:text-mac-accent transition-colors select-none"
+          className="w-full flex items-center justify-between text-sm font-semibold text-text-1 hover:text-accent transition-colors select-none"
         >
           <span>How to convert to {targetExtension}</span>
           <ChevronDown
-            className={`w-4 h-4 text-mac-secondary transition-transform duration-200 ${
-              isExpanded ? 'rotate-180 text-mac-accent' : ''
+            className={`w-4 h-4 text-text-2 transition-transform duration-200 ${
+              isExpanded ? 'rotate-180 text-accent' : ''
             }`}
           />
         </button>
 
         {isExpanded && (
-          <div className="mt-3 pt-3 border-t border-mac-separator/40 space-y-3.5 text-xs text-mac-secondary">
+          <div className="mt-3 pt-3 border-t border-border space-y-3.5 text-sm text-text-2">
             {isPpt ? (
               <>
                 <div className="space-y-1">
-                  <p className="font-medium text-mac-text">1. Microsoft PowerPoint</p>
-                  <ol className="list-decimal pl-4 space-y-0.5 text-[11px] leading-relaxed">
-                    <li>Open the <code className="text-mac-text">.ppt</code> file in PowerPoint.</li>
-                    <li>Go to <strong className="text-mac-text font-medium">File</strong> &gt; <strong className="text-mac-text font-medium">Save As</strong> (or Export).</li>
-                    <li>Select <strong className="text-mac-text font-medium">PowerPoint Presentation (.pptx)</strong> and save.</li>
+                  <p className="font-medium text-text-1">1. Microsoft PowerPoint</p>
+                  <ol className="list-decimal pl-4 space-y-0.5 text-sm leading-relaxed">
+                    <li>Open the <code className="text-text-1">.ppt</code> file in PowerPoint.</li>
+                    <li>Go to <strong className="text-text-1 font-medium">File</strong> &gt; <strong className="text-text-1 font-medium">Save As</strong> (or Export).</li>
+                    <li>Select <strong className="text-text-1 font-medium">PowerPoint Presentation (.pptx)</strong> and save.</li>
                   </ol>
                 </div>
 
                 <div className="space-y-1">
-                  <p className="font-medium text-mac-text">2. Apple Keynote (macOS)</p>
-                  <ol className="list-decimal pl-4 space-y-0.5 text-[11px] leading-relaxed">
-                    <li>Double-click the <code className="text-mac-text">.ppt</code> file to open it in Keynote.</li>
-                    <li>Select <strong className="text-mac-text font-medium">File</strong> &gt; <strong className="text-mac-text font-medium">Export To</strong> &gt; <strong className="text-mac-text font-medium">PowerPoint...</strong></li>
-                    <li>Ensure format is <strong className="text-mac-text font-medium">.pptx</strong> and click Save.</li>
+                  <p className="font-medium text-text-1">2. Apple Keynote (macOS)</p>
+                  <ol className="list-decimal pl-4 space-y-0.5 text-sm leading-relaxed">
+                    <li>Double-click the <code className="text-text-1">.ppt</code> file to open it in Keynote.</li>
+                    <li>Select <strong className="text-text-1 font-medium">File</strong> &gt; <strong className="text-text-1 font-medium">Export To</strong> &gt; <strong className="text-text-1 font-medium">PowerPoint...</strong></li>
+                    <li>Ensure format is <strong className="text-text-1 font-medium">.pptx</strong> and click Save.</li>
                   </ol>
                 </div>
 
                 <div className="space-y-1">
-                  <p className="font-medium text-mac-text">3. Google Slides (Web)</p>
-                  <ol className="list-decimal pl-4 space-y-0.5 text-[11px] leading-relaxed">
-                    <li>Upload and open the file at <strong className="text-mac-text font-medium">slides.google.com</strong>.</li>
-                    <li>Go to <strong className="text-mac-text font-medium">File</strong> &gt; <strong className="text-mac-text font-medium">Download</strong>.</li>
-                    <li>Click <strong className="text-mac-text font-medium">Microsoft PowerPoint (.pptx)</strong>.</li>
+                  <p className="font-medium text-text-1">3. Google Slides (Web)</p>
+                  <ol className="list-decimal pl-4 space-y-0.5 text-sm leading-relaxed">
+                    <li>Upload and open the file at <strong className="text-text-1 font-medium">slides.google.com</strong>.</li>
+                    <li>Go to <strong className="text-text-1 font-medium">File</strong> &gt; <strong className="text-text-1 font-medium">Download</strong>.</li>
+                    <li>Click <strong className="text-text-1 font-medium">Microsoft PowerPoint (.pptx)</strong>.</li>
                   </ol>
                 </div>
               </>
             ) : (
               <>
                 <div className="space-y-1">
-                  <p className="font-medium text-mac-text">1. Microsoft Word</p>
-                  <ol className="list-decimal pl-4 space-y-0.5 text-[11px] leading-relaxed">
-                    <li>Open the <code className="text-mac-text">.doc</code> file in Word.</li>
-                    <li>Go to <strong className="text-mac-text font-medium">File</strong> &gt; <strong className="text-mac-text font-medium">Save As</strong>.</li>
-                    <li>Select <strong className="text-mac-text font-medium">Word Document (.docx)</strong> and save.</li>
+                  <p className="font-medium text-text-1">1. Microsoft Word</p>
+                  <ol className="list-decimal pl-4 space-y-0.5 text-sm leading-relaxed">
+                    <li>Open the <code className="text-text-1">.doc</code> file in Word.</li>
+                    <li>Go to <strong className="text-text-1 font-medium">File</strong> &gt; <strong className="text-text-1 font-medium">Save As</strong>.</li>
+                    <li>Select <strong className="text-text-1 font-medium">Word Document (.docx)</strong> and save.</li>
                   </ol>
                 </div>
 
                 <div className="space-y-1">
-                  <p className="font-medium text-mac-text">2. Apple Pages (macOS)</p>
-                  <ol className="list-decimal pl-4 space-y-0.5 text-[11px] leading-relaxed">
+                  <p className="font-medium text-text-1">2. Apple Pages (macOS)</p>
+                  <ol className="list-decimal pl-4 space-y-0.5 text-sm leading-relaxed">
                     <li>Double-click the <code className="text-mac-text">.doc</code> file to open it in Pages.</li>
-                    <li>Select <strong className="text-mac-text font-medium">File</strong> &gt; <strong className="text-mac-text font-medium">Export To</strong> &gt; <strong className="text-mac-text font-medium">Word...</strong></li>
-                    <li>Under Advanced Options, ensure <strong className="text-mac-text font-medium">.docx</strong> is selected and click Save.</li>
+                    <li>Select <strong className="text-text-1 font-medium">File</strong> &gt; <strong className="text-text-1 font-medium">Export To</strong> &gt; <strong className="text-text-1 font-medium">Word...</strong></li>
+                    <li>Under Advanced Options, ensure <strong className="text-text-1 font-medium">.docx</strong> is selected and click Save.</li>
                   </ol>
                 </div>
 
                 <div className="space-y-1">
-                  <p className="font-medium text-mac-text">3. Google Docs (Web)</p>
-                  <ol className="list-decimal pl-4 space-y-0.5 text-[11px] leading-relaxed">
-                    <li>Upload and open the file at <strong className="text-mac-text font-medium">docs.google.com</strong>.</li>
-                    <li>Go to <strong className="text-mac-text font-medium">File</strong> &gt; <strong className="text-mac-text font-medium">Download</strong>.</li>
-                    <li>Click <strong className="text-mac-text font-medium">Microsoft Word (.docx)</strong>.</li>
+                  <p className="font-medium text-text-1">3. Google Docs (Web)</p>
+                  <ol className="list-decimal pl-4 space-y-0.5 text-sm leading-relaxed">
+                    <li>Upload and open the file at <strong className="text-text-1 font-medium">docs.google.com</strong>.</li>
+                    <li>Go to <strong className="text-text-1 font-medium">File</strong> &gt; <strong className="text-text-1 font-medium">Download</strong>.</li>
+                    <li>Click <strong className="text-text-1 font-medium">Microsoft Word (.docx)</strong>.</li>
                   </ol>
                 </div>
               </>

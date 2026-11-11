@@ -36,29 +36,29 @@ export const TopHitRow: React.FC<TopHitRowProps> = ({ tool, isSelected, onSelect
       />
       <div className="flex flex-col min-w-0">
         <div className="flex items-center gap-2">
-          <span className="text-[16px] font-medium text-[var(--glass-text-primary)] tracking-tight truncate">
+          <span className="text-base font-medium text-[var(--glass-text-primary)] tracking-tight truncate">
             {tool.name}
           </span>
           {(tool.status === 'beta' || tool.badge === 'Beta') && (
-            <span className="px-1.5 py-0.5 rounded-[4px] bg-[#FF9500]/15 text-[#FF9500] border border-[#FF9500]/30 text-[10px] font-semibold tracking-wide uppercase leading-none">
+            <span className="px-1.5 py-0.5 rounded-[4px] bg-warning-bg text-warning-text border border-warning-text/30 text-xs font-semibold tracking-wide uppercase leading-none">
               Beta
             </span>
           )}
         </div>
-        <p className="text-[12px] text-[var(--glass-text-secondary)] truncate">
+        <p className="text-caption text-[var(--glass-text-secondary)] truncate">
           <span className="capitalize">{tool.category}</span> · {tool.shortSubtitle}
         </p>
       </div>
     </div>
 
     <div className="flex items-center gap-2 shrink-0 ml-3">
-      <span className="hidden sm:inline-flex items-center gap-1.5 text-[13px] text-[var(--glass-text-secondary)]">
+      <span className="hidden sm:inline-flex items-center gap-1.5 text-caption text-[var(--glass-text-secondary)]">
         <span>Search {tool.name}</span>
-        <kbd className="h-[20px] px-1.5 rounded-[5px] bg-black/10 dark:bg-white/15 text-black/70 dark:text-white/80 text-[11px] font-medium flex items-center justify-center border border-black/10 dark:border-white/10 shadow-xs">
+        <kbd className="h-[20px] px-1.5 rounded-[5px] bg-black/10 dark:bg-white/15 text-black/70 dark:text-white/80 text-xs font-medium flex items-center justify-center border border-black/10 dark:border-white/10 shadow-xs">
           tab
         </kbd>
       </span>
-      <kbd className="h-[24px] px-2 rounded-[6px] bg-black/10 dark:bg-white/20 text-black/70 dark:text-white/80 text-[12px] font-medium flex items-center justify-center border border-black/10 dark:border-white/10 shadow-xs" title="Press Enter to open">
+      <kbd className="h-[24px] px-2 rounded-[6px] bg-black/10 dark:bg-white/20 text-black/70 dark:text-white/80 text-xs font-medium flex items-center justify-center border border-black/10 dark:border-white/10 shadow-xs" title="Press Enter to open">
         ↵
       </kbd>
     </div>
@@ -89,16 +89,16 @@ export const ToolResultRow: React.FC<ToolResultRowProps> = ({ tool, isSelected, 
       />
       <div className="flex flex-col min-w-0">
         <div className="flex items-center gap-2">
-          <span className="text-[15px] font-medium text-[var(--glass-text-primary)] tracking-tight truncate">
+          <span className="text-base font-medium text-[var(--glass-text-primary)] tracking-tight truncate">
             {tool.name}
           </span>
           {(tool.status === 'beta' || tool.badge === 'Beta') && (
-            <span className="px-1.5 py-0.5 rounded-[4px] bg-[#FF9500]/15 text-[#FF9500] border border-[#FF9500]/30 text-[10px] font-semibold tracking-wide uppercase leading-none">
+            <span className="px-1.5 py-0.5 rounded-[4px] bg-warning-bg text-warning-text border border-warning-text/30 text-xs font-semibold tracking-wide uppercase leading-none">
               Beta
             </span>
           )}
         </div>
-        <span className="text-[12px] text-[var(--glass-text-secondary)] truncate">
+        <span className="text-caption text-[var(--glass-text-secondary)] truncate">
           <span className="capitalize">{tool.category}</span> · {tool.shortSubtitle}
         </span>
       </div>
@@ -125,10 +125,10 @@ export const FormatCardRow: React.FC<FormatCardRowProps> = ({ title, subtitle, o
     <div className="flex items-center gap-3 min-w-0">
       <PdfFormatIcon />
       <div className="flex flex-col min-w-0">
-        <span className="text-[15px] font-medium text-[var(--glass-text-primary)] tracking-tight">
+        <span className="text-base font-medium text-[var(--glass-text-primary)] tracking-tight">
           {title}
         </span>
-        <span className="text-[12px] text-[var(--glass-text-secondary)] truncate">
+        <span className="text-caption text-[var(--glass-text-secondary)] truncate">
           {subtitle}
         </span>
       </div>
@@ -145,14 +145,14 @@ export const PdfCraftTopHitRow: React.FC<{ onClick: () => void }> = ({ onClick }
   >
     <div className="flex items-center gap-3 min-w-0">
       <PdfCraftLionIcon size={34} />
-      <span className="text-[16px] font-semibold text-[var(--glass-text-primary)] tracking-tight truncate">
+      <span className="text-base font-semibold text-[var(--glass-text-primary)] tracking-tight truncate">
         PdfCraft
       </span>
     </div>
     <div className="flex items-center gap-2 shrink-0 ml-3">
-      <span className="hidden sm:inline-flex items-center gap-1.5 text-[13px] text-[var(--glass-text-secondary)]">
+      <span className="hidden sm:inline-flex items-center gap-1.5 text-caption text-[var(--glass-text-secondary)]">
         <span>Search PdfCraft</span>
-        <kbd className="h-[20px] px-1.5 rounded-[5px] bg-black/10 dark:bg-white/15 text-black/70 dark:text-white/80 text-[11px] font-medium flex items-center justify-center border border-black/10 dark:border-white/10 shadow-xs">
+        <kbd className="h-[20px] px-1.5 rounded-[5px] bg-black/10 dark:bg-white/15 text-black/70 dark:text-white/80 text-xs font-medium flex items-center justify-center border border-black/10 dark:border-white/10 shadow-xs">
           tab
         </kbd>
       </span>
@@ -174,10 +174,10 @@ export const PdfCraftFileRow: React.FC<{
     <div className="flex items-center gap-3 min-w-0">
       <GreenDocTsIcon />
       <div className="flex flex-col min-w-0">
-        <span className="text-[15px] font-medium text-[var(--glass-text-primary)] tracking-tight truncate">
+        <span className="text-base font-medium text-[var(--glass-text-primary)] tracking-tight truncate">
           {name}
         </span>
-        <span className="text-[12px] text-[var(--glass-text-secondary)] truncate">
+        <span className="text-caption text-[var(--glass-text-secondary)] truncate">
           {subtitle}
         </span>
       </div>
@@ -201,7 +201,7 @@ export const QuickActionsBlock: React.FC<{
     >
       <div className="flex items-center gap-3 min-w-0">
         <FinderIcon />
-        <span className="text-[15px] font-medium text-[var(--glass-text-primary)] tracking-tight">
+        <span className="text-base font-medium text-[var(--glass-text-primary)] tracking-tight">
           Search in Finder
         </span>
       </div>
@@ -218,7 +218,7 @@ export const QuickActionsBlock: React.FC<{
     >
       <div className="flex items-center gap-3 min-w-0">
         <WebChromeIcon />
-        <span className="text-[15px] font-medium text-[var(--glass-text-primary)] tracking-tight">
+        <span className="text-base font-medium text-[var(--glass-text-primary)] tracking-tight">
           Search The Web
         </span>
       </div>
@@ -235,7 +235,7 @@ export const QuickActionsBlock: React.FC<{
     >
       <div className="flex items-center gap-3 min-w-0">
         <SiriOrbIcon />
-        <span className="text-[15px] font-medium text-[var(--glass-text-primary)] tracking-tight">
+        <span className="text-base font-medium text-[var(--glass-text-primary)] tracking-tight">
           Ask Siri
         </span>
       </div>

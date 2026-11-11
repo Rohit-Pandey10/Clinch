@@ -4,7 +4,9 @@ import {
   AlertCircle, 
   RefreshCw, 
   Info, 
-  ChevronDown 
+  ChevronDown,
+  CheckCircle2,
+  ShieldCheck
 } from 'lucide-react';
 import { getToolByPath } from '../../data/tools';
 import { Button } from '../common/Button';
@@ -14,15 +16,42 @@ import { useWindowContext } from '../../context/WindowContext';
 export interface ToolLayoutProps {
   title: string;
   description: string;
-  iconName: string;
+  iconName?: string;
   badge?: string;
   children: React.ReactNode;
   toolbarActions?: React.ReactNode;
   error?: {
     message: string;
+    details?: string;
     onRetry?: () => void;
     onReset: () => void;
   } | null;
+}
+
+function getGoodToKnowBullets(paragraph?: string): [string, string, string] {
+  if (!paragraph) {
+    return [
+      'Executes locally inside your browser memory with zero cloud uploads.',
+      'Supports standard PDF documents up to 150 MB.',
+      'All original document formatting, vector paths, and fonts are preserved.'
+    ];
+  }
+  const sentences = paragraph.split(/(?<=[.!?])\s+/).filter(s => s.trim().length > 0);
+  if (sentences.length >= 3) {
+    return [sentences[0], sentences[1], sentences.slice(2).join(' ')];
+  } else if (sentences.length === 2) {
+    return [
+      sentences[0],
+      sentences[1],
+      'Processed client-side in browser RAM — zero server uploads.'
+    ];
+  } else {
+    return [
+      paragraph,
+      'Supports standard documents up to 150 MB directly in your browser.',
+      'Processed client-side in browser RAM — zero server uploads.'
+    ];
+  }
 }
 
 export const ToolLayout: React.FC<ToolLayoutProps> = ({
@@ -36,127 +65,134 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
   const { setToolbarActions, setCustomTitle } = useWindowContext();
   const seoInfo = SEO_DATA[location.pathname];
 
-  // Register title and contextual toolbar actions with window titlebar
+  const currentTool = useMemo(() => {
+    return getToolByPath(location.pathname);
+  }, [location.pathname]);
+
+  // The in-content h1 and window title bar must match the sidebar name exactly
+  const canonicalName = currentTool?.name || title;
+
   useEffect(() => {
-    setCustomTitle(title || null);
+    setCustomTitle(canonicalName || null);
     return () => setCustomTitle(null);
-  }, [title, setCustomTitle]);
+  }, [canonicalName, setCustomTitle]);
 
   useEffect(() => {
     setToolbarActions(toolbarActions || null);
     return () => setToolbarActions(null);
   }, [toolbarActions, setToolbarActions]);
 
-  const currentTool = useMemo(() => {
-    return getToolByPath(location.pathname);
-  }, [location.pathname]);
+  const bullets = useMemo(() => {
+    return getGoodToKnowBullets(currentTool?.guidanceParagraph);
+  }, [currentTool?.guidanceParagraph]);
 
   return (
     <div className="w-full flex-1 flex flex-col relative">
-      {/* Sliding Error Sheet from toolbar */}
+      {/* Sliding Error Sheet from toolbar (Section 4.E) */}
       {error && (
         <div 
           role="alert"
           className="sticky top-0 left-0 right-0 z-30 flex justify-center px-4 animate-in slide-in-from-top-3 duration-200"
         >
-          <div className="w-full max-w-lg bg-white/95 dark:bg-[#252528]/95 backdrop-blur-md rounded-b-[12px] p-4 border-x border-b border-danger/30 shadow-2xl flex flex-col items-center text-center gap-2.5">
-            <div className="flex items-center gap-2 text-danger font-semibold text-xs sm:text-[13px]">
-              <AlertCircle className="w-4 h-4 shrink-0 stroke-[2]" />
-              <span>Operation Could Not Complete</span>
+          <div className="w-full max-w-lg bg-bg-card/95 backdrop-blur-md rounded-b-mac p-5 border-x border-b border-danger/30 shadow-2xl flex flex-col items-center text-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-danger/10 text-danger flex items-center justify-center shrink-0">
+              <AlertCircle className="w-5 h-5 stroke-[2]" />
             </div>
-            <p className="text-xs text-mac-secondary max-w-md leading-relaxed">
-              {error.message}
-            </p>
+            <div className="space-y-1">
+              <h2 className="text-[1.0625rem] font-semibold text-text-1 leading-snug">
+                Operation could not complete
+              </h2>
+              <p className="text-base text-text-2 max-w-md leading-relaxed">
+                {error.message}
+              </p>
+            </div>
             <div className="flex items-center gap-2 pt-1">
               {error.onRetry && (
-                <Button variant="secondary" size="sm" onClick={error.onRetry}>
-                  Try Again
+                <Button variant="secondary" size="md" onClick={error.onRetry}>
+                  Try again
                 </Button>
               )}
-              <Button variant="primary" size="sm" onClick={error.onReset} leftIcon={<RefreshCw className="w-3 h-3" />}>
-                Select Another File
+              <Button variant="primary" size="md" onClick={error.onReset} leftIcon={<RefreshCw className="w-3.5 h-3.5" />}>
+                Choose another file
               </Button>
             </div>
+            {error.details && (
+              <details className="w-full text-left mt-1 pt-2 border-t border-border">
+                <summary className="text-caption font-medium text-text-3 cursor-pointer hover:text-text-1 select-none">
+                  Details
+                </summary>
+                <pre className="text-caption font-mono p-2.5 mt-1.5 rounded-[6px] bg-inset border border-border overflow-x-auto whitespace-pre-wrap text-text-1 max-h-40 leading-tight">
+                  {error.details}
+                </pre>
+              </details>
+            )}
           </div>
         </div>
       )}
 
-      {/* Single column, max-width 680px, centered */}
-      <div className="w-full max-w-[680px] mx-auto px-4 sm:px-6 pt-5 pb-24 sm:pb-12 flex-1 flex flex-col justify-start">
-        {/* One-line description at 13px secondary under the toolbar */}
-        <p className="text-[13px] text-mac-secondary mb-5 leading-normal">
-          {description}
+      {/* Content Column: max 760px centred (Section 4.A) */}
+      <div className="w-full max-w-[760px] mx-auto px-4 sm:px-6 pt-6 pb-24 sm:pb-14 flex-1 flex flex-col justify-start">
+        {/* Order: 1. h1 (tool name, identical to sidebar name) */}
+        <h1 className="text-[1.5rem] sm:text-[1.75rem] font-bold text-text-1 leading-[1.15] tracking-[-0.02em] mb-2 break-words">
+          {canonicalName}
+        </h1>
+
+        {/* Order: 2. Lead / description sentence (1rem, secondary color, max 62ch) */}
+        <p className="text-md text-text-2 leading-[1.5] max-w-[62ch] mb-6">
+          {description || currentTool?.description}
         </p>
 
-        {/* Tool interactive content */}
+        {/* Order: 3. Tool interactive content (Dropzone in empty state, or options/processing/result) */}
         <div className="w-full">
           {children}
         </div>
 
-        {/* Tool Guidance & Limits plain paragraph */}
-        {currentTool?.guidanceParagraph && (
-          <div 
-            data-testid="tool-guidance-limits"
-            className="mt-8 p-3.5 rounded-[10px] bg-black/[0.02] dark:bg-white/[0.02] border border-mac-separator/60 text-xs text-mac-secondary leading-relaxed"
-          >
-            <div className="flex items-center gap-1.5 font-semibold text-mac-text mb-1 text-[11px] uppercase tracking-wider text-mac-tertiary">
-              <Info className="w-3.5 h-3.5 text-mac-accent stroke-[2]" />
-              <span>Tool Guidance &amp; Limits</span>
+        {/* Order: 4. Good to know (3 short bullets, 15px, icon bullets, sentence case heading, no paragraph) */}
+        <div 
+          data-testid="tool-guidance-limits"
+          className="mt-8 pt-6 border-t border-border"
+        >
+          <h2 className="text-lg font-semibold text-text-1 mb-3">
+            Good to know
+          </h2>
+          <ul className="space-y-2.5 text-base text-text-2">
+            <li className="flex items-start gap-2.5">
+              <CheckCircle2 className="w-4 h-4 text-accent shrink-0 mt-1 stroke-[2]" />
+              <span className="leading-[1.55]">{bullets[0]}</span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <Info className="w-4 h-4 text-accent shrink-0 mt-1 stroke-[2]" />
+              <span className="leading-[1.55]">{bullets[1]}</span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <ShieldCheck className="w-4 h-4 text-success shrink-0 mt-1 stroke-[2]" />
+              <span className="leading-[1.55]">{bullets[2]}</span>
+            </li>
+          </ul>
+        </div>
+
+        {/* Order: 5. FAQ (native <details>, summary 15px/500, body 15px, max 68ch) */}
+        {seoInfo?.faqs && seoInfo.faqs.length > 0 && (
+          <section aria-label="Frequently asked questions" className="mt-8 pt-6 border-t border-border">
+            <h2 className="text-lg font-semibold text-text-1 mb-3">
+              Frequently asked questions
+            </h2>
+            <div className="space-y-2.5">
+              {seoInfo.faqs.map((faq, idx) => (
+                <details 
+                  key={idx} 
+                  className="group rounded-card border border-border bg-bg-card p-4 transition-all"
+                >
+                  <summary className="cursor-pointer font-medium text-base text-text-1 flex items-center justify-between outline-none select-none">
+                    <span className="pr-4">{faq.question}</span>
+                    <ChevronDown className="w-4 h-4 text-text-3 transition-transform duration-150 group-open:rotate-180 shrink-0" />
+                  </summary>
+                  <p className="mt-2.5 text-base text-text-2 leading-[1.55] max-w-[68ch]">
+                    {faq.answer}
+                  </p>
+                </details>
+              ))}
             </div>
-            <p className="text-mac-secondary">
-              {currentTool.guidanceParagraph}
-            </p>
-          </div>
-        )}
-
-        {/* On-Page SEO: Accessible Information & FAQs for Crawlers & Users */}
-        {seoInfo && (seoInfo.howToSteps || seoInfo.faqs) && (
-          <section aria-label="About this tool and FAQs" className="mt-14 pt-6 border-t border-mac-separator/40">
-            <details className="group rounded-[10px] border border-mac-separator/50 bg-black/[0.015] dark:bg-white/[0.015] p-3.5 text-xs text-mac-secondary transition-all">
-              <summary className="cursor-pointer font-medium text-mac-text flex items-center justify-between outline-none select-none">
-                <span className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-mac-accent"></span>
-                  About {title} &amp; Frequently Asked Questions
-                </span>
-                <ChevronDown className="w-3.5 h-3.5 text-mac-tertiary transition-transform group-open:rotate-180" />
-              </summary>
-
-              <div className="pt-4 space-y-4 text-xs leading-relaxed border-t border-mac-separator/30 mt-3">
-                {seoInfo.howToSteps && (
-                  <div>
-                    <h2 className="text-[13px] font-semibold text-mac-text mb-2">
-                      {seoInfo.howToTitle || `How to use ${title}`}
-                    </h2>
-                    <ol className="list-decimal list-inside space-y-1.5 text-mac-secondary">
-                      {seoInfo.howToSteps.map((step, idx) => (
-                        <li key={idx}>
-                          <strong className="text-mac-text font-medium">{step.name}:</strong> {step.text}
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                )}
-
-                {seoInfo.faqs && (
-                  <div>
-                    <h2 className="text-[13px] font-semibold text-mac-text mb-2">Frequently Asked Questions</h2>
-                    <dl className="space-y-2.5">
-                      {seoInfo.faqs.map((faq, idx) => (
-                        <div key={idx}>
-                          <dt className="font-semibold text-mac-text">{faq.question}</dt>
-                          <dd className="text-mac-secondary mt-0.5">{faq.answer}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
-                )}
-
-                <div className="pt-2 text-[11px] text-mac-tertiary flex items-center gap-1.5 border-t border-mac-separator/20">
-                  <span>🔒</span>
-                  <span>Zero server uploads — 100% in-browser client-side RAM execution.</span>
-                </div>
-              </div>
-            </details>
           </section>
         )}
       </div>

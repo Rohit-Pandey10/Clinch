@@ -267,7 +267,7 @@ export const SplitPDF: React.FC = () => {
             {splitMode !== 'all' && (
               <div className="pt-3 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex-1 max-w-md">
-                  <label className="block text-xs font-medium text-main mb-1">
+                  <label className="block text-sm font-medium text-text-1 mb-1">
                     {splitMode === 'range' ? 'Selected Page Range' : 'Multi-Range Groups (comma-separated)'}
                   </label>
                   <input
@@ -275,9 +275,9 @@ export const SplitPDF: React.FC = () => {
                     value={rangeInput}
                     onChange={(e) => handleRangeInputChange(e.target.value)}
                     placeholder={splitMode === 'range' ? 'e.g. 1-3, 5, 8' : 'e.g. 1-3, 4-6, 7-10'}
-                    className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-xs text-main font-mono focus:outline-none focus:ring-1 focus:ring-accent"
+                    className="w-full bg-surface border border-border rounded-btn px-3 py-1.5 text-base text-text-1 font-mono focus:outline-none focus:ring-1 focus:ring-accent"
                   />
-                  <span className="text-[11px] text-secondary mt-1 block">
+                  <span className="text-caption text-text-2 mt-1 block tabular-nums">
                     {splitMode === 'range' 
                       ? `${selectedPages.size} page(s) selected out of ${pages.length}`
                       : 'Each comma-separated range will be saved as an independent PDF in the ZIP.'}
@@ -289,7 +289,7 @@ export const SplitPDF: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleSelectAll}
-                      className="text-xs text-secondary hover:text-main px-2.5 py-1 rounded border border-border bg-surface"
+                      className="text-sm text-text-2 hover:text-text-1 px-2.5 py-1 rounded border border-border bg-surface"
                     >
                       Select All
                     </button>

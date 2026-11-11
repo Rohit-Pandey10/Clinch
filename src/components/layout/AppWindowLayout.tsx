@@ -160,7 +160,7 @@ export const AppWindowLayout: React.FC = () => {
                   to="/"
                   aria-label="Close window"
                   title="Close window (⌘W)"
-                  className="w-3 h-3 rounded-full bg-[#FF5F56] border border-[#E0443E] flex items-center justify-center text-[8px] text-[#4C0000] opacity-90 hover:opacity-100 transition-opacity"
+                  className="w-3 h-3 rounded-full bg-[#FF5F56] border border-[#E0443E] flex items-center justify-center text-[#4C0000] opacity-90 hover:opacity-100 transition-opacity"
                 >
                   <X className="w-2 h-2 opacity-0 group-hover:opacity-100 transition-opacity stroke-[2.5]" />
                 </Link>
@@ -171,7 +171,7 @@ export const AppWindowLayout: React.FC = () => {
                   onClick={() => setIsMinimized(true)}
                   aria-label="Minimize window"
                   title="Minimize window (⌘M)"
-                  className="w-3 h-3 rounded-full bg-[#FFBD2E] border border-[#DEA123] flex items-center justify-center text-[8px] text-[#5C3D00] opacity-90 hover:opacity-100 transition-opacity"
+                  className="w-3 h-3 rounded-full bg-[#FFBD2E] border border-[#DEA123] flex items-center justify-center text-[#5C3D00] opacity-90 hover:opacity-100 transition-opacity"
                 >
                   <Minus className="w-2 h-2 opacity-0 group-hover:opacity-100 transition-opacity stroke-[2.5]" />
                 </button>
@@ -182,7 +182,7 @@ export const AppWindowLayout: React.FC = () => {
                   onClick={() => setIsMaximized(!isMaximized)}
                   aria-label="Toggle Full Screen"
                   title={isMaximized ? 'Restore window size' : 'Expand window full screen'}
-                  className="w-3 h-3 rounded-full bg-[#27C93F] border border-[#1AAB29] flex items-center justify-center text-[8px] text-[#054D0D] opacity-90 hover:opacity-100 transition-opacity"
+                  className="w-3 h-3 rounded-full bg-[#27C93F] border border-[#1AAB29] flex items-center justify-center text-[#054D0D] opacity-90 hover:opacity-100 transition-opacity"
                 >
                   {isMaximized ? (
                     <Minimize2 className="w-1.5 h-1.5 opacity-0 group-hover:opacity-100 transition-opacity stroke-[2.5]" />
@@ -249,17 +249,17 @@ export const AppWindowLayout: React.FC = () => {
                   <DynamicIcon name={currentTool?.iconName || 'FileText'} className="w-3 h-3 stroke-[2]" />
                 </div>
               )}
-              {isHome || currentTool || customTitle ? (
-                <h1 className="font-semibold text-xs sm:text-[13px] text-mac-text tracking-tight truncate m-0">
+              {isHome ? (
+                <h1 className="font-semibold text-base text-mac-text tracking-tight truncate m-0 leading-none">
                   {displayTitle}
                 </h1>
               ) : (
-                <span className="font-semibold text-xs sm:text-[13px] text-mac-text tracking-tight truncate m-0">
+                <span className="font-semibold text-base text-mac-text tracking-tight truncate m-0 leading-none">
                   {displayTitle}
                 </span>
               )}
               {currentTool?.badge && (
-                <span className="hidden sm:inline-block text-[9px] uppercase tracking-wider font-mono font-medium px-1.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-mac-tertiary border border-black/5 dark:border-white/10">
+                <span className="hidden sm:inline-block text-xs font-semibold px-2 py-0.5 rounded-full bg-warning-bg text-warning-text border border-warning-text/30">
                   {currentTool.badge}
                 </span>
               )}
@@ -293,17 +293,17 @@ export const AppWindowLayout: React.FC = () => {
                   className="hidden min-[701px]:flex items-center gap-2 px-2.5 py-1 rounded-[6px] bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-mac-secondary hover:text-mac-text transition-colors text-xs border border-mac-separator/40 shadow-xs"
                   title="Search tools (⌘K)"
                 >
-                  <Search className="w-3 h-3 stroke-[2]" />
-                  <span className="font-normal text-[12px]">Search</span>
-                  <kbd className="px-1 py-0.2 rounded bg-surface/80 border border-border/60 font-sans text-[10px] text-mac-tertiary">⌘K</kbd>
+                  <Search className="w-3.5 h-3.5 stroke-[2]" />
+                  <span className="font-normal text-caption">Search</span>
+                  <kbd className="px-1.5 py-0.2 rounded bg-surface/80 border border-border/60 font-sans text-xs text-mac-tertiary">⌘K</kbd>
                 </button>
               )}
 
               {/* Security Pill (on tool pages; Home has TrustChip in top menubar) */}
               {!isHome && (
-                <div className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-full bg-success/10 border border-success/20 text-xs text-success">
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success/10 border border-success/20 text-xs text-success">
                   <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                  <span className="hidden md:inline font-medium text-[11px] whitespace-nowrap">
+                  <span className="hidden md:inline font-medium text-xs whitespace-nowrap">
                     Processed on your device
                   </span>
                 </div>
@@ -322,7 +322,7 @@ export const AppWindowLayout: React.FC = () => {
             {/* Sidebar Column (Desktop >= 900px, 232px wide, full height with own scroll) */}
             {isSidebarOpen && (
               <aside
-                className="w-[232px] shrink-0 mac-glass-sidebar hidden min-[900px]:flex flex-col h-full overflow-hidden select-none text-[13px] border-r border-mac-separator/60 transition-all duration-150"
+                className="w-[232px] shrink-0 mac-glass-sidebar hidden min-[900px]:flex flex-col h-full overflow-hidden select-none text-caption border-r border-mac-separator/60 transition-all duration-150"
                 aria-label="PDF Tools Navigation"
               >
                 {/* Scrollable Categories List */}
@@ -336,7 +336,7 @@ export const AppWindowLayout: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => toggleSection(cat.id)}
-                          className="w-full flex items-center justify-between text-[11px] font-semibold text-mac-secondary px-2 py-1 rounded-[4px] hover:bg-black/5 dark:hover:bg-white/5 transition-colors group"
+                          className="w-full flex items-center justify-between text-xs font-semibold text-mac-tertiary px-2 py-1 rounded-[4px] hover:bg-black/5 dark:hover:bg-white/5 transition-colors group capitalize"
                         >
                           <span>{cat.label}</span>
                           <ChevronDown
@@ -356,10 +356,10 @@ export const AppWindowLayout: React.FC = () => {
                                 <Link
                                   key={tool.id}
                                   to={tool.path}
-                                  className={`w-full h-7 flex items-center gap-2 px-2 rounded-[6px] text-left transition-colors text-[13px] ${
+                                  className={`w-full h-8 flex items-center gap-2 px-2.5 rounded-[6px] text-left transition-colors text-sm ${
                                     isActive
-                                      ? 'bg-black/[0.08] dark:bg-white/[0.12] text-mac-text font-medium'
-                                      : 'text-mac-secondary hover:text-mac-text hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
+                                      ? 'bg-black/[0.06] dark:bg-white/[0.08] text-mac-text font-medium'
+                                      : 'text-mac-secondary hover:text-mac-text hover:bg-black/[0.03] dark:hover:bg-white/[0.04] font-normal'
                                   }`}
                                 >
                                   <div
@@ -375,7 +375,7 @@ export const AppWindowLayout: React.FC = () => {
                                   <span className="truncate flex-1">{tool.name}</span>
 
                                   {isBeta && (
-                                    <span className="text-[9px] uppercase tracking-wider font-mono font-medium px-1 py-0.2 rounded-full bg-black/5 dark:bg-white/10 text-mac-tertiary border border-black/5 dark:border-white/10 shrink-0">
+                                    <span className="text-xs font-semibold px-1.5 py-0.2 rounded-full bg-warning-bg text-warning-text border border-warning-text/30 shrink-0">
                                       Beta
                                     </span>
                                   )}
@@ -393,37 +393,37 @@ export const AppWindowLayout: React.FC = () => {
                 {isDesktop && (
                   <footer
                     aria-label="Desktop footer"
-                    className="shrink-0 p-3 border-t border-mac-separator/40 text-[11px] bg-black/[0.02] dark:bg-white/[0.02] select-none flex flex-col gap-2"
+                    className="shrink-0 p-3 border-t border-mac-separator/40 text-xs bg-black/[0.02] dark:bg-white/[0.02] select-none flex flex-col gap-2"
                   >
-                    <div className="flex items-center justify-between text-[11px]">
+                    <div className="flex items-center justify-between text-xs">
                       <span className="font-semibold text-mac-text">{APP_NAME}</span>
-                      <span className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono text-mac-secondary font-medium">
+                      <span className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-mac-secondary font-medium text-xs">
                         v{APP_VERSION}
                       </span>
                     </div>
 
-                    <div className="text-[10px] text-mac-tertiary truncate">
+                    <div className="text-xs text-text-2 truncate">
                       {APP_TAGLINE}
                     </div>
 
                     <nav
                       aria-label="Legal and developer links"
-                      className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-medium pt-1 border-t border-mac-separator/30"
+                      className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-caption font-medium pt-1 border-t border-mac-separator/30"
                     >
-                      <Link to="/privacy" className="text-mac-secondary hover:text-mac-text transition-colors">
+                      <Link to="/privacy" className="text-mac-secondary hover:text-mac-text transition-colors min-h-[28px] inline-flex items-center">
                         Privacy
                       </Link>
-                      <Link to="/terms" className="text-mac-secondary hover:text-mac-text transition-colors">
+                      <Link to="/terms" className="text-mac-secondary hover:text-mac-text transition-colors min-h-[28px] inline-flex items-center">
                         Terms
                       </Link>
-                      <Link to="/licenses" className="text-mac-secondary hover:text-mac-text transition-colors">
+                      <Link to="/licenses" className="text-mac-secondary hover:text-mac-text transition-colors min-h-[28px] inline-flex items-center">
                         Licences
                       </Link>
                       <a
                         href={GITHUB_REPO_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-mac-secondary hover:text-mac-text transition-colors inline-flex items-center gap-0.5"
+                        className="text-mac-secondary hover:text-mac-text transition-colors min-h-[28px] inline-flex items-center gap-0.5"
                       >
                         GitHub <ExternalLink className="w-2.5 h-2.5 text-mac-tertiary" />
                       </a>
@@ -431,7 +431,7 @@ export const AppWindowLayout: React.FC = () => {
                         href={`${GITHUB_REPO_URL}/issues`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-mac-secondary hover:text-mac-text transition-colors inline-flex items-center gap-0.5"
+                        className="text-mac-secondary hover:text-mac-text transition-colors min-h-[28px] inline-flex items-center gap-0.5"
                       >
                         Report <ExternalLink className="w-2.5 h-2.5 text-mac-tertiary" />
                       </a>
@@ -484,7 +484,7 @@ export const AppWindowLayout: React.FC = () => {
             <div className="space-y-4">
               {sidebarCategories.map(cat => (
                 <div key={cat.id} className="space-y-1">
-                  <div className="text-[11px] font-semibold text-mac-secondary px-2">
+                  <div className="text-xs font-semibold text-mac-secondary px-2">
                     {cat.label}
                   </div>
                   <div className="space-y-1">
@@ -506,7 +506,7 @@ export const AppWindowLayout: React.FC = () => {
                             <DynamicIcon name={tool.iconName} className="w-4 h-4 shrink-0" style={{ color: catColor }} />
                             <span className="text-xs">{tool.name}</span>
                           </div>
-                          {isActive && <span className="text-[11px] text-mac-secondary font-medium">Active</span>}
+                          {isActive && <span className="text-xs text-mac-secondary font-medium">Active</span>}
                         </Link>
                       );
                     })}

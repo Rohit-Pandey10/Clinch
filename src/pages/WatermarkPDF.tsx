@@ -121,11 +121,11 @@ export const WatermarkPDF: React.FC = () => {
       {status === 'idle' && file && (
         <div className="space-y-6">
           {/* File Selected Badge Strip */}
-          <div className="mac-glass-window rounded-mac px-4 py-3 flex items-center justify-between border border-mac-separator text-xs">
-            <span className="font-medium text-mac-text truncate max-w-sm">{file.name}</span>
+          <div className="mac-glass-window rounded-mac px-4 py-3 flex items-center justify-between border border-border text-sm">
+            <span className="font-medium text-text-1 truncate max-w-sm">{file.name}</span>
             <button
               onClick={handleReset}
-              className="text-mac-secondary hover:text-mac-text text-[11px] underline"
+              className="text-text-2 hover:text-text-1 text-caption underline"
             >
               Change file
             </button>
@@ -135,7 +135,7 @@ export const WatermarkPDF: React.FC = () => {
           <div className="mac-inset-group">
             {/* Row 1: Watermark Text */}
             <div className="mac-inset-row">
-              <label className="text-[13px] font-medium text-mac-text">
+              <label className="text-base font-medium text-text-1">
                 Watermark Text
               </label>
               <div className="flex items-center gap-2">
@@ -144,14 +144,14 @@ export const WatermarkPDF: React.FC = () => {
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   placeholder="e.g. DRAFT, CONFIDENTIAL"
-                  className="bg-black/5 dark:bg-white/10 border border-mac-control-border rounded-control px-2.5 py-1 text-xs text-mac-text focus:outline-none focus:ring-1 focus:ring-mac-accent w-56 sm:w-64"
+                  className="bg-black/5 dark:bg-white/10 border border-border rounded-control px-2.5 py-1 text-base text-text-1 focus:outline-none focus:ring-1 focus:ring-accent w-56 sm:w-64"
                 />
               </div>
             </div>
 
             {/* Row 2: Presets */}
             <div className="mac-inset-row">
-              <span className="text-[13px] font-medium text-mac-text">
+              <span className="text-base font-medium text-text-1">
                 Preset Texts
               </span>
               <div className="flex items-center gap-1.5 flex-wrap justify-end">
@@ -160,7 +160,7 @@ export const WatermarkPDF: React.FC = () => {
                     key={preset}
                     type="button"
                     onClick={() => setText(preset)}
-                    className="text-[11px] px-2 py-0.5 rounded-control bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-mac-secondary hover:text-mac-text transition-colors border border-mac-separator"
+                    className="text-xs px-2 py-0.5 rounded-control bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-text-2 hover:text-text-1 transition-colors border border-border font-medium"
                   >
                     {preset}
                   </button>
@@ -170,7 +170,7 @@ export const WatermarkPDF: React.FC = () => {
 
             {/* Row 3: Opacity Slider */}
             <div className="mac-inset-row">
-              <span className="text-[13px] font-medium text-mac-text">
+              <span className="text-base font-medium text-text-1">
                 Opacity
               </span>
               <div className="flex items-center gap-3 w-48 sm:w-64 justify-end">
@@ -181,9 +181,9 @@ export const WatermarkPDF: React.FC = () => {
                   step="0.05"
                   value={opacity}
                   onChange={(e) => setOpacity(parseFloat(e.target.value))}
-                  className="w-32 sm:w-40 accent-mac-accent cursor-pointer"
+                  className="w-32 sm:w-40 accent-accent cursor-pointer"
                 />
-                <span className="font-mono text-xs text-mac-secondary w-10 text-right">
+                <span className="text-xs text-text-2 tabular-nums w-10 text-right">
                   {Math.round(opacity * 100)}%
                 </span>
               </div>
@@ -191,7 +191,7 @@ export const WatermarkPDF: React.FC = () => {
 
             {/* Row 4: Rotation Angle */}
             <div className="mac-inset-row">
-              <span className="text-[13px] font-medium text-mac-text">
+              <span className="text-base font-medium text-text-1">
                 Rotation Angle
               </span>
               <div className="flex items-center gap-3 w-48 sm:w-64 justify-end">
@@ -202,9 +202,9 @@ export const WatermarkPDF: React.FC = () => {
                   step="5"
                   value={rotationAngle}
                   onChange={(e) => setRotationAngle(parseInt(e.target.value, 10))}
-                  className="w-32 sm:w-40 accent-mac-accent cursor-pointer"
+                  className="w-32 sm:w-40 accent-accent cursor-pointer"
                 />
-                <span className="font-mono text-xs text-mac-secondary w-10 text-right">
+                <span className="text-xs text-text-2 tabular-nums w-10 text-right">
                   {rotationAngle}°
                 </span>
               </div>
@@ -212,7 +212,7 @@ export const WatermarkPDF: React.FC = () => {
 
             {/* Row 5: Font Size */}
             <div className="mac-inset-row">
-              <span className="text-[13px] font-medium text-mac-text">
+              <span className="text-base font-medium text-text-1">
                 Font Size
               </span>
               <div className="flex items-center gap-3 w-48 sm:w-64 justify-end">
@@ -223,9 +223,9 @@ export const WatermarkPDF: React.FC = () => {
                   step="2"
                   value={fontSize}
                   onChange={(e) => setFontSize(parseInt(e.target.value, 10))}
-                  className="w-32 sm:w-40 accent-mac-accent cursor-pointer"
+                  className="w-32 sm:w-40 accent-accent cursor-pointer"
                 />
-                <span className="font-mono text-xs text-mac-secondary w-10 text-right">
+                <span className="text-xs text-text-2 tabular-nums w-10 text-right">
                   {fontSize}pt
                 </span>
               </div>
@@ -233,7 +233,7 @@ export const WatermarkPDF: React.FC = () => {
 
             {/* Row 6: Watermark Color */}
             <div className="mac-inset-row">
-              <span className="text-[13px] font-medium text-mac-text">
+              <span className="text-base font-medium text-text-1">
                 Color
               </span>
               <div className="flex items-center gap-2">
@@ -243,7 +243,7 @@ export const WatermarkPDF: React.FC = () => {
                     type="button"
                     onClick={() => setColor(c)}
                     className={`w-5 h-5 rounded-full border transition-transform ${
-                      color === c ? 'scale-125 border-mac-text shadow-sm' : 'border-mac-separator hover:scale-110'
+                      color === c ? 'scale-125 border-text-1 shadow-sm' : 'border-border hover:scale-110'
                     }`}
                     style={{ backgroundColor: c }}
                     aria-label={`Color ${c}`}
@@ -253,14 +253,14 @@ export const WatermarkPDF: React.FC = () => {
                   type="color"
                   value={color}
                   onChange={(e) => setColor(e.target.value)}
-                  className="w-6 h-6 p-0 rounded-control cursor-pointer border border-mac-control-border bg-transparent ml-1"
+                  className="w-6 h-6 p-0 rounded-control cursor-pointer border border-border bg-transparent ml-1"
                 />
               </div>
             </div>
 
             {/* Row 7: Page Scope (Segmented Control) */}
             <div className="mac-inset-row">
-              <span className="text-[13px] font-medium text-mac-text">
+              <span className="text-base font-medium text-text-1">
                 Target Pages
               </span>
               <div className="flex items-center gap-2">

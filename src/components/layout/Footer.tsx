@@ -9,9 +9,9 @@ export const Footer: React.FC = () => {
     <footer className="mt-auto py-5 px-4 text-center text-xs text-mac-secondary select-none tracking-tight border-t border-mac-separator/40 bg-black/[0.01] dark:bg-white/[0.01]">
       <div className="max-w-[1040px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 px-2">
         {/* App Branding & Version */}
-        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px]">
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs">
           <span className="font-semibold text-mac-text">{APP_NAME}</span>
-          <span className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono text-mac-secondary font-medium">
+          <span className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-mac-secondary font-medium text-xs">
             v{APP_VERSION}
           </span>
           <span className="hidden sm:inline text-mac-tertiary">·</span>
@@ -21,10 +21,10 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Legal & Trust Links, Repo, Issue Tracker */}
-        <nav aria-label="Legal and developer links" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-medium">
+        <nav aria-label="Legal and developer links" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-caption font-medium">
           <Link
             to="/privacy"
-            className="text-mac-secondary hover:text-mac-text transition-colors flex items-center gap-1"
+            className="text-mac-secondary hover:text-mac-text transition-colors min-h-[28px] inline-flex items-center gap-1"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-success" />
             <span>Privacy</span>
@@ -32,7 +32,7 @@ export const Footer: React.FC = () => {
 
           <Link
             to="/terms"
-            className="text-mac-secondary hover:text-mac-text transition-colors flex items-center gap-1"
+            className="text-mac-secondary hover:text-mac-text transition-colors min-h-[28px] inline-flex items-center gap-1"
           >
             <Scale className="w-3.5 h-3.5 text-mac-accent" />
             <span>Terms</span>
@@ -40,7 +40,7 @@ export const Footer: React.FC = () => {
 
           <Link
             to="/licenses"
-            className="text-mac-secondary hover:text-mac-text transition-colors flex items-center gap-1"
+            className="text-mac-secondary hover:text-mac-text transition-colors min-h-[28px] inline-flex items-center gap-1"
           >
             <Award className="w-3.5 h-3.5 text-mac-accent" />
             <span>Licences</span>
@@ -50,7 +50,7 @@ export const Footer: React.FC = () => {
             href={GITHUB_REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-mac-secondary hover:text-mac-text transition-colors inline-flex items-center gap-1"
+            className="text-mac-secondary hover:text-mac-text transition-colors min-h-[28px] inline-flex items-center gap-1"
           >
             <Code2 className="w-3.5 h-3.5" />
             <span>GitHub</span>
@@ -61,7 +61,7 @@ export const Footer: React.FC = () => {
             href={`${GITHUB_REPO_URL}/issues`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-mac-secondary hover:text-mac-text transition-colors inline-flex items-center gap-1"
+            className="text-mac-secondary hover:text-mac-text transition-colors min-h-[28px] inline-flex items-center gap-1"
           >
             <Bug className="w-3.5 h-3.5 text-mac-secondary" />
             <span>Report Issue</span>

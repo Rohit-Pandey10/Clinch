@@ -67,12 +67,12 @@ export const SqueezeProgress: React.FC<SqueezeProgressProps> = ({
       className="mac-glass-window rounded-[12px] p-6 text-center max-w-md mx-auto shadow-2xl border border-white/20 dark:border-white/10 select-none animate-in fade-in duration-150"
     >
       {/* A5: Progress headline shown once */}
-      <h3 className="text-sm sm:text-[14px] font-semibold text-mac-text mb-1 tracking-tight">
+      <h3 className="text-xl font-semibold text-text-1 mb-1 tracking-tight">
         {progressHeadline}
       </h3>
       
       {/* Preset and file name with tooltip */}
-      <div className="flex items-center justify-center gap-1.5 text-xs text-mac-secondary mb-5">
+      <div className="flex items-center justify-center gap-1.5 text-base text-text-2 mb-5">
         <span 
           className="truncate max-w-[200px]" 
           title={fileName || 'Document.pdf'}
@@ -80,7 +80,7 @@ export const SqueezeProgress: React.FC<SqueezeProgressProps> = ({
           {fileName || 'Document.pdf'}
         </span>
         <span>·</span>
-        <span className="font-medium text-mac-text">
+        <span className="font-medium text-text-1">
           {presetName}
         </span>
       </div>
@@ -111,12 +111,12 @@ export const SqueezeProgress: React.FC<SqueezeProgressProps> = ({
             <FileText className="w-4 h-4 stroke-[2]" />
           </div>
 
-          <div className="text-[11px] font-medium text-mac-text truncate max-w-[120px]">
+          <div className="text-xs font-medium text-text-1 truncate max-w-[120px]">
             {fileName || 'Document.pdf'}
           </div>
 
           {originalSize !== undefined && (
-            <div className="text-[10px] text-mac-secondary mt-0.5 tabular-nums">
+            <div className="text-xs text-text-2 mt-0.5 tabular-nums">
               {formatFileSize(originalSize)}
             </div>
           )}

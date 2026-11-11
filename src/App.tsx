@@ -41,6 +41,7 @@ const Terms = lazyWithRetry(() => import('./pages/Terms').then(m => ({ default: 
 const Licenses = lazyWithRetry(() => import('./pages/Licenses').then(m => ({ default: m.Licenses })));
 const ShareTarget = lazyWithRetry(() => import('./pages/ShareTarget').then(m => ({ default: m.ShareTarget })));
 const NotFound = lazyWithRetry(() => import('./pages/NotFound').then(m => ({ default: m.NotFound })));
+const Styleguide = import.meta.env.DEV ? lazyWithRetry(() => import('./pages/Styleguide').then(m => ({ default: m.Styleguide }))) : null;
 
 function RouteMetaManager() {
   const { pathname } = useLocation();
@@ -55,7 +56,7 @@ function PageLoader() {
   return (
     <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3">
       <Loader2 className="w-8 h-8 animate-spin text-mac-accent" />
-      <span className="text-[13px] text-mac-secondary font-medium">Loading tool workspace...</span>
+      <span className="text-caption text-text-2 font-medium">Loading tool workspace...</span>
     </div>
   );
 }
@@ -145,6 +146,7 @@ function AppShell() {
                   <Route path="/terms" element={<Terms />} />
                   <Route path="/licenses" element={<Licenses />} />
                   <Route path="/share-target" element={<ShareTarget />} />
+                  {import.meta.env.DEV && Styleguide && <Route path="/_styleguide" element={<Styleguide />} />}
                   <Route path="*" element={<NotFound />} />
                 </Route>
               </Routes>

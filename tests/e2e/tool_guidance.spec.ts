@@ -19,7 +19,7 @@ test.describe('Tool Page Guidance and Operational Limits', () => {
       await page.goto(path);
       const guidanceCard = page.locator('[data-testid="tool-guidance-limits"]');
       await expect(guidanceCard).toBeVisible();
-      await expect(guidanceCard).toContainText('Tool Guidance & Limits');
+      await expect(guidanceCard).toContainText('Good to know');
       await expect(guidanceCard).toContainText('preserved');
     }
   });

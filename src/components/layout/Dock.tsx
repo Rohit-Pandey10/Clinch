@@ -93,7 +93,7 @@ export const Dock: React.FC = () => {
               {hoveredItem === item.id && (
                 <div 
                   role="tooltip"
-                  className="absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-md bg-black/85 dark:bg-white/95 text-white dark:text-black text-[11px] font-medium tracking-tight whitespace-nowrap shadow-lg pointer-events-none animate-in fade-in zoom-in-95 duration-100 z-50"
+                  className="absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-md bg-black/85 dark:bg-white/95 text-white dark:text-black text-xs font-medium tracking-tight whitespace-nowrap shadow-lg pointer-events-none animate-in fade-in zoom-in-95 duration-100 z-50"
                 >
                   {item.name}
                 </div>
@@ -134,7 +134,7 @@ export const Dock: React.FC = () => {
           {hoveredItem === 'spotlight' && (
             <div 
               role="tooltip"
-              className="absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-md bg-black/85 dark:bg-white/95 text-white dark:text-black text-[11px] font-medium tracking-tight whitespace-nowrap shadow-lg pointer-events-none animate-in fade-in zoom-in-95 duration-100 z-50"
+              className="absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-md bg-black/85 dark:bg-white/95 text-white dark:text-black text-xs font-medium tracking-tight whitespace-nowrap shadow-lg pointer-events-none animate-in fade-in zoom-in-95 duration-100 z-50"
             >
               Spotlight Search (⌘K)
             </div>
@@ -157,7 +157,7 @@ export const Dock: React.FC = () => {
           {hoveredItem === 'theme' && (
             <div 
               role="tooltip"
-              className="absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-md bg-black/85 dark:bg-white/95 text-white dark:text-black text-[11px] font-medium tracking-tight whitespace-nowrap shadow-lg pointer-events-none animate-in fade-in zoom-in-95 duration-100 z-50"
+              className="absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-md bg-black/85 dark:bg-white/95 text-white dark:text-black text-xs font-medium tracking-tight whitespace-nowrap shadow-lg pointer-events-none animate-in fade-in zoom-in-95 duration-100 z-50"
             >
               {theme === 'dark' ? 'Light Theme' : 'Dark Theme'}
             </div>

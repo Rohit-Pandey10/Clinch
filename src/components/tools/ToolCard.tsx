@@ -22,30 +22,30 @@ export const ToolCard: React.FC<ToolCardProps> = ({ tool }) => {
 
           <div className="flex items-center gap-1.5">
             {tool.status === 'unsupported' && (
-              <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-surface-muted text-muted border border-border">
+              <span className="text-xs font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-surface-muted text-text-2 border border-border">
                 Notice
               </span>
             )}
             {tool.badge && (
-              <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary-soft text-[#0055D4] dark:text-[#60A5FA] border border-primary/20">
+              <span className="text-xs font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-warning-bg text-warning-text border border-warning-text/30">
                 {tool.badge}
               </span>
             )}
-            <ArrowUpRight className="w-4 h-4 text-text-subtle group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+            <ArrowUpRight className="w-4 h-4 text-text-3 group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
           </div>
         </div>
 
-        <h3 className="font-semibold text-[15px] text-main group-hover:text-primary transition-colors">
+        <h3 className="font-semibold text-base text-text-1 group-hover:text-accent transition-colors">
           {tool.name}
         </h3>
-        <p className="text-[13px] text-muted mt-1 line-clamp-2 leading-relaxed">
+        <p className="text-caption leading-[1.4] text-text-2 mt-1 line-clamp-2">
           {tool.description}
         </p>
       </div>
 
-      <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-xs text-muted">
-        <span className="capitalize text-[11px] text-text-subtle">{tool.category}</span>
-        <span className="text-xs font-medium text-main group-hover:text-primary flex items-center gap-0.5">
+      <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-caption text-text-2">
+        <span className="capitalize text-caption text-text-3">{tool.category}</span>
+        <span className="text-caption font-medium text-text-1 group-hover:text-accent flex items-center gap-0.5">
           Open tool
         </span>
       </div>

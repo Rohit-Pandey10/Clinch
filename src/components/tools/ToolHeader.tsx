@@ -38,22 +38,22 @@ export const ToolHeader: React.FC<ToolHeaderProps> = ({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-[24px] font-display font-bold tracking-tight text-mac-text">
+              <h1 className="text-xl sm:text-2xl font-display font-bold tracking-tight text-text-1">
                 {title}
               </h1>
               {badge && (
-                <span className="text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-mac-accent/10 text-mac-accent border border-mac-accent/20">
+                <span className="text-xs uppercase font-semibold tracking-wider px-2 py-0.5 rounded-full bg-warning-bg text-warning-text border border-warning-text/30">
                   {badge}
                 </span>
               )}
             </div>
-            <p className="text-xs text-mac-secondary mt-0.5 max-w-2xl leading-relaxed">
+            <p className="text-base text-text-2 mt-0.5 max-w-2xl leading-relaxed">
               {description}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-control bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5 text-[11px] text-mac-secondary self-start sm:self-center">
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-control bg-black/5 dark:bg-white/5 border border-border text-caption text-text-2 self-start sm:self-center">
           <ShieldCheck className="w-3.5 h-3.5 text-success shrink-0" />
           <span>Local Device Processing</span>
         </div>

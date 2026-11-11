@@ -68,7 +68,6 @@ export const PdfFormatIcon: React.FC = () => (
     <svg viewBox="0 0 24 24" className="w-5 h-5 text-[#E02020] fill-current">
       <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9.5 8.5h-2v3h-1.5V7H10c1.4 0 2.5 1.1 2.5 2.5v.5c0 1.4-1.1 2.5-2.5 2.5zm1.5-2.5c0-.6-.4-1-1-1h-1v2h1c.6 0 1-.4 1-1v0zm7 7h-1.5v-3h-2v3H13V7h1.5v3h2V7H18v10z" />
     </svg>
-    <span className="text-[7.5px] font-bold tracking-tight text-[#E02020] -mt-0.5 leading-none">PDF</span>
   </div>
 );
 

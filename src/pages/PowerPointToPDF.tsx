@@ -193,7 +193,7 @@ export const PowerPointToPDF: React.FC = () => {
                     <Info className="w-3.5 h-3.5 flex-shrink-0" />
                     <span>Unsupported Elements Skipped ({totalSkipped} Total):</span>
                   </div>
-                  <ul className="list-disc pl-5 space-y-0.5 text-[11px]">
+                  <ul className="list-disc pl-5 space-y-0.5 text-sm">
                     {skipped?.charts ? <li>{skipped.charts} chart(s) skipped (requires server-side Excel calculation engine)</li> : null}
                     {skipped?.smartArt ? <li>{skipped.smartArt} SmartArt diagram(s) skipped</li> : null}
                     {skipped?.videos ? <li>{skipped.videos} embedded video(s) skipped</li> : null}
@@ -202,7 +202,7 @@ export const PowerPointToPDF: React.FC = () => {
                   </ul>
                 </div>
               ) : (
-                <p className="text-green-600 dark:text-green-400 font-medium text-[11px] pt-1">
+                <p className="text-green-600 dark:text-green-400 font-medium text-sm pt-1">
                   All slides and vector elements converted cleanly with zero skipped items.
                 </p>
               )}
@@ -234,12 +234,12 @@ export const PowerPointToPDF: React.FC = () => {
           )}
 
           {/* Experimental Notice Banner */}
-          <div className="bg-amber-500/10 border border-amber-500/20 rounded-card p-4 text-xs text-amber-600 dark:text-amber-400 space-y-1.5">
+          <div className="bg-warning-bg border border-warning-text/30 rounded-card p-4 text-base text-warning-text space-y-1.5">
             <div className="flex items-center gap-2 font-semibold">
-              <AlertTriangle className="w-4 h-4 text-amber-500 flex-shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-warning-text flex-shrink-0" />
               <span>Experimental Tool Notice: Approximate Layout Rendering</span>
             </div>
-            <p className="leading-relaxed">
+            <p className="leading-relaxed text-text-2">
               In-browser presentation typesetting approximates layout, shapes, text coordinates, and embedded images.
               Proprietary animations, SmartArt diagrams, Excel-linked charts, and complex 3D visual styles are skipped.
               Legacy <code>.ppt</code> files are not supported.
