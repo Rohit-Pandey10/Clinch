@@ -45,13 +45,9 @@
   --warning: var(--warning-text);
   --danger: var(--danger-text);
 
-  --page-bg: #E8ECF2;
+  --page-bg: #E6EAF0;
   --wallpaper: 
-    radial-gradient(at 12% 18%, rgba(193, 222, 255, 0.75) 0px, transparent 55%),
-    radial-gradient(at 88% 14%, rgba(230, 208, 255, 0.7) 0px, transparent 50%),
-    radial-gradient(at 45% 85%, rgba(255, 212, 235, 0.65) 0px, transparent 55%),
-    radial-gradient(at 78% 75%, rgba(200, 235, 255, 0.5) 0px, transparent 50%),
-    #EAF0F8;
+    radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.85) 0%, rgba(230, 234, 240, 0.95) 60%, rgba(218, 224, 232, 0.9) 100%);
 
   --mac-accent: var(--accent);
   --mac-accent-hover: #0066D6;
@@ -65,7 +61,7 @@
   --mac-window-border: var(--border);
   --mac-window-border-outer: rgba(0, 0, 0, 0.06);
   --mac-window-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
-  --mac-window-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 12px 32px -6px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04);
+  --mac-window-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 16px 40px -8px rgba(0, 0, 0, 0.09), 0 0 0 1px rgba(0, 0, 0, 0.05);
 
   --mac-spotlight-bg: var(--bg-card);
   --mac-spotlight-bg-solid: var(--bg-card);
@@ -165,13 +161,9 @@
   --warning: var(--warning-text);
   --danger: var(--danger-text);
 
-  --page-bg: #12131A;
+  --page-bg: #0D0E13;
   --wallpaper: 
-    radial-gradient(at 15% 18%, rgba(32, 48, 98, 0.7) 0px, transparent 55%),
-    radial-gradient(at 85% 20%, rgba(68, 32, 92, 0.65) 0px, transparent 50%),
-    radial-gradient(at 50% 85%, rgba(20, 42, 68, 0.6) 0px, transparent 55%),
-    radial-gradient(at 75% 70%, rgba(50, 30, 80, 0.45) 0px, transparent 50%),
-    #13141C;
+    radial-gradient(circle at 50% -15%, rgba(28, 32, 44, 0.7) 0%, rgba(14, 15, 21, 0.98) 70%, #0A0B0E 100%);
 
   --mac-accent: var(--accent);
   --mac-accent-hover: #3395FF;
@@ -185,7 +177,7 @@
   --mac-window-border: var(--border);
   --mac-window-border-outer: rgba(0, 0, 0, 0.6);
   --mac-window-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
-  --mac-window-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 20px 48px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --mac-window-shadow: 0 1px 3px rgba(0, 0, 0, 0.6), 0 24px 64px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
 
   --mac-spotlight-bg: var(--bg-card);
   --mac-spotlight-bg-solid: var(--bg-card);

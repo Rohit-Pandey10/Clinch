@@ -187,16 +187,16 @@ export const Home: React.FC = () => {
             HORIZONTALLY SCROLLABLE CATEGORY TABS (Filters grid & updates URL hash)
            ========================================================================= */}
         <div 
-          className={`w-full max-w-full relative my-4 sm:my-5 transition-opacity duration-150 ${
+          className={`w-full max-w-full relative my-4 sm:my-5 transition-opacity duration-150 flex justify-center ${
             isSpotlightOpen ? 'hidden' : 'block'
           }`}
         >
-          <div className="relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)]">
+          <div className="relative max-w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)]">
             <div 
               ref={categoryScrollRef}
               role="tablist"
               aria-label="Filter tools by category"
-              className="flex items-center gap-1.5 overflow-x-auto scrollbar-none snap-x snap-mandatory px-5 py-1 select-none"
+              className="inline-flex items-center gap-1 overflow-x-auto scrollbar-none snap-x snap-mandatory px-4 py-1 select-none p-1 bg-black/[0.04] dark:bg-white/[0.05] rounded-full border border-black/[0.05] dark:border-white/[0.08]"
             >
               {CATEGORIES.map((cat) => {
                 const isActive = activeCategory === cat.id;
@@ -208,10 +208,10 @@ export const Home: React.FC = () => {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => handleSelectCategory(cat.id)}
-                    className={`snap-center shrink-0 min-h-[36px] px-3.5 py-1.5 text-caption font-medium rounded-full transition-all duration-120 whitespace-nowrap border ${
+                    className={`snap-center shrink-0 min-h-[32px] px-3.5 py-1 text-caption font-medium rounded-full transition-all duration-120 whitespace-nowrap ${
                       isActive 
-                        ? 'mac-segmented-tab-active border-accent/30 shadow-xs text-text-1' 
-                        : 'mac-segmented-tab-inactive border-black/5 dark:border-white/10 text-text-2'
+                        ? 'bg-white dark:bg-[#2B2D37] text-text-1 shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_1px_rgba(0,0,0,0.04)] font-semibold' 
+                        : 'text-text-2 hover:text-text-1 hover:bg-black/[0.02] dark:hover:bg-white/[0.02]'
                     }`}
                   >
                     {cat.label}
@@ -248,39 +248,39 @@ export const Home: React.FC = () => {
               }
             }}
             onClick={() => fileDropInputRef.current?.click()}
-            className={`group cursor-pointer rounded-[18px] border-[1.5px] border-dashed p-6 sm:p-8 text-center flex flex-col items-center justify-center transition-all select-none border-[var(--dropzone-border)] ${
+            className={`group cursor-pointer rounded-card border p-5 sm:p-7 text-center flex flex-col items-center justify-center transition-all select-none relative overflow-hidden ${
               isDropzoneDragging
-                ? 'border-solid border-mac-accent bg-mac-accent/10 shadow-lg scale-[1.008]'
-                : 'hover:border-mac-accent/70 bg-black/[0.02] dark:bg-white/[0.02] hover:bg-black/[0.04] dark:hover:bg-white/[0.04]'
+                ? 'border-accent bg-accent/10 shadow-elevated scale-[1.004] ring-2 ring-accent/20'
+                : 'border-border/70 dark:border-white/[0.08] bg-surface-raised/40 dark:bg-white/[0.02] hover:bg-surface-raised/70 dark:hover:bg-white/[0.04] hover:border-accent/40 shadow-subtle'
             }`}
           >
-            <div className="w-12 h-12 rounded-full bg-mac-accent/10 text-mac-accent flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-              <UploadCloud className="w-6 h-6 stroke-[1.8]" />
+            <div className="w-11 h-11 rounded-mac bg-accent/10 text-accent flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform shadow-xs">
+              <UploadCloud className="w-5 h-5 stroke-[1.8]" />
             </div>
 
             {/* Primary "Choose files" button on touch devices */}
-            <div className="hidden [@media(pointer:coarse)]:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-mac-accent text-white font-medium text-sm shadow-md mb-2">
+            <div className="hidden [@media(pointer:coarse)]:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent text-white font-medium text-caption shadow-md mb-2">
               <UploadCloud className="w-4 h-4 stroke-[2]" />
               <span>Choose files</span>
             </div>
 
             {/* Title: 20px desktop / 18px mobile, text-text-1 */}
-            <div className="text-lg sm:text-xl font-semibold text-text-1 [@media(pointer:coarse)]:hidden">
+            <div className="text-lg sm:text-xl font-semibold text-text-1 tracking-tight [@media(pointer:coarse)]:hidden">
               Drop any document or image here
             </div>
 
-            {/* Help text: 15px, text-text-2 */}
-            <p className="text-base text-text-2 mt-1">
-              <span className="[@media(pointer:coarse)]:hidden">or click to choose files from device</span>
+            {/* Help text: text-caption, text-text-2 */}
+            <p className="text-caption text-text-2 mt-0.5">
+              <span className="[@media(pointer:coarse)]:hidden">or click to choose files from device · 100% private in browser</span>
               <span className="hidden [@media(pointer:coarse)]:inline">Processed 100% locally on your phone</span>
             </p>
 
             {/* Supported Type Chips */}
-            <div className="flex flex-wrap items-center justify-center gap-1.5 mt-3">
+            <div className="flex flex-wrap items-center justify-center gap-1.5 mt-2.5">
               {['.pdf', '.docx', '.xlsx', '.pptx', '.jpg', '.png'].map((ext) => (
                 <span 
                   key={ext} 
-                  className="font-sans px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-xs font-semibold text-text-2"
+                  className="font-mono px-2 py-0.5 rounded-[5px] bg-black/[0.04] dark:bg-white/[0.06] text-xs font-medium text-text-3 border border-black/[0.04] dark:border-white/[0.05]"
                 >
                   {ext}
                 </span>
@@ -310,7 +310,7 @@ export const Home: React.FC = () => {
                     key={`popular-strip-${tool.id}`}
                     type="button"
                     onClick={() => navigate(tool.path)}
-                    className="flex flex-col items-center justify-center p-2 rounded-[10px] bg-black/[0.02] dark:bg-white/[0.03] hover:bg-black/[0.05] dark:hover:bg-white/[0.06] border border-border hover:border-accent/40 text-center transition-all group cursor-pointer"
+                    className="flex flex-col items-center justify-center p-2.5 rounded-mac bg-surface dark:bg-[#1E1F27] hover:bg-surface-raised dark:hover:bg-[#252732] border border-border/70 dark:border-white/[0.08] hover:border-accent/40 text-center transition-all group cursor-pointer shadow-subtle hover:shadow-card"
                   >
                     <div 
                       className="w-7 h-7 rounded-[7px] flex items-center justify-center text-white shrink-0 group-hover:scale-105 transition-transform shadow-xs mb-1.5"
@@ -334,9 +334,9 @@ export const Home: React.FC = () => {
           <div className="space-y-6 sm:space-y-8" data-testid="tools-grid">
             {displayGroups.map((group) => (
               <div key={group.id} className="space-y-3">
-                {/* Section Header (No redundant tool counter) */}
+                {/* Section Header */}
                 <div className="flex items-center justify-between px-1">
-                  <h2 className="text-lg font-semibold capitalize text-text-1">
+                  <h2 className="text-lg font-semibold capitalize text-text-1 tracking-tight">
                     {group.label}
                   </h2>
                 </div>
@@ -356,7 +356,7 @@ export const Home: React.FC = () => {
                         data-testid="tool-card"
                         type="button"
                         onClick={() => navigate(tool.path)}
-                        className="p-3 sm:p-3.5 rounded-[13px] bg-black/[0.02] dark:bg-white/[0.03] hover:bg-black/[0.05] dark:hover:bg-white/[0.07] border border-border hover:border-accent/40 text-left transition-all duration-120 group flex flex-col justify-between shadow-xs h-full min-h-[96px] cursor-pointer"
+                        className="p-3.5 sm:p-4 rounded-card bg-surface dark:bg-[#1E1F27] hover:bg-surface-raised dark:hover:bg-[#252732] border border-border/70 dark:border-white/[0.08] hover:border-accent/40 text-left transition-all duration-120 group flex flex-col justify-between shadow-subtle hover:shadow-card hover:-translate-y-0.5 h-full min-h-[96px] cursor-pointer"
                       >
                         <div className="flex items-start gap-2.5 w-full">
                           <div 
@@ -383,7 +383,7 @@ export const Home: React.FC = () => {
                                 )}
                               </div>
                             </div>
-                            <p className="text-caption leading-[1.4] text-text-2 mt-1 line-clamp-2 min-h-[30px]">
+                            <p className="text-caption leading-[1.45] text-text-2 mt-1 line-clamp-2 min-h-[30px]">
                               {tool.shortSubtitle || tool.description}
                             </p>
                           </div>

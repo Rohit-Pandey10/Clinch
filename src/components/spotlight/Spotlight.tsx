@@ -283,7 +283,7 @@ export const Spotlight: React.FC<SpotlightProps> = ({
   if (mode === 'overlay') {
     return (
       <div
-        className="fixed inset-0 z-50 flex items-start justify-center pt-0 max-[700px]:pt-0 sm:pt-[15vh] md:pt-[18vh] px-0 max-[700px]:px-0 sm:px-3 bg-black/50 backdrop-blur-[10px] animate-fadeIn"
+        className="fixed inset-0 z-[100] flex items-start justify-center pt-0 max-[700px]:pt-0 sm:pt-[15vh] md:pt-[18vh] px-0 max-[700px]:px-0 sm:px-3 bg-black/50 backdrop-blur-[10px] animate-fadeIn"
         onClick={onClose}
       >
         <div

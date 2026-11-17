@@ -182,12 +182,12 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
       onClick={() => inputRef.current?.click()}
       role="region"
       aria-label="File upload dropzone"
-      className={`relative group cursor-pointer rounded-card border-[1.5px] border-dashed transition-all duration-150 px-6 py-8 text-center flex flex-col items-center justify-center min-h-[220px] max-h-[280px] focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none select-none ${
+      className={`relative group cursor-pointer rounded-card border transition-all duration-150 px-6 py-8 text-center flex flex-col items-center justify-center min-h-[220px] max-h-[280px] focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none select-none relative overflow-hidden ${
         isShaking ? 'dropzone-shake' : ''
       } ${
         isDragging
-          ? 'border-solid border-accent bg-accent/10 shadow-lg scale-[1.008]'
-          : 'border-[var(--border-strong)] hover:border-accent bg-bg-card hover:bg-bg-inset'
+          ? 'border-accent bg-accent/10 shadow-elevated scale-[1.004] ring-2 ring-accent/20'
+          : 'border-border/80 dark:border-white/[0.08] hover:border-accent/40 bg-surface dark:bg-[#1C1D24]/80 hover:bg-surface-raised dark:hover:bg-[#22242D] shadow-subtle hover:shadow-card'
       } ${className}`}
     >
       <input

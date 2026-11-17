@@ -98,6 +98,7 @@ export const AppWindowLayout: React.FC = () => {
   const toolIconColor = getCategoryColor(toolCategory);
 
   const displayTitle = useMemo(() => {
+    if (location.pathname === '/share-target') return 'Share Target';
     if (customTitle) return customTitle;
     if (isHome) return 'PaperForge';
     if (currentTool) return currentTool.name;
