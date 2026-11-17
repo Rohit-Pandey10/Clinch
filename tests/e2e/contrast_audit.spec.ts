@@ -114,7 +114,7 @@ test.describe('Section 2: Render-Based Contrast Test Suite', () => {
         await page.waitForTimeout(200);
 
         // 1. Home category tab: Selected (Must meet contrast >= 4.5)
-        const selectedTab = page.locator('.mac-segmented-tab-active').first();
+        const selectedTab = page.locator('button[role="tab"][aria-selected="true"], .mac-segmented-tab-active').first();
         await expect(selectedTab).toBeVisible();
         const selTabContrast = await getRenderedContrast(selectedTab);
         console.log(`[${vp.name}][${theme}] Selected Category Tab:`, selTabContrast);
@@ -124,7 +124,7 @@ test.describe('Section 2: Render-Based Contrast Test Suite', () => {
         ).toBeGreaterThanOrEqual(selTabContrast.minRequired);
 
         // 2. Home category tab: Unselected
-        const unselectedTab = page.locator('.mac-segmented-tab-inactive').first();
+        const unselectedTab = page.locator('button[role="tab"][aria-selected="false"], .mac-segmented-tab-inactive').first();
         if (await unselectedTab.isVisible()) {
           const unselContrast = await getRenderedContrast(unselectedTab);
           console.log(`[${vp.name}][${theme}] Unselected Category Tab:`, unselContrast);
