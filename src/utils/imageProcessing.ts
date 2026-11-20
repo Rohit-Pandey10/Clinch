@@ -1,5 +1,5 @@
 /**
- * Client-Side Image Processing Utilities for PaperForge
+ * Client-Side Image Processing Utilities for Clinch
  * 
  * Provides 100% in-browser manipulation:
  * - 90-degree clockwise image rotation

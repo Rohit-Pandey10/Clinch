@@ -36,11 +36,11 @@ export const Licenses: React.FC = () => {
             Open Source Licences
           </h1>
           <p className="text-md leading-[1.65] text-text-2 max-w-[62ch] mx-auto">
-            PaperForge is powered by world-class open-source software libraries. Generated via <code className="font-mono text-text-1">license-checker</code> audit.
+            Clinch is powered by world-class open-source software libraries. Generated via <code className="font-mono text-text-1">license-checker</code> audit.
           </p>
         </div>
 
-        {/* PaperForge MIT Card */}
+        {/* Clinch MIT Card */}
         <div className="p-4 rounded-[10px] bg-accent/10 border border-accent/30 space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -53,7 +53,7 @@ export const Licenses: React.FC = () => {
             </span>
           </div>
           <p className="text-sm text-text-2 max-w-[68ch]">
-            Copyright © 2026 PaperForge Contributors. Free, origin-isolated, 100% in-browser client-side PDF tool suite.
+            Copyright © 2026 Clinch Contributors. Free, origin-isolated, 100% in-browser client-side PDF tool suite.
           </p>
           <div className="pt-1">
             <a

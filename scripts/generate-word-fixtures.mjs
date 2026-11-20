@@ -395,7 +395,7 @@ async function gen07HeadersFooters() {
             children: [
               new Paragraph({
                 children: [
-                  new TextRun('PaperForge Document Suite  |  Page '),
+                  new TextRun('Clinch Document Suite  |  Page '),
                   new TextRun({ children: [PageNumber.CURRENT] }),
                   new TextRun(' of '),
                   new TextRun({ children: [PageNumber.TOTAL_PAGES] }),
@@ -624,7 +624,7 @@ async function gen12CollegeAssignment() {
             spacing: { after: 150 },
           }),
           new Paragraph({
-            text: 'Modern web browsers provide standardized sandboxed compute primitives capable of executing complex typographic layout algorithms. We present PaperForge, an open-source client-side compilation engine that transforms OpenXML document formats into standardized PDF representations without client-to-server data transmission. Our evaluation demonstrates sub-100ms render latencies while maintaining strict conformance to PDF 1.7 specifications.',
+            text: 'Modern web browsers provide standardized sandboxed compute primitives capable of executing complex typographic layout algorithms. We present Clinch, an open-source client-side compilation engine that transforms OpenXML document formats into standardized PDF representations without client-to-server data transmission. Our evaluation demonstrates sub-100ms render latencies while maintaining strict conformance to PDF 1.7 specifications.',
             spacing: { after: 200 },
           }),
           new Paragraph({

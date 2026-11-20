@@ -64,7 +64,7 @@ export const CompressPDF: React.FC = () => {
   // A4: Document title management & beforeunload warning during compression
   useEffect(() => {
     if (status === 'processing') {
-      document.title = `(${progress}%) Compressing... PaperForge`;
+      document.title = `(${progress}%) Compressing… — Clinch`;
 
       const handleBeforeUnload = (e: BeforeUnloadEvent) => {
         e.preventDefault();
@@ -77,9 +77,9 @@ export const CompressPDF: React.FC = () => {
         window.removeEventListener('beforeunload', handleBeforeUnload);
       };
     } else if (status === 'success') {
-      document.title = 'Done - PaperForge';
+      document.title = 'Done — Clinch';
     } else {
-      document.title = 'Compress PDF — PaperForge';
+      document.title = 'Compress PDF Online Free (No Upload) — Clinch';
     }
   }, [status, progress]);
 
@@ -349,7 +349,7 @@ export const CompressPDF: React.FC = () => {
           </div>
 
           <p className="text-xs text-mac-secondary bg-black/5 dark:bg-white/5 p-3 rounded-[8px] border border-mac-separator/60 text-left leading-relaxed">
-            PaperForge never displays false savings or delivers bloated files. The original file ({formatFileSize(result.originalSize)}) is smaller than re-encoding. You can download the original file or adjust presets.
+            Clinch never displays false savings or delivers bloated files. The original file ({formatFileSize(result.originalSize)}) is smaller than re-encoding. You can download the original file or adjust presets.
           </p>
 
           <div className="pt-2 flex flex-col gap-2.5 w-full">

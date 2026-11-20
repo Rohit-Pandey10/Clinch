@@ -1,8 +1,8 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Search, X } from 'lucide-react';
 import { ToolDefinition } from '../../types';
-import { PaperForgeAppIcon } from '../common/PaperForgeAppIcon';
-import { PdfCraftLionIcon } from './SpotlightIcons';
+import { ClinchAppIcon } from '../common/ClinchAppIcon';
+import { ClinchLionIcon } from './SpotlightIcons';
 
 export interface SpotlightSearchInputProps {
   inputRef: React.RefObject<HTMLInputElement>;
@@ -15,7 +15,7 @@ export interface SpotlightSearchInputProps {
   topHit: ToolDefinition | null;
   ghostCompletion: { displayText: string; remainder: string } | null;
   isDpdf: boolean;
-  isPdfCraft: boolean;
+  isClinchBrand?: boolean;
   onSelectTopHit: () => void;
   onNavigateToCompress: () => void;
   onClear: () => void;
@@ -32,7 +32,7 @@ export const SpotlightSearchInput: React.FC<SpotlightSearchInputProps> = ({
   topHit,
   ghostCompletion,
   isDpdf,
-  isPdfCraft,
+  isClinchBrand,
   onSelectTopHit,
   onNavigateToCompress,
   onClear,
@@ -113,7 +113,7 @@ export const SpotlightSearchInput: React.FC<SpotlightSearchInputProps> = ({
           )}
         </div>
 
-        {/* Right Corner: 34px Top Hit Squircle Icon / PdfCraft Icon OR ⌘K Keycap */}
+        {/* Right Corner: 34px Top Hit Squircle Icon / Clinch Icon OR ⌘K Keycap */}
         <div className="flex items-center gap-2 shrink-0">
           {query.length > 0 && (
             <button
@@ -130,16 +130,16 @@ export const SpotlightSearchInput: React.FC<SpotlightSearchInputProps> = ({
           )}
 
           {query.length > 0 ? (
-            isDpdf ? null : isPdfCraft ? (
+            isDpdf ? null : isClinchBrand ? (
               <div
                 className="cursor-pointer transition-transform duration-120 hover:scale-105 active:scale-95"
-                title="PdfCraft"
+                title="Clinch"
                 onClick={(e) => {
                   e.stopPropagation();
                   onNavigateToCompress();
                 }}
               >
-                <PdfCraftLionIcon size={34} />
+                <ClinchLionIcon size={34} />
               </div>
             ) : topHit ? (
               <div
@@ -150,7 +150,7 @@ export const SpotlightSearchInput: React.FC<SpotlightSearchInputProps> = ({
                   onSelectTopHit();
                 }}
               >
-                <PaperForgeAppIcon
+                <ClinchAppIcon
                   iconName={topHit.iconName}
                   category={topHit.category}
                   size={34}

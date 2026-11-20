@@ -1,9 +1,9 @@
-# PaperForge — 100% Client-Side PDF Workstation
+# Clinch — 100% Client-Side PDF Workstation
 
 <div align="center">
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Rohit-Pandey10/file-toolkit/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
+[![CI](https://github.com/Rohit-Pandey10/clinch/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 [![WCAG AA](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-success)](https://www.w3.org/WAI/WCAG21/quickref/)
 [![Offline First](https://img.shields.io/badge/PWA-Offline%20First-green)](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps)
 [![Zero Cloud Uploads](https://img.shields.io/badge/Privacy-100%25%20On--Device-brightgreen)](#zero-upload-privacy-guarantee)
@@ -11,7 +11,7 @@
 **A professional, authentic macOS Sequoia/Tahoe desktop PDF suite running entirely in browser RAM.**  
 Zero cloud uploads · Zero document telemetry · Zero server costs · Instant execution.
 
-[**Explore Live Production App**](https://paper-toolkit.vercel.app)
+[**Explore Live Production App**](https://clinch.vercel.app)
 
 </div>
 
@@ -19,7 +19,7 @@ Zero cloud uploads · Zero document telemetry · Zero server costs · Instant ex
 
 ## Overview
 
-**PaperForge** is a production-grade personal document toolkit modeled after the macOS desktop paradigm. It provides 21 essential PDF manipulation tools directly in the browser using WebAssembly and Web Workers.
+**Clinch** is a production-grade personal document toolkit modeled after the macOS desktop paradigm. It provides 21 essential PDF manipulation tools directly in the browser using WebAssembly and Web Workers.
 
 Your documents **never leave your device**. All decompression, rasterization, OCR neural network execution, AES-256 encryption, and format conversion happens in local browser memory.
 
@@ -116,8 +116,8 @@ Every tool runs within an isolated error boundary. If a corrupted PDF throws an 
 ### Setup
 ```bash
 # Clone the repository
-git clone https://github.com/Rohit-Pandey10/file-toolkit.git
-cd file-toolkit
+git clone https://github.com/Rohit-Pandey10/clinch.git
+cd clinch
 
 # Install dependencies
 npm install
@@ -158,4 +158,4 @@ Every commit and pull request triggers a multi-stage GitHub Actions pipeline (`.
 
 ## License
 
-PaperForge is open source software licensed under the [MIT License](LICENSE).
+Clinch is open source software licensed under the [MIT License](LICENSE).

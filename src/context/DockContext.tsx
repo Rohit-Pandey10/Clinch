@@ -11,7 +11,7 @@ const DockContext = createContext<DockContextType | undefined>(undefined);
 export const DockProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [showDock, setShowDockState] = useState<boolean>(() => {
     try {
-      const saved = localStorage.getItem('paperforge-show-dock');
+      const saved = localStorage.getItem('clinch-show-dock');
       // Default is false: user requested "Remove the Dock by default"
       return saved === 'true';
     } catch {
@@ -22,7 +22,7 @@ export const DockProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const setShowDock = (show: boolean) => {
     setShowDockState(show);
     try {
-      localStorage.setItem('paperforge-show-dock', String(show));
+      localStorage.setItem('clinch-show-dock', String(show));
     } catch {}
   };
 

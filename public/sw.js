@@ -1,4 +1,4 @@
-const CACHE_NAME = 'paperforge-app-v4';
+const CACHE_NAME = 'clinch-app-v1';
 
 const PRECACHE_ASSETS = [
   '/index.html',
@@ -40,7 +40,7 @@ self.addEventListener('fetch', (event) => {
         try {
           const formData = await event.request.formData();
           const files = formData.getAll('files');
-          const cache = await caches.open('paperforge-share-target');
+          const cache = await caches.open('clinch-share-target');
           const keys = await cache.keys();
           for (const key of keys) {
             await cache.delete(key);

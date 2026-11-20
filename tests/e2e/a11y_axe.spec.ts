@@ -25,7 +25,7 @@ test.describe('Accessibility (Axe WCAG AA Audit)', () => {
 
   test('Home page has valid color contrast and semantic structure', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('h1')).toHaveText(/PaperForge/i);
+    await expect(page.locator('h1')).toHaveText(/Clinch/i);
 
     // Run axe with color-contrast enabled on main content
     const accessibilityScanResults = await new AxeBuilder({ page })

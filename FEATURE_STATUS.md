@@ -1,6 +1,6 @@
 # Feature Status & Implementation Matrix
 
-PaperForge is a 100% client-side, zero-backend, privacy-first PDF utility suite built with React 18+, TypeScript, Vite, Tailwind CSS, pdf-lib, PDF.js, qpdf WASM, and browser APIs. It is designed to deploy on Vercel's free Hobby plan with ₹0/month operating cost.
+Clinch is a 100% client-side, zero-backend, privacy-first PDF utility suite built with React 18+, TypeScript, Vite, Tailwind CSS, pdf-lib, PDF.js, qpdf WASM, and browser APIs. It is designed to deploy on Vercel's free Hobby plan with ₹0/month operating cost.
 
 ## 1. Core PDF Tools
 

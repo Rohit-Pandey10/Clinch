@@ -104,9 +104,9 @@ export const Spotlight: React.FC<SpotlightProps> = ({
   const listRef = useRef<HTMLDivElement>(null);
 
   const isDpdf = useMemo(() => query.trim().toLowerCase() === 'dpdf', [query]);
-  const isPdfCraft = useMemo(() => {
+  const isClinchBrand = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q === 'pdf' || q === 'pdfcraft';
+    return q === 'pdf' || q === 'clinch';
   }, [query]);
 
   const matchingFormatCard = useMemo(() => {
@@ -240,7 +240,7 @@ export const Spotlight: React.FC<SpotlightProps> = ({
         topHit={topHit}
         ghostCompletion={ghostCompletion}
         isDpdf={isDpdf}
-        isPdfCraft={isPdfCraft}
+        isClinchBrand={isClinchBrand}
         onSelectTopHit={() => topHit && handleSelectTool(topHit)}
         onNavigateToCompress={() => navigate('/compress-pdf')}
         onClear={() => {
@@ -253,7 +253,7 @@ export const Spotlight: React.FC<SpotlightProps> = ({
         <SpotlightPanel
           listRef={listRef}
           isDpdf={isDpdf}
-          isPdfCraft={isPdfCraft}
+          isClinchBrand={isClinchBrand}
           activeCategory={activeCategory}
           availableCategories={availableCategories}
           onSelectCategory={(catId) => {

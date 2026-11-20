@@ -20,6 +20,25 @@ export interface PDFPageInfo {
 
 export type ToolCategory = 'organize' | 'convert' | 'edit' | 'optimize-secure';
 
+export interface SEOHowToStep {
+  name: string;
+  text: string;
+}
+
+export interface SEOFAQ {
+  question: string;
+  answer: string;
+}
+
+export interface ToolSEOInfo {
+  title: string;
+  description: string;
+  keywords?: string[];
+  howToTitle?: string;
+  howToSteps?: SEOHowToStep[];
+  faqs?: SEOFAQ[];
+}
+
 export interface ToolDefinition {
   id: string;
   name: string;
@@ -32,5 +51,5 @@ export interface ToolDefinition {
   status: 'ready' | 'beta' | 'experimental' | 'unsupported';
   isPopular?: boolean;
   guidanceParagraph?: string;
+  seo?: ToolSEOInfo;
 }
-

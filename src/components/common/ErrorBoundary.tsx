@@ -74,7 +74,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </h2>
 
             <p className="text-base text-text-2 mb-6 leading-relaxed">
-              PaperForge encountered an unexpected error while loading this tool workspace.
+              Clinch encountered an unexpected error while loading this tool workspace.
               Reloading will fetch the latest assets and restore application state.
             </p>
 

@@ -71,19 +71,19 @@ export const PdfFormatIcon: React.FC = () => (
   </div>
 );
 
-export const PdfCraftLionIcon: React.FC<{ size?: number }> = ({ size = 34 }) => (
+export const ClinchLionIcon: React.FC<{ size?: number }> = ({ size = 34 }) => (
   <svg
     viewBox="0 0 34 34"
     style={{ width: size, height: size }}
     className="rounded-[8.5px] shadow-sm shrink-0"
   >
     <defs>
-      <linearGradient id="pdfcraft-bg" x1="0" y1="0" x2="0" y2="1">
+      <linearGradient id="clinch-lion-bg" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stopColor="#35D2B3" />
         <stop offset="100%" stopColor="#179C8A" />
       </linearGradient>
     </defs>
-    <rect width="34" height="34" rx="8" fill="url(#pdfcraft-bg)" />
+    <rect width="34" height="34" rx="8" fill="url(#clinch-lion-bg)" />
     <circle cx="17" cy="17" r="11.5" fill="#FFFFFF" fillOpacity="0.95" />
     <g stroke="#1F2937" strokeWidth="0.75" strokeLinecap="round" strokeLinejoin="round" fill="none">
       <path d="M17 7.5c-2 1.5-4 4-4 7s2 6 4 7 4-4 4-7-2-5.5-4-7z" fill="#E5E7EB" fillOpacity="0.4" strokeWidth="0.5" />

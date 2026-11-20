@@ -39,7 +39,7 @@ test.describe('Vibrant Design Tool Page Interactions Suite', () => {
     // Dark mode
     await page.evaluate(() => {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('paperforge-theme', 'dark');
+      localStorage.setItem('clinch-theme', 'dark');
     });
 
     const dropzone = page.getByTestId('file-dropzone');
@@ -65,7 +65,7 @@ test.describe('Vibrant Design Tool Page Interactions Suite', () => {
     // Switch to Light Mode and Capture
     await page.evaluate(() => {
       document.documentElement.classList.remove('dark');
-      localStorage.setItem('paperforge-theme', 'light');
+      localStorage.setItem('clinch-theme', 'light');
     });
     await expect(dropzone).toBeVisible();
 
@@ -81,7 +81,7 @@ test.describe('Vibrant Design Tool Page Interactions Suite', () => {
 
     await page.evaluate(() => {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('paperforge-theme', 'dark');
+      localStorage.setItem('clinch-theme', 'dark');
     });
 
     const dropzone = page.getByTestId('file-dropzone');
@@ -115,7 +115,7 @@ test.describe('Vibrant Design Tool Page Interactions Suite', () => {
 
     await page.evaluate(() => {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('paperforge-theme', 'dark');
+      localStorage.setItem('clinch-theme', 'dark');
     });
 
     const dropzone = page.getByTestId('file-dropzone');
@@ -186,7 +186,7 @@ test.describe('Vibrant Design Tool Page Interactions Suite', () => {
 
     await page.evaluate(() => {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('paperforge-theme', 'dark');
+      localStorage.setItem('clinch-theme', 'dark');
     });
 
     // Upload 3 files
@@ -236,7 +236,7 @@ test.describe('Vibrant Design Tool Page Interactions Suite', () => {
     // Switch to Light Mode and Capture
     await page.evaluate(() => {
       document.documentElement.classList.remove('dark');
-      localStorage.setItem('paperforge-theme', 'light');
+      localStorage.setItem('clinch-theme', 'light');
     });
     const shotLight = path.join(OUT_DIR, 'vibrant_04_filelist_3files_light.png');
     await page.screenshot({ path: shotLight });
@@ -264,7 +264,7 @@ test.describe('Vibrant Design Tool Page Interactions Suite', () => {
 
     await page.evaluate(() => {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('paperforge-theme', 'dark');
+      localStorage.setItem('clinch-theme', 'dark');
     });
 
     // Upload multi-page PDF
@@ -294,7 +294,7 @@ test.describe('Vibrant Design Tool Page Interactions Suite', () => {
 
     await page.evaluate(() => {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('paperforge-theme', 'dark');
+      localStorage.setItem('clinch-theme', 'dark');
     });
 
     const fileInput = page.locator('input[type="file"]');
@@ -330,7 +330,7 @@ test.describe('Vibrant Design Tool Page Interactions Suite', () => {
     // Switch to Light Mode and Capture
     await page.evaluate(() => {
       document.documentElement.classList.remove('dark');
-      localStorage.setItem('paperforge-theme', 'light');
+      localStorage.setItem('clinch-theme', 'light');
     });
     const shotResultLight = path.join(OUT_DIR, 'vibrant_07_result_screen_light.png');
     await page.screenshot({ path: shotResultLight });
@@ -344,7 +344,7 @@ test.describe('Vibrant Design Tool Page Interactions Suite', () => {
 
     await page.evaluate(() => {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('paperforge-theme', 'dark');
+      localStorage.setItem('clinch-theme', 'dark');
     });
 
     const embeddedImagePdf = path.resolve(__dirname, '../fixtures/embedded_image.pdf');
@@ -379,7 +379,7 @@ test.describe('Vibrant Design Tool Page Interactions Suite', () => {
     // Switch to Light Mode and Capture
     await page.evaluate(() => {
       document.documentElement.classList.remove('dark');
-      localStorage.setItem('paperforge-theme', 'light');
+      localStorage.setItem('clinch-theme', 'light');
     });
     const shotSuccessLight = path.join(OUT_DIR, 'vibrant_07_result_success_light.png');
     await page.screenshot({ path: shotSuccessLight });
@@ -402,7 +402,7 @@ test.describe('Vibrant Design Tool Page Interactions Suite', () => {
     // Run Axe on Dark Mode
     await page.evaluate(() => {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('paperforge-theme', 'dark');
+      localStorage.setItem('clinch-theme', 'dark');
     });
 
     const axeDark = await new AxeBuilder({ page })
@@ -413,7 +413,7 @@ test.describe('Vibrant Design Tool Page Interactions Suite', () => {
     // Run Axe on Light Mode
     await page.evaluate(() => {
       document.documentElement.classList.remove('dark');
-      localStorage.setItem('paperforge-theme', 'light');
+      localStorage.setItem('clinch-theme', 'light');
     });
 
     const axeLight = await new AxeBuilder({ page })

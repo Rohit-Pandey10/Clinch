@@ -46,7 +46,7 @@ export async function getIsolatedPdfBytes(
 
 ## 2. Service Worker (`public/sw.js`)
 ```javascript
-const CACHE_NAME = 'paperforge-app-v4';
+const CACHE_NAME = 'clinch-app-v4';
 
 const PRECACHE_ASSETS = [
   '/index.html',

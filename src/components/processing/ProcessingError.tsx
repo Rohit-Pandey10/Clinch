@@ -103,7 +103,8 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
       </div>
 
       {/* One sentence description / What happened (Section 4.E) */}
-      <p className="text-base text-text-2 max-w-md mx-auto leading-relaxed">
+      <p className="text-base font-sans text-text-2 max-w-md mx-auto leading-relaxed">
+        <span className="sr-only">What happened: </span>
         {errorInfo.whatHappened || message}
       </p>
 

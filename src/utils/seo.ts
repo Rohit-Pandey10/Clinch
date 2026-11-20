@@ -1,4 +1,4 @@
-import { SEO_DATA, SITE_URL, SITE_NAME, RouteSEOInfo } from '../data/seoData';
+import { SEO_DATA, SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE, RouteSEOInfo } from '../data/seoData';
 
 /**
  * Updates head meta tags, canonical link, Open Graph, Twitter cards,
@@ -6,7 +6,7 @@ import { SEO_DATA, SITE_URL, SITE_NAME, RouteSEOInfo } from '../data/seoData';
  */
 export function updateRouteSEO(pathname: string): RouteSEOInfo {
   const seo: RouteSEOInfo = SEO_DATA[pathname] || {
-    title: 'Page Not Found (404) — PaperForge',
+    title: 'Page Not Found (404) — Clinch',
     description: 'The requested PDF tool or page could not be found.',
     keywords: ['404', 'not found', 'pdf tools'],
     canonical: `${SITE_URL}${pathname}`,
@@ -48,11 +48,15 @@ export function updateRouteSEO(pathname: string): RouteSEOInfo {
   setMeta('property', 'og:description', seo.description);
   setMeta('property', 'og:url', seo.canonical);
   setMeta('property', 'og:site_name', SITE_NAME);
+  setMeta('property', 'og:type', 'website');
+  setMeta('property', 'og:image', DEFAULT_OG_IMAGE);
 
   // 6. Twitter / X Card
+  setMeta('name', 'twitter:card', 'summary_large_image');
   setMeta('name', 'twitter:title', seo.title);
   setMeta('name', 'twitter:description', seo.description);
   setMeta('name', 'twitter:url', seo.canonical);
+  setMeta('name', 'twitter:image', DEFAULT_OG_IMAGE);
 
   // 7. Dynamic JSON-LD Structured Data for this Route
   let ldJsonScript = document.getElementById('route-ld-json') as HTMLScriptElement | null;
@@ -92,14 +96,15 @@ export function updateRouteSEO(pathname: string): RouteSEOInfo {
     });
   }
 
-  // Tool WebApplication
-  if (pathname !== '/' && pathname !== '/privacy') {
+  // WebApplication schema on Home and per-tool pages
+  if (pathname !== '/privacy' && pathname !== '/terms' && pathname !== '/licenses') {
     graphItems.push({
       '@type': 'WebApplication',
-      'name': `${seo.title.split(' — ')[0]} — PaperForge`,
+      '@id': `${seo.canonical}#software`,
+      'name': pathname === '/' ? SITE_NAME : `${seo.title.split(' — ')[0]} — ${SITE_NAME}`,
       'url': seo.canonical,
       'applicationCategory': 'UtilitiesApplication',
-      'operatingSystem': 'All (Web Browser, macOS, Windows, Linux, iOS, Android)',
+      'operatingSystem': 'Any',
       'browserRequirements': 'Requires JavaScript and modern WebAssembly support.',
       'offers': {
         '@type': 'Offer',
@@ -129,6 +134,7 @@ export function updateRouteSEO(pathname: string): RouteSEOInfo {
   if (seo.faqs && seo.faqs.length > 0) {
     graphItems.push({
       '@type': 'FAQPage',
+      '@id': `${seo.canonical}#faq`,
       'mainEntity': seo.faqs.map(faq => ({
         '@type': 'Question',
         'name': faq.question,
@@ -151,4 +157,3 @@ export function updateRouteSEO(pathname: string): RouteSEOInfo {
 
   return seo;
 }
-

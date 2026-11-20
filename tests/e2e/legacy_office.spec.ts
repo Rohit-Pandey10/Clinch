@@ -30,7 +30,7 @@ test.describe('Office Legacy File Handling & Upfront Validation', () => {
     // Assert exact copy requested by user
     await expect(
       notice.getByText(
-        'This is an older PowerPoint file (.ppt). PaperForge can convert .pptx files. Open it in PowerPoint, Keynote or Google Slides, save/export as .pptx, then add it here.'
+        'This is an older PowerPoint file (.ppt). Clinch can convert .pptx files. Open it in PowerPoint, Keynote or Google Slides, save/export as .pptx, then add it here.'
       )
     ).toBeVisible();
 
@@ -79,7 +79,7 @@ test.describe('Office Legacy File Handling & Upfront Validation', () => {
 
     await expect(
       notice.getByText(
-        'This is an older PowerPoint file (.ppt). PaperForge can convert .pptx files. Open it in PowerPoint, Keynote or Google Slides, save/export as .pptx, then add it here.'
+        'This is an older PowerPoint file (.ppt). Clinch can convert .pptx files. Open it in PowerPoint, Keynote or Google Slides, save/export as .pptx, then add it here.'
       )
     ).toBeVisible();
 
@@ -105,7 +105,7 @@ test.describe('Office Legacy File Handling & Upfront Validation', () => {
     // Assert error alert is announced to screen readers with role="alert"
     const alert = page.locator('div[role="alert"]');
     await expect(alert).toBeVisible({ timeout: 5000 });
-    await expect(alert.getByText(/Invalid or Damaged Document|Operation Could Not Complete/)).toBeVisible();
+    await expect(alert.getByText(/Invalid or Damaged Document|Operation Could Not Complete/).first()).toBeVisible();
 
     // Assert error text is normal UI font (not monospace)
     const errorText = alert.locator('p').first();
@@ -115,7 +115,7 @@ test.describe('Office Legacy File Handling & Upfront Validation', () => {
     expect(className).toContain('font-sans');
 
     // Can reset back to dropzone
-    await alert.getByRole('button', { name: /Select Another File/i }).click();
+    await alert.getByRole('button', { name: /Choose another file|Select Another File/i }).click();
     await expect(page.getByText('Drop a .pptx file here')).toBeVisible();
 
     expect(consoleErrors).toEqual([]);
@@ -189,7 +189,7 @@ test.describe('Office Legacy File Handling & Upfront Validation', () => {
     await expect(notice).toBeVisible({ timeout: 5000 });
     await expect(
       notice.getByText(
-        'This is an older Word file (.doc). PaperForge can convert .docx files. Open it in Word, Pages or Google Docs, save/export as .docx, then add it here.'
+        'This is an older Word file (.doc). Clinch can convert .docx files. Open it in Word, Pages or Google Docs, save/export as .docx, then add it here.'
       )
     ).toBeVisible();
     await expect(notice.getByRole('button', { name: 'Choose another file' })).toBeVisible();
@@ -201,7 +201,7 @@ test.describe('Office Legacy File Handling & Upfront Validation', () => {
 
     await expect(
       page.getByText(
-        'This is an older Word file (.doc). PaperForge can convert .docx files. Open it in Word, Pages or Google Docs, save/export as .docx, then add it here.'
+        'This is an older Word file (.doc). Clinch can convert .docx files. Open it in Word, Pages or Google Docs, save/export as .docx, then add it here.'
       )
     ).toBeVisible();
 

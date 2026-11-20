@@ -4,7 +4,7 @@
 
 ## 1. Competitive Feature Matrix (vs. iLovePDF / Smallpdf)
 
-| Feature / Tool Area | PaperForge Capability | iLovePDF / Smallpdf Benchmark | Value / Effort Estimate |
+| Feature / Tool Area | Clinch Capability | iLovePDF / Smallpdf Benchmark | Value / Effort Estimate |
 |---|---|---|---|
 | **E-Sign & Digital Signatures** | **Missing** | Draw, type, or upload signature; cryptographic digital certificate stamps | High Value / Medium Effort (Can be built with `pdf-lib` + Canvas signature pad) |
 | **PDF Redaction** | **Missing** | Blackout sensitive PII, SSNs, financial figures with permanent vector removal | High Value / Medium Effort (Must permanently strip text streams, not just overlay black boxes) |
@@ -38,7 +38,7 @@
 ### Discoverability & User Acquisition Gaps
 1. **Analytics Absence**: Zero telemetry or analytics. While privacy-preserving, the author has zero visibility into which tools are most utilized, drop-off rates on conversion errors, or referrer channels. (Could adopt privacy-friendly, zero-cookie self-hosted Plausible/Umami).
 2. **Missing Social Share / Referral Mechanism**: No "Share this tool" or copy-link actions on the success screen after a user successfully compresses or merges a document.
-3. **PWA Install Flow**: PWA manifest and icons are valid, but there is no in-app install prompt or banner educating users that PaperForge can be installed as a native offline macOS / Windows app.
+3. **PWA Install Flow**: PWA manifest and icons are valid, but there is no in-app install prompt or banner educating users that Clinch can be installed as a native offline macOS / Windows app.
 4. **Zero Internationalization (i18n)**: All UI copy, errors, and tool descriptions are hardcoded in English.
 
 ---

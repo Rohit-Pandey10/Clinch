@@ -34,7 +34,7 @@ export const ShareTarget: React.FC = () => {
     async function loadCachedShareFiles() {
       try {
         if (typeof caches !== 'undefined') {
-          const cache = await caches.open('paperforge-share-target');
+          const cache = await caches.open('clinch-share-target');
           const requests = await cache.keys();
           const items: SharedFileItem[] = [];
 
@@ -97,7 +97,7 @@ export const ShareTarget: React.FC = () => {
               {strings.shareTarget.noFilesFound}
             </h3>
             <p className="text-xs text-mac-secondary max-w-sm mx-auto">
-              Share a PDF or image directly from your Android phone's share sheet into PaperForge.
+              Share a PDF or image directly from your Android phone's share sheet into Clinch.
             </p>
             <Button variant="secondary" onClick={() => navigate('/')}>
               Return to Home

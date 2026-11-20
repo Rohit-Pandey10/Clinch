@@ -29,8 +29,8 @@ test.describe('Section 6: Verification 2x Screenshots Suite', () => {
         await page.setViewportSize({ width: vp.width, height: vp.height });
         await page.emulateMedia({ colorScheme: theme });
         await page.addInitScript((mode) => {
-          localStorage.setItem('paperforge-theme-mode', mode);
-          localStorage.setItem('paperforge-theme', mode);
+          localStorage.setItem('clinch-theme-mode', mode);
+          localStorage.setItem('clinch-theme', mode);
           if (mode === 'dark') {
             document.documentElement.classList.add('dark');
           } else {
@@ -154,8 +154,8 @@ test.describe('Section 6: Verification 2x Screenshots Suite', () => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.emulateMedia({ colorScheme: theme });
       await page.addInitScript((mode) => {
-        localStorage.setItem('paperforge-theme-mode', mode);
-        localStorage.setItem('paperforge-theme', mode);
+        localStorage.setItem('clinch-theme-mode', mode);
+        localStorage.setItem('clinch-theme', mode);
         if (mode === 'dark') {
           document.documentElement.classList.add('dark');
         } else {

@@ -1,8 +1,8 @@
 import React from 'react';
 import { ToolDefinition } from '../../types';
-import { PaperForgeAppIcon } from '../common/PaperForgeAppIcon';
+import { ClinchAppIcon } from '../common/ClinchAppIcon';
 import {
-  PdfCraftLionIcon,
+  ClinchLionIcon,
   GreenDocTsIcon,
   PdfFormatIcon,
   FinderIcon,
@@ -29,7 +29,7 @@ export const TopHitRow: React.FC<TopHitRowProps> = ({ tool, isSelected, onSelect
     }`}
   >
     <div className="flex items-center gap-3 min-w-0">
-      <PaperForgeAppIcon
+      <ClinchAppIcon
         iconName={tool.iconName}
         category={tool.category}
         size={36}
@@ -82,7 +82,7 @@ export const ToolResultRow: React.FC<ToolResultRowProps> = ({ tool, isSelected, 
     }`}
   >
     <div className="flex items-center gap-3 min-w-0">
-      <PaperForgeAppIcon
+      <ClinchAppIcon
         iconName={tool.iconName}
         category={tool.category}
         size={34}
@@ -136,7 +136,7 @@ export const FormatCardRow: React.FC<FormatCardRowProps> = ({ title, subtitle, o
   </div>
 );
 
-export const PdfCraftTopHitRow: React.FC<{ onClick: () => void }> = ({ onClick }) => (
+export const ClinchTopHitRow: React.FC<{ onClick: () => void }> = ({ onClick }) => (
   <div
     role="option"
     aria-selected={true}
@@ -144,14 +144,14 @@ export const PdfCraftTopHitRow: React.FC<{ onClick: () => void }> = ({ onClick }
     className="relative z-10 h-[56px] px-3.5 rounded-[20px] flex items-center justify-between cursor-pointer transition-colors bg-black/[0.06] dark:bg-white/[0.08]"
   >
     <div className="flex items-center gap-3 min-w-0">
-      <PdfCraftLionIcon size={34} />
+      <ClinchLionIcon size={34} />
       <span className="text-base font-semibold text-[var(--glass-text-primary)] tracking-tight truncate">
-        PdfCraft
+        Clinch
       </span>
     </div>
     <div className="flex items-center gap-2 shrink-0 ml-3">
       <span className="hidden sm:inline-flex items-center gap-1.5 text-caption text-[var(--glass-text-secondary)]">
-        <span>Search PdfCraft</span>
+        <span>Search Clinch</span>
         <kbd className="h-[20px] px-1.5 rounded-[5px] bg-black/10 dark:bg-white/15 text-black/70 dark:text-white/80 text-xs font-medium flex items-center justify-center border border-black/10 dark:border-white/10 shadow-xs">
           tab
         </kbd>
@@ -160,7 +160,7 @@ export const PdfCraftTopHitRow: React.FC<{ onClick: () => void }> = ({ onClick }
   </div>
 );
 
-export const PdfCraftFileRow: React.FC<{
+export const ClinchFileRow: React.FC<{
   name: string;
   subtitle: string;
   onClick: () => void;

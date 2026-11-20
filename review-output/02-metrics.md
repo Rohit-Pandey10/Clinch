@@ -174,7 +174,7 @@ ERROR: jscpd found too many duplicates (5.75%) over threshold (5.0%)
 ├─ Unlicense: 1
 ├─ CC-BY-4.0: 1
 ├─ (MIT OR GPL-3.0-or-later): 1 (jszip@3.10.2)
-├─ UNLICENSED: 1 (paperforge-pdf / root project)
+├─ UNLICENSED: 1 (clinch-pdf / root project)
 └─ 0BSD: 1
 ```
 

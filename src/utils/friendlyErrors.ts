@@ -1,3 +1,5 @@
+import { REPO_URL } from '../config/brand';
+
 /**
  * Sanitized friendly error classification and diagnostic reporting.
  * Strictly guarantees that file names, file contents, and personal data are NEVER captured.
@@ -15,7 +17,7 @@ export interface FriendlyErrorInfo {
 }
 
 export const APP_VERSION = '1.0.0';
-export const GITHUB_REPO_URL = 'https://github.com/Rohit-Pandey10/file-toolkit';
+export const GITHUB_REPO_URL = REPO_URL;
 
 /**
  * Returns a coarse file size bucket without exposing exact bytes.
@@ -201,7 +203,7 @@ export function formatDiagnosticDetails(
   toolName: string
 ): string {
   return [
-    '--- PaperForge Diagnostic Report ---',
+    '--- Clinch Diagnostic Report ---',
     `Tool: ${toolName}`,
     `Error Code: ${info.code}`,
     `Issue: ${info.title}`,

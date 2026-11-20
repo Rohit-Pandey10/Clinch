@@ -1,7 +1,7 @@
 {
-  "name": "PaperForge — Client-Side PDF Toolkit",
-  "short_name": "PaperForge",
-  "description": "Private, fast, 100% client-side document and PDF toolkit that runs entirely in your web browser with zero server uploads.",
+  "name": "Clinch",
+  "short_name": "Clinch",
+  "description": "Fast, private PDF tools that run in your browser. Merge, split, compress, convert, and edit PDFs directly on your device. Free, offline-ready, and zero file uploads.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

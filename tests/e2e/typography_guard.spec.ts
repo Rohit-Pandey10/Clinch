@@ -42,8 +42,8 @@ test.describe('Guard 2: Comprehensive Typography & Hierarchy Audit Across All 21
             await page.setViewportSize({ width: vp.width, height: vp.height });
 
             await page.addInitScript((mode) => {
-              localStorage.setItem('paperforge-theme-mode', mode);
-              localStorage.setItem('paperforge-theme', mode);
+              localStorage.setItem('clinch-theme-mode', mode);
+              localStorage.setItem('clinch-theme', mode);
               if (mode === 'dark') {
                 document.documentElement.classList.add('dark');
               } else {

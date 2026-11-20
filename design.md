@@ -1,16 +1,16 @@
-# PaperForge Design System: macOS Sequoia & Tahoe Architecture
+# Clinch Design System: macOS Sequoia & Tahoe Architecture
 
-**PaperForge Visual Identity & Design System Specification**
+**Clinch Visual Identity & Design System Specification**
 
 ---
 
 ## 1. Product Concept & Visual Identity
 
-### What PaperForge Is
-PaperForge is an authentic macOS-grade personal PDF workstation running 100% inside the browser. It executes client-side PDF manipulation, AES-256 encryption/decryption, OCR neural net extraction, and Office format conversions in browser WebAssembly and Web Workers with zero cloud uploads.
+### What Clinch Is
+Clinch is an authentic macOS-grade personal PDF workstation running 100% inside the browser. It executes client-side PDF manipulation, AES-256 encryption/decryption, OCR neural net extraction, and Office format conversions in browser WebAssembly and Web Workers with zero cloud uploads.
 
 ### Concept: macOS Sequoia / Tahoe Desktop Architecture
-PaperForge translates the ergonomics, tactility, and visual language of macOS Sequoia and the emerging Tahoe design paradigm into a high-performance web experience:
+Clinch translates the ergonomics, tactility, and visual language of macOS Sequoia and the emerging Tahoe design paradigm into a high-performance web experience:
 - **Translucent Glass Materials**: Dual-mode liquid glass window frames (`mac-glass-window`), frosted source list sidebars (`mac-glass-sidebar`), floating search capsules (`liquid-glass-capsule`), and dynamic results panels (`liquid-glass-panel`).
 - **Functional Window Management**: Real, interactive traffic lights (Red resets filters/state, Yellow minimizes window to the Dock with smooth scaling, Green toggles full-screen / maximized workspace). Window container scales proportionally at `calc(100dvh - 68px)` with zero body overflow on desktop.
 - **macOS Global Menubar**: Authentic Sequoia/Tahoe menubar elevated to 44px height with Apple HIG ergonomic touch targets, application menu, File, Edit, Tools (grouped by category), Window, and Help menus, theme toggle, and live trust status.
@@ -90,7 +90,7 @@ Self-hosted variable fonts guarantee zero network requests during typography ren
   - `Yellow (#FFBD2E)`: Minimizes the active window down to the macOS Dock.
   - `Green (#27C93F)`: Toggles maximized / fullscreen viewport mode.
 - **Navigation Chevrons**: Native history Back/Forward triggers.
-- **Window Title**: Semantic `<h1>` identifying "PaperForge Studio".
+- **Window Title**: Semantic `<h1>` identifying "Clinch Studio".
 - **Security Seal**: Status pill with ShieldCheck indicating origin-isolated local execution.
 
 ### 2. macOS Source List Sidebar

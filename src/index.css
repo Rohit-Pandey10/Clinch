@@ -12,68 +12,78 @@
 }
 
 :root {
-  /* Section 3 Color Tokens - Light */
-  --bg-window: #FFFFFF;
-  --bg-sidebar: #F5F5F7;
-  --bg-card: #FFFFFF;
-  --bg-inset: #F2F2F4;
-  --text-1: #1D1D1F;
-  --text-2: #515154;
-  --text-3: #6E6E73;
-  --border: #D2D2D7;
-  --border-strong: #8E8E93;
-  --accent: #0071E3;
-  --accent-text: #0066CC;
-  --success-text: #1D7F3E;
-  --warning-text: #8A5A00;
-  --warning-bg: #FFF4DB;
-  --danger-text: #B42318;
-  --danger-bg: #FEECEA;
+  /* Stitch Paper Light Color Tokens */
+  --bg-canvas: #FFFFFF;
+  --bg-sidebar: #FAFAFA;
+  --bg-surface: #FFFFFF;
+  --bg-inset: #F4F4F5;
+  --bg-raised: #FFFFFF;
+  --border-subtle: #E4E4E7;
+  --border-strong: #8E8E98;
+  --text-1: #09090B;
+  --text-2: #52525B;
+  --text-3: #686873;
+  --btn-primary-bg: #09090B;
+  --btn-primary-fg: #FAFAFA;
+  --accent: #2563EB;
+  --success-fg: #16A34A;
+  --success-bg: #DCFCE7;
+  --warning-fg: #B45309;
+  --warning-bg: #FEF3C7;
+  --danger-fg: #DC2626;
+  --danger-bg: #FEE2E2;
 
-  /* Aliases for theme tokens */
-  --bg: var(--bg-window);
-  --surface: var(--bg-card);
-  --surface-raised: var(--bg-card);
+  /* Aliases */
+  --bg-window: var(--bg-canvas);
+  --bg-card: var(--bg-surface);
+  --border: var(--border-subtle);
+  --accent-text: var(--accent);
+  --success-text: var(--success-fg);
+  --warning-text: var(--warning-fg);
+  --danger-text: var(--danger-fg);
+
+  --bg: var(--bg-canvas);
+  --surface: var(--bg-surface);
+  --surface-raised: var(--bg-raised);
   --surface-muted: var(--bg-inset);
   --text: var(--text-1);
   --text-muted: var(--text-2);
   --text-subtle: var(--text-3);
   --primary: var(--accent);
-  --primary-hover: #0066D6;
-  --primary-soft: rgba(0, 113, 227, 0.12);
-  --success: var(--success-text);
-  --warning: var(--warning-text);
-  --danger: var(--danger-text);
+  --primary-hover: #1D4ED8;
+  --primary-soft: rgba(37, 99, 235, 0.1);
+  --success: var(--success-fg);
+  --warning: var(--warning-fg);
+  --danger: var(--danger-fg);
 
-  --page-bg: #E6EAF0;
-  --wallpaper: 
-    radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.85) 0%, rgba(230, 234, 240, 0.95) 60%, rgba(218, 224, 232, 0.9) 100%);
+  --page-bg: var(--bg-canvas);
+  --wallpaper: none;
 
   --mac-accent: var(--accent);
-  --mac-accent-hover: #0066D6;
-  --mac-accent-active: #0051A8;
+  --mac-accent-hover: #1D4ED8;
+  --mac-accent-active: #1E40AF;
   --mac-accent-text: #FFFFFF;
-  --mac-accent-subtle: rgba(0, 113, 227, 0.12);
+  --mac-accent-subtle: rgba(37, 99, 235, 0.1);
   --mac-accent-selection: var(--accent);
 
-  --mac-window-bg: var(--bg-window);
-  --mac-window-bg-solid: var(--bg-window);
-  --mac-window-border: var(--border);
-  --mac-window-border-outer: rgba(0, 0, 0, 0.06);
-  --mac-window-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
-  --mac-window-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 16px 40px -8px rgba(0, 0, 0, 0.09), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  --mac-window-bg: var(--bg-surface);
+  --mac-window-bg-solid: var(--bg-surface);
+  --mac-window-border: var(--border-subtle);
+  --mac-window-border-outer: transparent;
+  --mac-window-highlight: none;
+  --mac-window-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 
-  --mac-spotlight-bg: var(--bg-card);
-  --mac-spotlight-bg-solid: var(--bg-card);
-  --mac-spotlight-shadow: 0 20px 48px -10px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  --mac-spotlight-bg: var(--bg-surface);
+  --mac-spotlight-bg-solid: var(--bg-surface);
+  --mac-spotlight-shadow: 0 20px 48px -10px rgba(0, 0, 0, 0.14), 0 0 0 1px var(--border-subtle);
 
-  --mac-menubar-bg: rgba(255, 255, 255, 0.88);
-  --mac-menubar-border: rgba(0, 0, 0, 0.08);
+  --mac-menubar-bg: var(--bg-canvas);
+  --mac-menubar-border: var(--border-subtle);
 
   --scrollbar-track: transparent;
-  --scrollbar-thumb: rgba(0, 0, 0, 0.20);
-  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.35);
-  --scrollbar-thumb-active: rgba(0, 0, 0, 0.50);
+  --scrollbar-thumb: rgba(0, 0, 0, 0.18);
+  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.32);
+  --scrollbar-thumb-active: rgba(0, 0, 0, 0.45);
 
   --mac-sidebar-bg: var(--bg-sidebar);
   --mac-sidebar-bg-solid: var(--bg-sidebar);
@@ -82,115 +92,122 @@
   --mac-text-secondary: var(--text-2);
   --mac-text-tertiary: var(--text-3);
 
-  --mac-separator: var(--border);
+  --mac-separator: var(--border-subtle);
   --mac-separator-strong: var(--border-strong);
 
   --mac-control-bg: var(--bg-inset);
-  --mac-control-bg-hover: rgba(0, 0, 0, 0.08);
-  --mac-control-border: var(--border);
+  --mac-control-bg-hover: rgba(0, 0, 0, 0.05);
+  --mac-control-border: var(--border-subtle);
 
   --mac-inset-group-bg: var(--bg-inset);
-  --mac-inset-group-border: var(--border);
+  --mac-inset-group-border: var(--border-subtle);
 
-  --mac-dock-bg: #FFFFFF;
-  --mac-dock-border: var(--border);
+  --mac-dock-bg: var(--bg-surface);
+  --mac-dock-border: var(--border-subtle);
   --mac-dock-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 
-  /* Tahoe Liquid Glass Tokens - Light */
-  --glass-capsule-bg: var(--bg-card);
-  --glass-capsule-bg-solid: var(--bg-card);
-  --glass-panel-bg: var(--bg-card);
-  --glass-panel-bg-solid: var(--bg-card);
-  --glass-blur: blur(16px);
-  --glass-border: var(--border);
-  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --glass-capsule-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px -2px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.04);
-  --glass-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  --glass-capsule-bg: var(--bg-surface);
+  --glass-capsule-bg-solid: var(--bg-surface);
+  --glass-panel-bg: var(--bg-surface);
+  --glass-panel-bg-solid: var(--bg-surface);
+  --glass-blur: none;
+  --glass-border: var(--border-subtle);
+  --glass-highlight: none;
+  --glass-capsule-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --glass-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
   --glass-text-primary: var(--text-1);
   --glass-text-secondary: var(--text-2);
   --glass-text-tertiary: var(--text-3);
   --chip-bg: var(--bg-inset);
-  --chip-bg-active: var(--accent);
-  --row-selected: rgba(0, 0, 0, 0.06);
+  --chip-bg-active: var(--btn-primary-bg);
+  --row-selected: var(--bg-inset);
   --row-hover: rgba(0, 0, 0, 0.035);
   --ghost-chip-bg: var(--bg-inset);
   --ghost-chip-text: var(--text-2);
 
-  /* Segmented Control & Chip Semantic Tokens - Light */
   --seg-bg: var(--bg-inset);
-  --seg-thumb: #FFFFFF;
-  --seg-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.04);
+  --seg-thumb: var(--bg-surface);
+  --seg-thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
   --seg-label-selected: var(--text-1);
   --seg-label-unselected: var(--text-2);
-  --seg-border: var(--border);
+  --seg-border: var(--border-subtle);
 
-  /* Dropzone Dashed Border (Contrast >= 3:1 in Light and Dark) */
   --dropzone-border: var(--border-strong);
 }
 
 .dark {
-  /* Section 3 Color Tokens - Dark */
-  --bg-window: #1E1E1E;
-  --bg-sidebar: #252527;
-  --bg-card: #2C2C2E;
-  --bg-inset: #262628;
-  --text-1: #F5F5F7;
-  --text-2: #AEAEB2;
-  --text-3: #8E8E93;
-  --border: #3A3A3C;
-  --border-strong: #6E6E73;
-  --accent: #0071E3;
-  --accent-text: #4DA3FF;
-  --success-text: #34C759;
-  --warning-text: #FFB340;
-  --warning-bg: #3A2E10;
-  --danger-text: #FF6961;
-  --danger-bg: #3D1F1D;
+  /* Stitch Obsidian Dark Color Tokens */
+  --bg-canvas: #09090B;
+  --bg-sidebar: #0C0C0E;
+  --bg-surface: #121215;
+  --bg-inset: #18181C;
+  --bg-raised: #1E1E24;
+  --border-subtle: #222227;
+  --border-strong: #3F3F46;
+  --text-1: #FAFAFA;
+  --text-2: #A1A1AA;
+  --text-3: #71717A;
+  --btn-primary-bg: #FAFAFA;
+  --btn-primary-fg: #09090B;
+  --accent: #3B82F6;
+  --success-fg: #4ADE80;
+  --success-bg: #052E16;
+  --warning-fg: #FBBF24;
+  --warning-bg: #2A1D05;
+  --danger-fg: #F87171;
+  --danger-bg: #2D0E0E;
 
-  /* Aliases for theme tokens */
-  --bg: var(--bg-window);
-  --surface: var(--bg-card);
-  --surface-raised: var(--bg-card);
+  /* Aliases */
+  --bg-window: var(--bg-canvas);
+  --bg-card: var(--bg-surface);
+  --border: var(--border-subtle);
+  --accent-text: var(--accent);
+  --success-text: var(--success-fg);
+  --warning-text: var(--warning-fg);
+  --danger-text: var(--danger-fg);
+
+  --bg: var(--bg-canvas);
+  --surface: var(--bg-surface);
+  --surface-raised: var(--bg-raised);
   --surface-muted: var(--bg-inset);
   --text: var(--text-1);
   --text-muted: var(--text-2);
   --text-subtle: var(--text-3);
   --primary: var(--accent);
-  --primary-hover: #3395FF;
-  --primary-soft: rgba(0, 113, 227, 0.18);
-  --success: var(--success-text);
-  --warning: var(--warning-text);
-  --danger: var(--danger-text);
+  --primary-hover: #60A5FA;
+  --primary-soft: rgba(59, 130, 246, 0.15);
+  --success: var(--success-fg);
+  --warning: var(--warning-fg);
+  --danger: var(--danger-fg);
 
-  --page-bg: #0D0E13;
-  --wallpaper: 
-    radial-gradient(circle at 50% -15%, rgba(28, 32, 44, 0.7) 0%, rgba(14, 15, 21, 0.98) 70%, #0A0B0E 100%);
+  --page-bg: var(--bg-canvas);
+  --wallpaper: none;
 
   --mac-accent: var(--accent);
-  --mac-accent-hover: #3395FF;
-  --mac-accent-active: #0071E3;
+  --mac-accent-hover: #60A5FA;
+  --mac-accent-active: #3B82F6;
   --mac-accent-text: #FFFFFF;
-  --mac-accent-subtle: rgba(0, 113, 227, 0.18);
+  --mac-accent-subtle: rgba(59, 130, 246, 0.15);
   --mac-accent-selection: var(--accent);
 
-  --mac-window-bg: var(--bg-window);
-  --mac-window-bg-solid: var(--bg-window);
-  --mac-window-border: var(--border);
-  --mac-window-border-outer: rgba(0, 0, 0, 0.6);
-  --mac-window-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
-  --mac-window-shadow: 0 1px 3px rgba(0, 0, 0, 0.6), 0 24px 64px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --mac-window-bg: var(--bg-surface);
+  --mac-window-bg-solid: var(--bg-surface);
+  --mac-window-border: var(--border-subtle);
+  --mac-window-border-outer: transparent;
+  --mac-window-highlight: none;
+  --mac-window-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
 
-  --mac-spotlight-bg: var(--bg-card);
-  --mac-spotlight-bg-solid: var(--bg-card);
-  --mac-spotlight-shadow: 0 28px 70px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.10);
+  --mac-spotlight-bg: var(--bg-surface);
+  --mac-spotlight-bg-solid: var(--bg-surface);
+  --mac-spotlight-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--border-subtle);
 
-  --mac-menubar-bg: rgba(26, 26, 28, 0.88);
-  --mac-menubar-border: rgba(255, 255, 255, 0.08);
+  --mac-menubar-bg: var(--bg-canvas);
+  --mac-menubar-border: var(--border-subtle);
 
   --scrollbar-track: transparent;
-  --scrollbar-thumb: rgba(255, 255, 255, 0.20);
-  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.35);
-  --scrollbar-thumb-active: rgba(255, 255, 255, 0.50);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.18);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.3);
+  --scrollbar-thumb-active: rgba(255, 255, 255, 0.45);
 
   --mac-sidebar-bg: var(--bg-sidebar);
   --mac-sidebar-bg-solid: var(--bg-sidebar);
@@ -199,49 +216,46 @@
   --mac-text-secondary: var(--text-2);
   --mac-text-tertiary: var(--text-3);
 
-  --mac-separator: var(--border);
+  --mac-separator: var(--border-subtle);
   --mac-separator-strong: var(--border-strong);
 
   --mac-control-bg: var(--bg-inset);
-  --mac-control-bg-hover: rgba(255, 255, 255, 0.10);
-  --mac-control-border: var(--border);
+  --mac-control-bg-hover: rgba(255, 255, 255, 0.05);
+  --mac-control-border: var(--border-subtle);
 
   --mac-inset-group-bg: var(--bg-inset);
-  --mac-inset-group-border: var(--border);
+  --mac-inset-group-border: var(--border-subtle);
 
-  --mac-dock-bg: #1E1E1E;
-  --mac-dock-border: var(--border);
-  --mac-dock-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  --mac-dock-bg: var(--bg-surface);
+  --mac-dock-border: var(--border-subtle);
+  --mac-dock-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 
-  /* Tahoe Liquid Glass Tokens - Dark */
-  --glass-capsule-bg: var(--bg-card);
-  --glass-capsule-bg-solid: var(--bg-card);
-  --glass-panel-bg: var(--bg-card);
-  --glass-panel-bg-solid: var(--bg-card);
-  --glass-blur: blur(20px);
-  --glass-border: var(--border);
-  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --glass-capsule-shadow: 0 1px 3px rgba(0, 0, 0, 0.25), 0 4px 16px -2px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --glass-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --glass-capsule-bg: var(--bg-surface);
+  --glass-capsule-bg-solid: var(--bg-surface);
+  --glass-panel-bg: var(--bg-surface);
+  --glass-panel-bg-solid: var(--bg-surface);
+  --glass-blur: none;
+  --glass-border: var(--border-subtle);
+  --glass-highlight: none;
+  --glass-capsule-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
   --glass-text-primary: var(--text-1);
   --glass-text-secondary: var(--text-2);
   --glass-text-tertiary: var(--text-3);
   --chip-bg: var(--bg-inset);
-  --chip-bg-active: var(--accent);
-  --row-selected: rgba(255, 255, 255, 0.08);
-  --row-hover: rgba(255, 255, 255, 0.05);
+  --chip-bg-active: var(--btn-primary-bg);
+  --row-selected: var(--bg-inset);
+  --row-hover: rgba(255, 255, 255, 0.04);
   --ghost-chip-bg: var(--bg-inset);
   --ghost-chip-text: var(--text-2);
 
-  /* Segmented Control & Chip Semantic Tokens - Dark */
   --seg-bg: var(--bg-inset);
-  --seg-thumb: rgba(255, 255, 255, 0.18);
-  --seg-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --seg-thumb: var(--bg-raised);
+  --seg-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
   --seg-label-selected: var(--text-1);
   --seg-label-unselected: var(--text-2);
-  --seg-border: var(--border);
+  --seg-border: var(--border-subtle);
 
-  /* Dropzone Dashed Border (Contrast >= 3:1 in Light and Dark) */
   --dropzone-border: var(--border-strong);
 }
 
@@ -282,7 +296,7 @@
   }
 
   html {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", Inter, "Segoe UI", Roboto, system-ui, sans-serif;
+    font-family: "Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
     font-feature-settings: "cv11", "ss01";
     font-size: 16px;
     -webkit-font-smoothing: antialiased;
@@ -290,15 +304,11 @@
   }
 
   body {
-    background-color: var(--page-bg);
-    background-image: var(--wallpaper);
-    background-attachment: fixed;
-    background-repeat: no-repeat;
-    background-size: cover;
+    background-color: var(--bg-canvas);
     color: var(--text-1);
     min-height: 100vh;
     font-size: 0.9375rem;
-    line-height: 1.55;
+    line-height: 1.5;
     letter-spacing: -0.006em;
     overflow-x: hidden;
   }

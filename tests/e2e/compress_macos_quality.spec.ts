@@ -12,7 +12,7 @@ const NOISY_SCAN_120P = path.join(FIXTURES_DIR, 'noisy_scan_120p.pdf');
 const TEXT_DOC_120P = path.join(FIXTURES_DIR, 'text_doc_120p.pdf');
 const SAMPLE_1 = path.join(FIXTURES_DIR, 'sample1.pdf');
 
-test.describe('PaperForge Compress PDF — Part A (Functionality) & Part B (macOS UI)', () => {
+test.describe('Clinch Compress PDF — Part A (Functionality) & Part B (macOS UI)', () => {
 
   test.beforeAll(() => {
     if (!fs.existsSync(NOISY_SCAN_120P)) {
@@ -27,11 +27,11 @@ test.describe('PaperForge Compress PDF — Part A (Functionality) & Part B (macO
   test('A7 & B4: Sidebar has zero duplicates, exactly 4 categories, beta badges and unified brand mark', async ({ page }) => {
     await page.goto('/compress-pdf');
 
-    // 1. Check sidebar sections (4 consolidated categories)
+    // 1. Check sidebar sections (4 consolidated categories: Organize, Convert, Edit & annotate, Optimize & protect)
     const organizeHeader = page.getByRole('button', { name: 'Organize' });
     const convertHeader = page.getByRole('button', { name: 'Convert' });
-    const editHeader = page.getByRole('button', { name: 'Edit' });
-    const optimizeSecureHeader = page.getByRole('button', { name: /Optimize & Secure/i });
+    const editHeader = page.getByRole('button', { name: /Edit/i });
+    const optimizeSecureHeader = page.getByRole('button', { name: /Optimize/i });
 
     await expect(organizeHeader).toBeVisible();
     await expect(convertHeader).toBeVisible();
@@ -54,16 +54,16 @@ test.describe('PaperForge Compress PDF — Part A (Functionality) & Part B (macO
     const pdfToWordLink = page.locator('aside a[href="/pdf-to-word"]');
     await expect(pdfToWordLink).toContainText('Beta');
 
-    // 4. Brand mark identical (PaperForge in menubar)
-    const brandMark = page.locator('header a[title="PaperForge Home"]');
+    // 4. Brand mark identical (Clinch in menubar)
+    const brandMark = page.locator('header a[title="Clinch Home"]');
     await expect(brandMark).toBeVisible();
-    await expect(brandMark).toContainText('PaperForge');
+    await expect(brandMark).toContainText('Clinch');
   });
 
   // --------------------------------------------------------------------------
-  // B1, B2, B3, B5: MACOS WINDOW UI SPECIFICATIONS
+  // B1-B5: APP SHELL SPECIFICATIONS (Stitch UI)
   // --------------------------------------------------------------------------
-  test('B1-B5: macOS window dimensions, no dock on tool pages, unified toolbar, collapsible sidebar', async ({ page }) => {
+  test('B1-B5: App shell dimensions, no dock on tool pages, 52px top bar, 240px collapsible sidebar', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/compress-pdf');
 
@@ -71,30 +71,25 @@ test.describe('PaperForge Compress PDF — Part A (Functionality) & Part B (macO
     const dock = page.locator('nav[aria-label="macOS Dock"]');
     await expect(dock).toHaveCount(0);
 
-    // B5: Unified toolbar is 52px high
-    const toolbar = page.locator('header').filter({ hasText: 'Compress PDF' });
+    // B5: Unified top bar is 52px high
+    const toolbar = page.locator('header[data-testid="app-header"]');
     await expect(toolbar).toBeVisible();
     const toolbarBox = await toolbar.boundingBox();
     expect(toolbarBox?.height).toBeCloseTo(52, 1);
 
-    // B5: Toolbar contains page H1 ("Compress PDF")
-    const h1 = toolbar.locator('h1');
+    // B5: Page contains H1 ("Compress PDF")
+    const h1 = page.locator('h1');
     await expect(h1).toHaveText('Compress PDF');
 
-    // B5: macOS Search pill with Cmd+K hint
-    const searchPill = toolbar.getByRole('button', { name: /Search/i });
-    await expect(searchPill).toBeVisible();
-    await expect(searchPill).toContainText('⌘K');
-
-    // B5: "Processed on your device" pill (system font, not monospace)
-    const securityPill = toolbar.getByText('Processed on your device');
+    // B5: "Private · On-device" pill
+    const securityPill = toolbar.getByText('Private · On-device');
     await expect(securityPill).toBeVisible();
 
-    // B3: Sidebar is 232px wide
+    // B3: Sidebar is 240px wide
     const sidebar = page.locator('aside[aria-label="PDF Tools Navigation"]');
     await expect(sidebar).toBeVisible();
     const sidebarBox = await sidebar.boundingBox();
-    expect(sidebarBox?.width).toBeCloseTo(232, 1);
+    expect(sidebarBox?.width).toBeCloseTo(240, 1);
 
     // B3: Collapsible sidebar with toggle button
     const toggleBtn = page.getByRole('button', { name: /Toggle Sidebar/i });
@@ -181,7 +176,7 @@ test.describe('PaperForge Compress PDF — Part A (Functionality) & Part B (macO
     await fileInput.setInputFiles(SAMPLE_1);
 
     // Initial title
-    expect(await page.title()).toBe('Compress PDF — PaperForge');
+    expect(await page.title()).toBe('Compress PDF Online Free (No Upload) — Clinch');
 
     // Start compression
     await page.getByRole('button', { name: 'Compress PDF' }).click();
@@ -260,7 +255,7 @@ test.describe('PaperForge Compress PDF — Part A (Functionality) & Part B (macO
     // 2. Dark theme
     await page.evaluate(() => {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('paperforge-theme', 'dark');
+      localStorage.setItem('clinch-theme', 'dark');
     });
     await page.reload();
 

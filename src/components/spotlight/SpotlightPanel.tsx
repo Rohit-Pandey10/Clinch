@@ -2,13 +2,13 @@ import React, { useRef } from 'react';
 import { Search } from 'lucide-react';
 import { ToolDefinition } from '../../types';
 import { TOOLS } from '../../data/tools';
-import { PaperForgeAppIcon } from '../common/PaperForgeAppIcon';
+import { ClinchAppIcon } from '../common/ClinchAppIcon';
 import {
   TopHitRow,
   ToolResultRow,
   FormatCardRow,
-  PdfCraftTopHitRow,
-  PdfCraftFileRow,
+  ClinchTopHitRow,
+  ClinchFileRow,
   QuickActionsBlock,
 } from './SpotlightRow';
 import {
@@ -30,7 +30,7 @@ const PDF_FILTER_PILLS = [
   { id: 'folders', label: 'Folders' },
 ];
 
-const PDFCRAFT_FILES = [
+const CLINCH_FILES = [
   {
     name: 'pdf.d.mts',
     subtitle: 'AVCHD MPEG-2 Transport Stream · 28 bytes · Yesterday, 12:15 PM',
@@ -56,7 +56,7 @@ const PDFCRAFT_FILES = [
 export interface SpotlightPanelProps {
   listRef: React.RefObject<HTMLDivElement>;
   isDpdf: boolean;
-  isPdfCraft: boolean;
+  isClinchBrand?: boolean;
   activeCategory: string;
   availableCategories: { id: string; label: string }[];
   onSelectCategory: (catId: string) => void;
@@ -76,7 +76,7 @@ export interface SpotlightPanelProps {
 export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
   listRef,
   isDpdf,
-  isPdfCraft,
+  isClinchBrand,
   activeCategory,
   availableCategories,
   onSelectCategory,
@@ -94,8 +94,9 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
 }) => {
   const filePickerRef = useRef<HTMLInputElement>(null);
 
+  const isBrandHit = Boolean(isClinchBrand);
   const hasItemsToShow =
-    flatItems.length > 0 || matchingFormatCard !== null || isDpdf || isPdfCraft;
+    flatItems.length > 0 || matchingFormatCard !== null || isDpdf || isBrandHit;
 
   return (
     <div
@@ -110,7 +111,7 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
             role="group"
             aria-label="Filter chips"
           >
-            {isPdfCraft ? (
+            {isBrandHit ? (
               PDF_FILTER_PILLS.map((cat, idx) => {
                 const isActive = idx === 0;
                 return (
@@ -180,7 +181,7 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
                     onClick={() => onSelectTool(rec)}
                     className="px-3 py-1.5 rounded-full bg-[var(--chip-bg)] hover:bg-[var(--chip-bg-active)] text-caption font-medium text-[var(--glass-text-primary)] transition-colors flex items-center gap-1.5"
                   >
-                    <PaperForgeAppIcon iconName={rec.iconName} category={rec.category} size={16} />
+                    <ClinchAppIcon iconName={rec.iconName} category={rec.category} size={16} />
                     <span>{rec.name}</span>
                   </button>
                 ))}
@@ -309,12 +310,12 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
               </div>
             </div>
           </div>
-        ) : isPdfCraft ? (
+        ) : isBrandHit ? (
           <div className="relative flex flex-col gap-1">
-            <PdfCraftTopHitRow onClick={onNavigateToCompress} />
+            <ClinchTopHitRow onClick={onNavigateToCompress} />
 
-            {PDFCRAFT_FILES.map((file, idx) => (
-              <PdfCraftFileRow
+            {CLINCH_FILES.map((file, idx) => (
+              <ClinchFileRow
                 key={idx}
                 name={file.name}
                 subtitle={file.subtitle}

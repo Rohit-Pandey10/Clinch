@@ -1,4 +1,4 @@
-const RECENT_TOOLS_KEY = 'paperforge_recent_tools';
+const RECENT_TOOLS_KEY = 'clinch_recent_tools';
 const MAX_RECENTS = 4;
 
 function getStorage(): Storage | null {

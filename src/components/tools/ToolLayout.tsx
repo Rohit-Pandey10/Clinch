@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, Link } from 'react-router-dom';
 import { 
   AlertCircle, 
   RefreshCw, 
   Info, 
   ChevronDown,
+  ChevronLeft,
   CheckCircle2,
   ShieldCheck
 } from 'lucide-react';
@@ -130,15 +131,25 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
         </div>
       )}
 
-      {/* Content Column: max 760px centred (Section 4.A) */}
-      <div className="w-full max-w-[760px] mx-auto px-4 sm:px-6 pt-6 pb-24 sm:pb-14 flex-1 flex flex-col justify-start">
+      {/* Content Column: max 720px centred */}
+      <div className="w-full max-w-[720px] mx-auto px-4 sm:px-6 pt-6 pb-20 sm:pb-14 flex-1 flex flex-col justify-start">
+        {/* Navigation: Back link */}
+        <Link 
+          to="/" 
+          aria-label="Back to all tools"
+          className="inline-flex items-center gap-1.5 text-xs text-[var(--text-3)] hover:text-[var(--text-1)] mb-4 transition-colors w-fit focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)] rounded"
+        >
+          <ChevronLeft className="w-3.5 h-3.5" />
+          <span>Back to all tools</span>
+        </Link>
+
         {/* Order: 1. h1 (tool name, identical to sidebar name) */}
-        <h1 className="text-[1.5rem] sm:text-[1.75rem] font-bold text-text-1 leading-[1.15] tracking-[-0.02em] mb-2 break-words">
+        <h1 className="text-[1.5rem] sm:text-[1.75rem] font-bold text-[var(--text-1)] leading-[1.15] tracking-[-0.02em] mb-2 break-words">
           {canonicalName}
         </h1>
 
-        {/* Order: 2. Lead / description sentence (1rem, secondary color, max 62ch) */}
-        <p className="text-md text-text-2 leading-[1.5] max-w-[62ch] mb-6">
+        {/* Order: 2. Lead / description sentence */}
+        <p className="text-sm sm:text-base text-[var(--text-2)] leading-[1.5] max-w-[62ch] mb-6 font-normal">
           {description || currentTool?.description}
         </p>
 
@@ -147,47 +158,47 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
           {children}
         </div>
 
-        {/* Order: 4. Good to know (3 short bullets, 15px, icon bullets, sentence case heading, no paragraph) */}
+        {/* Order: 4. Good to know (3 short bullets, sentence case heading, no paragraph) */}
         <div 
           data-testid="tool-guidance-limits"
-          className="mt-8 pt-6 border-t border-border"
+          className="mt-8 pt-6 border-t border-[var(--border-subtle)]"
         >
-          <h2 className="text-lg font-semibold text-text-1 mb-3">
+          <h2 className="text-base font-semibold text-[var(--text-1)] mb-3">
             Good to know
           </h2>
-          <ul className="space-y-2.5 text-base text-text-2">
+          <ul className="space-y-2.5 text-sm text-[var(--text-2)]">
             <li className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-accent shrink-0 mt-1 stroke-[2]" />
+              <CheckCircle2 className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5 stroke-[2]" />
               <span className="leading-[1.55]">{bullets[0]}</span>
             </li>
             <li className="flex items-start gap-2.5">
-              <Info className="w-4 h-4 text-accent shrink-0 mt-1 stroke-[2]" />
+              <Info className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5 stroke-[2]" />
               <span className="leading-[1.55]">{bullets[1]}</span>
             </li>
             <li className="flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-success shrink-0 mt-1 stroke-[2]" />
+              <ShieldCheck className="w-4 h-4 text-[#4ADE80] shrink-0 mt-0.5 stroke-[2]" />
               <span className="leading-[1.55]">{bullets[2]}</span>
             </li>
           </ul>
         </div>
 
-        {/* Order: 5. FAQ (native <details>, summary 15px/500, body 15px, max 68ch) */}
+        {/* Order: 5. FAQ (native <details>) */}
         {seoInfo?.faqs && seoInfo.faqs.length > 0 && (
-          <section aria-label="Frequently asked questions" className="mt-8 pt-6 border-t border-border">
-            <h2 className="text-lg font-semibold text-text-1 mb-3">
+          <section aria-label="Frequently asked questions" className="mt-8 pt-6 border-t border-[var(--border-subtle)]">
+            <h2 className="text-base font-semibold text-[var(--text-1)] mb-3">
               Frequently asked questions
             </h2>
             <div className="space-y-2.5">
               {seoInfo.faqs.map((faq, idx) => (
                 <details 
                   key={idx} 
-                  className="group rounded-card border border-border bg-bg-card p-4 transition-all"
+                  className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition-all"
                 >
-                  <summary className="cursor-pointer font-medium text-base text-text-1 flex items-center justify-between outline-none select-none">
+                  <summary className="cursor-pointer font-medium text-sm text-[var(--text-1)] flex items-center justify-between outline-none select-none">
                     <span className="pr-4">{faq.question}</span>
-                    <ChevronDown className="w-4 h-4 text-text-3 transition-transform duration-150 group-open:rotate-180 shrink-0" />
+                    <ChevronDown className="w-4 h-4 text-[var(--text-3)] transition-transform duration-150 group-open:rotate-180 shrink-0" />
                   </summary>
-                  <p className="mt-2.5 text-base text-text-2 leading-[1.55] max-w-[68ch]">
+                  <p className="mt-2.5 text-sm text-[var(--text-2)] leading-[1.55] max-w-[68ch]">
                     {faq.answer}
                   </p>
                 </details>

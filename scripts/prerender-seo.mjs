@@ -23,8 +23,146 @@ async function run() {
     throw new Error(`dist directory does not exist at ${DIST_DIR}. Run vite build first.`);
   }
 
-  // 1. Load SEO data from src/data/seoData.ts
-  const { SEO_DATA, SITE_URL } = await import('../src/data/seoData.ts');
+  // 1. Load brand and tool registries directly
+  const { APP_NAME, APP_URL, DEFAULT_OG_IMAGE } = await import('../src/config/brand.ts');
+  const { TOOLS } = await import('../src/data/tools.ts');
+
+  const SITE_URL = APP_URL;
+  const SITE_NAME = APP_NAME;
+
+  function mapCategory(category) {
+    switch (category) {
+      case 'organize':
+        return 'Organize';
+      case 'convert':
+        return 'Convert';
+      case 'edit':
+        return 'Edit';
+      case 'optimize-secure':
+        return 'Optimize';
+      default:
+        return 'General';
+    }
+  }
+
+  const HOME_SEO = {
+    title: 'Clinch — Free, Private PDF Tools in Your Browser',
+    description: 'Merge, split, compress, convert, and edit PDFs directly in your browser. Free, offline-ready, and 100% private with zero file uploads to any server.',
+    keywords: [
+      'pdf tools',
+      'free pdf editor',
+      'compress pdf',
+      'merge pdf',
+      'split pdf',
+      'convert pdf to word',
+      'client-side pdf',
+      'private pdf tools',
+      'offline pdf',
+      'pdf to jpg',
+      'jpg to pdf',
+      'protect pdf',
+      'ocr pdf online',
+      'excel to pdf',
+      'powerpoint to pdf',
+      'zero server uploads',
+      'zero server upload pdf'
+    ],
+    canonical: `${APP_URL}/`,
+    category: 'General',
+    howToTitle: 'How to Use Clinch Private PDF Tools',
+    howToSteps: [
+      { name: 'Choose a PDF Tool', text: 'Select any tool from Organize, Convert, Edit, or Optimize & Secure categories.' },
+      { name: 'Drop Your Document', text: 'Select or drop your PDF or document file directly into the tool window.' },
+      { name: 'Process Locally & Download', text: 'Your file is modified in browser memory with zero cloud uploads. Download your finished document instantly.' }
+    ],
+    faqs: [
+      {
+        question: 'Are my files uploaded to any cloud server?',
+        answer: 'Never. Clinch is built with client-side WebAssembly, PDF.js, and browser APIs. All file processing happens entirely inside your local device RAM.'
+      },
+      {
+        question: 'Is Clinch completely free to use?',
+        answer: 'Yes, 100% free with no subscriptions, no account creation, no watermarks, and no artificial daily limits.'
+      },
+      {
+        question: 'Can Clinch work without internet?',
+        answer: 'Yes! Clinch registers a Service Worker and functions as a Progressive Web App (PWA). Once loaded, core PDF manipulation tools work completely offline.'
+      }
+    ]
+  };
+
+  const INFO_SEO = {
+    '/privacy': {
+      title: 'Privacy Policy & Zero-Upload Guarantee — Clinch',
+      description: 'Learn how Clinch protects your confidential documents with 100% in-browser processing, local WebAssembly execution, and zero cloud server uploads.',
+      keywords: [
+        'clinch privacy policy',
+        'zero upload pdf',
+        'client side privacy',
+        'local document processing',
+        'confidential pdf tools',
+        'offline pdf security'
+      ],
+      canonical: `${APP_URL}/privacy`,
+      category: 'General',
+      faqs: [
+        {
+          question: 'Does Clinch transmit any document data over the network?',
+          answer: 'No. All document operations execute strictly within local browser RAM. Zero bytes of your files or passwords ever leave your machine.'
+        },
+        {
+          question: 'How can I verify that my files are processed locally?',
+          answer: 'You can disconnect Wi-Fi or turn on Airplane mode; Clinch continues to work completely offline.'
+        }
+      ]
+    },
+    '/terms': {
+      title: 'Terms of Service & MIT Open Source — Clinch',
+      description: 'Read the Clinch terms of service. Free, open-source software licensed under MIT with local document processing and zero cloud server file storage.',
+      keywords: [
+        'clinch terms of service',
+        'mit license pdf',
+        'open source pdf tools',
+        'free pdf software terms'
+      ],
+      canonical: `${APP_URL}/terms`,
+      category: 'General'
+    },
+    '/licenses': {
+      title: 'Open Source Software Licenses & Credits — Clinch',
+      description: 'Review open-source licenses and software credits powering Clinch. Built with pdf-lib, PDF.js, qpdf WASM, Tesseract.js, and browser Web Standards.',
+      keywords: [
+        'clinch open source licenses',
+        'pdf-lib license',
+        'pdf.js license',
+        'qpdf license',
+        'tesseract license'
+      ],
+      canonical: `${APP_URL}/licenses`,
+      category: 'General'
+    }
+  };
+
+  const SEO_DATA = {
+    '/': HOME_SEO,
+    ...Object.fromEntries(
+      TOOLS.map((tool) => [
+        tool.path,
+        {
+          title: tool.seo?.title || `${tool.name} — ${APP_NAME}`,
+          description: tool.seo?.description || tool.description,
+          keywords: tool.seo?.keywords || [tool.name.toLowerCase(), 'pdf tool'],
+          canonical: `${APP_URL}${tool.path}`,
+          category: mapCategory(tool.category),
+          howToTitle: tool.seo?.howToTitle,
+          howToSteps: tool.seo?.howToSteps,
+          faqs: tool.seo?.faqs,
+        },
+      ])
+    ),
+    ...INFO_SEO,
+  };
+
   const baseHtml = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf-8');
 
   // 2. Prerender routes into dist/<route>/index.html
@@ -51,16 +189,20 @@ async function run() {
     html = html.replace(/<link rel="canonical" href=".*?" \/>/s, `<link rel="canonical" href="${seo.canonical}" />`);
 
     // Update Open Graph tags
+    html = html.replace(/<meta property="og:site_name" content=".*?" \/>/s, `<meta property="og:site_name" content="${escapeAttr(SITE_NAME)}" />`);
     html = html.replace(/<meta property="og:title" content=".*?" \/>/s, `<meta property="og:title" content="${escapeAttr(seo.title)}" />`);
     html = html.replace(/<meta property="og:description" content=".*?" \/>/s, `<meta property="og:description" content="${escapeAttr(seo.description)}" />`);
     html = html.replace(/<meta property="og:url" content=".*?" \/>/s, `<meta property="og:url" content="${seo.canonical}" />`);
+    html = html.replace(/<meta property="og:image" content=".*?" \/>/s, `<meta property="og:image" content="${DEFAULT_OG_IMAGE}" />`);
 
     // Update Twitter tags
     html = html.replace(/<meta name="twitter:title" content=".*?" \/>/s, `<meta name="twitter:title" content="${escapeAttr(seo.title)}" />`);
     html = html.replace(/<meta name="twitter:description" content=".*?" \/>/s, `<meta name="twitter:description" content="${escapeAttr(seo.description)}" />`);
     html = html.replace(/<meta name="twitter:url" content=".*?" \/>/s, `<meta name="twitter:url" content="${seo.canonical}" />`);
+    html = html.replace(/<meta name="twitter:image" content=".*?" \/>/s, `<meta name="twitter:image" content="${DEFAULT_OG_IMAGE}" />`);
 
     // Inject route-specific structured data
+    const toolPureName = seo.title.replace(' — Clinch', '').replace('Clinch — ', '');
     const routeStructuredData = {
       '@context': 'https://schema.org',
       '@graph': [
@@ -72,25 +214,37 @@ async function run() {
           'description': seo.description,
           'isPartOf': {
             '@type': 'WebSite',
-            '@id': `${SITE_URL}#website`,
-            'name': 'PaperForge',
-            'url': SITE_URL
+            '@id': `${SITE_URL}/#website`,
+            'name': SITE_NAME,
+            'url': `${SITE_URL}/`
           }
         },
-        ...(routePath !== '/' ? [{
-          '@type': 'SoftwareApplication',
+        {
+          '@type': 'WebApplication',
           '@id': `${seo.canonical}#software`,
-          'name': seo.title.replace(' — PaperForge', ''),
+          'name': toolPureName,
           'description': seo.description,
           'url': seo.canonical,
           'applicationCategory': 'UtilitiesApplication',
-          'operatingSystem': 'All',
-          'browserRequirements': 'Requires JavaScript and WebAssembly support.',
+          'operatingSystem': 'Any',
+          'browserRequirements': 'Requires JavaScript and modern WebAssembly support.',
           'offers': {
             '@type': 'Offer',
             'price': '0',
             'priceCurrency': 'USD'
           }
+        },
+        ...(seo.faqs && seo.faqs.length > 0 ? [{
+          '@type': 'FAQPage',
+          '@id': `${seo.canonical}#faq`,
+          'mainEntity': seo.faqs.map(faq => ({
+            '@type': 'Question',
+            'name': faq.question,
+            'acceptedAnswer': {
+              '@type': 'Answer',
+              'text': faq.answer
+            }
+          }))
         }] : [])
       ]
     };
@@ -146,7 +300,7 @@ async function run() {
   if (fs.existsSync(swDistPath)) {
     let swContent = fs.readFileSync(swDistPath, 'utf-8');
     // Replace CACHE_NAME
-    swContent = swContent.replace(/const CACHE_NAME = ['"].*?['"];/, `const CACHE_NAME = 'paperforge-app-${buildHash}';`);
+    swContent = swContent.replace(/const CACHE_NAME = ['"].*?['"];/, `const CACHE_NAME = 'clinch-app-${buildHash}';`);
 
     // Ensure PRECACHE_ASSETS contains the versioned worker
     if (!swContent.includes(versionedWorkerName)) {
@@ -156,7 +310,7 @@ async function run() {
       );
     }
     fs.writeFileSync(swDistPath, swContent, 'utf-8');
-    console.log(`✓ Injected CACHE_NAME = 'paperforge-app-${buildHash}' into dist/sw.js`);
+    console.log(`✓ Injected CACHE_NAME = 'clinch-app-${buildHash}' into dist/sw.js`);
   }
 
   console.log('--- Post-Build SEO & Update Safety Completed Successfully ---');

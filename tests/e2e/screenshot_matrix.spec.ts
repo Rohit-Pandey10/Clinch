@@ -34,7 +34,7 @@ async function createMultiPageSample(name: string, pages: number = 2): Promise<s
   for (let i = 1; i <= pages; i++) {
     const page = doc.addPage([595, 842]);
     page.drawText(`${name} - Page ${i}`, { x: 50, y: 780, size: 24 });
-    page.drawText('PaperForge Test Document for Reorder & Merge Verification', { x: 50, y: 740, size: 14 });
+    page.drawText('Clinch Test Document for Reorder & Merge Verification', { x: 50, y: 740, size: 14 });
   }
   const bytes = await doc.save();
   const filePath = path.resolve(`/tmp/${name}.pdf`);

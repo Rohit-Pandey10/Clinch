@@ -194,7 +194,7 @@ export async function validateDocxFile(file: File): Promise<ValidationResult> {
       isLegacy: true,
       legacyFormat: 'doc',
       error:
-        'This is an older Word file (.doc). PaperForge can convert .docx files. Open it in Word, Pages or Google Docs, save/export as .docx, then add it here.',
+        'This is an older Word file (.doc). Clinch can convert .docx files. Open it in Word, Pages or Google Docs, save/export as .docx, then add it here.',
     };
   }
 
@@ -202,11 +202,11 @@ export async function validateDocxFile(file: File): Promise<ValidationResult> {
   if (isPdfHeader(headerBytes) || name.endsWith('.pdf') || file.type === 'application/pdf') {
     return {
       valid: false,
-      error: 'This is a PDF file. Use PaperForge PDF tools to organize, merge, or edit it.',
+      error: 'This is a PDF file. Use Clinch PDF tools to organize, merge, or edit it.',
       suggestedTool: {
         name: 'PDF Tools',
         path: '/organize-pdf',
-        message: 'You dropped a PDF document. To merge, organize, split, or edit PDFs, use PaperForge’s PDF tools.',
+        message: 'You dropped a PDF document. To merge, organize, split, or edit PDFs, use Clinch’s PDF tools.',
       },
     };
   }
@@ -314,11 +314,11 @@ export async function validateSpreadsheetFile(file: File): Promise<ValidationRes
   if (isPdfHeader(headerBytes) || name.endsWith('.pdf') || file.type === 'application/pdf') {
     return {
       valid: false,
-      error: 'This is a PDF file. Use PaperForge PDF tools to organize, merge, or edit it.',
+      error: 'This is a PDF file. Use Clinch PDF tools to organize, merge, or edit it.',
       suggestedTool: {
         name: 'PDF Tools',
         path: '/organize-pdf',
-        message: 'You dropped a PDF document. To merge, organize, split, or edit PDFs, use PaperForge’s PDF tools.',
+        message: 'You dropped a PDF document. To merge, organize, split, or edit PDFs, use Clinch’s PDF tools.',
       },
     };
   }
@@ -443,7 +443,7 @@ export async function validatePptxFile(file: File): Promise<ValidationResult> {
       isLegacy: true,
       legacyFormat: 'ppt',
       error:
-        'This is an older PowerPoint file (.ppt). PaperForge can convert .pptx files. Open it in PowerPoint, Keynote or Google Slides, save/export as .pptx, then add it here.',
+        'This is an older PowerPoint file (.ppt). Clinch can convert .pptx files. Open it in PowerPoint, Keynote or Google Slides, save/export as .pptx, then add it here.',
     };
   }
 
@@ -452,11 +452,11 @@ export async function validatePptxFile(file: File): Promise<ValidationResult> {
   if (isPdfHeader(headerBytes) || name.endsWith('.pdf') || file.type === 'application/pdf') {
     return {
       valid: false,
-      error: 'This is a PDF file. Use PaperForge PDF tools to organize, merge, or edit it.',
+      error: 'This is a PDF file. Use Clinch PDF tools to organize, merge, or edit it.',
       suggestedTool: {
         name: 'PDF Tools',
         path: '/organize-pdf',
-        message: 'You dropped a PDF document. To merge, organize, split, or compress PDFs, use PaperForge’s PDF tools.',
+        message: 'You dropped a PDF document. To merge, organize, split, or compress PDFs, use Clinch’s PDF tools.',
       },
     };
   }
@@ -483,7 +483,7 @@ export async function validatePptxFile(file: File): Promise<ValidationResult> {
       suggestedTool: {
         name: 'Word to PDF',
         path: '/word-to-pdf',
-        message: 'You dropped an older Word document (.doc). PaperForge converts modern .docx files.',
+        message: 'You dropped an older Word document (.doc). Clinch converts modern .docx files.',
       },
     };
   }

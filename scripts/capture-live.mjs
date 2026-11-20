@@ -20,10 +20,10 @@ async function run() {
   const page = await context.newPage();
 
   // 1. Live Home Idle (Dark)
-  await page.goto('https://paper-toolkit.vercel.app');
+  await page.goto('https://clinch.vercel.app');
   await page.evaluate(() => {
     document.documentElement.classList.add('dark');
-    localStorage.setItem('paperforge-theme', 'dark');
+    localStorage.setItem('clinch-theme', 'dark');
   });
   await page.waitForTimeout(600);
   const p1 = `${OUT_DIR}/live_01_home_idle_dark.png`;
@@ -48,7 +48,7 @@ async function run() {
   // 4. Live Typed "comp" (Light)
   await page.evaluate(() => {
     document.documentElement.classList.remove('dark');
-    localStorage.setItem('paperforge-theme', 'light');
+    localStorage.setItem('clinch-theme', 'light');
   });
   await input.fill('comp');
   await page.waitForTimeout(600);
@@ -59,9 +59,9 @@ async function run() {
   // 5. Live Tool Page /merge-pdf (Dark)
   await page.evaluate(() => {
     document.documentElement.classList.add('dark');
-    localStorage.setItem('paperforge-theme', 'dark');
+    localStorage.setItem('clinch-theme', 'dark');
   });
-  await page.goto('https://paper-toolkit.vercel.app/merge-pdf');
+  await page.goto('https://clinch.vercel.app/merge-pdf');
   await page.waitForTimeout(600);
   const p5 = `${OUT_DIR}/live_05_merge_dropzone_dark.png`;
   await page.screenshot({ path: p5 });

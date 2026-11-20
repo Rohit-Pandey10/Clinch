@@ -60,7 +60,7 @@ async function createContactSheet(theme) {
         </style>
       </head>
       <body>
-        <h1>PaperForge — All 21 Tool Empty States (${theme.toUpperCase()})</h1>
+        <h1>Clinch — All 21 Tool Empty States (${theme.toUpperCase()})</h1>
         <div class="grid">
           ${files.map(f => {
             const base64 = fs.readFileSync(path.join(srcDir, f)).toString('base64');

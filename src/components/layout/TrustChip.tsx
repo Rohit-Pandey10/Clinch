@@ -100,7 +100,7 @@ export const TrustChip: React.FC<TrustChipProps> = ({
                 <strong className="text-mac-text block font-semibold text-xs">
                   {isOnline ? 'Offline Service Worker Active' : 'Currently Offline (Airplane Mode)'}
                 </strong>
-                PaperForge is cached locally and runs entirely without an internet connection.
+                Clinch is cached locally and runs entirely without an internet connection.
               </div>
             </div>
           </div>

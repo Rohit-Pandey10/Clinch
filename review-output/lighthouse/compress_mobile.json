@@ -1453,7 +1453,7 @@
                 "height": 62
               },
               "snippet": "<footer class=\"mt-auto py-4 px-4 text-center text-[11px] font-mono text-mac-tertiary sele…\">",
-              "nodeLabel": "PaperForge Studio\n·\nOrigin-Isolated WebAssembly Engine\n·\n100% In-Memory RAM · Z…"
+              "nodeLabel": "Clinch Studio\n·\nOrigin-Isolated WebAssembly Engine\n·\n100% In-Memory RAM · Z…"
             },
             "score": 0.008707363777425741
           }
@@ -2260,7 +2260,7 @@
                 "height": 16
               },
               "snippet": "<span class=\"font-semibold text-mac-secondary\">",
-              "nodeLabel": "PaperForge Studio",
+              "nodeLabel": "Clinch Studio",
               "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.35 (foreground color: #737b8b, background color: #12131a, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
             },
             "subItems": {
@@ -4138,7 +4138,7 @@
                     "height": 62
                   },
                   "snippet": "<footer class=\"mt-auto py-4 px-4 text-center text-[11px] font-mono text-mac-tertiary sele…\">",
-                  "nodeLabel": "PaperForge Studio\n·\nOrigin-Isolated WebAssembly Engine\n·\n100% In-Memory RAM · Z…"
+                  "nodeLabel": "Clinch Studio\n·\nOrigin-Isolated WebAssembly Engine\n·\n100% In-Memory RAM · Z…"
                 },
                 "score": 0.008707363777425741
               }

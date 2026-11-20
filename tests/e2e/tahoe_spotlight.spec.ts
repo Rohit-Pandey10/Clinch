@@ -29,7 +29,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
 
     await page.evaluate(() => {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('paperforge-theme', 'dark');
+      localStorage.setItem('clinch-theme', 'dark');
     });
 
     const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
@@ -54,7 +54,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
 
     await page.evaluate(() => {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('paperforge-theme', 'dark');
+      localStorage.setItem('clinch-theme', 'dark');
     });
 
     const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
@@ -83,7 +83,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
 
     await page.evaluate(() => {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('paperforge-theme', 'dark');
+      localStorage.setItem('clinch-theme', 'dark');
     });
 
     const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
@@ -103,7 +103,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
 
     await page.evaluate(() => {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('paperforge-theme', 'dark');
+      localStorage.setItem('clinch-theme', 'dark');
     });
 
     const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
@@ -124,7 +124,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
 
     await page.evaluate(() => {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('paperforge-theme', 'dark');
+      localStorage.setItem('clinch-theme', 'dark');
     });
 
     const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
@@ -146,7 +146,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
 
     await page.evaluate(() => {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('paperforge-theme', 'dark');
+      localStorage.setItem('clinch-theme', 'dark');
     });
 
     const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
@@ -168,7 +168,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
 
     await page.evaluate(() => {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('paperforge-theme', 'dark');
+      localStorage.setItem('clinch-theme', 'dark');
     });
 
     // Press Cmd+K to open global overlay
@@ -190,7 +190,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
 
     await page.evaluate(() => {
       document.documentElement.classList.remove('dark');
-      localStorage.setItem('paperforge-theme', 'light');
+      localStorage.setItem('clinch-theme', 'light');
     });
 
     const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);
@@ -210,7 +210,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
 
     await page.evaluate(() => {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('paperforge-theme', 'dark');
+      localStorage.setItem('clinch-theme', 'dark');
     });
 
     const capsule = page.locator('.liquid-glass-capsule');
@@ -228,7 +228,7 @@ test.describe('macOS Tahoe Liquid Glass Spotlight Polish Suite', () => {
 
     await page.evaluate(() => {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('paperforge-theme', 'dark');
+      localStorage.setItem('clinch-theme', 'dark');
     });
 
     const searchInput = page.getByPlaceholder(/Search (tools|for a PDF tool)/i);

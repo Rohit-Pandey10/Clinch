@@ -5,7 +5,7 @@ import { getToolGradient, CATEGORY_GRADIENTS } from '../../utils/toolColors';
 
 export { CATEGORY_GRADIENTS, getToolGradient };
 
-interface PaperForgeAppIconProps {
+export interface ClinchAppIconProps {
   iconName?: string;
   size?: number;
   gradient?: string;
@@ -14,7 +14,7 @@ interface PaperForgeAppIconProps {
   className?: string;
 }
 
-export const PaperForgeAppIcon: React.FC<PaperForgeAppIconProps> = ({
+export const ClinchAppIcon: React.FC<ClinchAppIconProps> = ({
   iconName,
   size = 34,
   gradient,
@@ -51,3 +51,4 @@ export const PaperForgeAppIcon: React.FC<PaperForgeAppIconProps> = ({
     </div>
   );
 };
+

@@ -8,6 +8,23 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Stitch Obsidian & Paper Tokens
+        'bg-canvas': 'var(--bg-canvas)',
+        'bg-sidebar': 'var(--bg-sidebar)',
+        'bg-surface': 'var(--bg-surface)',
+        'bg-inset': 'var(--bg-inset)',
+        'bg-raised': 'var(--bg-raised)',
+        'border-subtle': 'var(--border-subtle)',
+        'border-strong': 'var(--border-strong)',
+        'btn-primary-bg': 'var(--btn-primary-bg)',
+        'btn-primary-fg': 'var(--btn-primary-fg)',
+        'success-fg': 'var(--success-fg)',
+        'success-bg': 'var(--success-bg)',
+        'warning-fg': 'var(--warning-fg)',
+        'warning-bg': 'var(--warning-bg)',
+        'danger-fg': 'var(--danger-fg)',
+        'danger-bg': 'var(--danger-bg)',
+
         // Precise Color Tokens (Section 3)
         'bg-window': 'var(--bg-window)',
         'bg-sidebar': 'var(--bg-sidebar)',

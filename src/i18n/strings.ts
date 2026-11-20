@@ -1,5 +1,7 @@
+import { APP_NAME, APP_TAGLINE } from '../config/brand';
+
 /**
- * Centralized English UI Strings Module for PaperForge
+ * Centralized English UI Strings Module for Clinch
  * 
  * Contains all user-facing UI copy for accessibility, localizability,
  * consistency, and maintainability across mobile and desktop surfaces.
@@ -7,8 +9,8 @@
 
 export const strings = {
   common: {
-    appName: 'PaperForge',
-    tagline: 'Client-side PDF toolkit running 100% in your browser',
+    appName: APP_NAME,
+    tagline: APP_TAGLINE,
     privacyPill: 'Processed on your device',
     zeroUploadsNotice: 'Zero server uploads — 100% in-browser client-side RAM execution.',
     back: 'Back',
@@ -80,9 +82,9 @@ export const strings = {
     statusOnline: 'Online',
     statusOffline: 'Offline ready',
     airplaneModeTipTitle: 'Offline Proof & Airplane Mode',
-    airplaneModeTipBody: 'PaperForge runs 100% client-side in browser RAM with no server uploads. You can turn on Airplane mode right now to prove that all PDF processing happens locally on your device.',
+    airplaneModeTipBody: 'Clinch runs 100% client-side in browser RAM with no server uploads. You can turn on Airplane mode right now to prove that all PDF processing happens locally on your device.',
     airplaneModeButton: 'Try airplane mode test',
-    airplaneModeActive: 'You are currently offline. PaperForge continues to work completely.',
+    airplaneModeActive: 'You are currently offline. Clinch continues to work completely.',
   },
 
   engineNotice: {
@@ -133,7 +135,7 @@ export const strings = {
 
   shareTarget: {
     title: 'Received Shared Files',
-    subtitle: 'PaperForge received files via Web Share Target. Processing occurs 100% locally on your phone.',
+    subtitle: 'Clinch received files via Web Share Target. Processing occurs 100% locally on your phone.',
     chooseToolPrompt: 'Choose what you would like to do with these files:',
     noFilesFound: 'No shared files found in the temporary cache. Please try sharing from your app again.',
     iosNote: 'Note: Web Share Target is supported on Android Chrome (PWA installed). iOS Safari does not support the PWA Share Target standard yet; use standard file picker instead.',

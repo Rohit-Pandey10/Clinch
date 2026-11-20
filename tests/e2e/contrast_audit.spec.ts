@@ -93,8 +93,8 @@ test.describe('Section 2: Render-Based Contrast Test Suite', () => {
       test(`Contrast audit on ${vp.name} (${theme} mode)`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: theme });
         await page.addInitScript((mode) => {
-          localStorage.setItem('paperforge-theme-mode', mode);
-          localStorage.setItem('paperforge-theme', mode);
+          localStorage.setItem('clinch-theme-mode', mode);
+          localStorage.setItem('clinch-theme', mode);
           if (mode === 'dark') {
             document.documentElement.classList.add('dark');
           } else {
@@ -139,7 +139,7 @@ test.describe('Section 2: Render-Based Contrast Test Suite', () => {
         }
 
         // 4. Primary/Secondary buttons
-        const primaryBtn = page.locator('button:has-text("Choose files"), a:has-text("Privacy")').first();
+        const primaryBtn = page.locator('button:has-text("Choose files")').first();
         if (await primaryBtn.isVisible()) {
           const btnContrast = await getRenderedContrast(primaryBtn);
           expect(btnContrast.ratio).toBeGreaterThanOrEqual(btnContrast.minRequired);
@@ -177,8 +177,8 @@ test.describe('Section 2: Render-Based Contrast Test Suite', () => {
       test(`Visual baseline snapshot Home (${vp.name}, ${theme})`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: theme });
         await page.addInitScript((mode) => {
-          localStorage.setItem('paperforge-theme-mode', mode);
-          localStorage.setItem('paperforge-theme', mode);
+          localStorage.setItem('clinch-theme-mode', mode);
+          localStorage.setItem('clinch-theme', mode);
           if (mode === 'dark') {
             document.documentElement.classList.add('dark');
           } else {

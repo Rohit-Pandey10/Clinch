@@ -27,8 +27,8 @@ async function capture() {
     const page = await context.newPage();
 
     await page.addInitScript((t) => {
-      localStorage.setItem('paperforge-theme-mode', t);
-      localStorage.setItem('paperforge-theme', t);
+      localStorage.setItem('clinch-theme-mode', t);
+      localStorage.setItem('clinch-theme', t);
     }, theme);
 
     // 1. Home Top

@@ -135,7 +135,7 @@ export async function convertWordToPDF(
       bytes[7] === 0xe1
     ) {
       throw new Error(
-        'This is an older PowerPoint/Word file (.doc). PaperForge can convert .docx files. Open it in Word, Pages or Google Docs, save/export as .docx, then add it here.'
+        'This is an older PowerPoint/Word file (.doc). Clinch can convert .docx files. Open it in Word, Pages or Google Docs, save/export as .docx, then add it here.'
       );
     }
   }
@@ -157,7 +157,7 @@ export async function convertWordToPDF(
 
   // 4. Create hidden DOM viewport container
   const container = document.createElement('div');
-  container.className = 'paperforge-word-render-viewport';
+  container.className = 'clinch-word-render-viewport';
   container.style.cssText =
     'position: fixed; left: -9999px; top: 0; width: 1200px; visibility: hidden; pointer-events: none; z-index: -9999;';
   document.body.appendChild(container);

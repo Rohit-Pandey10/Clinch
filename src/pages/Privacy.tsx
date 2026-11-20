@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, ChevronLeft, ServerOff, Cpu, EyeOff, FileCheck, ExternalLink } from 'lucide-react';
+import { APP_NAME, REPO_URL } from '../config/brand';
 
 export const Privacy: React.FC = () => {
   return (
@@ -28,7 +29,7 @@ export const Privacy: React.FC = () => {
             Privacy & Local Architecture
           </h1>
           <p className="text-md leading-[1.65] text-text-2 max-w-[62ch] mx-auto">
-            How PaperForge protects your confidential documents with 100% in-browser processing and zero cloud uploads.
+            How {APP_NAME} protects your confidential documents with 100% in-browser processing and zero cloud uploads.
           </p>
         </div>
 
@@ -40,7 +41,7 @@ export const Privacy: React.FC = () => {
               <h2 className="text-base font-semibold">Zero Cloud Uploads</h2>
             </div>
             <p className="text-sm leading-relaxed text-text-2 max-w-[68ch]">
-              Your files are never uploaded. Processing happens on your device. Unlike traditional PDF converters that transmit files to remote cloud servers for rendering, PaperForge performs every transformation inside your local browser memory.
+              Your files are never uploaded. Processing happens on your device. Unlike traditional PDF converters that transmit files to remote cloud servers for rendering, {APP_NAME} performs every transformation inside your local browser memory.
             </p>
           </div>
 
@@ -82,7 +83,7 @@ export const Privacy: React.FC = () => {
             <h2 className="text-base font-semibold">Offline Proof: Try Airplane Mode</h2>
           </div>
           <p className="text-sm leading-relaxed text-text-2 max-w-[68ch]">
-            Want immediate physical proof that PaperForge never uploads your files? Turn on Airplane mode or disconnect your Wi-Fi right now. Every PDF tool—Merge, Compress, Organize, Add Text, Watermark, and Unlock—will continue functioning with 100% speed and precision because all document processing executes completely in local memory.
+            Want immediate physical proof that {APP_NAME} never uploads your files? Turn on Airplane mode or disconnect your Wi-Fi right now. Every PDF tool—Merge, Compress, Organize, Add Text, Watermark, and Unlock—will continue functioning with 100% speed and precision because all document processing executes completely in local memory.
           </p>
         </div>
 
@@ -93,7 +94,7 @@ export const Privacy: React.FC = () => {
             <h2 className="text-base font-semibold">Mobile Share Target &amp; Platform Support</h2>
           </div>
           <p className="text-sm leading-relaxed text-text-2 max-w-[68ch]">
-            When installed as a Progressive Web App (PWA) on Android Chrome, PaperForge integrates with the native Android share menu via Web Share Target. Files shared into PaperForge are passed directly into browser RAM and the local Service Worker cache without transmitting a single byte over the network. On iOS Safari, Apple does not yet support the PWA Web Share Target standard; use the regular in-app file picker instead.
+            When installed as a Progressive Web App (PWA) on Android Chrome, {APP_NAME} integrates with the native Android share menu via Web Share Target. Files shared into {APP_NAME} are passed directly into browser RAM and the local Service Worker cache without transmitting a single byte over the network. On iOS Safari, Apple does not yet support the PWA Web Share Target standard; use the regular in-app file picker instead.
           </p>
         </div>
 
@@ -108,7 +109,7 @@ export const Privacy: React.FC = () => {
                 <tr className="border-b border-border text-text-2">
                   <th className="py-2 font-semibold">Aspect</th>
                   <th className="py-2 font-semibold text-danger">Traditional Cloud PDF Tools</th>
-                  <th className="py-2 font-semibold text-success">PaperForge Native In-Browser</th>
+                  <th className="py-2 font-semibold text-success">{APP_NAME} Native In-Browser</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-text-2">
@@ -145,12 +146,12 @@ export const Privacy: React.FC = () => {
         {/* GitHub Link Footer */}
         <div className="text-center pt-2">
           <a
-            href="https://github.com/Rohit-Pandey10/file-toolkit"
+            href={REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-sm text-accent-text hover:underline font-medium"
           >
-            <span>Verify source code on GitHub (Rohit-Pandey10/file-toolkit)</span>
+            <span>Verify source code on GitHub (Rohit-Pandey10/clinch)</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>

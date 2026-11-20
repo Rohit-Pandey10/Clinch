@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { SEO_DATA, SITE_URL } from '../../src/data/seoData';
 
-test.describe('PaperForge SEO & Meta Tags Audit', () => {
+test.describe('Clinch SEO & Meta Tags Audit', () => {
 
   // --------------------------------------------------------------------------
   // 1. STATIC HEAD META TAGS ON HOMEPAGE
@@ -10,7 +10,7 @@ test.describe('PaperForge SEO & Meta Tags Audit', () => {
     await page.goto('/');
 
     // 1. Title & Meta Description
-    await expect(page).toHaveTitle('PaperForge');
+    await expect(page).toHaveTitle(/Clinch/);
     const desc = await page.locator('meta[name="description"]').getAttribute('content');
     expect(desc).toContain('Merge, split, compress');
     expect(desc?.length).toBeGreaterThan(50);
@@ -26,7 +26,7 @@ test.describe('PaperForge SEO & Meta Tags Audit', () => {
     expect(keywords).toContain('zero server uploads');
 
     // 4. Open Graph Tags
-    expect(await page.locator('meta[property="og:site_name"]').getAttribute('content')).toBe('PaperForge');
+    expect(await page.locator('meta[property="og:site_name"]').getAttribute('content')).toBe('Clinch');
     expect(await page.locator('meta[property="og:type"]').getAttribute('content')).toBe('website');
     expect(await page.locator('meta[property="og:url"]').getAttribute('content')).toBe(`${SITE_URL}/`);
     expect(await page.locator('meta[property="og:image"]').getAttribute('content')).toBe(`${SITE_URL}/og-image.png`);
@@ -53,9 +53,9 @@ test.describe('PaperForge SEO & Meta Tags Audit', () => {
     expect(parsedLd['@graph'].length).toBeGreaterThanOrEqual(3);
 
     const siteSchema = parsedLd['@graph'].find((g: any) => g['@type'] === 'WebSite');
-    expect(siteSchema.name).toBe('PaperForge');
+    expect(siteSchema.name).toBe('Clinch');
 
-    const appSchema = parsedLd['@graph'].find((g: any) => g['@type'] === 'SoftwareApplication');
+    const appSchema = parsedLd['@graph'].find((g: any) => g['@type'] === 'WebApplication' || g['@type'] === 'SoftwareApplication');
     expect(appSchema.applicationCategory).toBe('UtilitiesApplication');
     expect(appSchema.featureList.length).toBeGreaterThan(5);
   });
@@ -76,10 +76,10 @@ test.describe('PaperForge SEO & Meta Tags Audit', () => {
     expect(sitemapRes.status()).toBe(200);
     const sitemapText = await sitemapRes.text();
     expect(sitemapText).toContain('<?xml version="1.0" encoding="UTF-8"?>');
-    expect(sitemapText).toContain('<loc>https://paper-toolkit.vercel.app/</loc>');
-    expect(sitemapText).toContain('<loc>https://paper-toolkit.vercel.app/compress-pdf</loc>');
-    expect(sitemapText).toContain('<loc>https://paper-toolkit.vercel.app/merge-pdf</loc>');
-    expect(sitemapText).toContain('<loc>https://paper-toolkit.vercel.app/pdf-to-word</loc>');
+    expect(sitemapText).toContain('<loc>https://clinch.vercel.app/</loc>');
+    expect(sitemapText).toContain('<loc>https://clinch.vercel.app/compress-pdf</loc>');
+    expect(sitemapText).toContain('<loc>https://clinch.vercel.app/merge-pdf</loc>');
+    expect(sitemapText).toContain('<loc>https://clinch.vercel.app/pdf-to-word</loc>');
     expect(sitemapText).toContain('<lastmod>');
     expect(sitemapText).not.toContain('<priority>');
     expect(sitemapText).not.toContain('<changefreq>');
@@ -105,7 +105,7 @@ test.describe('PaperForge SEO & Meta Tags Audit', () => {
     const manifestRes = await page.request.get('/manifest.webmanifest');
     expect(manifestRes.status()).toBe(200);
     const manifest = await manifestRes.json();
-    expect(manifest.name).toBe('PaperForge — Client-Side PDF Toolkit');
+    expect(manifest.name).toBe('Clinch');
     expect(manifest.theme_color).toBe('#007AFF');
     expect(manifest.icons.length).toBeGreaterThanOrEqual(3);
   });
@@ -118,13 +118,13 @@ test.describe('PaperForge SEO & Meta Tags Audit', () => {
     await page.goto('/compress-pdf');
 
     // 1. Title & Canonical
-    await expect(page).toHaveTitle('Compress PDF — PaperForge');
+    await expect(page).toHaveTitle(SEO_DATA['/compress-pdf'].title);
     expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe(`${SITE_URL}/compress-pdf`);
 
     // 2. Open Graph & Twitter
     expect(await page.locator('meta[property="og:url"]').getAttribute('content')).toBe(`${SITE_URL}/compress-pdf`);
-    expect(await page.locator('meta[property="og:title"]').getAttribute('content')).toBe('Compress PDF — PaperForge');
-    expect(await page.locator('meta[name="twitter:title"]').getAttribute('content')).toBe('Compress PDF — PaperForge');
+    expect(await page.locator('meta[property="og:title"]').getAttribute('content')).toBe(SEO_DATA['/compress-pdf'].title);
+    expect(await page.locator('meta[name="twitter:title"]').getAttribute('content')).toBe(SEO_DATA['/compress-pdf'].title);
 
     // 3. Per-Route JSON-LD Structured Data
     const routeLd = await page.locator('#route-ld-json').textContent();
@@ -138,7 +138,7 @@ test.describe('PaperForge SEO & Meta Tags Audit', () => {
     expect(breadcrumbs.itemListElement.length).toBe(3);
     expect(breadcrumbs.itemListElement[0].name).toBe('Home');
     expect(breadcrumbs.itemListElement[1].name).toBe('Optimize');
-    expect(breadcrumbs.itemListElement[2].name).toBe('Compress PDF');
+    expect(breadcrumbs.itemListElement[2].name).toContain('Compress PDF');
 
     // Check HowTo schema
     const howTo = parsedRouteLd['@graph'].find((g: any) => g['@type'] === 'HowTo');

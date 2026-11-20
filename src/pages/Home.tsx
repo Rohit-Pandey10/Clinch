@@ -2,18 +2,27 @@ import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom';
 import { 
   FileText, 
-  UploadCloud, 
-  Star
+  Upload, 
+  Search,
+  X,
+  Combine,
+  Scissors,
+  LayoutGrid,
+  Image,
+  ArrowDownToLine
 } from 'lucide-react';
-import { CATEGORIES as REGISTRY_CATEGORIES, getToolsByCategory, getPopularTools } from '../data/tools';
+import { CATEGORIES as REGISTRY_CATEGORIES, getToolsByCategory } from '../data/tools';
 import { ToolCategory } from '../types';
 import { DynamicIcon } from '../components/common/DynamicIcon';
-import { getToolGradient } from '../utils/toolColors';
 import { Spotlight } from '../components/spotlight/Spotlight';
+import { APP_NAME, APP_TAGLINE } from '../constants/app';
 
-const CATEGORIES = [
-  { id: 'all', label: 'All Tools' },
-  ...REGISTRY_CATEGORIES.map(c => ({ id: c.id, label: c.label })),
+const CATEGORY_TABS = [
+  { id: 'all', label: 'All tools', roleName: 'All Tools' },
+  { id: 'organize', label: 'Organize', roleName: 'Organize' },
+  { id: 'convert', label: 'Convert', roleName: 'Convert' },
+  { id: 'edit', label: 'Edit', roleName: 'Edit' },
+  { id: 'optimize-secure', label: 'Optimize', roleName: 'Optimize & Secure' },
 ];
 
 const VALID_CATEGORY_IDS = new Set(['all', 'organize', 'convert', 'edit', 'optimize-secure']);
@@ -27,19 +36,33 @@ function getCategoryFromHash(): string {
   return 'all';
 }
 
+interface PopularShortcut {
+  id: string;
+  name: string;
+  path: string;
+  iconName: string;
+}
+
+const POPULAR_SHORTCUTS: PopularShortcut[] = [
+  { id: 'merge-pdf', name: 'Merge PDF', path: '/merge-pdf', iconName: 'Combine' },
+  { id: 'split-pdf', name: 'Split PDF', path: '/split-pdf', iconName: 'Scissors' },
+  { id: 'organize-pdf', name: 'Organize', path: '/organize-pdf', iconName: 'LayoutGrid' },
+  { id: 'pdf-to-word', name: 'PDF to Word', path: '/pdf-to-word', iconName: 'FileText' },
+  { id: 'jpg-to-pdf', name: 'JPG to PDF', path: '/jpg-to-pdf', iconName: 'Image' },
+  { id: 'compress-pdf', name: 'Compress', path: '/compress-pdf', iconName: 'ArrowDownToLine' },
+];
+
 export const Home: React.FC = () => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<string>(getCategoryFromHash);
-  const [isSpotlightOpen, setIsSpotlightOpen] = useState(false);
   const [isMobileSpotlightOpen, setIsMobileSpotlightOpen] = useState(false);
   const [droppedFiles, setDroppedFiles] = useState<File[] | null>(null);
   const [dragToast, setDragToast] = useState<string | null>(null);
   const [isDropzoneDragging, setIsDropzoneDragging] = useState(false);
 
   const fileDropInputRef = useRef<HTMLInputElement>(null);
-  const categoryScrollRef = useRef<HTMLDivElement>(null);
-  const categoryButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Sync category with URL hash
   const handleSelectCategory = useCallback((catId: string) => {
@@ -61,24 +84,12 @@ export const Home: React.FC = () => {
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  // Auto-scroll active category chip into view smoothly
-  useEffect(() => {
-    if (activeCategory && categoryButtonRefs.current[activeCategory]) {
-      categoryButtonRefs.current[activeCategory]?.scrollIntoView({
-        behavior: 'smooth',
-        inline: 'center',
-        block: 'nearest',
-      });
-    }
-  }, [activeCategory]);
-
   // Global keyboard shortcut for ⌘K / Ctrl+K on Home
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        const input = document.querySelector<HTMLInputElement>('input[role="combobox"]');
-        input?.focus();
+        searchInputRef.current?.focus();
       }
     };
 
@@ -86,33 +97,39 @@ export const Home: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Popular tools displayed as compact shortcut strip
-  const popularTools = useMemo(() => {
-    return getPopularTools().slice(0, 6);
-  }, []);
-
-  const popularIds = useMemo(() => {
-    return new Set(popularTools.map(t => t.id));
-  }, [popularTools]);
-
-  // Tool groups strictly deduplicated: each tool appears exactly once in the grid
+  // Filter tools by active category and search query
   const displayGroups = useMemo(() => {
-    if (activeCategory === 'all') {
-      return REGISTRY_CATEGORIES.map(cat => ({
-        id: cat.id,
-        label: cat.label,
-        tools: getToolsByCategory(cat.id),
-      }));
-    }
-    const cat = REGISTRY_CATEGORIES.find(c => c.id === activeCategory);
-    return [
-      {
-        id: activeCategory,
-        label: cat ? cat.label : activeCategory,
-        tools: getToolsByCategory(activeCategory as ToolCategory),
-      },
-    ];
-  }, [activeCategory]);
+    const query = searchQuery.trim().toLowerCase();
+    const baseCategories = activeCategory === 'all'
+      ? REGISTRY_CATEGORIES
+      : REGISTRY_CATEGORIES.filter(c => c.id === activeCategory);
+
+    return baseCategories
+      .map(cat => {
+        let tools = getToolsByCategory(cat.id);
+        if (query) {
+          tools = tools.filter(t => 
+            t.name.toLowerCase().includes(query) || 
+            t.description.toLowerCase().includes(query) ||
+            t.path.toLowerCase().includes(query)
+          );
+        }
+        return {
+          id: cat.id,
+          label: cat.label,
+          tools,
+        };
+      })
+      .filter(group => group.tools.length > 0);
+  }, [activeCategory, searchQuery]);
+
+  const totalMatchingTools = useMemo(() => {
+    return displayGroups.reduce((acc, g) => acc + g.tools.length, 0);
+  }, [displayGroups]);
+
+  const firstMatchingTool = useMemo(() => {
+    return displayGroups[0]?.tools[0];
+  }, [displayGroups]);
 
   // Handle quick file drops onto Home
   const handleQuickUpload = (files: File[]) => {
@@ -138,10 +155,10 @@ export const Home: React.FC = () => {
 
   return (
     <section 
-      aria-label="Studio Workspace" 
-      className="flex-1 p-3.5 sm:p-7 flex flex-col justify-start min-w-0 bg-transparent h-auto"
+      aria-label="Clinch Workspace" 
+      className="flex-1 w-full px-4 sm:px-8 py-8 sm:py-10 flex flex-col justify-start min-w-0 bg-[var(--bg-canvas)]"
     >
-      <div className="w-full max-w-3xl mx-auto flex flex-col items-center">
+      <div className="w-full max-w-[920px] mx-auto space-y-8">
         {/* Hidden native file input for universal dropzone */}
         <input
           ref={fileDropInputRef}
@@ -157,270 +174,268 @@ export const Home: React.FC = () => {
         />
 
         {/* =========================================================================
-            SPOTLIGHT CAPSULE & GREETING
+            1. HERO TITLE & TAGLINE (Linear / Stripe Caliber Restraint)
            ========================================================================= */}
-        <div 
-          className="w-full max-w-[700px] mx-auto flex flex-col items-center relative z-30 pt-2 sm:pt-4"
-          onClick={() => {
-            if (typeof window !== 'undefined' && window.innerWidth <= 700) {
-              setIsMobileSpotlightOpen(true);
+        <div className="space-y-1.5">
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--text-1)]">
+            {APP_NAME}
+          </h1>
+          <p className="text-sm sm:text-base text-[var(--text-2)] font-normal">
+            {APP_TAGLINE}
+          </p>
+        </div>
+
+        {/* =========================================================================
+            2. SEARCH CAPSULE & CATEGORY PILLS (Match Stitch Reference)
+           ========================================================================= */}
+        <div className="space-y-3">
+          {/* Search Capsule Input */}
+          <div className="relative w-full h-11 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] focus-within:border-[var(--accent)] focus-within:ring-1 focus-within:ring-[var(--accent)] flex items-center px-3.5 shadow-subtle transition-all">
+            <Search className="w-4 h-4 text-[var(--text-3)] shrink-0 mr-2.5" />
+            <input
+              ref={searchInputRef}
+              type="text"
+              role="combobox"
+              aria-expanded={totalMatchingTools > 0 && searchQuery.trim().length > 0}
+              aria-activedescendant={searchQuery.trim().length > 0 && firstMatchingTool ? `tool-opt-${firstMatchingTool.id}` : undefined}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search tools, actions, shortcuts..."
+              className="w-full bg-transparent text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none font-normal"
+            />
+            {searchQuery ? (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => setSearchQuery('')}
+                className="w-6 h-6 rounded-md flex items-center justify-center text-[var(--text-3)] hover:text-[var(--text-1)] hover:bg-[var(--bg-inset)] transition-colors shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            ) : (
+              <kbd className="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-xs text-[var(--text-3)] bg-[var(--bg-inset)] border border-[var(--border-subtle)] rounded font-sans shrink-0">
+                ⌘K
+              </kbd>
+            )}
+          </div>
+
+          {/* Category Filter Pills */}
+          <div 
+            role="tablist"
+            aria-label="Filter tools by category"
+            className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1"
+          >
+            {CATEGORY_TABS.map((tab) => {
+              const isActive = activeCategory === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-label={tab.roleName}
+                  aria-selected={isActive}
+                  onClick={() => handleSelectCategory(tab.id)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all select-none whitespace-nowrap ${
+                    isActive
+                      ? 'bg-[var(--bg-raised)] text-[var(--text-1)] border border-[var(--border-strong)] shadow-xs'
+                      : 'text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--bg-inset)]/60 border border-transparent'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* =========================================================================
+            3. UNIVERSAL DROPZONE (Match Stitch Reference)
+            1.5px dashed --border-strong, 16px radius, upload icon tile,
+            "Drop a PDF or image here", solid high-contrast "Choose files" button
+           ========================================================================= */}
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDropzoneDragging(true);
+          }}
+          onDragLeave={(e) => {
+            e.preventDefault();
+            setIsDropzoneDragging(false);
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDropzoneDragging(false);
+            if (e.dataTransfer.files) {
+              handleQuickUpload(Array.from(e.dataTransfer.files));
             }
           }}
-        >
-          {/* Greeting Line */}
-          <div className="text-center text-caption font-medium text-text-2 mb-2 tracking-normal">
-            What would you like to do?
-          </div>
-
-          {/* macOS Tahoe Liquid Glass Spotlight (Inline mode) */}
-          <Spotlight
-            mode="inline"
-            query={searchQuery}
-            onQueryChange={setSearchQuery}
-            activeCategory={activeCategory}
-            onCategoryChange={handleSelectCategory}
-            onPanelStateChange={setIsSpotlightOpen}
-          />
-        </div>
-
-        {/* =========================================================================
-            HORIZONTALLY SCROLLABLE CATEGORY TABS (Filters grid & updates URL hash)
-           ========================================================================= */}
-        <div 
-          className={`w-full max-w-full relative my-4 sm:my-5 transition-opacity duration-150 flex justify-center ${
-            isSpotlightOpen ? 'hidden' : 'block'
+          onClick={() => fileDropInputRef.current?.click()}
+          className={`group cursor-pointer rounded-2xl border-[1.5px] border-dashed p-8 sm:p-10 text-center flex flex-col items-center justify-center transition-all select-none relative ${
+            isDropzoneDragging
+              ? 'border-[var(--accent)] bg-[var(--accent)]/5 scale-[1.004] ring-2 ring-[var(--accent)]/20'
+              : 'border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-inset)]/40 hover:border-[var(--text-2)] shadow-subtle'
           }`}
         >
-          <div className="relative max-w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)]">
-            <div 
-              ref={categoryScrollRef}
-              role="tablist"
-              aria-label="Filter tools by category"
-              className="inline-flex items-center gap-1 overflow-x-auto scrollbar-none snap-x snap-mandatory px-4 py-1 select-none p-1 bg-black/[0.04] dark:bg-white/[0.05] rounded-full border border-black/[0.05] dark:border-white/[0.08]"
-            >
-              {CATEGORIES.map((cat) => {
-                const isActive = activeCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    ref={(el) => { categoryButtonRefs.current[cat.id] = el; }}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => handleSelectCategory(cat.id)}
-                    className={`snap-center shrink-0 min-h-[32px] px-3.5 py-1 text-caption font-medium rounded-full transition-all duration-120 whitespace-nowrap ${
-                      isActive 
-                        ? 'bg-white dark:bg-[#2B2D37] text-text-1 shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_1px_rgba(0,0,0,0.04)] font-semibold' 
-                        : 'text-text-2 hover:text-text-1 hover:bg-black/[0.02] dark:hover:bg-white/[0.02]'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
-            </div>
+          {/* Centered Upload Icon Tile */}
+          <div className="w-10 h-10 rounded-xl bg-[var(--bg-inset)] border border-[var(--border-subtle)] text-[var(--text-1)] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shadow-xs">
+            <Upload className="w-5 h-5 stroke-[1.8]" />
           </div>
-        </div>
 
-        {/* =========================================================================
-            UNIVERSAL DROPZONE, POPULAR SHORTCUTS & LAUNCHPAD GRID
-           ========================================================================= */}
-        <div 
-          className={`w-full space-y-6 sm:space-y-8 transition-all duration-150 ${
-            isSpotlightOpen ? 'hidden' : 'block'
-          }`}
-        >
-          {/* Universal Dropzone */}
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDropzoneDragging(true);
+          {/* Heading */}
+          <div className="text-base font-medium text-[var(--text-1)] mb-3">
+            Drop a PDF or image here
+          </div>
+
+          {/* Solid High-Contrast Primary "Choose files" Button */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              fileDropInputRef.current?.click();
             }}
-            onDragLeave={(e) => {
-              e.preventDefault();
-              setIsDropzoneDragging(false);
-            }}
-            onDrop={(e) => {
-              e.preventDefault();
-              setIsDropzoneDragging(false);
-              if (e.dataTransfer.files) {
-                handleQuickUpload(Array.from(e.dataTransfer.files));
-              }
-            }}
-            onClick={() => fileDropInputRef.current?.click()}
-            className={`group cursor-pointer rounded-card border p-5 sm:p-7 text-center flex flex-col items-center justify-center transition-all select-none relative overflow-hidden ${
-              isDropzoneDragging
-                ? 'border-accent bg-accent/10 shadow-elevated scale-[1.004] ring-2 ring-accent/20'
-                : 'border-border/70 dark:border-white/[0.08] bg-surface-raised/40 dark:bg-white/[0.02] hover:bg-surface-raised/70 dark:hover:bg-white/[0.04] hover:border-accent/40 shadow-subtle'
-            }`}
+            className="px-4 py-2 rounded-lg bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] font-medium text-xs shadow-sm hover:opacity-90 active:scale-[0.98] transition-all mb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
-            <div className="w-11 h-11 rounded-mac bg-accent/10 text-accent flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform shadow-xs">
-              <UploadCloud className="w-5 h-5 stroke-[1.8]" />
+            Choose files
+          </button>
+
+          {/* Supported Formats Plain Text Line (Zero Monospace) */}
+          <p className="text-xs text-[var(--text-3)] font-normal">
+            Supports PDF, Word, Excel, PowerPoint, and images
+          </p>
+        </div>
+
+        {/* Toast Notification */}
+        {dragToast && (
+          <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-[var(--bg-raised)] text-[var(--text-1)] px-4 py-2.5 rounded-full text-xs shadow-elevated border border-[var(--border-strong)] animate-in fade-in slide-in-from-bottom-2 duration-150">
+            {dragToast}
+          </div>
+        )}
+
+        {/* =========================================================================
+            4. POPULAR SHORTCUTS (6 Tiles in Stitch Grid)
+           ========================================================================= */}
+        {activeCategory === 'all' && !searchQuery && (
+          <div className="space-y-3" data-testid="popular-strip">
+            <div className="text-xs font-semibold text-[var(--text-2)] select-none">
+              Popular shortcuts
             </div>
-
-            {/* Primary "Choose files" button on touch devices */}
-            <div className="hidden [@media(pointer:coarse)]:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent text-white font-medium text-caption shadow-md mb-2">
-              <UploadCloud className="w-4 h-4 stroke-[2]" />
-              <span>Choose files</span>
-            </div>
-
-            {/* Title: 20px desktop / 18px mobile, text-text-1 */}
-            <div className="text-lg sm:text-xl font-semibold text-text-1 tracking-tight [@media(pointer:coarse)]:hidden">
-              Drop any document or image here
-            </div>
-
-            {/* Help text: text-caption, text-text-2 */}
-            <p className="text-caption text-text-2 mt-0.5">
-              <span className="[@media(pointer:coarse)]:hidden">or click to choose files from device · 100% private in browser</span>
-              <span className="hidden [@media(pointer:coarse)]:inline">Processed 100% locally on your phone</span>
-            </p>
-
-            {/* Supported Type Chips */}
-            <div className="flex flex-wrap items-center justify-center gap-1.5 mt-2.5">
-              {['.pdf', '.docx', '.xlsx', '.pptx', '.jpg', '.png'].map((ext) => (
-                <span 
-                  key={ext} 
-                  className="font-mono px-2 py-0.5 rounded-[5px] bg-black/[0.04] dark:bg-white/[0.06] text-xs font-medium text-text-3 border border-black/[0.04] dark:border-white/[0.05]"
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              {POPULAR_SHORTCUTS.map((shortcut) => (
+                <button
+                  key={shortcut.id}
+                  type="button"
+                  onClick={() => navigate(shortcut.path)}
+                  className="flex flex-col items-center justify-center p-3.5 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-inset)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-all group cursor-pointer shadow-subtle hover:shadow-card hover:-translate-y-0.5 text-center"
                 >
-                  {ext}
-                </span>
+                  <div className="w-8 h-8 rounded-lg bg-[var(--bg-inset)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-1)] mb-2 group-hover:scale-105 transition-transform shadow-xs">
+                    <DynamicIcon name={shortcut.iconName} className="w-4 h-4 stroke-[1.8]" />
+                  </div>
+                  <span className="text-xs font-medium text-[var(--text-1)] truncate w-full">
+                    {shortcut.name}
+                  </span>
+                </button>
               ))}
             </div>
           </div>
+        )}
 
-          {/* Toast Notification */}
-          {dragToast && (
-            <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-[#1E1E1E] text-white px-4 py-2.5 rounded-full text-xs shadow-elevated border border-white/20 animate-in fade-in slide-in-from-bottom-2 duration-150">
-              {dragToast}
+        {/* =========================================================================
+            5. MAIN RESPONSIVE TOOL GRID (3 Columns in Stitch Layout)
+            Preserves ALL 21 tools across the 4 groups. Exactly once per tool.
+           ========================================================================= */}
+        <div className="space-y-8" data-testid="tools-grid">
+          {totalMatchingTools === 0 ? (
+            <div className="text-center py-12 space-y-3">
+              <p className="text-sm font-medium text-[var(--text-2)]">No matching tools</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setActiveCategory('all');
+                }}
+                className="px-4 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-xs text-[var(--text-1)] font-medium transition-colors"
+              >
+                Reset search filters
+              </button>
             </div>
-          )}
-
-          {/* =========================================================================
-              COMPACT POPULAR STRIP (6 icon shortcuts at top, no duplicate full cards)
-             ========================================================================= */}
-          {activeCategory === 'all' && (
-            <div className="space-y-2 pt-1" data-testid="popular-strip">
-              <div className="flex items-center gap-1.5 px-1 text-xs font-semibold uppercase tracking-wider text-text-3">
-                <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                <span>Popular Shortcuts</span>
-              </div>
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                {popularTools.map((tool) => (
-                  <button
-                    key={`popular-strip-${tool.id}`}
-                    type="button"
-                    onClick={() => navigate(tool.path)}
-                    className="flex flex-col items-center justify-center p-2.5 rounded-mac bg-surface dark:bg-[#1E1F27] hover:bg-surface-raised dark:hover:bg-[#252732] border border-border/70 dark:border-white/[0.08] hover:border-accent/40 text-center transition-all group cursor-pointer shadow-subtle hover:shadow-card"
-                  >
-                    <div 
-                      className="w-7 h-7 rounded-[7px] flex items-center justify-center text-white shrink-0 group-hover:scale-105 transition-transform shadow-xs mb-1.5"
-                      style={{ background: getToolGradient(tool.category) }}
-                    >
-                      <DynamicIcon name={tool.iconName} className="w-3.5 h-3.5 stroke-[1.8]" />
-                    </div>
-                    <span className="text-caption font-medium text-text-1 group-hover:text-accent transition-colors truncate w-full">
-                      {tool.name}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* =========================================================================
-              MAIN RESPONSIVE GRID (Each tool appears exactly ONCE in its category)
-              CSS grid: repeat(auto-fill, minmax(220px, 1fr)), equal card heights
-             ========================================================================= */}
-          <div className="space-y-6 sm:space-y-8" data-testid="tools-grid">
-            {displayGroups.map((group) => (
-              <div key={group.id} className="space-y-3">
-                {/* Section Header */}
-                <div className="flex items-center justify-between px-1">
-                  <h2 className="text-lg font-semibold capitalize text-text-1 tracking-tight">
+          ) : (
+            displayGroups.map((group) => (
+              <div key={group.id} className="space-y-3.5">
+                {/* Category Heading */}
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold capitalize text-[var(--text-2)] tracking-tight">
                     {group.label}
                   </h2>
                 </div>
 
-                {/* CSS Grid with repeat(auto-fill, minmax(220px, 1fr)) */}
-                <div 
-                  className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3"
-                  style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}
-                >
+                {/* 3 Columns Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                   {group.tools.map((tool) => {
-                    const isPopular = popularIds.has(tool.id);
+                    const isBeta = tool.status === 'beta' || tool.badge === 'Beta' || tool.category === 'convert';
 
                     return (
                       <button
                         key={tool.id}
+                        id={`tool-opt-${tool.id}`}
                         data-tool-id={tool.id}
                         data-testid="tool-card"
                         type="button"
                         onClick={() => navigate(tool.path)}
-                        className="p-3.5 sm:p-4 rounded-card bg-surface dark:bg-[#1E1F27] hover:bg-surface-raised dark:hover:bg-[#252732] border border-border/70 dark:border-white/[0.08] hover:border-accent/40 text-left transition-all duration-120 group flex flex-col justify-between shadow-subtle hover:shadow-card hover:-translate-y-0.5 h-full min-h-[96px] cursor-pointer"
+                        className="p-4 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-inset)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-left transition-all duration-120 group flex flex-col justify-between shadow-subtle hover:shadow-card hover:-translate-y-0.5 min-h-[108px] cursor-pointer"
                       >
-                        <div className="flex items-start gap-2.5 w-full">
-                          <div 
-                            className="w-8 h-8 rounded-[8px] flex items-center justify-center text-white shrink-0 group-hover:scale-105 transition-transform shadow-xs mt-0.5"
-                            style={{ background: getToolGradient(tool.category) }}
-                          >
-                            <DynamicIcon name={tool.iconName} className="w-4 h-4 stroke-[1.8]" />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center justify-between gap-1">
-                              <span className="text-base font-semibold text-text-1 group-hover:text-accent transition-colors truncate">
-                                {tool.name}
-                              </span>
-                              <div className="flex items-center gap-1 shrink-0">
-                                {isPopular && (
-                                  <span title="Popular tool" className="inline-flex items-center">
-                                    <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
-                                  </span>
-                                )}
-                                {tool.badge && (
-                                  <span className="text-xs uppercase px-1.5 py-0.5 rounded bg-warning-bg text-warning-text border border-warning-text/30 font-semibold">
-                                    {tool.badge}
-                                  </span>
-                                )}
-                              </div>
+                        <div>
+                          {/* Squircle Icon & Title */}
+                          <div className="flex items-center gap-3 mb-2">
+                            <div className="w-8 h-8 rounded-lg bg-[var(--bg-inset)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-1)] shrink-0 group-hover:scale-105 transition-transform shadow-xs">
+                              <DynamicIcon name={tool.iconName} className="w-4 h-4 stroke-[1.8]" />
                             </div>
-                            <p className="text-caption leading-[1.45] text-text-2 mt-1 line-clamp-2 min-h-[30px]">
-                              {tool.shortSubtitle || tool.description}
-                            </p>
+                            <span className="text-sm font-semibold text-[var(--text-1)] truncate flex-1">
+                              {tool.name}
+                            </span>
+                            {isBeta && (
+                              <span className="text-xs font-medium px-1.5 py-0.5 rounded-full bg-[var(--warning-bg)] text-[var(--warning-fg)] border border-[var(--warning-fg)]/30 shrink-0">
+                                Beta
+                              </span>
+                            )}
                           </div>
+
+                          {/* Description */}
+                          <p className="text-xs text-[var(--text-2)] leading-relaxed line-clamp-2">
+                            {tool.shortSubtitle || tool.description}
+                          </p>
                         </div>
                       </button>
                     );
                   })}
                 </div>
               </div>
-            ))}
-          </div>
-
+            ))
+          )}
         </div>
-
       </div>
 
       {/* Smart Tool Chooser Modal on File Drop */}
       {droppedFiles && (
         <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150"
           onClick={() => setDroppedFiles(null)}
         >
           <div 
-            className="mac-glass-window rounded-mac p-6 max-w-md w-full shadow-2xl border border-white/20 text-center space-y-4"
+            data-testid="smart-tool-chooser"
+            className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-6 max-w-md w-full shadow-2xl text-center space-y-4"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
           >
-            <div className="w-10 h-10 rounded-full bg-mac-accent/10 text-mac-accent flex items-center justify-center mx-auto">
-              <FileText className="w-5 h-5 stroke-[1.75]" />
+            <div className="w-10 h-10 rounded-xl bg-[var(--bg-inset)] border border-[var(--border-subtle)] text-[var(--text-1)] flex items-center justify-center mx-auto">
+              <FileText className="w-5 h-5 stroke-[1.8]" />
             </div>
 
             <div>
-              <div className="text-sm font-semibold text-mac-text truncate">
+              <div className="text-sm font-semibold text-[var(--text-1)] truncate">
                 {droppedFiles[0].name}
               </div>
-              <p className="text-xs text-mac-secondary mt-1">
+              <p className="text-xs text-[var(--text-2)] mt-1">
                 Choose an action for this document:
               </p>
             </div>
@@ -429,28 +444,28 @@ export const Home: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/compress-pdf', { state: { initialFiles: droppedFiles } })}
-                className="p-3 rounded-control mac-glass-window hover:bg-mac-accent hover:text-white transition-colors text-xs font-medium text-mac-text shadow-xs"
+                className="p-3 rounded-xl bg-[var(--bg-inset)] hover:bg-[var(--bg-raised)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-all text-xs font-medium text-[var(--text-1)]"
               >
                 Compress PDF
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/split-pdf', { state: { initialFiles: droppedFiles } })}
-                className="p-3 rounded-control mac-glass-window hover:bg-mac-accent hover:text-white transition-colors text-xs font-medium text-mac-text shadow-xs"
+                className="p-3 rounded-xl bg-[var(--bg-inset)] hover:bg-[var(--bg-raised)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-all text-xs font-medium text-[var(--text-1)]"
               >
                 Split PDF
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/organize-pdf', { state: { initialFiles: droppedFiles } })}
-                className="p-3 rounded-control mac-glass-window hover:bg-mac-accent hover:text-white transition-colors text-xs font-medium text-mac-text shadow-xs"
+                className="p-3 rounded-xl bg-[var(--bg-inset)] hover:bg-[var(--bg-raised)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-all text-xs font-medium text-[var(--text-1)]"
               >
                 Organize PDF
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/protect-pdf', { state: { initialFiles: droppedFiles } })}
-                className="p-3 rounded-control mac-glass-window hover:bg-mac-accent hover:text-white transition-colors text-xs font-medium text-mac-text shadow-xs"
+                className="p-3 rounded-xl bg-[var(--bg-inset)] hover:bg-[var(--bg-raised)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-all text-xs font-medium text-[var(--text-1)]"
               >
                 Protect PDF
               </button>
@@ -460,7 +475,7 @@ export const Home: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setDroppedFiles(null)}
-                className="text-xs text-mac-tertiary hover:text-mac-text transition-colors"
+                className="text-xs text-[var(--text-3)] hover:text-[var(--text-1)] transition-colors"
               >
                 Cancel
               </button>

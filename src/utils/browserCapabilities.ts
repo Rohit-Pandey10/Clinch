@@ -43,7 +43,7 @@ export function checkBrowserCapabilities(): BrowserCapabilityReport {
   if (!hasWebAssembly) missingFeatures.push('WebAssembly');
   if (!hasWebWorkers) missingFeatures.push('Web Workers');
 
-  // OffscreenCanvas is non-fatal because PaperForge gracefully falls back to document.createElement('canvas')
+  // OffscreenCanvas is non-fatal because Clinch gracefully falls back to document.createElement('canvas')
   const fallbackActive = !hasOffscreenCanvas && typeof document !== 'undefined';
 
   // Critical features: WebAssembly or Web Workers
@@ -53,7 +53,7 @@ export function checkBrowserCapabilities(): BrowserCapabilityReport {
   if (criticalMissing) {
     noticeMessage = 'Your browser lacks WebAssembly or Web Worker support required for local in-memory PDF processing. Please use modern Safari 16.4+, Chrome 80+, or Firefox 100+.';
   } else if (!hasOffscreenCanvas) {
-    noticeMessage = 'OffscreenCanvas is not available on this browser. PaperForge is running in standard canvas fallback mode.';
+    noticeMessage = 'OffscreenCanvas is not available on this browser. Clinch is running in standard canvas fallback mode.';
   }
 
   return {

@@ -90,8 +90,8 @@ describe('Services Coverage Suite', () => {
         author: 'Finance Team',
         subject: 'Confidential Audit',
         keywords: ['finance, audit, 2026'],
-        creator: 'PaperForge',
-        producer: 'PaperForge PDF Engine'
+        creator: 'Clinch',
+        producer: 'Clinch PDF Engine'
       });
 
       const meta = await readPDFMetadata(updatedBytes);

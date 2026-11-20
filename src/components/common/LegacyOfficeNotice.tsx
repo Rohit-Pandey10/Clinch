@@ -19,8 +19,8 @@ export const LegacyOfficeNotice: React.FC<LegacyOfficeNoticeProps> = ({
   const targetExtension = isPpt ? '.pptx' : '.docx';
 
   const copy = isPpt
-    ? 'This is an older PowerPoint file (.ppt). PaperForge can convert .pptx files. Open it in PowerPoint, Keynote or Google Slides, save/export as .pptx, then add it here.'
-    : 'This is an older Word file (.doc). PaperForge can convert .docx files. Open it in Word, Pages or Google Docs, save/export as .docx, then add it here.';
+    ? 'This is an older PowerPoint file (.ppt). Clinch can convert .pptx files. Open it in PowerPoint, Keynote or Google Slides, save/export as .pptx, then add it here.'
+    : 'This is an older Word file (.doc). Clinch can convert .docx files. Open it in Word, Pages or Google Docs, save/export as .docx, then add it here.';
 
   return (
     <div

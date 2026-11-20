@@ -19,7 +19,7 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [textSize, setTextSizeState] = useState<TextSize>(() => {
     try {
-      const saved = localStorage.getItem('paperforge-text-size');
+      const saved = localStorage.getItem('clinch-text-size');
       if (saved === 'smaller' || saved === 'default' || saved === 'larger') return saved as TextSize;
     } catch {
       // Fallback
@@ -29,7 +29,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const [themeMode, setThemeModeState] = useState<ThemeMode>(() => {
     try {
-      const saved = localStorage.getItem('paperforge-theme-mode') || localStorage.getItem('paperforge-theme');
+      const saved = localStorage.getItem('clinch-theme-mode') || localStorage.getItem('clinch-theme');
       if (saved === 'dark' || saved === 'light' || saved === 'system') return saved as ThemeMode;
     } catch {
       // Fallback
@@ -65,8 +65,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       } else {
         document.documentElement.classList.remove('dark');
       }
-      localStorage.setItem('paperforge-theme', activeTheme);
-      localStorage.setItem('paperforge-theme-mode', themeMode);
+      localStorage.setItem('clinch-theme', activeTheme);
+      localStorage.setItem('clinch-theme-mode', themeMode);
     } catch {}
   }, [activeTheme, themeMode]);
 
@@ -74,7 +74,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     try {
       const pxSize = textSize === 'smaller' ? '15px' : textSize === 'larger' ? '18px' : '16px';
       document.documentElement.style.fontSize = pxSize;
-      localStorage.setItem('paperforge-text-size', textSize);
+      localStorage.setItem('clinch-text-size', textSize);
     } catch {}
   }, [textSize]);
 

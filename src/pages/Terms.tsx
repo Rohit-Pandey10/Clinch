@@ -38,7 +38,7 @@ export const Terms: React.FC = () => {
               1. 100% In-Browser Execution & File Ownership
             </h2>
             <p className="max-w-[68ch]">
-              PaperForge is a client-side web application. All document operations—merging, splitting, compressing, converting, editing, OCR, and password handling—execute solely within your web browser’s memory (RAM).
+              Clinch is a client-side web application. All document operations—merging, splitting, compressing, converting, editing, OCR, and password handling—execute solely within your web browser’s memory (RAM).
             </p>
             <p className="text-text-1 font-medium max-w-[68ch]">
               We never upload, copy, store, inspect, or retain your files. You retain full and exclusive ownership, copyright, and control of all documents you process.
@@ -51,7 +51,7 @@ export const Terms: React.FC = () => {
               2. Open Source & Permissive Licensing
             </h2>
             <p className="max-w-[68ch]">
-              PaperForge is free, open-source software distributed under the MIT License. You are free to use, inspect, fork, and self-host this application for personal, academic, or commercial purposes.
+              Clinch is free, open-source software distributed under the MIT License. You are free to use, inspect, fork, and self-host this application for personal, academic, or commercial purposes.
             </p>
           </section>
 
@@ -73,7 +73,7 @@ export const Terms: React.FC = () => {
               4. Changes & Updates
             </h2>
             <p className="max-w-[68ch]">
-              Any updates to these Terms will be reflected on this page with an updated version number. Since PaperForge requires no user accounts, no personal notifications are sent.
+              Any updates to these Terms will be reflected on this page with an updated version number. Since Clinch requires no user accounts, no personal notifications are sent.
             </p>
           </section>
         </div>

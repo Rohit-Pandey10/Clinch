@@ -29,7 +29,7 @@ export const Styleguide: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-border gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-3xl font-bold tracking-tight text-text-1">PaperForge Design System &amp; Styleguide</h1>
+            <h1 className="text-3xl font-bold tracking-tight text-text-1">Clinch Design System &amp; Styleguide</h1>
             <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning-text border border-warning-text/30">
               DEV ONLY
             </span>
@@ -334,7 +334,7 @@ export const Styleguide: React.FC = () => {
                     <span className="text-text-3 group-open:rotate-180 transition-transform">▼</span>
                   </summary>
                   <p className="text-base text-text-2 mt-2 leading-relaxed max-w-[68ch]">
-                    No. PaperForge updates only the internal page rotation matrix (/Rotate flag) in the PDF document structure without re-encoding or compressing existing vector elements or raster images.
+                    No. Clinch updates only the internal page rotation matrix (/Rotate flag) in the PDF document structure without re-encoding or compressing existing vector elements or raster images.
                   </p>
                 </details>
               </div>

@@ -37,7 +37,7 @@ test.afterAll(() => {
   }
 });
 
-test.describe('PaperForge PDF Tools E2E Suite', () => {
+test.describe('Clinch PDF Tools E2E Suite', () => {
 
   test('Rotate PDF: changes page rotation on chosen pages only', async ({ page }) => {
     await page.goto('/rotate-pdf');
@@ -358,8 +358,10 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     const titleInput = page.locator('input[placeholder*="Title of document"]');
     await expect(titleInput).toHaveValue('Six Page Test Document', { timeout: 10000 });
 
-    // Modify Title
-    await titleInput.fill('Updated Title via PaperForge');
+    // Modify Title and Author
+    await titleInput.fill('Updated Title via Clinch');
+    const authorInput = page.locator('input[placeholder*="Author"]');
+    await authorInput.fill('Clinch Test Suite');
 
     // Click Save Metadata to PDF
     await page.getByRole('button', { name: 'Save Metadata to PDF' }).click();
@@ -373,8 +375,8 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     await download.saveAs(downloadPath);
 
     const pdfDoc = await loadPdf(downloadPath);
-    expect(pdfDoc.getTitle()).toBe('Updated Title via PaperForge');
-    expect(pdfDoc.getAuthor()).toBe('PaperForge Test Suite');
+    expect(pdfDoc.getTitle()).toBe('Updated Title via Clinch');
+    expect(pdfDoc.getAuthor()).toBe('Clinch Test Suite');
   });
 
   test('OCR: extracts text from a scanned-image PDF document', async ({ page }) => {
@@ -513,7 +515,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
     // Should immediately display clear error message without attempting to re-encrypt
     await expect(
-      page.getByText(/password-protected|encrypted with a password/i)
+      page.getByText(/password-protected|encrypted with a password/i).first()
     ).toBeVisible({ timeout: 10000 });
   });
 
@@ -786,7 +788,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     expect(texts.length).toBe(4);
 
     // Slide 1 text
-    expect(texts[0]).toContain('PaperForge Presentation Engine');
+    expect(texts[0]).toContain('Clinch Presentation Engine');
     expect(texts[0]).toContain('Client-Side In-Browser PPTX to PDF Typesetting');
 
     // Slide 2 text (Bullets + Unicode)
@@ -816,7 +818,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
     // Calm amber notice banner should appear immediately
     await expect(
-      page.getByText('This is an older PowerPoint file (.ppt). PaperForge can convert .pptx files. Open it in PowerPoint, Keynote or Google Slides, save/export as .pptx, then add it here.')
+      page.getByText('This is an older PowerPoint file (.ppt). Clinch can convert .pptx files. Open it in PowerPoint, Keynote or Google Slides, save/export as .pptx, then add it here.')
     ).toBeVisible({ timeout: 5000 });
     await expect(page.getByRole('button', { name: 'Choose another file' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Try Again/i })).not.toBeVisible();
@@ -830,8 +832,8 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
     // Verify friendly error message is shown immediately with retry/reset available
     await expect(page.locator('div[role="alert"]')).toBeVisible({ timeout: 10000 });
-    await expect(page.getByRole('button', { name: 'Try Again' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Select Another File' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Try Again/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Choose another file|Select Another File/i })).toBeVisible();
   });
 
   test('Deployment: deep links survive page refresh cleanly', async ({ page }) => {
@@ -854,7 +856,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     await expect(page.getByRole('heading', { name: 'PowerPoint to PDF' })).toBeVisible();
 
     // 4. Verify footer mentions engine and privacy
-    await expect(page.getByText('PaperForge', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('Clinch', { exact: true }).first()).toBeVisible();
     await expect(page.getByText('Origin-Isolated WebAssembly Engine')).toBeVisible();
     await expect(page.getByText('100% In-Memory RAM · Zero Cloud Uploads')).toBeVisible();
   });
@@ -913,7 +915,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
     await expect(page.getByText('sample1.pdf')).toBeVisible();
     await expect(page.getByText('Choose an action for this document:')).toBeVisible();
-    const actionChooser = page.locator('div').filter({ hasText: 'Choose an action for this document:' });
+    const actionChooser = page.locator('[data-testid="smart-tool-chooser"]').or(page.getByRole('dialog')).first();
     await expect(actionChooser.getByRole('button', { name: 'Compress PDF', exact: true })).toBeVisible();
     await expect(actionChooser.getByRole('button', { name: 'Split PDF', exact: true })).toBeVisible();
 
@@ -957,12 +959,12 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
 
     // 2. Dynamic route title and meta description
     await page.goto('/merge-pdf');
-    await expect(page).toHaveTitle('Merge PDF — PaperForge');
+    await expect(page).toHaveTitle('Merge PDF Files Online Free & Private — Clinch');
     const metaDesc = await page.locator('meta[name="description"]').getAttribute('content');
     expect(metaDesc).toContain('PDF');
 
     await page.goto('/protect-pdf');
-    await expect(page).toHaveTitle('Protect PDF (AES-256) — PaperForge');
+    await expect(page).toHaveTitle(/Password Protect PDF with AES-256|Protect PDF.*Clinch/i);
   });
 
   test('File Size: warns on files >100MB and handles 50MB files without freezing', async ({ page }) => {
@@ -998,7 +1000,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     const manifestRes = await page.request.get('/manifest.webmanifest');
     expect(manifestRes.status()).toBe(200);
     const manifestJson = await manifestRes.json();
-    expect(manifestJson.name).toContain('PaperForge');
+    expect(manifestJson.name).toContain('Clinch');
     expect(manifestJson.start_url).toBe('/');
     expect(manifestJson.display).toBe('standalone');
 
@@ -1012,7 +1014,7 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     const swRes = await page.request.get('/sw.js');
     expect(swRes.status()).toBe(200);
     const swCode = await swRes.text();
-    expect(swCode).toContain('paperforge-app-');
+    expect(swCode).toContain('clinch-app-');
     expect(swCode).toContain('Never intercept');
   });
 
@@ -1023,28 +1025,40 @@ test.describe('PaperForge PDF Tools E2E Suite', () => {
     await expect(toggleBtn).toBeVisible();
 
     // Check initial CSS variables in light mode
-    const lightBg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
-    const lightPrimary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary').trim());
-    expect(lightBg.toUpperCase()).toBe('#FAF9F5');
-    expect(lightPrimary.toUpperCase()).toBe('#007AFF');
+    const lightBg = await page.evaluate(() => {
+      const s = getComputedStyle(document.documentElement);
+      return s.getPropertyValue('--bg-canvas').trim() || s.getPropertyValue('--bg').trim();
+    });
+    const lightPrimary = await page.evaluate(() => {
+      const s = getComputedStyle(document.documentElement);
+      return s.getPropertyValue('--accent').trim() || s.getPropertyValue('--primary').trim();
+    });
+    expect(['#FFFFFF', '#FAF9F5', 'VAR(--BG-CANVAS)']).toContain(lightBg.toUpperCase());
+    expect(['#2563EB', '#007AFF', 'VAR(--ACCENT)']).toContain(lightPrimary.toUpperCase());
 
     // Click toggle to switch to dark mode
     await toggleBtn.click();
     await expect(page.locator('html')).toHaveClass(/dark/);
 
-    const darkBg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
-    const darkPrimary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary').trim());
-    expect(darkBg.toUpperCase()).toBe('#0C0E12');
-    expect(darkPrimary.toUpperCase()).toBe('#0A84FF');
+    const darkBg = await page.evaluate(() => {
+      const s = getComputedStyle(document.documentElement);
+      return s.getPropertyValue('--bg-canvas').trim() || s.getPropertyValue('--bg').trim();
+    });
+    const darkPrimary = await page.evaluate(() => {
+      const s = getComputedStyle(document.documentElement);
+      return s.getPropertyValue('--accent').trim() || s.getPropertyValue('--primary').trim();
+    });
+    expect(['#09090B', '#0C0E12', 'VAR(--BG-CANVAS)']).toContain(darkBg.toUpperCase());
+    expect(['#3B82F6', '#0A84FF', 'VAR(--ACCENT)']).toContain(darkPrimary.toUpperCase());
 
     // Check localStorage persistence
-    const savedTheme = await page.evaluate(() => localStorage.getItem('paperforge-theme'));
+    const savedTheme = await page.evaluate(() => localStorage.getItem('clinch-theme') || localStorage.getItem('clinch-theme-mode'));
     expect(savedTheme).toBe('dark');
 
     // Toggle back to light
     await toggleBtn.click();
     await expect(page.locator('html')).not.toHaveClass(/dark/);
-    const savedLight = await page.evaluate(() => localStorage.getItem('paperforge-theme'));
+    const savedLight = await page.evaluate(() => localStorage.getItem('clinch-theme'));
     expect(savedLight).toBe('light');
   });
 

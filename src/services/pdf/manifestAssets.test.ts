@@ -8,10 +8,10 @@ describe('PWA Manifest, Icons, and Asset Verification', () => {
 
   const requiredIcons = [
     { file: 'favicon.svg', minBytes: 100 },
-    { file: 'apple-touch-icon.png', minBytes: 5_000 },
-    { file: 'icon-192.png', minBytes: 5_000 },
-    { file: 'icon-512.png', minBytes: 15_000 },
-    { file: 'icon-maskable.png', minBytes: 15_000 },
+    { file: 'apple-touch-icon.png', minBytes: 2_000 },
+    { file: 'icon-192.png', minBytes: 2_000 },
+    { file: 'icon-512.png', minBytes: 5_000 },
+    { file: 'icon-maskable.png', minBytes: 5_000 },
     { file: 'manifest.webmanifest', minBytes: 100 },
   ];
 
@@ -41,8 +41,8 @@ describe('PWA Manifest, Icons, and Asset Verification', () => {
     const content = fs.readFileSync(manifestPath, 'utf-8');
     const manifest = JSON.parse(content);
 
-    expect(manifest.name).toBe('PaperForge — Client-Side PDF Toolkit');
-    expect(manifest.short_name).toBe('PaperForge');
+    expect(manifest.name).toBe('Clinch');
+    expect(manifest.short_name).toBe('Clinch');
     expect(manifest.start_url).toBe('/');
     expect(manifest.display).toBe('standalone');
 

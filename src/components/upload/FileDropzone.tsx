@@ -59,6 +59,13 @@ function isFileAccepted(file: File, acceptedChips: string[], accept?: string): b
   if (acceptedChips.includes('.docx') && (fileName.endsWith('.doc') || file.type.includes('msword') || file.type.includes('word'))) {
     return true;
   }
+  if (acceptedChips.includes('.xlsx') && (fileName.endsWith('.xls') || fileName.endsWith('.csv') || file.type.includes('spreadsheet') || file.type.includes('excel') || file.type.includes('csv'))) {
+    return true;
+  }
+  // Allow PDF drops on office converters so upfront validation can suggest right tool
+  if ((acceptedChips.includes('.pptx') || acceptedChips.includes('.docx') || acceptedChips.includes('.xlsx')) && (fileName.endsWith('.pdf') || file.type === 'application/pdf')) {
+    return true;
+  }
 
   return false;
 }
@@ -182,12 +189,12 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
       onClick={() => inputRef.current?.click()}
       role="region"
       aria-label="File upload dropzone"
-      className={`relative group cursor-pointer rounded-card border transition-all duration-150 px-6 py-8 text-center flex flex-col items-center justify-center min-h-[220px] max-h-[280px] focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none select-none relative overflow-hidden ${
+      className={`relative group cursor-pointer rounded-2xl border-[1.5px] border-dashed transition-all duration-150 px-6 py-8 sm:py-10 text-center flex flex-col items-center justify-center min-h-[220px] max-h-[300px] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none select-none relative overflow-hidden ${
         isShaking ? 'dropzone-shake' : ''
       } ${
         isDragging
-          ? 'border-accent bg-accent/10 shadow-elevated scale-[1.004] ring-2 ring-accent/20'
-          : 'border-border/80 dark:border-white/[0.08] hover:border-accent/40 bg-surface dark:bg-[#1C1D24]/80 hover:bg-surface-raised dark:hover:bg-[#22242D] shadow-subtle hover:shadow-card'
+          ? 'border-[var(--accent)] bg-[var(--accent)]/5 scale-[1.004] ring-2 ring-[var(--accent)]/20'
+          : 'border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-inset)]/40 hover:border-[var(--text-2)] shadow-subtle'
       } ${className}`}
     >
       <input
@@ -200,43 +207,41 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
         aria-hidden="true"
       />
 
-      {/* 48px Icon Tile (Section 4.A) */}
+      {/* Upload Icon Tile */}
       <div
-        className={`w-12 h-12 rounded-[12px] border shadow-xs flex items-center justify-center mb-3 transition-all duration-150 pointer-events-none ${
+        className={`w-11 h-11 rounded-xl border border-[var(--border-subtle)] shadow-xs flex items-center justify-center mb-3 transition-all duration-150 pointer-events-none ${
           isDragging
-            ? 'scale-105 bg-accent/20 border-accent text-accent'
-            : 'bg-accent/10 border-border text-accent group-hover:scale-105'
+            ? 'scale-105 bg-[var(--accent)]/20 border-[var(--accent)] text-[var(--accent)]'
+            : 'bg-[var(--bg-inset)] text-[var(--text-1)] group-hover:scale-105'
         }`}
       >
-        <UploadCloud className="w-6 h-6 stroke-[2]" />
+        <UploadCloud className="w-5 h-5 stroke-[1.8]" />
       </div>
 
-      {/* Title: 20px / 600 (Section 4.A) */}
-      <h2 className="text-xl font-semibold text-text-1 mb-3 tracking-tight">
+      {/* Title */}
+      <h2 className="text-base sm:text-lg font-medium text-[var(--text-1)] mb-3 tracking-tight">
         {isDragging ? 'Release to add' : title}
       </h2>
 
-      {/* Action Cluster: One solid blue "Choose files" button (primary) + helper "or drop a file here" (15px secondary) */}
+      {/* Action Cluster: One solid high-contrast primary button + helper "or drop a file here" */}
       <div className="flex flex-col sm:flex-row items-center gap-2 mb-3">
-        <Button
+        <button
           type="button"
-          variant="primary"
-          size="md"
           onClick={(e) => {
             e.stopPropagation();
             inputRef.current?.click();
           }}
-          className="pointer-events-auto"
+          className="px-4 py-2 rounded-lg bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] font-medium text-xs shadow-sm hover:opacity-90 active:scale-[0.98] transition-all pointer-events-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           Choose files
-        </Button>
-        <span className="text-base text-text-2 pointer-events-none">
-          or drop a file here
+        </button>
+        <span className="text-xs text-[var(--text-2)] pointer-events-none">
+          or drop files here
         </span>
       </div>
 
-      {/* Accepted types as sentence instead of mono chips (Section 4.A) */}
-      <div className="text-sm sm:text-caption text-text-3 font-normal max-w-md pointer-events-none">
+      {/* Plain-text accepted types line */}
+      <div className="text-xs text-[var(--text-3)] font-normal max-w-md pointer-events-none">
         {acceptedText}
       </div>
 
@@ -244,7 +249,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
       {errorMessage && (
         <div
           role="alert"
-          className="mt-3 flex items-center gap-2 text-xs text-danger bg-danger/10 px-3.5 py-1.5 rounded-control border border-danger/20 max-w-md animate-in fade-in duration-150"
+          className="mt-3 flex items-center gap-2 text-xs text-[var(--danger-fg)] bg-[var(--danger-bg)] px-3.5 py-1.5 rounded-lg border border-[var(--danger-fg)]/20 max-w-md animate-in fade-in duration-150"
         >
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span className="font-medium text-left">{errorMessage}</span>

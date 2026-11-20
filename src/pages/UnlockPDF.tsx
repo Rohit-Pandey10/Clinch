@@ -146,7 +146,7 @@ export const UnlockPDF: React.FC = () => {
                 />
               </div>
               <span className="text-caption text-text-2 mt-1 block">
-                PaperForge decrypts files locally and never transmits passwords or document contents over the internet.
+                Clinch decrypts files locally and never transmits passwords or document contents over the internet.
               </span>
             </div>
           </div>

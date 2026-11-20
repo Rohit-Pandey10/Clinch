@@ -30,7 +30,7 @@
 | **F-22** | **P2** | tests | 19 arbitrary fixed `waitForTimeout` sleeps in Playwright tests introduce CI flakiness | `tests/e2e/*.spec.ts` |
 | **F-23** | **P3** | repo | Dead production dependency: `browser-image-compression` is never imported | `package.json:18` |
 | **F-24** | **P3** | repo | Over 38MB of graph analysis dumps (`graphify-out/`) and raw screenshots tracked in git | `graphify-out/`, `docs/screenshots/` |
-| **F-25** | **P3** | product | Six conflicting project names (`pdf-toolkit`, `paperforge-pdf`, `paper-toolkit`, etc.) | Project configurations |
+| **F-25** | **P3** | product | Six conflicting project names (`clinch`, `clinch-pdf`, `clinch`, etc.) | Project configurations |
 
 ---
 
@@ -46,11 +46,11 @@
 
 ## 3. Five Questions to Ask the Reviewer
 
-1. **Primary Project Purpose**: Is PaperForge primarily a showcase portfolio piece for engineering hiring managers, or an active product built for real user acquisition?
+1. **Primary Project Purpose**: Is Clinch primarily a showcase portfolio piece for engineering hiring managers, or an active product built for real user acquisition?
 2. **Vulnerable SheetJS Replacement**: Should we replace the vulnerable `xlsx` dependency with an audited alternative like `exceljs` across worker pipelines?
 3. **Compression Default Policy**: Should the default compression mode be switched from `raster` (destroys text) to `keep_text` (preserves typography)?
 4. **Automated CI Quality Gate**: Would you recommend adding GitHub Actions with linting, type checks, and Playwright tests on every PR?
-5. **Brand Consolidation**: Which canonical brand name (`PaperForge` vs `pdf-toolkit`) should be standardized across the repo, package.json, and Vercel domains?
+5. **Brand Consolidation**: Which canonical brand name (`Clinch` vs `clinch`) should be standardized across the repo, package.json, and Vercel domains?
 
 ---
 

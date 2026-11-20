@@ -60,7 +60,7 @@ describe('Friendly Errors and Sanitized Reporting', () => {
     const info = categorizeError(new Error('Memory allocation failure'), 'Compress PDF', 12 * 1024 * 1024);
     const url = generateGitHubIssueUrl(info, 'Compress PDF');
 
-    expect(url).toContain('https://github.com/Rohit-Pandey10/file-toolkit/issues/new');
+    expect(url).toContain('https://github.com/Rohit-Pandey10/clinch/issues/new');
     expect(url).toContain(encodeURIComponent('ERR_MEM_CAPACITY'));
     expect(url).toContain(encodeURIComponent('Compress PDF'));
   });

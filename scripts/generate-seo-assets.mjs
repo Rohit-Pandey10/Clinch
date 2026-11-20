@@ -6,34 +6,11 @@ import { chromium } from '@playwright/test';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 
-function getPaperForgeSvg(size) {
+function getClinchSvg(size) {
   return `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="${size}" height="${size}" fill="none">
-      <defs>
-        <linearGradient id="pf-bg-${size}" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#1E2330" />
-          <stop offset="100%" stop-color="#0E1017" />
-        </linearGradient>
-        <linearGradient id="pf-back-${size}" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#2563EB" />
-        </linearGradient>
-        <linearGradient id="pf-front-${size}" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#FFFFFF" />
-          <stop offset="100%" stop-color="#E2E8F0" />
-        </linearGradient>
-        <linearGradient id="pf-accent-${size}" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#0071E3" />
-          <stop offset="100%" stop-color="#004FB8" />
-        </linearGradient>
-      </defs>
-      <rect x="1" y="1" width="30" height="30" rx="7" fill="url(#pf-bg-${size})" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
-      <path d="M12 6.5H19.5L24 11V21C24 21.8284 23.3284 22.5 22.5 22.5H12C11.1716 22.5 10.5 21.8284 10.5 21V8C10.5 7.17157 11.1716 6.5 12 6.5Z" fill="url(#pf-back-${size})" opacity="0.95"/>
-      <path d="M19.5 6.5V11H24L19.5 6.5Z" fill="#93C5FD"/>
-      <path d="M8 9.5H15.5L20 14V24C20 24.8284 19.3284 25.5 18.5 25.5H8C7.17157 25.5 6.5 24.8284 6.5 24V11C6.5 10.1716 7.17157 9.5 8 9.5Z" fill="url(#pf-front-${size})"/>
-      <path d="M15.5 9.5V14H20L15.5 9.5Z" fill="#CBD5E1"/>
-      <path d="M9.5 14H14.2C15.3 14 16.2 14.9 16.2 16C16.2 17.1 15.3 18 14.2 18H11.5V22H9.5V14ZM11.5 16.3H13.8C14.1 16.3 14.3 16.1 14.3 15.9C14.3 15.7 14.1 15.5 13.8 15.5H11.5V16.3Z" fill="url(#pf-accent-${size})"/>
-      <circle cx="17.5" cy="20.5" r="1.3" fill="#38BDF8"/>
+      <rect width="32" height="32" rx="8" fill="#09090B"/>
+      <path d="M23.5 12.25A8.5 8.5 0 1 0 23.5 19.75H19.4A4.75 4.75 0 1 1 19.4 12.25H23.5Z" fill="#FAFAFA"/>
     </svg>
   `;
 }
@@ -252,7 +229,7 @@ async function generateAssets() {
               <div class="tl tl-max"></div>
             </div>
             <div class="titlebar-center">
-              <span>PaperForge</span>
+              <span>Clinch</span>
               <span style="opacity:0.4;">·</span>
               <span style="opacity:0.7;">macOS PDF Engine</span>
             </div>
@@ -261,9 +238,9 @@ async function generateAssets() {
           <div class="window-body">
             <div class="brand-row">
               <div class="brand-logo" style="background:transparent;box-shadow:none;">
-                ${getPaperForgeSvg(38)}
+                ${getClinchSvg(38)}
               </div>
-              <span class="brand-name">PaperForge</span>
+              <span class="brand-name">Clinch</span>
 
               <div class="security-badge">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -339,7 +316,7 @@ async function generateAssets() {
         </style>
       </head>
       <body>
-        ${getPaperForgeSvg(160)}
+        ${getClinchSvg(160)}
       </body>
     </html>
   `);
@@ -370,7 +347,7 @@ async function generateAssets() {
         </style>
       </head>
       <body>
-        ${getPaperForgeSvg(172)}
+        ${getClinchSvg(172)}
       </body>
     </html>
   `);
@@ -398,7 +375,7 @@ async function generateAssets() {
         </style>
       </head>
       <body>
-        ${getPaperForgeSvg(460)}
+        ${getClinchSvg(460)}
       </body>
     </html>
   `);
@@ -429,7 +406,7 @@ async function generateAssets() {
         </style>
       </head>
       <body>
-        ${getPaperForgeSvg(380)}
+        ${getClinchSvg(380)}
       </body>
     </html>
   `);
@@ -460,7 +437,7 @@ async function generateAssets() {
         </style>
       </head>
       <body>
-        ${getPaperForgeSvg(32)}
+        ${getClinchSvg(32)}
       </body>
     </html>
   `);
@@ -491,7 +468,7 @@ async function generateAssets() {
         </style>
       </head>
       <body>
-        ${getPaperForgeSvg(16)}
+        ${getClinchSvg(16)}
       </body>
     </html>
   `);
@@ -502,9 +479,9 @@ async function generateAssets() {
   await browser.close();
 
   // --------------------------------------------------------------------------
-  // 4. Update favicon.svg with authentic PaperForge icon
+  // 4. Update favicon.svg with authentic Clinch icon
   // --------------------------------------------------------------------------
-  const faviconSvg = getPaperForgeSvg(32).trim() + '\n';
+  const faviconSvg = getClinchSvg(32).trim() + '\n';
   fs.writeFileSync(path.join(PUBLIC_DIR, 'favicon.svg'), faviconSvg, 'utf8');
   console.log('Saved: public/favicon.svg');
 

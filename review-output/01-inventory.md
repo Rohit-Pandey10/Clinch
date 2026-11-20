@@ -109,7 +109,7 @@ export interface ToolDefinition {
 2. **Dock Items Re-Declaration (`src/components/layout/Dock.tsx:27-77`)**:
    `Dock.tsx` maintains its own independent `DOCK_ITEMS` constant. It hardcodes names, icons (`Files`, `Layers`, `Scissors`, `Minimize2`, `Grid`), paths, and custom category gradients instead of deriving them from `TOOLS`.
 3. **Spotlight Hardcoded Cards (`src/components/spotlight/Spotlight.tsx:47-73, 270-300`)**:
-   `Spotlight.tsx` re-defines `FORMAT_CARDS` (PDF to Word, JPG to PDF, Compress, Excel to PDF) with inline SVG icons and hardcoded badge strings, bypassing `TOOLS`. It also re-declares `PDF_FILTER_PILLS` and `PDFCRAFT_FILES`.
+   `Spotlight.tsx` re-defines `FORMAT_CARDS` (PDF to Word, JPG to PDF, Compress, Excel to PDF) with inline SVG icons and hardcoded badge strings, bypassing `TOOLS`. It also re-declares `PDF_FILTER_PILLS` and `CLINCH_FILES`.
 4. **App Routing Table (`src/App.tsx:108-130`)**:
    `App.tsx` manually lists every route element instead of mapping over `TOOLS`.
 

@@ -24,8 +24,8 @@ test.describe('Capture 2x Retina macOS UI Screenshots for Compress PDF', () => {
       // Apply theme
       await page.goto('/compress-pdf');
       await page.evaluate((t) => {
-        localStorage.setItem('paperforge-theme', t);
-        localStorage.setItem('paperforge-theme-mode', t);
+        localStorage.setItem('clinch-theme', t);
+        localStorage.setItem('clinch-theme-mode', t);
         if (t === 'dark') {
           document.documentElement.classList.add('dark');
         } else {
@@ -175,8 +175,8 @@ test.describe('Capture 2x Retina macOS UI Screenshots for Compress PDF', () => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto('/compress-pdf');
       await page.evaluate((t) => {
-        localStorage.setItem('paperforge-theme', t);
-        localStorage.setItem('paperforge-theme-mode', t);
+        localStorage.setItem('clinch-theme', t);
+        localStorage.setItem('clinch-theme-mode', t);
         if (t === 'dark') {
           document.documentElement.classList.add('dark');
         } else {

@@ -168,19 +168,19 @@ export function computeGhostCompletion(
     };
   }
 
-  // Special match for Tahoe Spotlight Image 1 reference: pdf -> Craft — Open
-  if (q === 'pdf') {
+  // Special match for Clinch brand completion
+  if (q === 'clin') {
     return {
-      fullTitle: 'PdfCraft',
-      remainder: 'Craft',
+      fullTitle: 'Clinch',
+      remainder: 'ch',
       actionText: 'Open',
-      displayText: 'Craft — Open',
+      displayText: 'ch — Open',
     };
   }
 
-  if (q === 'pdfcraft') {
+  if (q === 'clinch') {
     return {
-      fullTitle: 'PdfCraft',
+      fullTitle: 'Clinch',
       remainder: '',
       actionText: 'Open',
       displayText: '— Open',

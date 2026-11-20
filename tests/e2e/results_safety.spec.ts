@@ -34,7 +34,7 @@ test.describe('Results Safety and Unsaved Download Protection', () => {
     await downloadPromise;
 
     // After downloading, button updates to "Download Again" and status confirms saved in memory
-    await expect(downloadBtn).toContainText('Download Again');
+    await expect(downloadBtn).toContainText(/Download [aA]gain/);
     const savedBadge = page.locator('[data-testid="downloaded-status-badge"]');
     await expect(savedBadge).toBeVisible();
     await expect(savedBadge).toContainText('Saved to your device');

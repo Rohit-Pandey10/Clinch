@@ -30,18 +30,18 @@ The project currently goes by **six conflicting names** across configuration, co
 
 | Location | Name Used | Context |
 |---|---|---|
-| Local Directory | `pdf-toolkit` | File system path (`/Users/rohitpandey/Code/pdf-toolkit`) |
-| `package.json` | `"paperforge-pdf"` | npm package manifest identifier |
-| Live Vercel Domain | `paper-toolkit.vercel.app` | Production deployment URL |
-| Product Branding | **PaperForge** | Title tags, landing page, app icon |
-| Service Worker Cache | `paperforge-app-v4` | Browser CacheStorage key |
-| Internal Code References | `PDFCraft`, `dpdf` | Residual mock format tokens in `Spotlight.tsx:280, 353` |
+| Local Directory | `clinch` | File system path (`/Users/rohitpandey/Code/clinch`) |
+| `package.json` | `"clinch-pdf"` | npm package manifest identifier |
+| Live Vercel Domain | `clinch.vercel.app` | Production deployment URL |
+| Product Branding | **Clinch** | Title tags, landing page, app icon |
+| Service Worker Cache | `clinch-app-v4` | Browser CacheStorage key |
+| Internal Code References | `Clinch`, `dpdf` | Residual mock format tokens in `Spotlight.tsx:280, 353` |
 
 ### Recommendation
-Standardize universally on **PaperForge**:
-- Rename GitHub repository to `paperforge` (or `paperforge-pdf`)
-- Alias or migrate Vercel production domain to `paperforge.vercel.app` (or custom domain `paperforge.app`)
-- Purge residual internal names (`PDFCraft`, `dpdf`) from Spotlight mock arrays.
+Standardize universally on **Clinch**:
+- Rename GitHub repository to `clinch` (or `clinch-pdf`)
+- Alias or migrate Vercel production domain to `clinch.vercel.app` (or custom domain `clinch.app`)
+- Purge residual internal names (`Clinch`, `dpdf`) from Spotlight mock arrays.
 
 ---
 

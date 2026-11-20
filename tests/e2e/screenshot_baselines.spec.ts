@@ -20,8 +20,8 @@ test.describe('Guard 4: Visual Regression Baselines (toHaveScreenshot)', () => {
           await page.emulateMedia({ colorScheme: theme });
           await page.setViewportSize({ width: vp.width, height: vp.height });
           await page.addInitScript((mode) => {
-            localStorage.setItem('paperforge-theme-mode', mode);
-            localStorage.setItem('paperforge-theme', mode);
+            localStorage.setItem('clinch-theme-mode', mode);
+            localStorage.setItem('clinch-theme', mode);
             if (mode === 'dark') {
               document.documentElement.classList.add('dark');
             } else {

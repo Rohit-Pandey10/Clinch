@@ -44,9 +44,9 @@ During the end-to-end security audit, Playwright intercepted **258 network reque
 
 ### LocalStorage Audit (`grep -rn "localStorage" src/`)
 Three items are read or written to `localStorage`:
-1. `paperforge-theme`: Stores active color theme (`'light'` or `'dark'`).
-2. `paperforge-theme-mode`: Stores theme preference mode (`'light'`, `'dark'`, or `'auto'`).
-3. `paperforge_recent_tools`: Stores an array of up to 4 string IDs representing recently used tools (e.g. `["merge-pdf", "compress-pdf"]`).
+1. `clinch-theme`: Stores active color theme (`'light'` or `'dark'`).
+2. `clinch-theme-mode`: Stores theme preference mode (`'light'`, `'dark'`, or `'auto'`).
+3. `clinch_recent_tools`: Stores an array of up to 4 string IDs representing recently used tools (e.g. `["merge-pdf", "compress-pdf"]`).
 
 - **User File Metadata**: **NONE**. No document titles, file sizes, or user contents are stored in `localStorage`.
 - **IndexedDB**: **UNUSED**. The application does not instantiate or interact with IndexedDB.
@@ -101,7 +101,7 @@ Three items are read or written to `localStorage`:
 
 ## 4. Service Worker Architecture & Caching Strategy (`public/sw.js`)
 
-1. **Cache Versioning**: Hardcoded as `paperforge-app-v4`. On activation, old cache buckets not matching this key are deleted via `caches.delete()`.
+1. **Cache Versioning**: Hardcoded as `clinch-app-v4`. On activation, old cache buckets not matching this key are deleted via `caches.delete()`.
 2. **Navigation Strategy (`Network-First`)**:
    Navigation requests for `/` or `/index.html` attempt network fetch first and update cache. If offline, falls back to cached `/index.html`.
    - **Stale HTML Risk**: Low. Network-First ensures users receive new deployments immediately when online.

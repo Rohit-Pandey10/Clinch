@@ -1,7 +1,7 @@
-# PaperForge Architecture & Context Map
+# Clinch Architecture & Context Map
 
 ## App Overview
-PaperForge is an in-browser personal PDF workstation running 100% client-side with WebAssembly and Web Workers (pdf-lib, pdfjs-dist, qpdf WASM, tesseract.js, docx, exceljs).
+Clinch is an in-browser personal PDF workstation running 100% client-side with WebAssembly and Web Workers (pdf-lib, pdfjs-dist, qpdf WASM, tesseract.js, docx, exceljs).
 
 ## Architecture & File Locations
 - **Core Entry**:

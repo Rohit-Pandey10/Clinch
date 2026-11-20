@@ -44,8 +44,8 @@ test.describe('Correctness, PWA & SEO Suite', () => {
     const res = await request.get('/merge-pdf.html');
     expect(res.status()).toBe(200);
     const text = await res.text();
-    expect(text).toContain('<title>Merge PDF — PaperForge</title>');
-    expect(text).toContain('https://paper-toolkit.vercel.app/merge-pdf');
+    expect(text).toMatch(/<title>Merge PDF Files Online Free (&|&amp;) Private — Clinch<\/title>/);
+    expect(text).toContain('https://clinch.vercel.app/merge-pdf');
     expect(text).toContain('id="route-ld-json"');
   });
 

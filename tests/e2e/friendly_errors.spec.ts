@@ -38,7 +38,7 @@ test.describe('Friendly Errors and Sanitized Diagnostic Reporting', () => {
     const reportModal = page.locator('div[role="dialog"]');
     await expect(reportModal).toBeVisible();
     await expect(reportModal).toContainText('Report a Problem');
-    await expect(reportModal).toContainText('--- PaperForge Diagnostic Report ---');
+    await expect(reportModal).toContainText('--- Clinch Diagnostic Report ---');
     await expect(reportModal).toContainText('Error Code:');
 
     // Confirm that secret / sensitive content is NOT in the diagnostic preview

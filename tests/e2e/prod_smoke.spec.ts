@@ -3,28 +3,28 @@ import { test, expect } from '@playwright/test';
 const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:4173';
 
 const ALL_ROUTES = [
-  { path: '/', titleExpected: /PaperForge/i },
-  { path: '/merge-pdf', titleExpected: /Merge PDF/i },
-  { path: '/split-pdf', titleExpected: /Split PDF/i },
-  { path: '/compress-pdf', titleExpected: /Compress PDF/i },
+  { path: '/', titleExpected: /Clinch/i },
+  { path: '/merge-pdf', titleExpected: /Merge.*PDF/i },
+  { path: '/split-pdf', titleExpected: /Split.*PDF/i },
+  { path: '/compress-pdf', titleExpected: /Compress.*PDF/i },
   { path: '/pdf-to-jpg', titleExpected: /PDF to JPG/i },
-  { path: '/jpg-to-pdf', titleExpected: /JPG to PDF/i },
-  { path: '/rotate-pdf', titleExpected: /Rotate PDF/i },
-  { path: '/organize-pdf', titleExpected: /Organize PDF/i },
-  { path: '/delete-pages', titleExpected: /Delete Pages/i },
-  { path: '/extract-pages', titleExpected: /Extract Pages/i },
-  { path: '/add-page-numbers', titleExpected: /Add Page Numbers/i },
-  { path: '/watermark', titleExpected: /Add Watermark/i },
+  { path: '/jpg-to-pdf', titleExpected: /JPG.*PDF/i },
+  { path: '/rotate-pdf', titleExpected: /Rotate.*PDF/i },
+  { path: '/organize-pdf', titleExpected: /Organize.*PDF/i },
+  { path: '/delete-pages', titleExpected: /Delete.*Pages/i },
+  { path: '/extract-pages', titleExpected: /Extract.*Pages/i },
+  { path: '/add-page-numbers', titleExpected: /Page Numbers/i },
+  { path: '/watermark', titleExpected: /Watermark/i },
   { path: '/pdf-to-word', titleExpected: /PDF to Word/i },
-  { path: '/word-to-pdf', titleExpected: /Word to PDF/i },
-  { path: '/excel-to-pdf', titleExpected: /Excel to PDF/i },
-  { path: '/powerpoint-to-pdf', titleExpected: /PowerPoint to PDF/i },
+  { path: '/word-to-pdf', titleExpected: /Word.*PDF/i },
+  { path: '/excel-to-pdf', titleExpected: /Excel.*PDF/i },
+  { path: '/powerpoint-to-pdf', titleExpected: /PowerPoint.*PDF/i },
   { path: '/add-text', titleExpected: /Add Text/i },
-  { path: '/crop-pdf', titleExpected: /Crop PDF/i },
+  { path: '/crop-pdf', titleExpected: /Crop.*PDF/i },
   { path: '/metadata', titleExpected: /Metadata/i },
   { path: '/ocr-pdf', titleExpected: /OCR/i },
-  { path: '/protect-pdf', titleExpected: /Protect PDF/i },
-  { path: '/unlock-pdf', titleExpected: /Unlock PDF/i },
+  { path: '/protect-pdf', titleExpected: /Protect.*PDF/i },
+  { path: '/unlock-pdf', titleExpected: /Unlock.*PDF/i },
   { path: '/privacy', titleExpected: /Privacy/i }
 ];
 
@@ -73,7 +73,7 @@ test.describe('Production Smoke Test Suite', () => {
 
     const reloadRes = await page.reload({ waitUntil: 'networkidle' });
     expect(reloadRes?.status()).toBe(200);
-    expect(await page.title()).toMatch(/Organize PDF/i);
+    expect(await page.title()).toMatch(/Organize.*PDF/i);
     await expect(page.locator('main')).toBeVisible();
 
     await context.close();

@@ -1,8 +1,14 @@
 {
-  "name": "paperforge-pdf",
+  "name": "clinch",
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "description": "Merge, split, compress, convert, and edit PDFs directly on your device. Free, offline-ready, and zero file uploads.",
+  "homepage": "https://clinch.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Rohit-Pandey10/clinch.git"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && node --experimental-strip-types scripts/prerender-seo.mjs",

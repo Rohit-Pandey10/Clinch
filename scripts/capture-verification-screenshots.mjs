@@ -40,8 +40,8 @@ async function main() {
 
       // Ensure theme state in localStorage
       await page.addInitScript((t) => {
-        localStorage.setItem('paperforge-theme-mode', t);
-        localStorage.setItem('paperforge-theme', t);
+        localStorage.setItem('clinch-theme-mode', t);
+        localStorage.setItem('clinch-theme', t);
       }, theme);
 
       const prefix = `${dev.name}_${theme}`;

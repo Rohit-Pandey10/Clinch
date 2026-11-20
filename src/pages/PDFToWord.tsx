@@ -265,7 +265,7 @@ export const PDFToWord: React.FC = () => {
               <strong className="text-mac-text block mb-0.5">
                 Flowing, Editable Document Notice:
               </strong>
-              PaperForge reconstructs clean, flowing Microsoft Word (.docx) documents with headings,
+              Clinch reconstructs clean, flowing Microsoft Word (.docx) documents with headings,
               multi-column reading flow, and editable tables. The output is optimized for editing in Word,
               Pages, or Google Docs, rather than creating an uneditable pixel-exact drawing.
             </div>

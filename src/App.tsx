@@ -119,10 +119,10 @@ function AppShell() {
       >
         Skip to main content
       </a>
-      <div className="flex flex-col min-h-screen bg-transparent text-mac-text">
+      <div className="flex flex-col min-h-screen min-[901px]:h-screen min-[901px]:overflow-hidden bg-transparent text-mac-text">
         <UnsupportedBrowserBanner />
         <Header />
-        <main id="main-content" tabIndex={-1} className="flex-grow outline-none flex flex-col">
+        <main id="main-content" tabIndex={-1} className="flex-grow min-h-0 outline-none flex flex-col min-[901px]:overflow-hidden">
           <ErrorBoundary resetKey={location.pathname}>
             <Suspense fallback={<PageLoader />}>
               <Routes>

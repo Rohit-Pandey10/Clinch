@@ -18,8 +18,8 @@ for (const vp of VIEWPORTS) {
 
       test.beforeEach(async ({ page }) => {
         await page.addInitScript((t) => {
-          localStorage.setItem('paperforge-theme-mode', t);
-          localStorage.setItem('paperforge-theme', t);
+          localStorage.setItem('clinch-theme-mode', t);
+          localStorage.setItem('clinch-theme', t);
         }, theme);
       });
 
@@ -39,11 +39,10 @@ for (const vp of VIEWPORTS) {
         const windowBox = await windowFrame.boundingBox();
         expect(windowBox).not.toBeNull();
         if (windowBox) {
-          // Width <= min(1320px, calc(100vw - 32px))
-          const expectedMaxWidth = Math.min(1320, vp.width - 32);
-          expect(windowBox.width).toBeLessThanOrEqual(expectedMaxWidth + 2);
-          // Height close to calc(100dvh - 68px)
-          expect(windowBox.height).toBeCloseTo(vp.height - 68, 2);
+          // Full-bleed desktop app shell spans viewport width
+          expect(windowBox.width).toBeLessThanOrEqual(vp.width + 2);
+          // Height close to calc(100dvh - 52px)
+          expect(windowBox.height).toBeCloseTo(vp.height - 52, 2);
         }
       });
 

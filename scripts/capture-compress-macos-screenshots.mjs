@@ -27,8 +27,8 @@ async function capture() {
 
     const applyTheme = async () => {
       await page.evaluate((t) => {
-        localStorage.setItem('paperforge-theme', t);
-        localStorage.setItem('paperforge-theme-mode', t);
+        localStorage.setItem('clinch-theme', t);
+        localStorage.setItem('clinch-theme-mode', t);
         if (t === 'dark') {
           document.documentElement.classList.add('dark');
         } else {
@@ -100,8 +100,8 @@ async function capture() {
     const mobilePage = await mobileContext.newPage();
     await mobilePage.goto('http://127.0.0.1:4173/compress-pdf');
     await mobilePage.evaluate((t) => {
-      localStorage.setItem('paperforge-theme', t);
-      localStorage.setItem('paperforge-theme-mode', t);
+      localStorage.setItem('clinch-theme', t);
+      localStorage.setItem('clinch-theme-mode', t);
       if (t === 'dark') {
         document.documentElement.classList.add('dark');
       } else {

@@ -35,7 +35,7 @@ export const UnsupportedOffice: React.FC = () => {
               Most online conversion utilities achieve this by secretly uploading your spreadsheets and slide decks to third-party cloud servers.
             </p>
             <p>
-              <strong>PaperForge never uploads your files to external servers.</strong> Because a high-fidelity client-side conversion engine for {formatName} does not exist in pure browser JavaScript without server infrastructure, PaperForge explicitly labels this tool as unsupported rather than transmitting your private data.
+              <strong>Clinch never uploads your files to external servers.</strong> Because a high-fidelity client-side conversion engine for {formatName} does not exist in pure browser JavaScript without server infrastructure, Clinch explicitly labels this tool as unsupported rather than transmitting your private data.
             </p>
           </div>
 

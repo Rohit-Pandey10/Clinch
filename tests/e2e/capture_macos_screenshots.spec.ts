@@ -29,8 +29,8 @@ test.describe('macOS Redesign Screenshot Capture Suite', () => {
         await page.setViewportSize({ width: vp.width, height: vp.height });
         await page.goto('/');
         await page.evaluate((t) => {
-          localStorage.setItem('paperforge-theme', t);
-          localStorage.setItem('paperforge-theme-mode', t);
+          localStorage.setItem('clinch-theme', t);
+          localStorage.setItem('clinch-theme-mode', t);
           if (t === 'dark') {
             document.documentElement.classList.add('dark');
           } else {
@@ -49,8 +49,8 @@ test.describe('macOS Redesign Screenshot Capture Suite', () => {
         await page.setViewportSize({ width: vp.width, height: vp.height });
         await page.goto('/');
         await page.evaluate((t) => {
-          localStorage.setItem('paperforge-theme', t);
-          localStorage.setItem('paperforge-theme-mode', t);
+          localStorage.setItem('clinch-theme', t);
+          localStorage.setItem('clinch-theme-mode', t);
           if (t === 'dark') {
             document.documentElement.classList.add('dark');
           } else {
@@ -73,8 +73,8 @@ test.describe('macOS Redesign Screenshot Capture Suite', () => {
         await page.setViewportSize({ width: vp.width, height: vp.height });
         await page.goto('/');
         await page.evaluate((t) => {
-          localStorage.setItem('paperforge-theme', t);
-          localStorage.setItem('paperforge-theme-mode', t);
+          localStorage.setItem('clinch-theme', t);
+          localStorage.setItem('clinch-theme-mode', t);
           if (t === 'dark') {
             document.documentElement.classList.add('dark');
           } else {
@@ -97,8 +97,8 @@ test.describe('macOS Redesign Screenshot Capture Suite', () => {
         await page.setViewportSize({ width: vp.width, height: vp.height });
         await page.goto('/merge-pdf');
         await page.evaluate((t) => {
-          localStorage.setItem('paperforge-theme', t);
-          localStorage.setItem('paperforge-theme-mode', t);
+          localStorage.setItem('clinch-theme', t);
+          localStorage.setItem('clinch-theme-mode', t);
           if (t === 'dark') {
             document.documentElement.classList.add('dark');
           } else {
@@ -117,8 +117,8 @@ test.describe('macOS Redesign Screenshot Capture Suite', () => {
         await page.setViewportSize({ width: vp.width, height: vp.height });
         await page.goto('/compress-pdf');
         await page.evaluate((t) => {
-          localStorage.setItem('paperforge-theme', t);
-          localStorage.setItem('paperforge-theme-mode', t);
+          localStorage.setItem('clinch-theme', t);
+          localStorage.setItem('clinch-theme-mode', t);
           if (t === 'dark') {
             document.documentElement.classList.add('dark');
           } else {
@@ -137,8 +137,8 @@ test.describe('macOS Redesign Screenshot Capture Suite', () => {
         await page.setViewportSize({ width: vp.width, height: vp.height });
         await page.goto('/watermark');
         await page.evaluate((t) => {
-          localStorage.setItem('paperforge-theme', t);
-          localStorage.setItem('paperforge-theme-mode', t);
+          localStorage.setItem('clinch-theme', t);
+          localStorage.setItem('clinch-theme-mode', t);
           if (t === 'dark') {
             document.documentElement.classList.add('dark');
           } else {
