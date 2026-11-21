@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://clinch.vercel.app/sitemap.xml
+Sitemap: https://clinch-file.vercel.app/sitemap.xml

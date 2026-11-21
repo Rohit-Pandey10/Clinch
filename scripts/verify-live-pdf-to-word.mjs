@@ -2,7 +2,7 @@ import { chromium } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
 
-const LIVE_URL = 'https://clinch.vercel.app';
+const LIVE_URL = 'https://clinch-file.vercel.app';
 const FIXTURES_DIR = path.resolve('tests/fixtures/pdf-to-word');
 const SCREENSHOTS_DIR = path.resolve('docs/screenshots');
 

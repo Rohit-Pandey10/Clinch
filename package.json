@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Merge, split, compress, convert, and edit PDFs directly on your device. Free, offline-ready, and zero file uploads.",
-  "homepage": "https://clinch.vercel.app",
+  "homepage": "https://clinch-file.vercel.app",
   "repository": {
     "type": "git",
     "url": "https://github.com/Rohit-Pandey10/clinch.git"

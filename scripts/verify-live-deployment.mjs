@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 import fs from 'fs';
 import path from 'path';
 
-const LIVE_URL = 'https://clinch.vercel.app';
+const LIVE_URL = 'https://clinch-file.vercel.app';
 const OUT_DIR = path.resolve('review-output/typography-pass/live_verification');
 
 if (!fs.existsSync(OUT_DIR)) {

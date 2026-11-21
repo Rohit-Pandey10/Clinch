@@ -32,7 +32,7 @@ The project currently goes by **six conflicting names** across configuration, co
 |---|---|---|
 | Local Directory | `clinch` | File system path (`/Users/rohitpandey/Code/clinch`) |
 | `package.json` | `"clinch-pdf"` | npm package manifest identifier |
-| Live Vercel Domain | `clinch.vercel.app` | Production deployment URL |
+| Live Vercel Domain | `clinch-file.vercel.app` | Production deployment URL |
 | Product Branding | **Clinch** | Title tags, landing page, app icon |
 | Service Worker Cache | `clinch-app-v4` | Browser CacheStorage key |
 | Internal Code References | `Clinch`, `dpdf` | Residual mock format tokens in `Spotlight.tsx:280, 353` |
@@ -40,7 +40,7 @@ The project currently goes by **six conflicting names** across configuration, co
 ### Recommendation
 Standardize universally on **Clinch**:
 - Rename GitHub repository to `clinch` (or `clinch-pdf`)
-- Alias or migrate Vercel production domain to `clinch.vercel.app` (or custom domain `clinch.app`)
+- Alias or migrate Vercel production domain to `clinch-file.vercel.app` (or custom domain `clinch.app`)
 - Purge residual internal names (`Clinch`, `dpdf`) from Spotlight mock arrays.
 
 ---

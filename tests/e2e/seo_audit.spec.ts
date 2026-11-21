@@ -76,10 +76,10 @@ test.describe('Clinch SEO & Meta Tags Audit', () => {
     expect(sitemapRes.status()).toBe(200);
     const sitemapText = await sitemapRes.text();
     expect(sitemapText).toContain('<?xml version="1.0" encoding="UTF-8"?>');
-    expect(sitemapText).toContain('<loc>https://clinch.vercel.app/</loc>');
-    expect(sitemapText).toContain('<loc>https://clinch.vercel.app/compress-pdf</loc>');
-    expect(sitemapText).toContain('<loc>https://clinch.vercel.app/merge-pdf</loc>');
-    expect(sitemapText).toContain('<loc>https://clinch.vercel.app/pdf-to-word</loc>');
+    expect(sitemapText).toContain(`<loc>${SITE_URL}/</loc>`);
+    expect(sitemapText).toContain(`<loc>${SITE_URL}/compress-pdf</loc>`);
+    expect(sitemapText).toContain(`<loc>${SITE_URL}/merge-pdf</loc>`);
+    expect(sitemapText).toContain(`<loc>${SITE_URL}/pdf-to-word</loc>`);
     expect(sitemapText).toContain('<lastmod>');
     expect(sitemapText).not.toContain('<priority>');
     expect(sitemapText).not.toContain('<changefreq>');

@@ -20,7 +20,7 @@ async function run() {
   const page = await context.newPage();
 
   // 1. Live Home Idle (Dark)
-  await page.goto('https://clinch.vercel.app');
+  await page.goto('https://clinch-file.vercel.app');
   await page.evaluate(() => {
     document.documentElement.classList.add('dark');
     localStorage.setItem('clinch-theme', 'dark');
@@ -61,7 +61,7 @@ async function run() {
     document.documentElement.classList.add('dark');
     localStorage.setItem('clinch-theme', 'dark');
   });
-  await page.goto('https://clinch.vercel.app/merge-pdf');
+  await page.goto('https://clinch-file.vercel.app/merge-pdf');
   await page.waitForTimeout(600);
   const p5 = `${OUT_DIR}/live_05_merge_dropzone_dark.png`;
   await page.screenshot({ path: p5 });

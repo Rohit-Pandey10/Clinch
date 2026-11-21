@@ -11,7 +11,7 @@
 **A professional, authentic macOS Sequoia/Tahoe desktop PDF suite running entirely in browser RAM.**  
 Zero cloud uploads · Zero document telemetry · Zero server costs · Instant execution.
 
-[**Explore Live Production App**](https://clinch.vercel.app)
+[**Explore Live Production App**](https://clinch-file.vercel.app)
 
 </div>
 
