@@ -67,6 +67,7 @@ export const Home: React.FC = () => {
   // Sync category with URL hash
   const handleSelectCategory = useCallback((catId: string) => {
     setActiveCategory(catId);
+    setSearchQuery(''); // Intelligently clear search so user sees tools in the selected category
     const newHash = catId === 'all' ? '#all' : `#${catId}`;
     if (window.location.hash !== newHash) {
       window.history.replaceState(null, '', newHash);
@@ -199,7 +200,16 @@ export const Home: React.FC = () => {
               aria-expanded={totalMatchingTools > 0 && searchQuery.trim().length > 0}
               aria-activedescendant={searchQuery.trim().length > 0 && firstMatchingTool ? `tool-opt-${firstMatchingTool.id}` : undefined}
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                setSearchQuery(val);
+                if (val.trim() && activeCategory !== 'all') {
+                  setActiveCategory('all');
+                  if (window.location.hash !== '#all') {
+                    window.history.replaceState(null, '', '#all');
+                  }
+                }
+              }}
               placeholder="Search tools, actions, shortcuts..."
               className="w-full bg-transparent text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none font-normal"
             />
@@ -251,58 +261,61 @@ export const Home: React.FC = () => {
         {/* =========================================================================
             3. UNIVERSAL DROPZONE (Match Stitch Reference)
             1.5px dashed --border-strong, 16px radius, upload icon tile,
-            "Drop a PDF or image here", solid high-contrast "Choose files" button
+            "Drop a PDF or image here", solid high-contrast "Choose files" button.
+            Quietly hidden during active search so matching tools surface immediately.
            ========================================================================= */}
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDropzoneDragging(true);
-          }}
-          onDragLeave={(e) => {
-            e.preventDefault();
-            setIsDropzoneDragging(false);
-          }}
-          onDrop={(e) => {
-            e.preventDefault();
-            setIsDropzoneDragging(false);
-            if (e.dataTransfer.files) {
-              handleQuickUpload(Array.from(e.dataTransfer.files));
-            }
-          }}
-          onClick={() => fileDropInputRef.current?.click()}
-          className={`group cursor-pointer rounded-2xl border-[1.5px] border-dashed p-8 sm:p-10 text-center flex flex-col items-center justify-center transition-all select-none relative ${
-            isDropzoneDragging
-              ? 'border-[var(--accent)] bg-[var(--accent)]/5 scale-[1.004] ring-2 ring-[var(--accent)]/20'
-              : 'border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-inset)]/40 hover:border-[var(--text-2)] shadow-subtle'
-          }`}
-        >
-          {/* Centered Upload Icon Tile */}
-          <div className="w-10 h-10 rounded-xl bg-[var(--bg-inset)] border border-[var(--border-subtle)] text-[var(--text-1)] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shadow-xs">
-            <Upload className="w-5 h-5 stroke-[1.8]" />
-          </div>
-
-          {/* Heading */}
-          <div className="text-base font-medium text-[var(--text-1)] mb-3">
-            Drop a PDF or image here
-          </div>
-
-          {/* Solid High-Contrast Primary "Choose files" Button */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              fileDropInputRef.current?.click();
+        {!searchQuery.trim() && (
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDropzoneDragging(true);
             }}
-            className="px-4 py-2 rounded-lg bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] font-medium text-xs shadow-sm hover:opacity-90 active:scale-[0.98] transition-all mb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            onDragLeave={(e) => {
+              e.preventDefault();
+              setIsDropzoneDragging(false);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDropzoneDragging(false);
+              if (e.dataTransfer.files) {
+                handleQuickUpload(Array.from(e.dataTransfer.files));
+              }
+            }}
+            onClick={() => fileDropInputRef.current?.click()}
+            className={`group cursor-pointer rounded-2xl border-[1.5px] border-dashed p-8 sm:p-10 text-center flex flex-col items-center justify-center transition-all select-none relative ${
+              isDropzoneDragging
+                ? 'border-[var(--accent)] bg-[var(--accent)]/5 scale-[1.004] ring-2 ring-[var(--accent)]/20'
+                : 'border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-inset)]/40 hover:border-[var(--text-2)] shadow-subtle'
+            }`}
           >
-            Choose files
-          </button>
+            {/* Centered Upload Icon Tile */}
+            <div className="w-10 h-10 rounded-xl bg-[var(--bg-inset)] border border-[var(--border-subtle)] text-[var(--text-1)] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shadow-xs">
+              <Upload className="w-5 h-5 stroke-[1.8]" />
+            </div>
 
-          {/* Supported Formats Plain Text Line (Zero Monospace) */}
-          <p className="text-xs text-[var(--text-3)] font-normal">
-            Supports PDF, Word, Excel, PowerPoint, and images
-          </p>
-        </div>
+            {/* Heading */}
+            <div className="text-base font-medium text-[var(--text-1)] mb-3">
+              Drop a PDF or image here
+            </div>
+
+            {/* Solid High-Contrast Primary "Choose files" Button */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                fileDropInputRef.current?.click();
+              }}
+              className="px-4 py-2 rounded-lg bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] font-medium text-xs shadow-sm hover:opacity-90 active:scale-[0.98] transition-all mb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              Choose files
+            </button>
+
+            {/* Supported Formats Plain Text Line (Zero Monospace) */}
+            <p className="text-xs text-[var(--text-3)] font-normal">
+              Supports PDF, Word, Excel, PowerPoint, and images
+            </p>
+          </div>
+        )}
 
         {/* Toast Notification */}
         {dragToast && (
@@ -352,8 +365,9 @@ export const Home: React.FC = () => {
                 onClick={() => {
                   setSearchQuery('');
                   setActiveCategory('all');
+                  window.history.replaceState(null, '', '#all');
                 }}
-                className="px-4 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-xs text-[var(--text-1)] font-medium transition-colors"
+                className="px-4 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-xs text-[var(--text-1)] font-medium transition-colors cursor-pointer"
               >
                 Reset search filters
               </button>

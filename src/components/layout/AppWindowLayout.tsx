@@ -85,7 +85,7 @@ export const AppWindowLayout: React.FC = () => {
             aria-label="PDF Tools Navigation"
           >
             {/* Scrollable Categories List */}
-            <div className="flex-1 min-h-0 overflow-y-auto px-2.5 py-3 space-y-4 thin-scrollbar">
+            <div className="flex-1 min-h-0 overflow-y-auto px-2.5 pt-3 pb-12 space-y-3.5 thin-scrollbar">
               {sidebarCategories.map((cat) => {
                 const isCollapsed = !!collapsedSections[cat.id];
 
@@ -146,7 +146,7 @@ export const AppWindowLayout: React.FC = () => {
             </div>
 
             {/* Pinned Footer Links in Sidebar */}
-            <div className="p-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--text-2)] font-normal">
+            <div className="p-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--text-2)] font-normal shrink-0 bg-[var(--bg-sidebar)]">
               <Link to="/privacy" className="hover:text-[var(--text-1)] transition-colors">
                 Privacy
               </Link>
