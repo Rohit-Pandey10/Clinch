@@ -62,11 +62,11 @@ jobs:
       - name: ESLint Flat Config Check
         run: npx eslint src/
 
-      - name: Vitest Unit Suite
-        run: npm test
-
       - name: Build Application (vite build + SEO prerender)
         run: npm run build
+
+      - name: Vitest Unit Suite
+        run: npm test
 
       - name: Playwright E2E & Axe Accessibility Suite
         run: npx playwright test tests/e2e/prod_smoke.spec.ts tests/e2e/correctness_fixes.spec.ts tests/e2e/a11y_axe.spec.ts
