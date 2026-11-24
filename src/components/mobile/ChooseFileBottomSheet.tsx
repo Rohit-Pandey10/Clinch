@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { Folder, HardDrive, Camera, ChevronRight } from 'lucide-react';
 import { MobileBottomSheet } from './MobileBottomSheet';
 import { convertImagesToPDF } from '../../services/pdf/images';
 
@@ -21,11 +22,9 @@ export const ChooseFileBottomSheet: React.FC<ChooseFileBottomSheetProps> = ({
   const handleNativeFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const fileList = e.target.files;
     if (fileList && fileList.length > 0) {
-      const selected = Array.from(fileList);
-      onFilesSelected(selected);
+      onFilesSelected(Array.from(fileList));
       onClose();
     }
-    // Reset so same file can be re-selected if needed
     e.target.value = '';
   };
 
@@ -84,11 +83,7 @@ export const ChooseFileBottomSheet: React.FC<ChooseFileBottomSheetProps> = ({
           className="w-full min-h-[64px] px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md text-left active:bg-light-surface-raised dark:active:bg-dark-surface-raised transition-colors"
         >
           <div className="flex items-center gap-gutter-md">
-            <div className="w-11 h-11 rounded-md bg-tile-blue text-tile-blue-fg flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-2xl" aria-hidden="true">
-                folder
-              </span>
-            </div>
+            <Folder className="w-6 h-6 text-light-on-surface dark:text-dark-on-surface shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <div className="flex flex-col">
               <span className="font-headline text-headline-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
                 Files
@@ -98,9 +93,7 @@ export const ChooseFileBottomSheet: React.FC<ChooseFileBottomSheetProps> = ({
               </span>
             </div>
           </div>
-          <span className="material-symbols-outlined text-[1.375rem] text-light-on-surface-subtle" aria-hidden="true">
-            chevron_right
-          </span>
+          <ChevronRight className="w-5 h-5 text-light-on-surface-subtle dark:text-dark-on-surface-subtle shrink-0" strokeWidth={1.75} aria-hidden="true" />
         </button>
 
         {/* 2. Google Drive / Cloud */}
@@ -110,11 +103,7 @@ export const ChooseFileBottomSheet: React.FC<ChooseFileBottomSheetProps> = ({
           className="w-full min-h-[64px] px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md text-left active:bg-light-surface-raised dark:active:bg-dark-surface-raised transition-colors"
         >
           <div className="flex items-center gap-gutter-md">
-            <div className="w-11 h-11 rounded-md bg-tile-green text-tile-green-fg flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-2xl" aria-hidden="true">
-                add_to_drive
-              </span>
-            </div>
+            <HardDrive className="w-6 h-6 text-light-on-surface dark:text-dark-on-surface shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <div className="flex flex-col">
               <span className="font-headline text-headline-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
                 Google Drive
@@ -124,9 +113,7 @@ export const ChooseFileBottomSheet: React.FC<ChooseFileBottomSheetProps> = ({
               </span>
             </div>
           </div>
-          <span className="material-symbols-outlined text-[1.375rem] text-light-on-surface-subtle" aria-hidden="true">
-            chevron_right
-          </span>
+          <ChevronRight className="w-5 h-5 text-light-on-surface-subtle dark:text-dark-on-surface-subtle shrink-0" strokeWidth={1.75} aria-hidden="true" />
         </button>
 
         {/* 3. Scan with camera */}
@@ -136,23 +123,17 @@ export const ChooseFileBottomSheet: React.FC<ChooseFileBottomSheetProps> = ({
           className="w-full min-h-[64px] px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md text-left active:bg-light-surface-raised dark:active:bg-dark-surface-raised transition-colors"
         >
           <div className="flex items-center gap-gutter-md">
-            <div className="w-11 h-11 rounded-md bg-tile-orange text-tile-orange-fg flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-2xl" aria-hidden="true">
-                photo_camera
-              </span>
-            </div>
+            <Camera className="w-6 h-6 text-light-on-surface dark:text-dark-on-surface shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <div className="flex flex-col">
               <span className="font-headline text-headline-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
                 Scan with camera
               </span>
               <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Snap documents into a PDF
+                Snap photos and convert to PDF instantly
               </span>
             </div>
           </div>
-          <span className="material-symbols-outlined text-[1.375rem] text-light-on-surface-subtle" aria-hidden="true">
-            chevron_right
-          </span>
+          <ChevronRight className="w-5 h-5 text-light-on-surface-subtle dark:text-dark-on-surface-subtle shrink-0" strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
     </MobileBottomSheet>

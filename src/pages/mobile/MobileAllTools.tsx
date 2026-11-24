@@ -1,24 +1,33 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { TOOL_CATEGORIES, getToolsByCategory, MobileCategory, ToolItem } from '../../config/tools';
+import { ChevronRight } from 'lucide-react';
+import { TOOL_CATEGORIES, getToolsByCategory, MobileCategory, TOOLS_REGISTRY, ToolItem } from '../../config/tools';
 
 export const MobileAllTools: React.FC = () => {
-  const [activeCategory, setActiveCategory] = useState<MobileCategory>('organize');
-  const filteredTools = getToolsByCategory(activeCategory);
+  const [activeCategory, setActiveCategory] = useState<string>('all');
 
-  const getTileClasses = (color: ToolItem['tileColor']) => {
-    switch (color) {
-      case 'red':
-        return 'bg-tile-red text-tile-red-fg';
-      case 'green':
-        return 'bg-tile-green text-tile-green-fg';
-      case 'blue':
-        return 'bg-tile-blue text-tile-blue-fg';
-      case 'orange':
+  const categories = [
+    { id: 'all', label: 'All' },
+    ...TOOL_CATEGORIES,
+  ];
+
+  const getCategoryBorderClass = (catId: MobileCategory) => {
+    switch (catId) {
+      case 'organize':
+        return 'border-cat-organize-light dark:border-cat-organize-dark';
+      case 'convert':
+        return 'border-cat-convert-light dark:border-cat-convert-dark';
+      case 'optimize':
+        return 'border-cat-optimize-light dark:border-cat-optimize-dark';
+      case 'security':
       default:
-        return 'bg-tile-orange text-tile-orange-fg';
+        return 'border-cat-edit-light dark:border-cat-edit-dark';
     }
   };
+
+  const visibleGroups = activeCategory === 'all'
+    ? TOOL_CATEGORIES
+    : TOOL_CATEGORIES.filter((c) => c.id === activeCategory);
 
   return (
     <div className="flex flex-col gap-gutter-lg pt-gutter-sm">
@@ -27,13 +36,13 @@ export const MobileAllTools: React.FC = () => {
         All Tools
       </h1>
 
-      {/* Category Segmented Control */}
+      {/* Category Segmented Scrollable Control */}
       <div
         role="tablist"
         aria-label="Tool categories"
-        className="grid grid-cols-4 gap-1 p-1 rounded-full bg-light-surface/90 dark:bg-dark-surface/90 border border-light-outline dark:border-dark-outline shadow-xs"
+        className="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar -mx-page-margin px-page-margin py-1"
       >
-        {TOOL_CATEGORIES.map((cat) => {
+        {categories.map((cat) => {
           const isActive = activeCategory === cat.id;
           return (
             <button
@@ -42,10 +51,10 @@ export const MobileAllTools: React.FC = () => {
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveCategory(cat.id)}
-              className={`min-h-[40px] rounded-full font-label text-label-md transition-all duration-state-change ${
+              className={`shrink-0 min-h-[40px] px-gutter-md rounded-full font-label text-label-md transition-all duration-state-change ${
                 isActive
                   ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-semibold shadow-xs'
-                  : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface active:bg-light-surface-raised dark:active:bg-dark-surface-raised'
+                  : 'bg-light-surface/90 dark:bg-dark-surface/90 border border-light-outline dark:border-dark-outline text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface active:bg-light-surface-raised dark:active:bg-dark-surface-raised'
               }`}
             >
               {cat.label}
@@ -54,51 +63,48 @@ export const MobileAllTools: React.FC = () => {
         })}
       </div>
 
-      {/* Filtered Tool Rows */}
-      <section
-        role="tabpanel"
-        aria-label={`${activeCategory} tools`}
-        className="rounded-xl bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-xl border border-light-outline dark:border-dark-outline divide-y divide-light-outline dark:divide-dark-outline overflow-hidden shadow-sm"
-      >
-        {filteredTools.map((tool) => (
-          <Link
-            key={tool.id}
-            to={tool.path}
-            className="min-h-[64px] px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md active:bg-light-surface-raised dark:active:bg-dark-surface-raised transition-colors"
-          >
-            <div className="flex items-center gap-gutter-md min-w-0">
-              <div
-                className={`w-10 h-10 rounded-md ${getTileClasses(tool.tileColor)} flex items-center justify-center shrink-0 shadow-xs`}
-              >
-                <span className="material-symbols-outlined text-[1.375rem]" aria-hidden="true">
-                  {tool.materialIcon}
-                </span>
+      {/* Text-First List (No icons on rows, 3px category left accent on headers) */}
+      <div className="flex flex-col gap-gutter-xl pb-24">
+        {visibleGroups.map((group) => {
+          const tools = getToolsByCategory(group.id);
+          if (tools.length === 0) return null;
+
+          return (
+            <section key={group.id} aria-label={`${group.label} tools`} className="flex flex-col gap-gutter-sm">
+              <h2 className={`border-l-[3px] ${getCategoryBorderClass(group.id)} pl-2.5 font-badge text-badge uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant font-semibold`}>
+                {group.label}
+              </h2>
+
+              <div className="rounded-xl bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-xl border border-light-outline dark:border-dark-outline divide-y divide-light-outline dark:divide-dark-outline overflow-hidden shadow-sm">
+                {tools.map((tool: ToolItem) => (
+                  <Link
+                    key={tool.id}
+                    to={tool.path}
+                    className="min-h-[64px] px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md active:bg-light-surface-raised dark:active:bg-dark-surface-raised transition-colors"
+                  >
+                    <div className="flex flex-col min-w-0">
+                      <div className="flex items-center gap-gutter-sm flex-wrap">
+                        <span className="font-headline text-headline-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
+                          {tool.name}
+                        </span>
+                        {tool.isExperimental && (
+                          <span className="px-2 py-0.5 rounded-full bg-light-warning dark:bg-dark-warning text-light-on-warning dark:text-dark-on-warning font-label text-badge font-semibold">
+                            Experimental
+                          </span>
+                        )}
+                      </div>
+                      <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                        {tool.mobileSubtitle}
+                      </span>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-light-on-surface-subtle dark:text-dark-on-surface-subtle shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  </Link>
+                ))}
               </div>
-              <div className="flex flex-col min-w-0">
-                <div className="flex items-center gap-gutter-sm flex-wrap">
-                  <span className="font-headline text-headline-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
-                    {tool.name}
-                  </span>
-                  {tool.isExperimental && (
-                    <span className="px-2 py-0.5 rounded-full bg-light-warning dark:bg-dark-warning text-light-on-warning dark:text-dark-on-warning font-label text-badge font-semibold">
-                      Experimental
-                    </span>
-                  )}
-                </div>
-                <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                  {tool.mobileSubtitle}
-                </span>
-              </div>
-            </div>
-            <span
-              className="material-symbols-outlined text-[1.375rem] text-light-on-surface-subtle dark:text-dark-on-surface-subtle shrink-0"
-              aria-hidden="true"
-            >
-              chevron_right
-            </span>
-          </Link>
-        ))}
-      </section>
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 };

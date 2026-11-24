@@ -1,11 +1,14 @@
 import React from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { ArrowLeft, Sun, Moon, Settings, LucideIcon } from 'lucide-react';
 import { name } from '../../config/brand';
 import { useTheme } from '../../context/ThemeContext';
+import { getToolIcon } from '../../config/tools';
 
 interface MobileHeaderProps {
   isToolScreen: boolean;
   toolTitle?: string;
+  toolIconName?: string;
   onBack?: () => void;
   headerRightSlot?: React.ReactNode;
 }
@@ -13,6 +16,7 @@ interface MobileHeaderProps {
 export const MobileHeader: React.FC<MobileHeaderProps> = ({
   isToolScreen,
   toolTitle,
+  toolIconName,
   onBack,
   headerRightSlot,
 }) => {
@@ -24,7 +28,6 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
     if (onBack) {
       onBack();
     } else {
-      // Default back behavior
       if (window.history.length > 1) {
         navigate(-1);
       } else {
@@ -32,6 +35,8 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
       }
     }
   };
+
+  const ToolIconComponent: LucideIcon | null = toolIconName ? getToolIcon(toolIconName) : null;
 
   if (isToolScreen) {
     return (
@@ -44,11 +49,16 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
               aria-label="Back"
               className="min-w-[48px] min-h-[48px] -ml-gutter-sm rounded-full flex items-center justify-center text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-raised dark:hover:bg-dark-surface-raised active:scale-95 transition-transform duration-state-change"
             >
-              <span className="material-symbols-outlined text-2xl" aria-hidden="true">arrow_back</span>
+              <ArrowLeft className="w-5 h-5" strokeWidth={1.75} />
             </button>
-            <h1 className="font-headline text-headline-sm font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
-              {toolTitle || name}
-            </h1>
+            <div className="flex items-center gap-2 min-w-0">
+              {ToolIconComponent && (
+                <ToolIconComponent className="w-6 h-6 text-light-on-surface dark:text-dark-on-surface shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              )}
+              <h1 className="font-headline text-headline-sm font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
+                {toolTitle || name}
+              </h1>
+            </div>
           </div>
           {headerRightSlot && (
             <div className="flex items-center shrink-0">
@@ -86,9 +96,11 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             className="min-w-[48px] min-h-[48px] rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface/70 dark:hover:bg-dark-surface/70 active:scale-95 transition-all duration-state-change"
           >
-            <span className="material-symbols-outlined text-[1.375rem]" aria-hidden="true">
-              {theme === 'dark' ? 'light_mode' : 'dark_mode'}
-            </span>
+            {theme === 'dark' ? (
+              <Sun className="w-5 h-5 text-light-on-surface dark:text-dark-on-surface" strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <Moon className="w-5 h-5 text-light-on-surface dark:text-dark-on-surface" strokeWidth={1.75} aria-hidden="true" />
+            )}
           </button>
           <button
             type="button"
@@ -98,7 +110,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
               location.pathname === '/settings' ? 'text-light-primary dark:text-dark-accent-text font-bold' : ''
             }`}
           >
-            <span className="material-symbols-outlined text-[1.375rem]" aria-hidden="true">settings</span>
+            <Settings className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
       </div>

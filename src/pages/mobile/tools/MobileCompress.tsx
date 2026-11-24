@@ -140,8 +140,7 @@ export const MobileCompress: React.FC = () => {
     <MobileToolShell
       toolName="Compress"
       toolActionTitle="Compress"
-      toolTileColor="green"
-      toolIcon="compress"
+      toolIconName="compress-pdf"
       status={status}
       files={file ? [file] : []}
       onFilesSelected={handleFilesSelected}

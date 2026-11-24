@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Eye, EyeOff, AlertCircle, ShieldCheck } from 'lucide-react';
 import { MobileToolShell, MobileToolStatus } from '../../../components/mobile/MobileToolShell';
 import { protectPDF } from '../../../services/pdf/protect';
 import { getPageCount, renderPageThumbnail } from '../../../services/pdf/thumbnail';
@@ -138,8 +139,7 @@ export const MobileProtect: React.FC = () => {
     <MobileToolShell
       toolName="Protect"
       toolActionTitle="Protect PDF"
-      toolTileColor="orange"
-      toolIcon="lock"
+      toolIconName="protect-pdf"
       status={status}
       files={file ? [file] : []}
       onFilesSelected={handleFilesSelected}
@@ -192,9 +192,11 @@ export const MobileProtect: React.FC = () => {
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 className="min-w-[44px] min-h-[44px] flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant active:scale-95"
               >
-                <span className="material-symbols-outlined text-[1.375rem]" aria-hidden="true">
-                  {showPassword ? 'visibility_off' : 'visibility'}
-                </span>
+                {showPassword ? (
+                  <EyeOff className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+                ) : (
+                  <Eye className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+                )}
               </button>
             </div>
           </div>
@@ -225,9 +227,11 @@ export const MobileProtect: React.FC = () => {
                 aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
                 className="min-w-[44px] min-h-[44px] flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant active:scale-95"
               >
-                <span className="material-symbols-outlined text-[1.375rem]" aria-hidden="true">
-                  {showConfirm ? 'visibility_off' : 'visibility'}
-                </span>
+                {showConfirm ? (
+                  <EyeOff className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+                ) : (
+                  <Eye className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+                )}
               </button>
             </div>
           </div>
@@ -235,16 +239,14 @@ export const MobileProtect: React.FC = () => {
           {/* Inline Validation Warning if any */}
           {validationError && (
             <p className="font-body text-body-sm text-light-danger dark:text-dark-danger flex items-center gap-gutter-xs">
-              <span className="material-symbols-outlined text-base">error</span>
+              <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{validationError}</span>
             </p>
           )}
 
           {/* Security Guarantee */}
           <p className="font-body text-body-sm text-light-success dark:text-dark-success flex items-center gap-gutter-xs">
-            <span className="material-symbols-outlined text-base" aria-hidden="true">
-              verified_user
-            </span>
+            <ShieldCheck className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>Encrypted with AES-256 on your device</span>
           </p>
         </form>

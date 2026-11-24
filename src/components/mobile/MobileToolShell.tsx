@@ -1,6 +1,20 @@
 import React, { useState } from 'react';
+import {
+  FileUp,
+  Upload,
+  Hourglass,
+  Check,
+  AlertCircle,
+  Download,
+  Share2,
+  RefreshCw,
+  X,
+  Lock,
+  LucideIcon,
+} from 'lucide-react';
 import { ChooseFileBottomSheet } from './ChooseFileBottomSheet';
 import { formatFileSize } from '../../utils/formatFileSize';
+import { getToolIcon } from '../../config/tools';
 
 export type MobileToolStatus = 'empty' | 'selected' | 'processing' | 'success' | 'error';
 
@@ -8,7 +22,8 @@ export interface MobileToolShellProps {
   toolName: string;
   toolActionTitle?: string; // e.g. "Compress", "Protect PDF", "Merge"
   toolTileColor?: 'red' | 'blue' | 'green' | 'orange';
-  toolIcon?: string;
+  toolIcon?: string | React.ReactNode;
+  toolIconName?: string;
   status: MobileToolStatus;
   onStatusChange?: (status: MobileToolStatus) => void;
   // Files
@@ -48,8 +63,8 @@ export interface MobileToolShellProps {
 export const MobileToolShell: React.FC<MobileToolShellProps> = ({
   toolName,
   toolActionTitle,
-  toolTileColor = 'green',
-  toolIcon = 'description',
+  toolIcon,
+  toolIconName,
   status,
   files,
   onFilesSelected,
@@ -77,21 +92,14 @@ export const MobileToolShell: React.FC<MobileToolShellProps> = ({
 }) => {
   const [isChooseSheetOpen, setIsChooseSheetOpen] = useState(false);
 
-  const getTileClasses = (color: 'red' | 'blue' | 'green' | 'orange') => {
-    switch (color) {
-      case 'red':
-        return 'bg-tile-red text-tile-red-fg';
-      case 'blue':
-        return 'bg-tile-blue text-tile-blue-fg';
-      case 'orange':
-        return 'bg-tile-orange text-tile-orange-fg';
-      case 'green':
-      default:
-        return 'bg-tile-green text-tile-green-fg';
-    }
-  };
-
   const hasNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+
+  // Resolve Tool Icon Component if toolIconName is provided
+  const ResolvedToolIcon: LucideIcon | null = toolIconName
+    ? getToolIcon(toolIconName)
+    : typeof toolIcon === 'string'
+    ? getToolIcon(toolIcon)
+    : null;
 
   // 1. EMPTY STATE
   if (status === 'empty' || files.length === 0) {
@@ -103,11 +111,21 @@ export const MobileToolShell: React.FC<MobileToolShellProps> = ({
             onClick={() => setIsChooseSheetOpen(true)}
             className="w-full min-h-[300px] rounded-2xl bg-light-surface/80 dark:bg-dark-surface/80 backdrop-blur-xl border-2 border-dashed border-light-outline-strong/60 dark:border-dark-outline-strong/60 p-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-lg active:border-light-primary dark:active:border-dark-primary transition-colors duration-state-change"
           >
-            <div className={`w-20 h-20 rounded-2xl ${getTileClasses(toolTileColor)} flex items-center justify-center shadow-sm`}>
-              <span className="material-symbols-outlined text-[2.5rem]" aria-hidden="true">
-                {toolIcon}
-              </span>
-            </div>
+            {ResolvedToolIcon ? (
+              <ResolvedToolIcon
+                className="w-12 h-12 text-light-on-surface dark:text-dark-on-surface"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+            ) : React.isValidElement(toolIcon) ? (
+              toolIcon
+            ) : (
+              <FileUp
+                className="w-12 h-12 text-light-on-surface dark:text-dark-on-surface"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+            )}
             <div className="flex flex-col gap-gutter-xs">
               <span className="font-headline text-headline-md font-bold text-light-on-surface dark:text-dark-on-surface">
                 Tap to choose {allowMultiple ? 'PDF files' : 'a PDF'}
@@ -117,9 +135,7 @@ export const MobileToolShell: React.FC<MobileToolShellProps> = ({
               </span>
             </div>
             <span className="font-body text-body-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle flex items-center gap-gutter-xs">
-              <span className="material-symbols-outlined text-base text-light-success dark:text-dark-success" aria-hidden="true">
-                lock
-              </span>
+              <Lock className="w-4 h-4 text-light-success dark:text-dark-success" strokeWidth={1.75} aria-hidden="true" />
               Processed on your phone · Never uploaded
             </span>
           </button>
@@ -131,9 +147,7 @@ export const MobileToolShell: React.FC<MobileToolShellProps> = ({
             onClick={() => setIsChooseSheetOpen(true)}
             className="w-full min-h-14 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-hover dark:hover:bg-dark-primary-hover flex items-center justify-center gap-gutter-sm shadow-lg active:scale-[0.98] transition-transform duration-state-change font-label text-label-lg font-semibold"
           >
-            <span className="material-symbols-outlined text-[1.375rem]" aria-hidden="true">
-              upload_file
-            </span>
+            <Upload className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
             <span>Choose PDF{allowMultiple ? 's' : ''}</span>
           </button>
         </footer>
@@ -192,9 +206,7 @@ export const MobileToolShell: React.FC<MobileToolShellProps> = ({
                 {Math.round(progress)}%
               </span>
             ) : (
-              <span className="material-symbols-outlined text-4xl text-light-primary dark:text-dark-primary" aria-hidden="true">
-                hourglass_top
-              </span>
+              <Hourglass className="w-8 h-8 text-light-primary dark:text-dark-primary animate-pulse" strokeWidth={1.75} aria-hidden="true" />
             )}
           </div>
 
@@ -228,15 +240,13 @@ export const MobileToolShell: React.FC<MobileToolShellProps> = ({
     return (
       <div className="flex-1 flex flex-col justify-between py-gutter-xl">
         <main className="flex-1 flex flex-col items-center justify-center text-center gap-gutter-xl">
-          {/* Check Circle */}
-          <div className="w-24 h-24 rounded-full bg-tile-green text-tile-green-fg flex items-center justify-center shadow-md animate-in zoom-in-75 duration-surface-enter">
-            <span
-              className="material-symbols-outlined text-5xl"
-              style={{ fontVariationSettings: "'FILL' 1, 'wght' 600" }}
+          {/* Bold Check Icon (no colored circle, clean outline stroke) */}
+          <div className="flex items-center justify-center py-2 animate-in zoom-in-75 duration-surface-enter">
+            <Check
+              className="w-12 h-12 text-light-success dark:text-dark-success"
+              strokeWidth={2.75}
               aria-hidden="true"
-            >
-              check_circle
-            </span>
+            />
           </div>
 
           <div className="flex flex-col gap-gutter-sm max-w-xs">
@@ -273,9 +283,7 @@ export const MobileToolShell: React.FC<MobileToolShellProps> = ({
               onClick={onDownload}
               className="w-full min-h-14 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-hover dark:hover:bg-dark-primary-hover flex items-center justify-center gap-gutter-sm shadow-lg active:scale-[0.98] transition-transform duration-state-change font-label text-label-lg font-semibold"
             >
-              <span className="material-symbols-outlined text-[1.375rem]" aria-hidden="true">
-                download
-              </span>
+              <Download className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
               <span>Download</span>
             </button>
           )}
@@ -286,9 +294,7 @@ export const MobileToolShell: React.FC<MobileToolShellProps> = ({
               onClick={onShare}
               className="w-full min-h-14 rounded-full bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface flex items-center justify-center gap-gutter-sm shadow-sm active:scale-[0.98] transition-transform duration-state-change font-label text-label-lg font-semibold"
             >
-              <span className="material-symbols-outlined text-[1.375rem]" aria-hidden="true">
-                ios_share
-              </span>
+              <Share2 className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
               <span>Share</span>
             </button>
           )}
@@ -312,11 +318,9 @@ export const MobileToolShell: React.FC<MobileToolShellProps> = ({
     return (
       <div className="flex-1 flex flex-col justify-between py-gutter-xl">
         <main className="flex-1 flex flex-col items-center justify-center text-center gap-gutter-xl">
-          {/* Error icon */}
-          <div className="w-24 h-24 rounded-full bg-tile-red text-tile-red-fg flex items-center justify-center shadow-md animate-in zoom-in-75 duration-surface-enter">
-            <span className="material-symbols-outlined text-5xl" aria-hidden="true">
-              error
-            </span>
+          {/* Error icon (no colored background box) */}
+          <div className="flex items-center justify-center py-2 animate-in zoom-in-75 duration-surface-enter">
+            <AlertCircle className="w-12 h-12 text-light-danger dark:text-dark-danger" strokeWidth={1.75} aria-hidden="true" />
           </div>
 
           <div className="flex flex-col gap-gutter-sm max-w-xs">
@@ -344,9 +348,7 @@ export const MobileToolShell: React.FC<MobileToolShellProps> = ({
               onClick={onRetry}
               className="w-full min-h-14 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-hover dark:hover:bg-dark-primary-hover flex items-center justify-center gap-gutter-sm shadow-lg active:scale-[0.98] transition-transform duration-state-change font-label text-label-lg font-semibold"
             >
-              <span className="material-symbols-outlined text-[1.375rem]" aria-hidden="true">
-                refresh
-              </span>
+              <RefreshCw className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
               <span>Try again</span>
             </button>
           )}
@@ -410,9 +412,7 @@ export const MobileToolShell: React.FC<MobileToolShellProps> = ({
                 aria-label="Remove file"
                 className="min-w-[48px] min-h-[48px] -mr-gutter-sm rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-raised dark:hover:bg-dark-surface-raised active:scale-95 transition-transform"
               >
-                <span className="material-symbols-outlined text-[1.375rem]" aria-hidden="true">
-                  close
-                </span>
+                <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
               </button>
             )}
           </article>

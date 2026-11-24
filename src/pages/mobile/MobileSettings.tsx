@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Moon, ShieldCheck, Trash2, ChevronRight, ExternalLink } from 'lucide-react';
 import { useTheme, ThemeMode } from '../../context/ThemeContext';
 import { clearRecentOperations } from '../../utils/recentHistory';
 
@@ -25,11 +26,7 @@ export const MobileSettings: React.FC = () => {
         className="rounded-xl bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-xl border border-light-outline dark:border-dark-outline p-gutter-lg flex flex-col gap-gutter-md shadow-sm"
       >
         <div className="flex items-center gap-gutter-md">
-          <div className="w-10 h-10 rounded-md bg-light-primary-soft dark:bg-dark-primary-soft text-light-primary dark:text-dark-on-primary-soft flex items-center justify-center shrink-0 shadow-xs">
-            <span className="material-symbols-outlined text-[1.375rem]" aria-hidden="true">
-              dark_mode
-            </span>
-          </div>
+          <Moon className="w-5 h-5 text-light-primary dark:text-dark-on-primary-soft shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <div className="flex flex-col">
             <span className="font-headline text-headline-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
               Appearance
@@ -73,11 +70,7 @@ export const MobileSettings: React.FC = () => {
         aria-label="Privacy guarantee"
         className="rounded-xl bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-xl border border-light-outline dark:border-dark-outline p-gutter-lg flex items-center gap-gutter-md shadow-sm"
       >
-        <div className="w-10 h-10 rounded-md bg-tile-green text-tile-green-fg flex items-center justify-center shrink-0 shadow-xs">
-          <span className="material-symbols-outlined text-[1.375rem]" aria-hidden="true">
-            verified_user
-          </span>
-        </div>
+        <ShieldCheck className="w-6 h-6 text-light-success dark:text-dark-success shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <div className="flex flex-col">
           <h2 className="font-headline text-headline-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
             100% on-device
@@ -98,13 +91,31 @@ export const MobileSettings: React.FC = () => {
           onClick={handleClearHistory}
           className="w-full min-h-[56px] px-gutter-lg py-gutter-md flex items-center justify-center gap-gutter-sm text-light-danger dark:text-dark-danger active:bg-light-surface-raised dark:active:bg-dark-surface-raised transition-colors"
         >
-          <span className="material-symbols-outlined text-xl" aria-hidden="true">
-            delete_sweep
-          </span>
+          <Trash2 className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <span className="font-label text-label-lg font-semibold">
             {clearedNotice ? 'History cleared!' : 'Clear recent history'}
           </span>
         </button>
+      </section>
+
+      {/* About Section */}
+      <section
+        aria-label="About Clinch"
+        className="rounded-xl bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-xl border border-light-outline dark:border-dark-outline divide-y divide-light-outline dark:divide-dark-outline overflow-hidden shadow-sm"
+      >
+        <div className="min-h-[52px] px-gutter-lg flex items-center justify-between">
+          <span className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Version</span>
+          <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">v1.0.0 (WASM)</span>
+        </div>
+        <a
+          href="https://github.com/Rohit-Pandey10/file-toolkit"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="min-h-[52px] px-gutter-lg flex items-center justify-between text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-raised dark:hover:bg-dark-surface-raised active:bg-light-hover dark:active:bg-dark-hover transition-colors"
+        >
+          <span className="font-body text-body-md">GitHub</span>
+          <ExternalLink className="w-4 h-4 text-light-on-surface-subtle dark:text-dark-on-surface-subtle" strokeWidth={1.75} aria-hidden="true" />
+        </a>
       </section>
     </div>
   );

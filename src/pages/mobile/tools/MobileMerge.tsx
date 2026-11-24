@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { Plus, GripVertical, ChevronUp, ChevronDown, X, Trash2 } from 'lucide-react';
 import { MobileToolShell, MobileToolStatus } from '../../../components/mobile/MobileToolShell';
 import { ChooseFileBottomSheet } from '../../../components/mobile/ChooseFileBottomSheet';
 import { mergePDFs } from '../../../services/pdf/merge';
@@ -197,8 +198,7 @@ export const MobileMerge: React.FC = () => {
       <MobileToolShell
         toolName="Merge"
         toolActionTitle={`Merge ${items.length} files`}
-        toolTileColor="red"
-        toolIcon="call_merge"
+        toolIconName="merge-pdf"
         status={status}
         files={items.map((it) => it.file)}
         onFilesSelected={handleFilesAdded}
@@ -233,9 +233,7 @@ export const MobileMerge: React.FC = () => {
                 onClick={() => setIsAddSheetOpen(true)}
                 className="min-h-[44px] px-gutter-md rounded-full bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-on-primary-soft flex items-center gap-gutter-xs shadow-xs active:scale-95 transition-transform shrink-0 font-label text-label-md font-semibold"
               >
-                <span className="material-symbols-outlined text-lg" aria-hidden="true">
-                  add
-                </span>
+                <Plus className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>Add files</span>
               </button>
             </div>
@@ -266,11 +264,9 @@ export const MobileMerge: React.FC = () => {
                           idx === 0 ? 'opacity-20 cursor-not-allowed' : 'active:scale-90'
                         }`}
                       >
-                        <span className="material-symbols-outlined text-lg">keyboard_arrow_up</span>
+                        <ChevronUp className="w-4 h-4" strokeWidth={1.75} />
                       </button>
-                      <span className="material-symbols-outlined text-xl text-light-on-surface-subtle dark:text-dark-on-surface-subtle">
-                        drag_indicator
-                      </span>
+                      <GripVertical className="w-5 h-5 text-light-on-surface-subtle dark:text-dark-on-surface-subtle" strokeWidth={1.75} aria-hidden="true" />
                       <button
                         type="button"
                         aria-label={`Move ${it.file.name} down`}
@@ -280,7 +276,7 @@ export const MobileMerge: React.FC = () => {
                           idx === items.length - 1 ? 'opacity-20 cursor-not-allowed' : 'active:scale-90'
                         }`}
                       >
-                        <span className="material-symbols-outlined text-lg">keyboard_arrow_down</span>
+                        <ChevronDown className="w-4 h-4" strokeWidth={1.75} />
                       </button>
                     </div>
 
@@ -289,7 +285,7 @@ export const MobileMerge: React.FC = () => {
                       {it.thumbnailUrl ? (
                         <img src={it.thumbnailUrl} alt="" className="w-full h-full object-cover rounded-xs" />
                       ) : (
-                        <div className="h-1.5 w-7 rounded-full bg-tile-red-fg/40" />
+                        <div className="h-1.5 w-7 rounded-full bg-light-primary/30 dark:bg-dark-primary/40" />
                       )}
                     </div>
 
@@ -310,7 +306,7 @@ export const MobileMerge: React.FC = () => {
                       aria-label={`Remove ${it.file.name}`}
                       className="min-w-[44px] min-h-[44px] -mr-gutter-xs rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-danger dark:hover:text-dark-danger active:scale-95"
                     >
-                      <span className="material-symbols-outlined text-xl">close</span>
+                      <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
                     </button>
                   </article>
 
@@ -321,9 +317,7 @@ export const MobileMerge: React.FC = () => {
                     aria-label={`Delete ${it.file.name}`}
                     className="w-20 bg-light-danger dark:bg-dark-danger text-white flex flex-col items-center justify-center gap-1 active:opacity-90"
                   >
-                    <span className="material-symbols-outlined text-[1.375rem]" aria-hidden="true">
-                      delete
-                    </span>
+                    <Trash2 className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
                     <span className="font-label text-label-sm font-semibold">Delete</span>
                   </button>
                 </div>

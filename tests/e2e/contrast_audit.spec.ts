@@ -103,7 +103,7 @@ test.describe('Section 2: Render-Based Contrast Test Suite', () => {
         }, theme);
 
         await page.setViewportSize({ width: vp.width, height: vp.height });
-        await page.goto('/');
+        await page.goto(vp.name === 'mobile' ? '/all-tools' : '/');
         await expect(page.locator('h1')).toBeAttached();
 
         if (theme === 'dark') {

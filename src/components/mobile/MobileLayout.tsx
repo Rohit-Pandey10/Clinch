@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useLocation, Outlet } from 'react-router-dom';
+import { Search } from 'lucide-react';
 import { MobileHeader } from './MobileHeader';
 import { MobileTabBar } from './MobileTabBar';
 import { MobileSearchModal } from './MobileSearchModal';
@@ -14,11 +15,12 @@ export const MobileLayout: React.FC = () => {
   const isTabScreen = TAB_PATHS.has(location.pathname);
   const currentTool = getToolByPath(location.pathname);
   const toolTitle = currentTool?.name;
+  const toolIconName = currentTool?.iconName;
 
   return (
     <div className="min-h-[100dvh] w-full max-w-[430px] mx-auto flex flex-col justify-between bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased relative overflow-x-hidden pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
       {/* Contextual Top Header */}
-      <MobileHeader isToolScreen={!isTabScreen} toolTitle={toolTitle} />
+      <MobileHeader isToolScreen={!isTabScreen} toolTitle={toolTitle} toolIconName={toolIconName} />
 
       {/* Main Screen Outlet */}
       <main
@@ -40,9 +42,7 @@ export const MobileLayout: React.FC = () => {
             aria-label="Search tools"
             className="min-h-[52px] w-full rounded-full bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-2xl border border-light-outline dark:border-dark-outline px-gutter-lg flex items-center gap-gutter-md shadow-lg pointer-events-auto text-left active:scale-[0.99] transition-transform duration-state-change"
           >
-            <span className="material-symbols-outlined text-[1.375rem] text-light-primary dark:text-dark-primary" aria-hidden="true">
-              search
-            </span>
+            <Search className="w-5 h-5 text-light-primary dark:text-dark-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span className="font-body text-body-md text-light-on-surface-subtle dark:text-dark-on-surface-subtle select-none">
               Search tools, e.g. compress, merge…
             </span>

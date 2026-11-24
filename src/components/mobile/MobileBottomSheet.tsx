@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { X } from 'lucide-react';
 
 interface MobileBottomSheetProps {
   isOpen: boolean;
@@ -57,9 +58,7 @@ export const MobileBottomSheet: React.FC<MobileBottomSheetProps> = ({
               aria-label="Close dialog"
               className="min-w-[48px] min-h-[48px] -mr-gutter-sm rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-raised dark:hover:bg-dark-surface-raised active:scale-95 transition-transform"
             >
-              <span className="material-symbols-outlined text-2xl" aria-hidden="true">
-                close
-              </span>
+              <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
         )}
