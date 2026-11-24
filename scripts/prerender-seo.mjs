@@ -92,6 +92,27 @@ async function run() {
   };
 
   const INFO_SEO = {
+    '/all-tools': {
+      title: 'All PDF Tools — Clinch',
+      description: 'Explore all private, in-browser PDF tools. Merge, split, compress, convert, edit, and protect documents with zero server uploads.',
+      keywords: ['all pdf tools', 'clinch tools', 'pdf toolkit directory'],
+      canonical: `${APP_URL}/all-tools`,
+      category: 'General',
+    },
+    '/recent': {
+      title: 'Recent Operations — Clinch',
+      description: 'View your recent PDF processing history stored securely on this device only.',
+      keywords: ['recent pdf operations', 'clinch history'],
+      canonical: `${APP_URL}/recent`,
+      category: 'General',
+    },
+    '/settings': {
+      title: 'Settings & Appearance — Clinch',
+      description: 'Customize theme appearance, manage local storage, and view privacy guarantees.',
+      keywords: ['clinch settings', 'theme mode', 'pdf settings'],
+      canonical: `${APP_URL}/settings`,
+      category: 'General',
+    },
     '/privacy': {
       title: 'Privacy Policy & Zero-Upload Guarantee — Clinch',
       description: 'Learn how Clinch protects your confidential documents with 100% in-browser processing, local WebAssembly execution, and zero cloud server uploads.',
