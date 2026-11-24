@@ -79,25 +79,25 @@ export const CompressResult: React.FC<CompressResultProps> = ({
   };
 
   return (
-    <div className="mac-glass-window rounded-[12px] p-6 max-w-lg mx-auto shadow-2xl border border-white/20 dark:border-white/10 select-none animate-in slide-in-from-top-4 duration-150 space-y-5">
+    <div className="rounded-card bg-[var(--bg-card)] p-6 max-w-lg mx-auto shadow-sm border border-[var(--border)] select-none animate-in slide-in-from-top-4 duration-150 space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-mac-separator/60">
+      <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-[6px] bg-success/15 text-success flex items-center justify-center shrink-0">
-            <FileCheck className="w-5 h-5 stroke-[2]" />
+          <div className="w-8 h-8 rounded-control bg-[var(--success-bg)] text-[var(--success-fg)] flex items-center justify-center shrink-0">
+            <FileCheck className="w-4 h-4 stroke-[2]" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-text-1">
+            <h3 className="font-headline text-headline-sm text-[var(--text-1)]">
               Document Compressed
             </h3>
-            <p className="text-caption text-text-2">
+            <p className="font-caption text-caption text-[var(--text-2)]">
               Processed on your device
             </p>
           </div>
         </div>
 
         {reductionPercentage > 0 && (
-          <span className="px-2.5 py-1 rounded-full bg-success/15 text-success font-semibold text-xs tabular-nums">
+          <span className="px-2 py-0.5 rounded-chip bg-[var(--success-bg)] text-[var(--success-fg)] font-badge text-badge tabular-nums">
             -{reductionPercentage}%
           </span>
         )}
@@ -105,20 +105,20 @@ export const CompressResult: React.FC<CompressResultProps> = ({
 
       {/* Target Size Status Banner */}
       {targetReached === false && (
-        <div data-testid="target-size-unreached-alert" className="p-3 rounded-[8px] bg-warning-bg border border-warning-text/30 text-warning-text text-sm flex items-start gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-warning-text" />
+        <div data-testid="target-size-unreached-alert" className="p-3 rounded-control bg-[var(--warning-bg)] border border-[var(--warning-fg)]/30 text-[var(--warning-fg)] text-sm flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[var(--warning-fg)]" />
           <span>{targetUnreachableNote || 'Target size could not be reached without making text unreadable. Compressed to closest readable size.'}</span>
         </div>
       )}
       {targetReached === true && (
-        <div data-testid="target-size-reached-badge" className="p-2.5 rounded-[8px] bg-success/10 border border-success/20 text-success text-sm font-medium flex items-center gap-2">
+        <div data-testid="target-size-reached-badge" className="p-2.5 rounded-control bg-[var(--success-bg)] border border-[var(--success-fg)]/30 text-[var(--success-fg)] text-sm font-medium flex items-center gap-2">
           <FileCheck className="w-4 h-4 shrink-0" />
           <span>✓ Target file size reached successfully</span>
         </div>
       )}
 
-      {/* B8: "Get Info" Grouped List (System Settings style) */}
-      <div className="rounded-[10px] border border-mac-separator/60 bg-black/[0.02] dark:bg-white/[0.02] overflow-hidden text-caption">
+      {/* B8: "Get Info" Grouped List */}
+      <div className="rounded-card border border-[var(--border)] bg-[var(--bg-window)] overflow-hidden text-caption">
         <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-mac-separator/40">
           <span className="text-mac-secondary">Name</span>
           <span className="font-medium text-mac-text truncate max-w-[240px]" title={fileName}>
@@ -232,7 +232,7 @@ export const CompressResult: React.FC<CompressResultProps> = ({
           </button>
 
           {showCompare && (
-            <div className="mt-3 p-3 bg-black/5 dark:bg-white/5 rounded-[8px] border border-border animate-in fade-in duration-150">
+            <div className="mt-3 p-3 bg-[var(--bg-hover)] rounded-card border border-[var(--border)] animate-in fade-in duration-150">
               <div className="text-caption text-text-2 mb-2 flex items-center justify-between">
                 <span>Original (Left)</span>
                 <span>Drag slider to compare</span>
@@ -240,7 +240,7 @@ export const CompressResult: React.FC<CompressResultProps> = ({
               </div>
 
               <div 
-                className="relative w-full h-[260px] overflow-hidden rounded-[6px] border border-border cursor-ew-resize select-none bg-white"
+                className="relative w-full h-[260px] overflow-hidden rounded-[6px] border border-border cursor-ew-resize select-none bg-[var(--bg-window)]"
                 onMouseMove={(e) => {
                   if (e.buttons === 1) {
                     handleSliderMove(e.clientX, e.currentTarget.getBoundingClientRect());
@@ -283,7 +283,7 @@ export const CompressResult: React.FC<CompressResultProps> = ({
                   className="absolute top-0 bottom-0 w-0.5 bg-accent pointer-events-none shadow-md"
                   style={{ left: `${sliderPosition}%` }}
                 >
-                  <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-white dark:bg-[#1E1E1E] border border-accent shadow-lg flex items-center justify-center text-xs text-accent font-bold">
+                  <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-[var(--bg-card)] border border-accent shadow-lg flex items-center justify-center text-xs text-accent font-bold">
                     ↔
                   </div>
                 </div>

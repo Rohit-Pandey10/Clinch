@@ -81,17 +81,17 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
     <div
       role="alert"
       aria-live="assertive"
-      className="mac-glass-window rounded-card p-6 text-center max-w-lg mx-auto shadow-2xl border border-danger/30 animate-in slide-in-from-top-4 duration-150 space-y-4"
+      className="rounded-card bg-[var(--bg-card)] p-6 text-center max-w-lg mx-auto shadow-sm border border-[var(--border)] animate-in slide-in-from-top-4 duration-150 space-y-4"
     >
-      <div className="w-12 h-12 rounded-full bg-danger/10 text-danger flex items-center justify-center mx-auto mb-2">
-        <AlertCircle className="w-6 h-6 stroke-[2]" />
+      <div className="w-14 h-14 rounded-full bg-[var(--danger-bg)] text-[var(--danger-fg)] flex items-center justify-center mx-auto mb-2">
+        <AlertCircle className="w-7 h-7 stroke-[2]" />
       </div>
 
       <div>
         <div className="flex items-center justify-center gap-2 mb-1.5">
           <span 
             data-testid="error-code-badge" 
-            className="px-2 py-0.5 rounded-full bg-danger/15 text-danger font-semibold text-xs tracking-tight border border-danger/20"
+            className="px-2.5 py-0.5 rounded-chip bg-[var(--danger-bg)] text-[var(--danger-fg)] font-mono text-mono-sm border border-[var(--danger-fg)]/30"
           >
             {displayCode}
           </span>
@@ -194,11 +194,11 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
       {/* Sanitized Report Preview Modal */}
       {showReportModal && (
         <div 
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 bg-[var(--bg-canvas)]/80 flex items-center justify-center p-4 animate-in fade-in duration-150"
           onClick={() => setShowReportModal(false)}
         >
           <div 
-            className="mac-glass-window rounded-card p-5 max-w-md w-full shadow-2xl border border-border text-left space-y-3.5"
+            className="rounded-card bg-[var(--bg-card)] p-5 max-w-md w-full shadow-elevated border border-[var(--border)] text-left space-y-3.5"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"

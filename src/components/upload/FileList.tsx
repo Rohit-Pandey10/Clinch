@@ -167,13 +167,13 @@ export const FileList: React.FC<FileListProps> = ({
   };
 
   return (
-    <div className="w-full flex flex-col rounded-mac border border-mac-separator/60 dark:border-white/10 overflow-hidden bg-black/[0.01] dark:bg-white/[0.02] shadow-sm select-none">
+    <div className="w-full flex flex-col rounded-card border border-[var(--border)] overflow-hidden bg-[var(--bg-card)] shadow-sm select-none">
       
       {/* 1. FINDER TOOLBAR ABOVE FILE LIST */}
-      <div className="h-10 px-3 border-b border-border flex items-center justify-between bg-black/[0.02] dark:bg-white/[0.03]">
-        <div className="text-sm font-semibold text-text-1 flex items-center gap-2">
+      <div className="h-10 px-3 border-b border-[var(--border)] flex items-center justify-between bg-[var(--bg-inset)]">
+        <div className="text-sm font-semibold text-[var(--text-1)] flex items-center gap-2">
           <span>Files to Process</span>
-          <span className="px-1.5 py-0.5 rounded-full text-xs font-semibold bg-accent/15 text-accent-text tabular-nums">
+          <span className="px-1.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--accent-tint)] text-[var(--accent-text)] tabular-nums">
             {files.length}
           </span>
         </div>
@@ -183,7 +183,7 @@ export const FileList: React.FC<FileListProps> = ({
             <button
               type="button"
               onClick={onAddMore}
-              className="h-7 px-2.5 rounded-control text-caption font-medium text-text-1 hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-accent outline-none"
+              className="h-7 px-2.5 rounded-control text-caption font-medium text-[var(--text-1)] hover:bg-[var(--bg-hover)] flex items-center gap-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] outline-none"
               title="Add more files to the list"
               aria-label="Add more files"
             >
@@ -196,7 +196,7 @@ export const FileList: React.FC<FileListProps> = ({
             <button
               type="button"
               onClick={onSortByName}
-              className="h-7 px-2 rounded-control text-text-2 hover:text-text-1 hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-1 text-caption transition-colors focus-visible:ring-2 focus-visible:ring-accent outline-none"
+              className="h-7 px-2 rounded-control text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--bg-hover)] flex items-center gap-1 text-caption transition-colors focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] outline-none"
               title="Sort files alphabetically by name"
               aria-label="Sort files alphabetically by name"
             >
@@ -209,7 +209,7 @@ export const FileList: React.FC<FileListProps> = ({
             <button
               type="button"
               onClick={onClearAll}
-              className="h-7 px-2 rounded-control text-text-2 hover:text-danger hover:bg-danger/10 flex items-center gap-1 text-caption transition-colors focus-visible:ring-2 focus-visible:ring-accent outline-none"
+              className="h-7 px-2 rounded-control text-[var(--text-2)] hover:text-[var(--danger-fg)] hover:bg-[var(--danger-bg)] flex items-center gap-1 text-caption transition-colors focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] outline-none"
               title="Clear all files from the list"
               aria-label="Clear all files"
             >
@@ -222,7 +222,7 @@ export const FileList: React.FC<FileListProps> = ({
 
       {/* 2. FINDER-STYLE COLUMN HEADERS (Desktop only) */}
       <div 
-        className="hidden sm:grid grid-cols-[36px_40px_1fr_120px_90px_80px_40px] items-center px-3 py-1.5 text-xs font-semibold text-text-3 capitalize tracking-normal border-b border-border bg-black/[0.01] dark:bg-white/[0.01]"
+        className="hidden sm:grid grid-cols-[36px_40px_1fr_120px_90px_80px_40px] items-center px-3 py-1.5 text-xs font-semibold text-[var(--text-3)] capitalize tracking-normal border-b border-[var(--border)] bg-[var(--bg-inset)]"
         aria-hidden="true"
       >
         <span />
@@ -235,7 +235,7 @@ export const FileList: React.FC<FileListProps> = ({
       </div>
 
       {/* 3. FINDER ROWS (44px, drag to reorder, neutral translucent selection) */}
-      <div role="list" aria-label="Selected file list" className="divide-y divide-mac-separator/40 dark:divide-white/10">
+      <div role="list" aria-label="Selected file list" className="divide-y divide-[var(--border)]">
         {files.map((file, index) => {
           const isSelected = selectedIndex === index;
           const isImage = file.type?.startsWith('image/') || file.name.match(/\.(jpg|jpeg|png|webp)$/i);
@@ -258,12 +258,12 @@ export const FileList: React.FC<FileListProps> = ({
               }}
               onClick={() => setSelectedIndex(index)}
               onKeyDown={(e) => handleKeyDown(e, index)}
-              className={`group relative h-auto sm:h-[48px] px-3 py-2 sm:py-0 flex flex-wrap sm:grid sm:grid-cols-[36px_40px_1fr_110px_80px_70px_100px] items-center transition-colors cursor-default focus-visible:ring-2 focus-visible:ring-mac-accent focus-visible:outline-none ${
-                isTarget || pointerDragIndex === index ? 'drop-insertion-indicator bg-mac-accent/10' : ''
+              className={`group relative h-auto sm:h-[48px] px-3 py-2 sm:py-0 flex flex-wrap sm:grid sm:grid-cols-[36px_40px_1fr_110px_80px_70px_100px] items-center transition-colors cursor-default focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] focus-visible:outline-none ${
+                isTarget || pointerDragIndex === index ? 'drop-insertion-indicator bg-[var(--accent-tint)]' : ''
               } ${
                 isSelected
-                  ? 'bg-black/5 dark:bg-white/10 font-medium'
-                  : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
+                  ? 'bg-[var(--bg-hover)] font-medium'
+                  : 'hover:bg-[var(--bg-hover)]'
               }`}
               aria-label={`${file.name}, ${kind}, ${formatFileSize(file.size)}, ${file.pageCount || 1} pages. Use Move Up/Down or touch drag to reorder.`}
             >
@@ -273,7 +273,7 @@ export const FileList: React.FC<FileListProps> = ({
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerUp}
-                className="min-h-[44px] min-w-[36px] flex items-center justify-center text-mac-tertiary hover:text-mac-text cursor-grab active:cursor-grabbing touch-none select-none order-1 sm:order-none shrink-0"
+                className="min-h-[44px] min-w-[36px] flex items-center justify-center text-[var(--text-3)] hover:text-[var(--text-1)] cursor-grab active:cursor-grabbing touch-none select-none order-1 sm:order-none shrink-0"
                 title="Drag to reorder"
                 aria-label="Drag to reorder"
               >
@@ -281,7 +281,7 @@ export const FileList: React.FC<FileListProps> = ({
               </div>
 
               {/* Col 2 / Mobile Order 2: Page-1 Thumbnail (Lazy with Shimmer Skeleton placeholder) */}
-              <div className="w-8 h-8 rounded-[6px] bg-black/5 dark:bg-white/10 border border-mac-separator/60 dark:border-white/15 flex items-center justify-center shrink-0 overflow-hidden shadow-xs mr-2.5 sm:mr-0 order-2 sm:order-none">
+              <div className="w-8 h-8 rounded-[6px] bg-[var(--bg-inset)] border border-[var(--border)] flex items-center justify-center shrink-0 overflow-hidden shadow-xs mr-2.5 sm:mr-0 order-2 sm:order-none">
                 {file.previewUrl ? (
                   <img
                     src={file.previewUrl}
@@ -372,7 +372,7 @@ export const FileList: React.FC<FileListProps> = ({
       </div>
 
       {/* 4. FOOTER SUMMARY */}
-      <div className="h-8 px-3 border-t border-border flex items-center justify-between text-caption text-text-3 tabular-nums bg-black/[0.02] dark:bg-white/[0.03]">
+      <div className="h-8 px-3 border-t border-[var(--border)] flex items-center justify-between text-caption text-[var(--text-3)] tabular-nums bg-[var(--bg-inset)]">
         <span>
           {files.length} {files.length === 1 ? 'file' : 'files'}
           {hasPageCounts ? `, ${formatFileSize(totalBytes)}, ${totalPages} pages` : `, ${formatFileSize(totalBytes)}`}

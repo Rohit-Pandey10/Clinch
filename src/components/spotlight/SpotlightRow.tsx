@@ -24,8 +24,8 @@ export const TopHitRow: React.FC<TopHitRowProps> = ({ tool, isSelected, onSelect
     onClick={() => onSelect(tool)}
     className={`relative z-10 h-[58px] px-3.5 rounded-[20px] flex items-center justify-between cursor-pointer transition-colors ${
       isSelected
-        ? 'bg-black/[0.06] dark:bg-white/[0.08]'
-        : 'bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/[0.06] dark:hover:bg-white/[0.07]'
+        ? 'bg-[var(--bg-hover)]'
+        : 'bg-transparent hover:bg-[var(--bg-hover)]'
     }`}
   >
     <div className="flex items-center gap-3 min-w-0">
@@ -40,7 +40,7 @@ export const TopHitRow: React.FC<TopHitRowProps> = ({ tool, isSelected, onSelect
             {tool.name}
           </span>
           {(tool.status === 'beta' || tool.badge === 'Beta') && (
-            <span className="px-1.5 py-0.5 rounded-[4px] bg-warning-bg text-warning-text border border-warning-text/30 text-xs font-semibold tracking-wide uppercase leading-none">
+            <span className="px-1.5 py-0.5 rounded-[4px] bg-[var(--warning-bg)] text-[var(--warning-fg)] border border-[var(--warning-fg)] text-xs font-semibold tracking-wide uppercase leading-none">
               Beta
             </span>
           )}
@@ -54,11 +54,11 @@ export const TopHitRow: React.FC<TopHitRowProps> = ({ tool, isSelected, onSelect
     <div className="flex items-center gap-2 shrink-0 ml-3">
       <span className="hidden sm:inline-flex items-center gap-1.5 text-caption text-[var(--glass-text-secondary)]">
         <span>Search {tool.name}</span>
-        <kbd className="h-[20px] px-1.5 rounded-[5px] bg-black/10 dark:bg-white/15 text-black/70 dark:text-white/80 text-xs font-medium flex items-center justify-center border border-black/10 dark:border-white/10 shadow-xs">
+        <kbd className="h-[20px] px-1.5 rounded-[5px] bg-[var(--bg-inset)] text-[var(--text-2)] text-xs font-medium flex items-center justify-center border border-[var(--border)] shadow-xs">
           tab
         </kbd>
       </span>
-      <kbd className="h-[24px] px-2 rounded-[6px] bg-black/10 dark:bg-white/20 text-black/70 dark:text-white/80 text-xs font-medium flex items-center justify-center border border-black/10 dark:border-white/10 shadow-xs" title="Press Enter to open">
+      <kbd className="h-[24px] px-2 rounded-[6px] bg-[var(--bg-inset)] text-[var(--text-2)] text-xs font-medium flex items-center justify-center border border-[var(--border)] shadow-xs" title="Press Enter to open">
         ↵
       </kbd>
     </div>
@@ -141,7 +141,7 @@ export const ClinchTopHitRow: React.FC<{ onClick: () => void }> = ({ onClick }) 
     role="option"
     aria-selected={true}
     onClick={onClick}
-    className="relative z-10 h-[56px] px-3.5 rounded-[20px] flex items-center justify-between cursor-pointer transition-colors bg-black/[0.06] dark:bg-white/[0.08]"
+    className="relative z-10 h-[56px] px-3.5 rounded-[20px] flex items-center justify-between cursor-pointer transition-colors bg-[var(--bg-hover)]"
   >
     <div className="flex items-center gap-3 min-w-0">
       <ClinchLionIcon size={34} />
@@ -152,7 +152,7 @@ export const ClinchTopHitRow: React.FC<{ onClick: () => void }> = ({ onClick }) 
     <div className="flex items-center gap-2 shrink-0 ml-3">
       <span className="hidden sm:inline-flex items-center gap-1.5 text-caption text-[var(--glass-text-secondary)]">
         <span>Search Clinch</span>
-        <kbd className="h-[20px] px-1.5 rounded-[5px] bg-black/10 dark:bg-white/15 text-black/70 dark:text-white/80 text-xs font-medium flex items-center justify-center border border-black/10 dark:border-white/10 shadow-xs">
+        <kbd className="h-[20px] px-1.5 rounded-[5px] bg-[var(--bg-inset)] text-[var(--text-2)] text-xs font-medium flex items-center justify-center border border-[var(--border)] shadow-xs">
           tab
         </kbd>
       </span>
@@ -189,7 +189,7 @@ export const QuickActionsBlock: React.FC<{
   query: string;
   onFinderClick: () => void;
 }> = ({ query, onFinderClick }) => (
-  <div className="pt-1 flex flex-col gap-1 border-t border-black/5 dark:border-white/5 mt-1">
+  <div className="pt-1 flex flex-col gap-1 border-t border-[var(--border)] mt-1">
     <div
       role="button"
       tabIndex={0}

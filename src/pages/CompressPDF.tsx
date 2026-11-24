@@ -269,7 +269,7 @@ export const CompressPDF: React.FC = () => {
     <button
       type="button"
       onClick={handleReset}
-      className="w-7 h-7 rounded-[6px] flex items-center justify-center text-mac-secondary hover:text-danger hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+      className="w-7 h-7 rounded-[6px] flex items-center justify-center text-[var(--text-2)] hover:text-[var(--danger-fg)] hover:bg-[var(--danger-bg)] transition-colors"
       title="Remove file"
       aria-label="Remove file"
     >
@@ -348,7 +348,7 @@ export const CompressPDF: React.FC = () => {
             </p>
           </div>
 
-          <p className="text-xs text-mac-secondary bg-black/5 dark:bg-white/5 p-3 rounded-[8px] border border-mac-separator/60 text-left leading-relaxed">
+          <p className="text-xs text-[var(--text-2)] bg-[var(--bg-inset)] p-3 rounded-[8px] border border-[var(--border)] text-left leading-relaxed">
             Clinch never displays false savings or delivers bloated files. The original file ({formatFileSize(result.originalSize)}) is smaller than re-encoding. You can download the original file or adjust presets.
           </p>
 
@@ -478,14 +478,14 @@ export const CompressPDF: React.FC = () => {
                 <div className="text-base font-medium text-text-1">Mode</div>
                 <div className="text-caption text-text-2">Selectable text vs scan rasterization</div>
               </div>
-              <div className="inline-flex p-0.5 rounded-[6px] bg-black/5 dark:bg-white/10 border border-border">
+              <div className="inline-flex p-0.5 rounded-[6px] bg-[var(--seg-bg)] border border-[var(--seg-border)]">
                 <button
                   type="button"
                   onClick={() => setMode('raster')}
                   className={`text-sm px-3 py-1 rounded-[5px] transition-colors ${
                     mode === 'raster'
-                      ? 'bg-accent text-white font-medium shadow-xs'
-                      : 'text-text-2 hover:text-text-1'
+                      ? 'bg-[var(--seg-thumb)] text-[var(--seg-label-selected)] font-semibold shadow-xs'
+                      : 'text-[var(--seg-label-unselected)] hover:text-[var(--text-1)]'
                   }`}
                 >
                   Scan-aware (Raster)<span className="sr-only"> / Maximum Compression</span>
@@ -498,8 +498,8 @@ export const CompressPDF: React.FC = () => {
                   }}
                   className={`text-sm px-3 py-1 rounded-[5px] transition-colors ${
                     mode === 'keep_text'
-                      ? 'bg-accent text-white font-medium shadow-xs'
-                      : 'text-text-2 hover:text-text-1'
+                      ? 'bg-[var(--seg-thumb)] text-[var(--seg-label-selected)] font-semibold shadow-xs'
+                      : 'text-[var(--seg-label-unselected)] hover:text-[var(--text-1)]'
                   }`}
                 >
                   Keep text selectable
@@ -530,12 +530,12 @@ export const CompressPDF: React.FC = () => {
                         onClick={() => setPreset(pKey)}
                         className={`p-2.5 rounded-[8px] text-left transition-all border ${
                           isSelected
-                            ? 'bg-accent/10 border-accent text-text-1 shadow-xs ring-1 ring-accent/30'
-                            : 'bg-black/[0.02] dark:bg-white/[0.02] border-border hover:bg-black/5 dark:hover:bg-white/5 text-text-2'
+                            ? 'bg-[var(--accent-tint)] border-[var(--accent-text)] text-[var(--text-1)] shadow-xs ring-1 ring-[var(--accent-text)]/30'
+                            : 'bg-[var(--bg-inset)] border-[var(--border)] hover:bg-[var(--bg-hover)] text-[var(--text-2)]'
                         }`}
                       >
                         <div className="flex items-center justify-between mb-1">
-                          <span className={`text-sm font-semibold ${isSelected ? 'text-accent' : 'text-text-1'}`}>
+                          <span className={`text-sm font-semibold ${isSelected ? 'text-[var(--accent-text)]' : 'text-[var(--text-1)]'}`}>
                             {p.label}
                           </span>
                           <span className="text-xs text-text-2 tabular-nums">
@@ -574,7 +574,7 @@ export const CompressPDF: React.FC = () => {
                     onChange={(e) => setPreserveColor(e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-9 h-5 bg-black/15 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-accent"></div>
+                  <div className="w-9 h-5 bg-[var(--bg-inset)] border border-[var(--border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[var(--primary)] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[var(--text-1)] after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[var(--primary)]"></div>
                 </label>
               </div>
             )}
@@ -600,7 +600,7 @@ export const CompressPDF: React.FC = () => {
                     }}
                     className="sr-only peer"
                   />
-                  <div className="w-9 h-5 bg-black/15 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-accent"></div>
+                  <div className="w-9 h-5 bg-[var(--bg-inset)] border border-[var(--border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[var(--primary)] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[var(--text-1)] after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[var(--primary)]"></div>
                 </label>
               </div>
 
@@ -620,8 +620,8 @@ export const CompressPDF: React.FC = () => {
                         onClick={() => setTargetPreset(item.id)}
                         className={`min-h-[44px] py-1.5 px-2 rounded-[6px] text-sm font-medium border text-center transition-colors flex items-center justify-center ${
                           targetPreset === item.id
-                            ? 'bg-accent text-white border-accent shadow-xs'
-                            : 'bg-black/5 dark:bg-white/5 border-border text-text-1 hover:bg-black/10 dark:hover:bg-white/10'
+                            ? 'bg-[var(--primary)] text-[var(--primary-fg)] border-transparent shadow-xs'
+                            : 'bg-[var(--bg-inset)] border-[var(--border)] text-[var(--text-1)] hover:bg-[var(--bg-hover)]'
                         }`}
                       >
                         {item.label}

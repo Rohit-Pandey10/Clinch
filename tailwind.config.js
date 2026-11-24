@@ -8,47 +8,89 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Stitch Obsidian & Paper Tokens
+        // Semantic Surfaces & Canvas (Stitch Design System)
         'bg-canvas': 'var(--bg-canvas)',
-        'bg-sidebar': 'var(--bg-sidebar)',
-        'bg-surface': 'var(--bg-surface)',
-        'bg-inset': 'var(--bg-inset)',
-        'bg-raised': 'var(--bg-raised)',
-        'border-subtle': 'var(--border-subtle)',
-        'border-strong': 'var(--border-strong)',
-        'btn-primary-bg': 'var(--btn-primary-bg)',
-        'btn-primary-fg': 'var(--btn-primary-fg)',
-        'success-fg': 'var(--success-fg)',
-        'success-bg': 'var(--success-bg)',
-        'warning-fg': 'var(--warning-fg)',
-        'warning-bg': 'var(--warning-bg)',
-        'danger-fg': 'var(--danger-fg)',
-        'danger-bg': 'var(--danger-bg)',
-
-        // Precise Color Tokens (Section 3)
         'bg-window': 'var(--bg-window)',
         'bg-sidebar': 'var(--bg-sidebar)',
         'bg-card': 'var(--bg-card)',
+        'bg-surface': 'var(--bg-surface)',
+        'bg-surface-raised': 'var(--bg-surface-raised)',
+        'bg-hover': 'var(--bg-hover)',
         'bg-inset': 'var(--bg-inset)',
+        'bg-overlay': 'var(--bg-overlay)',
+
+        // Text & Foreground
         'text-1': 'var(--text-1)',
         'text-2': 'var(--text-2)',
         'text-3': 'var(--text-3)',
-        'border-default': 'var(--border)',
-        'border-strong': 'var(--border-strong)',
-        'accent-fill': 'var(--accent)',
-        'accent-text': 'var(--accent-text)',
-        'success-text': 'var(--success-text)',
-        'warning-text': 'var(--warning-text)',
-        'warning-bg': 'var(--warning-bg)',
-        'danger-text': 'var(--danger-text)',
-        'danger-bg': 'var(--danger-bg)',
 
-        // Standard Tailwind aliases mapped to exact semantic tokens
+        // Borders
+        border: {
+          DEFAULT: 'var(--border)',
+          subtle: 'var(--border-subtle)',
+          strong: 'var(--border-strong)',
+        },
+
+        // Primary Accent
+        primary: {
+          DEFAULT: 'var(--primary)',
+          fg: 'var(--primary-fg)',
+          hover: 'var(--primary-hover)',
+        },
+        accent: {
+          DEFAULT: 'var(--accent)',
+          fill: 'var(--accent-fill)',
+          text: 'var(--accent-text)',
+          tint: 'var(--accent-tint)',
+        },
+
+        // Category Tokens
+        'cat-organize': 'var(--cat-organize)',
+        'cat-organize-bg': 'var(--cat-organize-bg)',
+        'cat-convert': 'var(--cat-convert)',
+        'cat-convert-bg': 'var(--cat-convert-bg)',
+        'cat-edit': 'var(--cat-edit)',
+        'cat-edit-bg': 'var(--cat-edit-bg)',
+        'cat-optimize': 'var(--cat-optimize)',
+        'cat-optimize-bg': 'var(--cat-optimize-bg)',
+
+        // Semantic Feedback Pairs
+        success: {
+          DEFAULT: 'var(--success)',
+          fg: 'var(--success-fg)',
+          bg: 'var(--success-bg)',
+          tint: 'var(--success-tint)',
+          text: 'var(--success-text)',
+        },
+        warning: {
+          DEFAULT: 'var(--warning)',
+          fg: 'var(--warning-fg)',
+          bg: 'var(--warning-bg)',
+          tint: 'var(--warning-tint)',
+          text: 'var(--warning-text)',
+        },
+        danger: {
+          DEFAULT: 'var(--danger)',
+          fg: 'var(--danger-fg)',
+          bg: 'var(--danger-bg)',
+          tint: 'var(--danger-tint)',
+          text: 'var(--danger-text)',
+        },
+
+        // Segmented Control
+        seg: {
+          bg: 'var(--seg-bg)',
+          thumb: 'var(--seg-thumb)',
+          border: 'var(--seg-border)',
+          'label-selected': 'var(--seg-label-selected)',
+          'label-unselected': 'var(--seg-label-unselected)',
+        },
+
+        // Compatibility Aliases mapped directly to CSS variables
         mac: {
           accent: 'var(--accent)',
-          'accent-hover': '#0066D6',
-          'accent-subtle': 'rgba(0, 113, 227, 0.12)',
           'accent-text': 'var(--accent-text)',
+          'accent-subtle': 'var(--accent-tint)',
           window: 'var(--bg-window)',
           sidebar: 'var(--bg-sidebar)',
           spotlight: 'var(--bg-card)',
@@ -58,15 +100,14 @@ export default {
           separator: 'var(--border)',
           'separator-strong': 'var(--border-strong)',
           control: 'var(--bg-inset)',
-          'control-hover': 'rgba(0, 0, 0, 0.08)',
+          'control-hover': 'var(--bg-hover)',
           border: 'var(--border)',
         },
-        seg: {
-          bg: 'var(--seg-bg)',
-          thumb: 'var(--seg-thumb)',
-          'label-selected': 'var(--text-1)',
-          'label-unselected': 'var(--text-2)',
-          border: 'var(--seg-border)',
+        surface: {
+          DEFAULT: 'var(--bg-card)',
+          hover: 'var(--bg-hover)',
+          raised: 'var(--bg-surface-raised)',
+          muted: 'var(--bg-inset)',
         },
         bg: {
           DEFAULT: 'var(--bg-window)',
@@ -75,18 +116,6 @@ export default {
           sidebar: 'var(--bg-sidebar)',
           card: 'var(--bg-card)',
           inset: 'var(--bg-inset)',
-        },
-        surface: {
-          DEFAULT: 'var(--bg-card)',
-          hover: 'var(--bg-inset)',
-          raised: 'var(--bg-card)',
-          muted: 'var(--bg-inset)',
-        },
-        primary: {
-          DEFAULT: 'var(--accent)',
-          hover: '#0066D6',
-          soft: 'rgba(0, 113, 227, 0.12)',
-          muted: 'var(--text-2)',
         },
         text: {
           DEFAULT: 'var(--text-1)',
@@ -97,36 +126,28 @@ export default {
           muted: 'var(--text-2)',
           subtle: 'var(--text-3)',
         },
-        secondary: {
-          DEFAULT: 'var(--text-2)',
-          light: 'var(--text-3)',
-        },
-        border: {
-          DEFAULT: 'var(--border)',
-          strong: 'var(--border-strong)',
-        },
-        success: {
-          DEFAULT: 'var(--success-text)',
-          text: 'var(--success-text)',
-          subtle: 'rgba(29, 127, 62, 0.12)',
-        },
-        warning: {
-          DEFAULT: 'var(--warning-text)',
-          text: 'var(--warning-text)',
-          bg: 'var(--warning-bg)',
-        },
-        danger: {
-          DEFAULT: 'var(--danger-text)',
-          text: 'var(--danger-text)',
-          bg: 'var(--danger-bg)',
-        },
-        accent: {
-          DEFAULT: 'var(--accent)',
-          hover: '#0066D6',
-          subtle: 'rgba(0, 113, 227, 0.12)',
-          border: 'var(--border-strong)',
-          text: 'var(--accent-text)',
-        },
+      },
+      borderRadius: {
+        control: '8px',
+        card: '10px',
+        window: '12px',
+        chip: '999px',
+        full: '9999px',
+        btn: '8px',
+        mac: '12px',
+        spotlight: '18px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+        'menubar-height': '44px',
+        'sidebar-width': '240px',
+        'content-max': '760px',
       },
       fontFamily: {
         sans: [
@@ -140,28 +161,33 @@ export default {
           'system-ui',
           'sans-serif'
         ],
-        display: ['"Space Grotesk"', 'sans-serif'],
-        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+        headline: ['"Inter"', '-apple-system', 'sans-serif'],
+        body: ['"Inter"', '-apple-system', 'sans-serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', '"Red Hat Mono"', 'monospace'],
       },
       fontSize: {
-        xs: ['0.75rem', { lineHeight: '1' }],            // 12px: badges / chips ONLY
-        caption: ['0.8125rem', { lineHeight: '1.4' }],   // 13px: meta, captions, menubar
+        // Stitch scale
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'badge': ['12px', { lineHeight: '16px', letterSpacing: '0.12px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.24px', fontWeight: '500' }],
+
+        // Rem-based scale
+        xs: ['0.75rem', { lineHeight: '1' }],            // 12px: badges / chips
         sm: ['0.875rem', { lineHeight: '1.3' }],         // 14px: labels, sidebar items
         base: ['0.9375rem', { lineHeight: '1.55' }],     // 15px: body/helper desktop, UI control
-        md: ['1rem', { lineHeight: '1.5' }],             // 16px: body/helper mobile, lead
+        md: ['1rem', { lineHeight: '1.5' }],             // 16px: body/helper mobile
         lg: ['1.125rem', { lineHeight: '1.3' }],         // 18px: section heading h2
-        xl: ['1.25rem', { lineHeight: '1.3' }],          // 20px: dropzone title, search desktop, processing title
-        'result-title': ['1.375rem', { lineHeight: '1.2' }], // 22px: result title
-        '2xl': ['1.5rem', { lineHeight: '1.15' }],       // 24px: mobile page title h1
-        '3xl': ['1.75rem', { lineHeight: '1.15' }],       // 28px: desktop page title h1
-        '4xl': ['2rem', { lineHeight: '1.2' }],          // 32px: reading page title h1
-      },
-      borderRadius: {
-        mac: '12px',
-        spotlight: '18px',
-        control: '7px',
-        card: '14px',
-        btn: '8px',
+        xl: ['1.25rem', { lineHeight: '1.3' }],          // 20px: title
+        '2xl': ['1.5rem', { lineHeight: '1.15' }],       // 24px
+        '3xl': ['1.75rem', { lineHeight: '1.15' }],      // 28px
+        '4xl': ['2rem', { lineHeight: '1.2' }],          // 32px
       },
       boxShadow: {
         subtle: '0 1px 2px 0 rgba(0, 0, 0, 0.04)',

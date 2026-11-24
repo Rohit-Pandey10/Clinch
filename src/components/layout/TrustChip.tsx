@@ -49,12 +49,12 @@ export const TrustChip: React.FC<TrustChipProps> = ({
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         aria-label="Security and offline status"
-        className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-mac-secondary hover:text-mac-text transition-colors select-none border border-mac-separator/60"
+        className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[var(--bg-inset)] hover:bg-[var(--bg-hover)] text-[var(--text-2)] hover:text-[var(--text-1)] transition-colors select-none border border-[var(--border)]"
       >
-        <ShieldCheck className="w-3.5 h-3.5 text-success shrink-0" />
+        <ShieldCheck className="w-3.5 h-3.5 text-[var(--success-fg)] shrink-0" />
         <span 
           className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-            isOnline ? 'bg-success' : 'bg-amber-500 animate-pulse'
+            isOnline ? 'bg-[var(--success-fg)]' : 'bg-[var(--warning-fg)] animate-pulse'
           }`} 
         />
         <span>{isOnline ? 'Offline ready · On-device' : 'Airplane Mode · On-device'}</span>
@@ -65,25 +65,25 @@ export const TrustChip: React.FC<TrustChipProps> = ({
           ref={popoverRef}
           role="dialog"
           aria-label="Security and offline status details"
-          className="absolute right-0 top-[40px] w-[310px] mac-glass-window rounded-mac p-4 shadow-2xl border border-black/[0.08] dark:border-white/[0.12] text-mac-text z-50 animate-in fade-in zoom-in-95 duration-120"
+          className="absolute right-0 top-[40px] w-[310px] bg-[var(--bg-card)] rounded-card p-4 shadow-elevated border border-[var(--border)] text-[var(--text-1)] z-50 animate-in fade-in zoom-in-95 duration-120"
         >
-          <div className="flex items-center justify-between pb-2 mb-3 border-b border-mac-separator">
+          <div className="flex items-center justify-between pb-2 mb-3 border-b border-[var(--border)]">
             <div className="flex items-center gap-2">
-              <div className="w-5 h-5 rounded-full bg-success/10 text-success flex items-center justify-center">
+              <div className="w-5 h-5 rounded-full bg-[var(--success-bg)] text-[var(--success-fg)] flex items-center justify-center">
                 <Lock className="w-3 h-3 stroke-[2.5]" />
               </div>
-              <span className="font-semibold text-xs text-mac-text">Local & Private</span>
+              <span className="font-semibold text-xs text-[var(--text-1)]">Local & Private</span>
             </div>
-            <span className="text-xs px-1.5 py-0.5 rounded bg-success/10 text-success font-medium">
+            <span className="text-xs px-1.5 py-0.5 rounded bg-[var(--success-bg)] text-[var(--success-fg)] font-medium">
               Verified 0 Network Leaks
             </span>
           </div>
 
-          <div className="space-y-3 text-xs leading-relaxed text-mac-secondary">
+          <div className="space-y-3 text-xs leading-relaxed text-[var(--text-2)]">
             <div className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-success shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-[var(--success-fg)] shrink-0 mt-0.5" />
               <div>
-                <strong className="text-mac-text block font-semibold text-xs">
+                <strong className="text-[var(--text-1)] block font-semibold text-xs">
                   Private On-Device Processing
                 </strong>
                 All PDF tasks execute exclusively inside your browser's RAM via WebAssembly. Your files are never sent to any server.
@@ -92,12 +92,12 @@ export const TrustChip: React.FC<TrustChipProps> = ({
 
             <div className="flex items-start gap-2.5">
               {isOnline ? (
-                <Wifi className="w-4 h-4 text-mac-accent shrink-0 mt-0.5" />
+                <Wifi className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-0.5" />
               ) : (
-                <WifiOff className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                <WifiOff className="w-4 h-4 text-[var(--warning-fg)] shrink-0 mt-0.5" />
               )}
               <div>
-                <strong className="text-mac-text block font-semibold text-xs">
+                <strong className="text-[var(--text-1)] block font-semibold text-xs">
                   {isOnline ? 'Offline Service Worker Active' : 'Currently Offline (Airplane Mode)'}
                 </strong>
                 Clinch is cached locally and runs entirely without an internet connection.
@@ -105,11 +105,11 @@ export const TrustChip: React.FC<TrustChipProps> = ({
             </div>
           </div>
 
-          <div className="mt-3 pt-2.5 border-t border-mac-separator flex items-center justify-between text-xs">
+          <div className="mt-3 pt-2.5 border-t border-[var(--border)] flex items-center justify-between text-xs">
             <Link
               to="/privacy"
               onClick={() => setIsOpen(false)}
-              className="text-mac-accent hover:underline flex items-center gap-0.5 font-medium"
+              className="text-[var(--accent-text)] hover:underline flex items-center gap-0.5 font-medium"
             >
               <span>Read privacy architecture</span>
               <ChevronRight className="w-3 h-3" />
@@ -117,7 +117,7 @@ export const TrustChip: React.FC<TrustChipProps> = ({
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="px-2 py-0.5 rounded hover:bg-black/5 dark:hover:bg-white/10 text-mac-secondary"
+              className="px-2 py-0.5 rounded hover:bg-[var(--bg-hover)] text-[var(--text-2)]"
             >
               Close
             </button>

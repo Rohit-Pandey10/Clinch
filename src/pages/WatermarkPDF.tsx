@@ -144,7 +144,7 @@ export const WatermarkPDF: React.FC = () => {
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   placeholder="e.g. DRAFT, CONFIDENTIAL"
-                  className="bg-black/5 dark:bg-white/10 border border-border rounded-control px-2.5 py-1 text-base text-text-1 focus:outline-none focus:ring-1 focus:ring-accent w-56 sm:w-64"
+                  className="bg-[var(--bg-inset)] border border-[var(--border)] rounded-control px-2.5 py-1 text-base text-[var(--text-1)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-text)] w-56 sm:w-64"
                 />
               </div>
             </div>
@@ -160,7 +160,7 @@ export const WatermarkPDF: React.FC = () => {
                     key={preset}
                     type="button"
                     onClick={() => setText(preset)}
-                    className="text-xs px-2 py-0.5 rounded-control bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-text-2 hover:text-text-1 transition-colors border border-border font-medium"
+                    className="text-xs px-2 py-0.5 rounded-control bg-[var(--bg-inset)] hover:bg-[var(--bg-hover)] text-[var(--text-2)] hover:text-[var(--text-1)] transition-colors border border-[var(--border)] font-medium"
                   >
                     {preset}
                   </button>
@@ -264,14 +264,14 @@ export const WatermarkPDF: React.FC = () => {
                 Target Pages
               </span>
               <div className="flex items-center gap-2">
-                <div className="inline-flex p-0.5 rounded-control bg-black/5 dark:bg-white/10 border border-mac-separator">
+                <div className="inline-flex p-0.5 rounded-control bg-[var(--seg-bg)] border border-[var(--seg-border)]">
                   <button
                     type="button"
                     onClick={() => setPageSelectionMode('all')}
                     className={`text-xs px-2.5 py-1 rounded-control transition-colors ${
                       pageSelectionMode === 'all'
-                        ? 'bg-mac-accent text-white font-medium shadow-xs'
-                        : 'text-mac-secondary hover:text-mac-text'
+                        ? 'bg-[var(--seg-thumb)] text-[var(--seg-label-selected)] font-semibold shadow-xs'
+                        : 'text-[var(--seg-label-unselected)] hover:text-[var(--text-1)]'
                     }`}
                   >
                     All Pages
@@ -281,8 +281,8 @@ export const WatermarkPDF: React.FC = () => {
                     onClick={() => setPageSelectionMode('custom')}
                     className={`text-xs px-2.5 py-1 rounded-control transition-colors ${
                       pageSelectionMode === 'custom'
-                        ? 'bg-mac-accent text-white font-medium shadow-xs'
-                        : 'text-mac-secondary hover:text-mac-text'
+                        ? 'bg-[var(--seg-thumb)] text-[var(--seg-label-selected)] font-semibold shadow-xs'
+                        : 'text-[var(--seg-label-unselected)] hover:text-[var(--text-1)]'
                     }`}
                   >
                     Custom Range
@@ -295,7 +295,7 @@ export const WatermarkPDF: React.FC = () => {
                     value={customPagesInput}
                     onChange={(e) => setCustomPagesInput(e.target.value)}
                     placeholder="e.g. 1-3, 5"
-                    className="bg-black/5 dark:bg-white/10 border border-mac-control-border rounded-control px-2 py-1 text-xs font-mono w-24 text-mac-text focus:outline-none focus:ring-1 focus:ring-mac-accent"
+                    className="bg-[var(--bg-inset)] border border-[var(--border)] rounded-control px-2 py-1 text-xs font-mono w-24 text-[var(--text-1)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-text)]"
                   />
                 )}
               </div>
@@ -303,7 +303,7 @@ export const WatermarkPDF: React.FC = () => {
           </div>
 
           {/* Bottom Action Bar: One default blue button, right-aligned */}
-          <div className="pt-4 border-t border-mac-separator flex items-center justify-between">
+          <div className="pt-4 border-t border-[var(--border)] flex items-center justify-between">
             <Button variant="ghost" size="sm" onClick={handleReset}>
               Reset
             </Button>

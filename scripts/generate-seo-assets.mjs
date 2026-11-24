@@ -9,8 +9,8 @@ const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 function getClinchSvg(size) {
   return `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="${size}" height="${size}" fill="none">
-      <rect width="32" height="32" rx="8" fill="#09090B"/>
-      <path d="M23.5 12.25A8.5 8.5 0 1 0 23.5 19.75H19.4A4.75 4.75 0 1 1 19.4 12.25H23.5Z" fill="#FAFAFA"/>
+      <rect width="32" height="32" rx="8" fill="#0B0B0E"/>
+      <path d="M23.5 12.25A8.5 8.5 0 1 0 23.5 19.75H19.4A4.75 4.75 0 1 1 19.4 12.25H23.5Z" fill="#F2F2F5"/>
     </svg>
   `;
 }
@@ -35,60 +35,37 @@ async function generateAssets() {
           body {
             width: 1200px;
             height: 630px;
-            background: radial-gradient(circle at 20% 20%, #1E2238 0%, #0D0E15 70%);
+            background: #050507;
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            color: #FFFFFF;
+            color: #F2F2F5;
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: hidden;
             position: relative;
           }
-          /* Background ambient lighting */
-          .glow-1 {
-            position: absolute;
-            width: 600px;
-            height: 600px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(0, 122, 255, 0.22) 0%, transparent 70%);
-            top: -150px;
-            right: -100px;
-            filter: blur(40px);
-          }
-          .glow-2 {
-            position: absolute;
-            width: 500px;
-            height: 500px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(110, 69, 224, 0.18) 0%, transparent 70%);
-            bottom: -150px;
-            left: -100px;
-            filter: blur(40px);
-          }
 
           /* macOS Window Card */
           .mac-window {
-            width: 1040px;
-            height: 510px;
-            background: rgba(28, 28, 34, 0.75);
-            backdrop-filter: blur(40px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 18px;
-            box-shadow: 0 35px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+            width: 1080px;
+            height: 530px;
+            background: #0B0B0E;
+            border: 1px solid #25252D;
+            border-radius: 12px;
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            z-index: 10;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
           }
 
           /* Window Titlebar */
           .titlebar {
-            height: 48px;
-            background: rgba(255, 255, 255, 0.03);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            height: 44px;
+            background: #0F0F13;
+            border-bottom: 1px solid #25252D;
             display: flex;
             align-items: center;
-            padding: 0 18px;
+            padding: 0 16px;
             position: relative;
           }
           .traffic-lights {
@@ -100,9 +77,9 @@ async function generateAssets() {
             height: 12px;
             border-radius: 50%;
           }
-          .tl-close { background: #FF5F56; border: 0.5px solid rgba(0,0,0,0.2); }
-          .tl-min { background: #FFBD2E; border: 0.5px solid rgba(0,0,0,0.2); }
-          .tl-max { background: #27C93F; border: 0.5px solid rgba(0,0,0,0.2); }
+          .tl-close { background: #FF5F56; }
+          .tl-min { background: #FFBD2E; }
+          .tl-max { background: #27C93F; }
           .titlebar-center {
             position: absolute;
             left: 50%;
@@ -112,115 +89,156 @@ async function generateAssets() {
             gap: 8px;
             font-size: 13px;
             font-weight: 500;
-            color: rgba(255, 255, 255, 0.7);
+            color: #A8A8B3;
           }
 
-          /* Window Body */
+          /* Window Body: Two Columns (Pitch & Stageshow Hero Demo) */
           .window-body {
             flex: 1;
-            padding: 44px 56px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
+            padding: 36px 44px;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 36px;
+            align-items: center;
           }
 
           .brand-row {
             display: flex;
             align-items: center;
-            gap: 16px;
-          }
-          .brand-logo {
-            width: 52px;
-            height: 52px;
-            background: linear-gradient(135deg, #0A84FF 0%, #0056B3 100%);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 8px 24px rgba(10, 132, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            gap: 12px;
+            margin-bottom: 20px;
           }
           .brand-name {
-            font-size: 28px;
+            font-size: 26px;
             font-weight: 700;
-            letter-spacing: -0.5px;
+            letter-spacing: -0.4px;
+            color: #F2F2F5;
           }
           .security-badge {
             margin-left: auto;
             display: flex;
             align-items: center;
             gap: 6px;
-            background: rgba(52, 199, 89, 0.15);
-            border: 1px solid rgba(52, 199, 89, 0.3);
-            color: #34C759;
-            font-size: 13px;
+            background: #10261C;
+            border: 1px solid #3DD68C;
+            color: #3DD68C;
+            font-size: 12px;
             font-weight: 600;
-            padding: 6px 14px;
-            border-radius: 20px;
+            padding: 4px 12px;
+            border-radius: 999px;
           }
 
           .headline {
-            font-size: 46px;
-            font-weight: 800;
-            letter-spacing: -1.2px;
+            font-size: 38px;
+            font-weight: 700;
+            letter-spacing: -0.8px;
             line-height: 1.15;
-            background: linear-gradient(180deg, #FFFFFF 20%, rgba(255, 255, 255, 0.75) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            max-width: 800px;
+            color: #F2F2F5;
+            margin-bottom: 12px;
           }
           .subheadline {
-            font-size: 20px;
+            font-size: 16px;
             font-weight: 400;
-            color: rgba(255, 255, 255, 0.65);
-            margin-top: -6px;
-            letter-spacing: -0.2px;
+            color: #A8A8B3;
+            line-height: 1.5;
+            margin-bottom: 24px;
           }
 
           .features-row {
             display: flex;
-            gap: 12px;
-            margin-top: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
           }
           .feature-chip {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            padding: 10px 18px;
-            border-radius: 10px;
-            font-size: 14px;
+            background: #14141A;
+            border: 1px solid #25252D;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 13px;
             font-weight: 500;
-            color: rgba(255, 255, 255, 0.85);
+            color: #A8A8B3;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+          }
+
+          /* Stageshow Hero Demo Card */
+          .hero-card {
+            background: #14141A;
+            border: 1px solid #25252D;
+            border-radius: 10px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+          }
+          .hero-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+          }
+          .hero-tool-badge {
             display: flex;
             align-items: center;
             gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #F2F2F5;
           }
-
-          .tool-tags {
-            display: flex;
-            gap: 8px;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            padding-top: 18px;
-            margin-top: 6px;
-          }
-          .tool-pill {
-            font-size: 12px;
-            font-weight: 500;
-            padding: 4px 12px;
+          .hero-category-icon {
+            width: 28px;
+            height: 28px;
             border-radius: 6px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            color: rgba(255, 255, 255, 0.55);
+            background: #2C273E;
+            color: #A78BFA;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
           }
-          .pill-accent {
-            color: #0A84FF;
-            border-color: rgba(10, 132, 255, 0.25);
-            background: rgba(10, 132, 255, 0.08);
+          .hero-payoff-badge {
+            font-size: 12px;
+            font-weight: 600;
+            color: #3DD68C;
+            background: #10261C;
+            padding: 3px 8px;
+            border-radius: 999px;
+          }
+          .hero-dropzone {
+            border: 1.5px dashed #666672;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            background: #1A1A21;
+          }
+          .hero-doc-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #F2F2F5;
+            margin-bottom: 4px;
+          }
+          .hero-compression-numbers {
+            font-size: 15px;
+            font-weight: 600;
+            color: #7AA5FF;
+            font-family: ui-monospace, Menlo, Consolas, monospace;
+          }
+          .hero-btn {
+            background: #2A63F0;
+            color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
           }
         </style>
       </head>
       <body>
-        <div class="glow-1"></div>
-        <div class="glow-2"></div>
-
         <div class="mac-window">
           <div class="titlebar">
             <div class="traffic-lights">
@@ -231,57 +249,48 @@ async function generateAssets() {
             <div class="titlebar-center">
               <span>Clinch</span>
               <span style="opacity:0.4;">·</span>
-              <span style="opacity:0.7;">macOS PDF Engine</span>
+              <span style="opacity:0.7;">Private macOS PDF Engine</span>
             </div>
           </div>
 
           <div class="window-body">
-            <div class="brand-row">
-              <div class="brand-logo" style="background:transparent;box-shadow:none;">
-                ${getClinchSvg(38)}
-              </div>
-              <span class="brand-name">Clinch</span>
-
-              <div class="security-badge">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                </svg>
-                <span>Zero Server Uploads · 100% Client-Side</span>
-              </div>
-            </div>
-
             <div>
-              <h1 class="headline">Complete In-Browser PDF Toolkit</h1>
-              <p class="subheadline">Merge · Split · Compress · PDF to Word · Protect · OCR</p>
+              <div class="brand-row">
+                ${getClinchSvg(36)}
+                <span class="brand-name">Clinch</span>
+                <div class="security-badge">
+                  <span>Zero Uploads · On-Device</span>
+                </div>
+              </div>
+
+              <h1 class="headline">Private On-Device PDF Suite</h1>
+              <p class="subheadline">Merge, split, compress, convert, and protect documents entirely in local memory. Never sent to any server.</p>
+
+              <div class="features-row">
+                <div class="feature-chip"><span style="color:#2A63F0;">⚡</span> WebAssembly RAM</div>
+                <div class="feature-chip"><span style="color:#3DD68C;">🛡️</span> 100% Private</div>
+                <div class="feature-chip"><span style="color:#F5A524;">♾️</span> Offline Ready</div>
+                <div class="feature-chip"><span style="color:#A78BFA;">🔒</span> AES-256 Engine</div>
+              </div>
             </div>
 
-            <div class="features-row">
-              <div class="feature-chip">
-                <span style="color:#0A84FF;">⚡</span> Origin-Isolated WebAssembly
+            <div class="hero-card">
+              <div class="hero-header">
+                <div class="hero-tool-badge">
+                  <div class="hero-category-icon">⚡</div>
+                  <span>Compress PDF</span>
+                </div>
+                <span class="hero-payoff-badge">-43% Smaller</span>
               </div>
-              <div class="feature-chip">
-                <span style="color:#34C759;">🛡️</span> 100% Private Device RAM
-              </div>
-              <div class="feature-chip">
-                <span style="color:#FF9F0A;">♾️</span> No Artificial Size Limits
-              </div>
-              <div class="feature-chip">
-                <span style="color:#BF5AF2;">✨</span> 100% Free Forever
-              </div>
-            </div>
 
-            <div class="tool-tags">
-              <span class="tool-pill pill-accent">Compress PDF</span>
-              <span class="tool-pill pill-accent">Merge PDF</span>
-              <span class="tool-pill pill-accent">PDF to Word</span>
-              <span class="tool-pill">Split PDF</span>
-              <span class="tool-pill">Organize Pages</span>
-              <span class="tool-pill">Rotate</span>
-              <span class="tool-pill">Protect AES-256</span>
-              <span class="tool-pill">OCR Scanned PDF</span>
-              <span class="tool-pill">Excel to PDF</span>
-              <span class="tool-pill">PowerPoint to PDF</span>
+              <div class="hero-dropzone">
+                <div class="hero-doc-name">Quarterly_Report_2026.pdf</div>
+                <div class="hero-compression-numbers">15.02 MB → 8.56 MB</div>
+              </div>
+
+              <div class="hero-btn">
+                <span>Download Compressed PDF</span>
+              </div>
             </div>
           </div>
         </div>
@@ -308,7 +317,7 @@ async function generateAssets() {
           body {
             width: 180px;
             height: 180px;
-            background: #0E0F14;
+            background: #050507;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -339,7 +348,7 @@ async function generateAssets() {
           body {
             width: 192px;
             height: 192px;
-            background: #0E0F14;
+            background: #050507;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -367,7 +376,7 @@ async function generateAssets() {
           body {
             width: 512px;
             height: 512px;
-            background: #0E0F14;
+            background: #050507;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -398,7 +407,7 @@ async function generateAssets() {
           body {
             width: 512px;
             height: 512px;
-            background: #0E0F14;
+            background: #050507;
             display: flex;
             align-items: center;
             justify-content: center;

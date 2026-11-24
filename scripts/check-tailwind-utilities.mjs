@@ -67,6 +67,25 @@ function scanFile(filePath) {
       }
     }
 
+    // Guard 3: Forbid raw colours outside tokens.css and components
+    const isComponentOrPage = (relPath.includes('src/components') || relPath.includes('src/pages') || relPath.includes('src/layouts'))
+      && !relPath.includes('SpotlightIcons.tsx')
+      && !relPath.includes('.test.')
+      && !relPath.includes('.spec.');
+
+    if (isComponentOrPage) {
+      const rawColorRegex = /(?:bg|text|border|ring)-\[#[0-9a-fA-F]{3,8}\]|(?:bg|text|border|ring)-(?:white|black)\/[0-9]+/g;
+      let rawColorMatch;
+      while ((rawColorMatch = rawColorRegex.exec(line)) !== null) {
+        console.error(
+          `\x1b[31m[Color Token Lint Error]\x1b[0m ${relPath}:${lineIdx + 1}\n` +
+          `  Raw colour utility "${rawColorMatch[0]}" is forbidden outside tokens.css!\n` +
+          `  Use semantic CSS variables or tokens from src/styles/tokens.css.\n`
+        );
+        errorsFound++;
+      }
+    }
+
     // Check for utility classes with non-standard opacity (e.g. bg-white/18, text-black/12)
     // Matches e.g. dark:bg-white/18, hover:text-black/12, etc.
     const regex = /(?:[a-zA-Z0-9_\-:]+)?(bg|text|border|ring|divide|from|to|via|placeholder|accent|stroke|fill)-([a-zA-Z0-9_\-]+)\/([0-9]+)\b/g;

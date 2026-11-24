@@ -18,17 +18,17 @@ export const EncryptedFileNotice: React.FC<EncryptedFileNoticeProps> = ({ file, 
   return (
     <div
       role="alert"
-      className="mac-glass-window rounded-mac p-6 text-center max-w-md mx-auto shadow-2xl border border-amber-500/30 animate-in slide-in-from-top-4 duration-150 select-none"
+      className="bg-[var(--bg-card)] rounded-card p-6 text-center max-w-md mx-auto shadow-elevated border border-[var(--warning-fg)] animate-in slide-in-from-top-4 duration-150 select-none"
     >
-      <div className="w-12 h-12 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto mb-3 border border-amber-500/20">
+      <div className="w-12 h-12 rounded-full bg-[var(--warning-bg)] text-[var(--warning-fg)] flex items-center justify-center mx-auto mb-3 border border-[var(--warning-fg)]">
         <Lock className="w-6 h-6 stroke-[2]" />
       </div>
 
-      <h3 className="text-sm font-semibold text-mac-text mb-1">
+      <h3 className="text-sm font-semibold text-[var(--text-1)] mb-1">
         Password-Protected Document
       </h3>
 
-      <p className="text-xs text-amber-700 dark:text-amber-300 mb-5 bg-amber-500/10 dark:bg-amber-500/20 p-3 rounded-control border border-amber-500/20 text-center font-sans font-medium leading-relaxed">
+      <p className="text-xs text-[var(--warning-fg)] mb-5 bg-[var(--warning-bg)] p-3 rounded-control border border-[var(--warning-fg)] text-center font-sans font-medium leading-relaxed">
         This PDF is password-protected. Unlock it first
       </p>
 

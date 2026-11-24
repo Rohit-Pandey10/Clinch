@@ -53,7 +53,7 @@ async function getRenderedContrast(locator: Locator): Promise<ContrastResult> {
     }
 
     const isDark = document.documentElement.classList.contains('dark');
-    let base: [number, number, number] = isDark ? [18, 19, 26] : [250, 249, 245];
+    let base: [number, number, number] = isDark ? [5, 5, 7] : [238, 238, 242];
 
     for (let i = layers.length - 1; i >= 0; i--) {
       const [r, g, b, a] = layers[i];

@@ -209,57 +209,57 @@ export const Styleguide: React.FC = () => {
               <div className="p-4 rounded-mac border border-border bg-surface space-y-2">
                 <div className="w-full h-12 rounded-[6px] bg-window border border-border" />
                 <div className="text-sm font-semibold text-text-1">--bg-window</div>
-                <div className="text-caption text-text-2">Light #FFFFFF / Dark #1E1E1E</div>
+                <div className="text-caption text-text-2">Light #FFFFFF / Dark #0B0B0E</div>
               </div>
 
               <div className="p-4 rounded-mac border border-border bg-surface space-y-2">
                 <div className="w-full h-12 rounded-[6px] bg-sidebar border border-border" />
                 <div className="text-sm font-semibold text-text-1">--bg-sidebar</div>
-                <div className="text-caption text-text-2">Light #F5F5F7 / Dark #252527</div>
+                <div className="text-caption text-text-2">Light #F6F6F8 / Dark #0F0F13</div>
               </div>
 
               <div className="p-4 rounded-mac border border-border bg-surface space-y-2">
                 <div className="w-full h-12 rounded-[6px] bg-card border border-border" />
                 <div className="text-sm font-semibold text-text-1">--bg-card</div>
-                <div className="text-caption text-text-2">Light #FFFFFF / Dark #2C2C2E</div>
+                <div className="text-caption text-text-2">Light #FFFFFF / Dark #14141A</div>
               </div>
 
               <div className="p-4 rounded-mac border border-border bg-surface space-y-2">
                 <div className="w-full h-12 rounded-[6px] bg-inset border border-border" />
-                <div className="text-sm font-semibold text-text-1">--bg-inset</div>
-                <div className="text-caption text-text-2">Light #F2F2F4 / Dark #262628</div>
+                <div className="text-sm font-semibold text-text-1">--bg-hover / --bg-inset</div>
+                <div className="text-caption text-text-2">Light #EDEDF1 / Dark #1A1A21</div>
               </div>
 
               <div className="p-4 rounded-mac border border-border bg-surface space-y-2">
                 <div className="w-full h-12 rounded-[6px] bg-text-1" />
                 <div className="text-sm font-semibold text-text-1">--text-1 (Primary)</div>
-                <div className="text-caption text-text-2">Light #1D1D1F (16:1) / Dark #F5F5F7</div>
+                <div className="text-caption text-text-2">Light #141419 (&gt;15:1) / Dark #EDEDF0</div>
               </div>
 
               <div className="p-4 rounded-mac border border-border bg-surface space-y-2">
                 <div className="w-full h-12 rounded-[6px] bg-text-2" />
                 <div className="text-sm font-semibold text-text-1">--text-2 (Secondary)</div>
-                <div className="text-caption text-text-2">Light #515154 (7.9:1) / Dark #AEAEB2</div>
+                <div className="text-caption text-text-2">Light #5A5A66 (&gt;6:1) / Dark #9898A6</div>
               </div>
 
               <div className="p-4 rounded-mac border border-border bg-surface space-y-2">
                 <div className="w-full h-12 rounded-[6px] bg-text-3" />
                 <div className="text-sm font-semibold text-text-1">--text-3 (Tertiary)</div>
-                <div className="text-caption text-text-2">Light #6E6E73 (&gt;= 4.6:1) / Dark #8E8E93</div>
+                <div className="text-caption text-text-2">Light #7A7A88 (&gt;4.5:1) / Dark #727282</div>
               </div>
 
               <div className="p-4 rounded-mac border border-border bg-surface space-y-2">
-                <div className="w-full h-12 rounded-[6px] bg-accent" />
-                <div className="text-sm font-semibold text-text-1">--accent (Solid Fill)</div>
-                <div className="text-caption text-text-2">#0071E3 (White text 4.7:1 in Light &amp; Dark)</div>
+                <div className="w-full h-12 rounded-[6px] bg-primary" />
+                <div className="text-sm font-semibold text-text-1">--primary / --accent-fill</div>
+                <div className="text-caption text-text-2">Light #1F5EFF / Dark #2A63F0</div>
               </div>
 
               <div className="p-4 rounded-mac border border-border bg-surface space-y-2">
-                <div className="w-full h-12 rounded-[6px] bg-warning-bg border border-warning-text/30 flex items-center justify-center text-warning-text font-bold">
+                <div className="w-full h-12 rounded-[6px] bg-warning-bg border border-warning-fg flex items-center justify-center text-warning-fg font-bold">
                   Warning Notice
                 </div>
-                <div className="text-sm font-semibold text-text-1">--warning-text / --warning-bg</div>
-                <div className="text-caption text-text-2">Light #8A5A00 on #FFF4DB / Dark #FFB340 on #3A2E10</div>
+                <div className="text-sm font-semibold text-text-1">--warning-fg / --warning-bg</div>
+                <div className="text-caption text-text-2">Light #8A5A00 on #FFF4DB / Dark #F5B544 on #2A200C</div>
               </div>
             </div>
           </div>

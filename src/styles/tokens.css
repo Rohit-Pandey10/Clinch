@@ -1,0 +1,158 @@
+/* src/styles/tokens.css */
+/* Clinch Design System - Midnight Dark & Paper Light */
+
+:root {
+  color-scheme: light;
+  --color-scheme: light;
+
+  /* Surfaces & Canvas */
+  --bg-canvas: #EEEEF2;
+  --bg-window: #FFFFFF;
+  --bg-sidebar: #F6F6F8;
+  --bg-card: #FFFFFF;
+  --bg-surface: #FFFFFF;
+  --bg-surface-raised: #FFFFFF;
+  --bg-hover: #EDEDF1;
+  --bg-inset: #EDEDF1;
+  --bg-overlay: rgba(0, 0, 0, 0.4);
+
+  /* Text & Foreground */
+  --text-1: #111114;
+  --text-2: #4B4B55;
+  --text-3: #686874;
+
+  /* Borders / Outlines */
+  --border: #E1E1E7;
+  --border-subtle: #E1E1E7;
+  --border-strong: #8C8C98;
+
+  /* Primary Accent */
+  --primary: #1F5EFF;
+  --primary-fg: #FFFFFF;
+  --primary-hover: #1850D6;
+  --accent: #1F5EFF;
+  --accent-fill: #1F5EFF;
+  --accent-text: #1850D6;
+  --accent-tint: #DEE5FA;
+  --focus-ring: #1850D6;
+
+  /* Category Tokens */
+  --cat-organize: #2F5FE0;
+  --cat-organize-bg: #DEE5FA;
+  --cat-convert: #0B8577;
+  --cat-convert-bg: #D8EBE9;
+  --cat-edit: #A85F00;
+  --cat-edit-bg: #F1E5D6;
+  --cat-optimize: #6D4AE0;
+  --cat-optimize-bg: #E8E2FA;
+
+  /* Semantic Feedback Pairs */
+  --success: #1B7F4B;
+  --success-fg: #1B7F4B;
+  --success-on: #FFFFFF;
+  --success-bg: #DCFCE7;
+  --success-tint: #DCFCE7;
+  --success-text: #1B7F4B;
+
+  --warning: #FFF4DB;
+  --warning-bg: #FFF4DB;
+  --warning-fg: #8A5A00;
+  --warning-text: #8A5A00;
+  --warning-tint: #FFF4DB;
+
+  --danger: #B42318;
+  --danger-fg: #B42318;
+  --danger-on: #FFFFFF;
+  --danger-bg: #FEE2E2;
+  --danger-tint: #FEE2E2;
+  --danger-text: #B42318;
+
+  /* Segmented Control */
+  --seg-bg: #EDEDF1;
+  --seg-thumb: #FFFFFF;
+  --seg-border: #E1E1E7;
+  --seg-label-selected: #111114;
+  --seg-label-unselected: #4B4B55;
+
+  /* Focus & Scrollbar */
+  --scrollbar-thumb: #8C8C98;
+  --scrollbar-track: transparent;
+}
+
+.dark {
+  color-scheme: dark;
+  --color-scheme: dark;
+
+  /* Surfaces & Canvas */
+  --bg-canvas: #050507;
+  --bg-window: #0B0B0E;
+  --bg-sidebar: #0F0F13;
+  --bg-card: #14141A;
+  --bg-surface: #0B0B0E;
+  --bg-surface-raised: #14141A;
+  --bg-hover: #1A1A21;
+  --bg-inset: #1A1A21;
+  --bg-overlay: rgba(0, 0, 0, 0.65);
+
+  /* Text & Foreground */
+  --text-1: #F2F2F5;
+  --text-2: #A8A8B3;
+  --text-3: #8A8A96;
+
+  /* Borders / Outlines */
+  --border: #25252D;
+  --border-subtle: #25252D;
+  --border-strong: #666672;
+
+  /* Primary Accent */
+  --primary: #2A63F0;
+  --primary-fg: #FFFFFF;
+  --primary-hover: #4075F5;
+  --accent: #2A63F0;
+  --accent-fill: #2A63F0;
+  --accent-text: #7AA5FF;
+  --accent-tint: #1C2744;
+  --focus-ring: #7AA5FF;
+
+  /* Category Tokens */
+  --cat-organize: #6C9BFF;
+  --cat-organize-bg: #22293F;
+  --cat-convert: #3DD6C3;
+  --cat-convert-bg: #1B3335;
+  --cat-edit: #F5A524;
+  --cat-edit-bg: #382B1C;
+  --cat-optimize: #A78BFA;
+  --cat-optimize-bg: #2C273E;
+
+  /* Semantic Feedback Pairs */
+  --success: #3DD68C;
+  --success-fg: #3DD68C;
+  --success-on: #050507;
+  --success-bg: #10261C;
+  --success-tint: #10261C;
+  --success-text: #3DD68C;
+
+  --warning: #2A200C;
+  --warning-bg: #2A200C;
+  --warning-fg: #F5B544;
+  --warning-text: #F5B544;
+  --warning-tint: #2A200C;
+
+  --danger: #FF7A72;
+  --danger-fg: #FF7A72;
+  --danger-on: #050507;
+  --danger-bg: #2D1414;
+  --danger-tint: #2D1414;
+  --danger-text: #FF7A72;
+
+  /* Segmented Control */
+  --seg-bg: #1A1A21;
+  --seg-thumb: #14141A;
+  --seg-border: #25252D;
+  --seg-label-selected: #F2F2F5;
+  --seg-label-unselected: #A8A8B3;
+
+  /* Focus & Scrollbar */
+  --scrollbar-thumb: #666672;
+  --scrollbar-track: transparent;
+}

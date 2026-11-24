@@ -65,7 +65,7 @@ export const SpotlightSearchInput: React.FC<SpotlightSearchInputProps> = ({
       >
         {/* Left Magnifier Icon - 20px, ONLY visible when query is empty/idle */}
         {!query && (
-          <div className="flex items-center justify-center text-black/60 dark:text-white/70 shrink-0 transition-opacity duration-150">
+          <div className="flex items-center justify-center text-[var(--text-2)] shrink-0 transition-opacity duration-150">
             <Search className="w-5 h-5 stroke-[2]" />
           </div>
         )}
@@ -97,7 +97,7 @@ export const SpotlightSearchInput: React.FC<SpotlightSearchInputProps> = ({
               style={{ left: `${Math.min(textWidth + 2, 420)}px` }}
               aria-hidden="true"
             >
-              <span className="inline-flex items-center text-lg sm:text-xl leading-none text-[rgba(60,60,67,0.60)] dark:text-[rgba(245,245,247,0.55)] bg-[rgba(0,0,0,0.07)] dark:bg-[rgba(255,255,255,0.14)] rounded-[8px] px-2 py-0.5 select-none whitespace-nowrap shadow-xs">
+              <span className="inline-flex items-center text-lg sm:text-xl leading-none text-[var(--text-2)] bg-[var(--bg-inset)] rounded-[8px] px-2 py-0.5 select-none whitespace-nowrap shadow-xs">
                 {ghostCompletion.displayText}
               </span>
             </div>
@@ -106,7 +106,7 @@ export const SpotlightSearchInput: React.FC<SpotlightSearchInputProps> = ({
           {/* Tahoe Image 2 action badge under typed DPDF */}
           {isDpdf && (
             <div className="absolute left-2.5 bottom-1 sm:bottom-1.5 flex items-center gap-1 z-20 pointer-events-none">
-              <div className="w-[18px] h-[18px] rounded-full bg-[#007AFF] text-white flex items-center justify-center shadow-xs">
+              <div className="w-[18px] h-[18px] rounded-full bg-[var(--primary)] text-[var(--primary-fg)] flex items-center justify-center shadow-xs">
                 <span className="text-xs font-bold leading-none">⇧</span>
               </div>
             </div>
@@ -123,7 +123,7 @@ export const SpotlightSearchInput: React.FC<SpotlightSearchInputProps> = ({
                 onClear();
               }}
               aria-label="Clear search"
-              className="w-5 h-5 flex items-center justify-center rounded-full bg-black/10 hover:bg-black/20 dark:bg-white/15 dark:hover:bg-white/25 text-black/60 dark:text-white/70 transition-colors"
+              className="w-5 h-5 flex items-center justify-center rounded-full bg-[var(--bg-hover)] hover:bg-[var(--bg-inset)] text-[var(--text-2)] hover:text-[var(--text-1)] transition-colors"
             >
               <X className="w-3 h-3 stroke-[2.5]" />
             </button>
@@ -158,7 +158,7 @@ export const SpotlightSearchInput: React.FC<SpotlightSearchInputProps> = ({
               </div>
             ) : null
           ) : (
-            <kbd className="hidden sm:inline-flex items-center justify-center gap-0.5 h-[24px] px-2 text-xs font-medium rounded-[6px] bg-black/5 dark:bg-white/15 text-black/60 dark:text-white/70 border border-black/10 dark:border-white/10 shadow-xs">
+            <kbd className="hidden sm:inline-flex items-center justify-center gap-0.5 h-[24px] px-2 text-xs font-medium rounded-[6px] bg-[var(--bg-inset)] text-[var(--text-2)] border border-[var(--border)] shadow-xs">
               <span className="text-xs font-medium">⌘</span>K
             </kbd>
           )}

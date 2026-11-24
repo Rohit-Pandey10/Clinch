@@ -1,3 +1,5 @@
+@import './styles/tokens.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -12,78 +14,32 @@
 }
 
 :root {
-  /* Stitch Paper Light Color Tokens */
-  --bg-canvas: #FFFFFF;
-  --bg-sidebar: #FAFAFA;
-  --bg-surface: #FFFFFF;
-  --bg-inset: #F4F4F5;
-  --bg-raised: #FFFFFF;
-  --border-subtle: #E4E4E7;
-  --border-strong: #8E8E98;
-  --text-1: #09090B;
-  --text-2: #52525B;
-  --text-3: #686873;
-  --btn-primary-bg: #09090B;
-  --btn-primary-fg: #FAFAFA;
-  --accent: #2563EB;
-  --success-fg: #16A34A;
-  --success-bg: #DCFCE7;
-  --warning-fg: #B45309;
-  --warning-bg: #FEF3C7;
-  --danger-fg: #DC2626;
-  --danger-bg: #FEE2E2;
-
-  /* Aliases */
-  --bg-window: var(--bg-canvas);
-  --bg-card: var(--bg-surface);
-  --border: var(--border-subtle);
-  --accent-text: var(--accent);
-  --success-text: var(--success-fg);
-  --warning-text: var(--warning-fg);
-  --danger-text: var(--danger-fg);
-
-  --bg: var(--bg-canvas);
-  --surface: var(--bg-surface);
-  --surface-raised: var(--bg-raised);
-  --surface-muted: var(--bg-inset);
-  --text: var(--text-1);
-  --text-muted: var(--text-2);
-  --text-subtle: var(--text-3);
-  --primary: var(--accent);
-  --primary-hover: #1D4ED8;
-  --primary-soft: rgba(37, 99, 235, 0.1);
-  --success: var(--success-fg);
-  --warning: var(--warning-fg);
-  --danger: var(--danger-fg);
-
+  /* Legacy alias mappings to tokens */
+  --btn-primary-bg: var(--primary);
+  --btn-primary-fg: var(--primary-fg);
   --page-bg: var(--bg-canvas);
   --wallpaper: none;
 
   --mac-accent: var(--accent);
-  --mac-accent-hover: #1D4ED8;
-  --mac-accent-active: #1E40AF;
-  --mac-accent-text: #FFFFFF;
-  --mac-accent-subtle: rgba(37, 99, 235, 0.1);
+  --mac-accent-hover: var(--primary-hover);
+  --mac-accent-active: var(--accent-text);
+  --mac-accent-text: var(--primary-fg);
+  --mac-accent-subtle: var(--accent-tint);
   --mac-accent-selection: var(--accent);
 
-  --mac-window-bg: var(--bg-surface);
-  --mac-window-bg-solid: var(--bg-surface);
-  --mac-window-border: var(--border-subtle);
+  --mac-window-bg: var(--bg-window);
+  --mac-window-bg-solid: var(--bg-window);
+  --mac-window-border: var(--border);
   --mac-window-border-outer: transparent;
   --mac-window-highlight: none;
-  --mac-window-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --mac-window-shadow: none;
 
-  --mac-spotlight-bg: var(--bg-surface);
-  --mac-spotlight-bg-solid: var(--bg-surface);
-  --mac-spotlight-shadow: 0 20px 48px -10px rgba(0, 0, 0, 0.14), 0 0 0 1px var(--border-subtle);
+  --mac-spotlight-bg: var(--bg-card);
+  --mac-spotlight-bg-solid: var(--bg-card);
+  --mac-spotlight-shadow: 0 20px 48px -10px rgba(0, 0, 0, 0.25), 0 0 0 1px var(--border);
 
-  --mac-menubar-bg: var(--bg-canvas);
-  --mac-menubar-border: var(--border-subtle);
-
-  --scrollbar-track: transparent;
-  --scrollbar-thumb: rgba(0, 0, 0, 0.18);
-  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.32);
-  --scrollbar-thumb-active: rgba(0, 0, 0, 0.45);
+  --mac-menubar-bg: var(--bg-sidebar);
+  --mac-menubar-border: var(--border);
 
   --mac-sidebar-bg: var(--bg-sidebar);
   --mac-sidebar-bg-solid: var(--bg-sidebar);
@@ -92,183 +48,58 @@
   --mac-text-secondary: var(--text-2);
   --mac-text-tertiary: var(--text-3);
 
-  --mac-separator: var(--border-subtle);
+  --mac-separator: var(--border);
   --mac-separator-strong: var(--border-strong);
 
   --mac-control-bg: var(--bg-inset);
-  --mac-control-bg-hover: rgba(0, 0, 0, 0.05);
-  --mac-control-border: var(--border-subtle);
+  --mac-control-bg-hover: var(--bg-hover);
+  --mac-control-border: var(--border);
 
-  --mac-inset-group-bg: var(--bg-inset);
-  --mac-inset-group-border: var(--border-subtle);
+  --mac-inset-group-bg: var(--bg-card);
+  --mac-inset-group-border: var(--border);
 
-  --mac-dock-bg: var(--bg-surface);
-  --mac-dock-border: var(--border-subtle);
-  --mac-dock-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --mac-dock-bg: var(--bg-card);
+  --mac-dock-border: var(--border);
+  --mac-dock-shadow: none;
 
-  --glass-capsule-bg: var(--bg-surface);
-  --glass-capsule-bg-solid: var(--bg-surface);
-  --glass-panel-bg: var(--bg-surface);
-  --glass-panel-bg-solid: var(--bg-surface);
+  --glass-capsule-bg: var(--bg-card);
+  --glass-capsule-bg-solid: var(--bg-card);
+  --glass-panel-bg: var(--bg-card);
+  --glass-panel-bg-solid: var(--bg-card);
   --glass-blur: none;
-  --glass-border: var(--border-subtle);
+  --glass-border: var(--border);
   --glass-highlight: none;
-  --glass-capsule-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --glass-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --glass-capsule-shadow: none;
+  --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
   --glass-text-primary: var(--text-1);
   --glass-text-secondary: var(--text-2);
   --glass-text-tertiary: var(--text-3);
-  --chip-bg: var(--bg-inset);
-  --chip-bg-active: var(--btn-primary-bg);
-  --row-selected: var(--bg-inset);
-  --row-hover: rgba(0, 0, 0, 0.035);
+  --chip-bg: var(--bg-card);
+  --chip-bg-active: var(--bg-hover);
+  --row-selected: var(--bg-hover);
+  --row-hover: var(--bg-hover);
   --ghost-chip-bg: var(--bg-inset);
   --ghost-chip-text: var(--text-2);
-
-  --seg-bg: var(--bg-inset);
-  --seg-thumb: var(--bg-surface);
-  --seg-thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-  --seg-label-selected: var(--text-1);
-  --seg-label-unselected: var(--text-2);
-  --seg-border: var(--border-subtle);
 
   --dropzone-border: var(--border-strong);
 }
 
 .dark {
-  /* Stitch Obsidian Dark Color Tokens */
-  --bg-canvas: #09090B;
-  --bg-sidebar: #0C0C0E;
-  --bg-surface: #121215;
-  --bg-inset: #18181C;
-  --bg-raised: #1E1E24;
-  --border-subtle: #222227;
-  --border-strong: #3F3F46;
-  --text-1: #FAFAFA;
-  --text-2: #A1A1AA;
-  --text-3: #71717A;
-  --btn-primary-bg: #FAFAFA;
-  --btn-primary-fg: #09090B;
-  --accent: #3B82F6;
-  --success-fg: #4ADE80;
-  --success-bg: #052E16;
-  --warning-fg: #FBBF24;
-  --warning-bg: #2A1D05;
-  --danger-fg: #F87171;
-  --danger-bg: #2D0E0E;
-
-  /* Aliases */
-  --bg-window: var(--bg-canvas);
-  --bg-card: var(--bg-surface);
-  --border: var(--border-subtle);
-  --accent-text: var(--accent);
-  --success-text: var(--success-fg);
-  --warning-text: var(--warning-fg);
-  --danger-text: var(--danger-fg);
-
-  --bg: var(--bg-canvas);
-  --surface: var(--bg-surface);
-  --surface-raised: var(--bg-raised);
-  --surface-muted: var(--bg-inset);
-  --text: var(--text-1);
-  --text-muted: var(--text-2);
-  --text-subtle: var(--text-3);
-  --primary: var(--accent);
-  --primary-hover: #60A5FA;
-  --primary-soft: rgba(59, 130, 246, 0.15);
-  --success: var(--success-fg);
-  --warning: var(--warning-fg);
-  --danger: var(--danger-fg);
-
-  --page-bg: var(--bg-canvas);
-  --wallpaper: none;
-
-  --mac-accent: var(--accent);
-  --mac-accent-hover: #60A5FA;
-  --mac-accent-active: #3B82F6;
-  --mac-accent-text: #FFFFFF;
-  --mac-accent-subtle: rgba(59, 130, 246, 0.15);
-  --mac-accent-selection: var(--accent);
-
-  --mac-window-bg: var(--bg-surface);
-  --mac-window-bg-solid: var(--bg-surface);
-  --mac-window-border: var(--border-subtle);
-  --mac-window-border-outer: transparent;
-  --mac-window-highlight: none;
-  --mac-window-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
-
-  --mac-spotlight-bg: var(--bg-surface);
-  --mac-spotlight-bg-solid: var(--bg-surface);
-  --mac-spotlight-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--border-subtle);
-
-  --mac-menubar-bg: var(--bg-canvas);
-  --mac-menubar-border: var(--border-subtle);
-
-  --scrollbar-track: transparent;
-  --scrollbar-thumb: rgba(255, 255, 255, 0.18);
-  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.3);
-  --scrollbar-thumb-active: rgba(255, 255, 255, 0.45);
-
-  --mac-sidebar-bg: var(--bg-sidebar);
-  --mac-sidebar-bg-solid: var(--bg-sidebar);
-
-  --mac-text-primary: var(--text-1);
-  --mac-text-secondary: var(--text-2);
-  --mac-text-tertiary: var(--text-3);
-
-  --mac-separator: var(--border-subtle);
-  --mac-separator-strong: var(--border-strong);
-
-  --mac-control-bg: var(--bg-inset);
-  --mac-control-bg-hover: rgba(255, 255, 255, 0.05);
-  --mac-control-border: var(--border-subtle);
-
-  --mac-inset-group-bg: var(--bg-inset);
-  --mac-inset-group-border: var(--border-subtle);
-
-  --mac-dock-bg: var(--bg-surface);
-  --mac-dock-border: var(--border-subtle);
-  --mac-dock-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-
-  --glass-capsule-bg: var(--bg-surface);
-  --glass-capsule-bg-solid: var(--bg-surface);
-  --glass-panel-bg: var(--bg-surface);
-  --glass-panel-bg-solid: var(--bg-surface);
-  --glass-blur: none;
-  --glass-border: var(--border-subtle);
-  --glass-highlight: none;
-  --glass-capsule-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
-  --glass-text-primary: var(--text-1);
-  --glass-text-secondary: var(--text-2);
-  --glass-text-tertiary: var(--text-3);
-  --chip-bg: var(--bg-inset);
-  --chip-bg-active: var(--btn-primary-bg);
-  --row-selected: var(--bg-inset);
-  --row-hover: rgba(255, 255, 255, 0.04);
-  --ghost-chip-bg: var(--bg-inset);
-  --ghost-chip-text: var(--text-2);
-
-  --seg-bg: var(--bg-inset);
-  --seg-thumb: var(--bg-raised);
-  --seg-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-  --seg-label-selected: var(--text-1);
-  --seg-label-unselected: var(--text-2);
-  --seg-border: var(--border-subtle);
-
-  --dropzone-border: var(--border-strong);
+  --mac-spotlight-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--border);
+  --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
 }
 
 @layer components {
   .mac-segmented-container {
     background-color: var(--seg-bg);
     border: 1px solid var(--seg-border);
+    border-radius: 8px;
   }
 
   .mac-segmented-tab-active {
     background-color: var(--seg-thumb);
     color: var(--seg-label-selected);
-    box-shadow: var(--seg-thumb-shadow);
+    border: 1px solid var(--border);
     font-weight: 600;
   }
 
@@ -278,21 +109,23 @@
   }
   .mac-segmented-tab-inactive:hover {
     color: var(--seg-label-selected);
-    background-color: rgba(0, 0, 0, 0.04);
-  }
-  .dark .mac-segmented-tab-inactive:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--bg-hover);
   }
 }
 
 @layer base {
   * {
-    border-color: var(--mac-separator);
+    border-color: var(--border);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
   }
 
   ::selection {
-    background-color: var(--mac-accent);
-    color: #ffffff;
+    background-color: var(--accent-tint);
+    color: var(--text-1);
   }
 
   html {
@@ -314,24 +147,38 @@
   }
 }
 
-/* Material utilities with solid fallback */
+/* Surfaces - Clean 1px borders, no backdrop-filter or large shadows in dark */
 .mac-glass-window {
-  background-color: var(--mac-window-bg);
-  backdrop-filter: blur(30px) saturate(180%);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
-  border: 1px solid var(--mac-window-border);
-  box-shadow: var(--mac-window-shadow), var(--mac-window-highlight);
+  background-color: var(--bg-window);
+  border: 1px solid var(--border);
+  box-shadow: none;
 }
 
+.mac-glass-menubar {
+  background-color: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border);
+}
+
+.mac-glass-sidebar {
+  background-color: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+}
+
+.mac-glass-dock {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+/* Spotlight Panel retains focused blur and shadow */
 .mac-glass-spotlight {
   background-color: var(--mac-spotlight-bg);
   backdrop-filter: blur(40px) saturate(200%);
   -webkit-backdrop-filter: blur(40px) saturate(200%);
-  border: 1px solid var(--mac-window-border);
+  border: 1px solid var(--border);
   box-shadow: var(--mac-spotlight-shadow);
 }
 
-/* macOS Tahoe Liquid Glass Spotlight System */
 .liquid-spotlight-container {
   width: 100%;
   max-width: 700px;
@@ -356,12 +203,10 @@
   width: 700px;
   max-width: 100%;
   height: 66px;
-  background-color: var(--glass-capsule-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
   border-radius: 9999px;
-  box-shadow: var(--glass-capsule-shadow);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   transition: box-shadow 160ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -372,53 +217,26 @@
   }
 }
 
-.liquid-glass-capsule::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: 9999px;
-  padding: 1px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.02) 100%);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
 .liquid-glass-panel {
   position: relative;
-  background-color: var(--glass-panel-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
-  border-radius: 28px;
+  background-color: var(--bg-card);
+  backdrop-filter: blur(40px) saturate(200%);
+  -webkit-backdrop-filter: blur(40px) saturate(200%);
+  border: 1px solid var(--border);
+  border-radius: 20px;
   box-shadow: var(--glass-shadow);
   overflow: hidden;
   transition: opacity 140ms ease, transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.liquid-glass-panel::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: 28px;
-  padding: 1px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.02) 100%);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
 }
 
 .liquid-selection-glider {
   position: absolute;
   left: 8px;
   right: 8px;
-  background-color: var(--row-selected);
-  border-radius: 18px;
+  background-color: var(--bg-hover);
+  border-radius: 12px;
   pointer-events: none;
   transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1), height 120ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 120ms ease;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .liquid-results-mask {
@@ -439,12 +257,14 @@
   scrollbar-width: none;
 }
 
+/* Thin Overlay Scrollbar */
 .thin-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 .thin-scrollbar::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 .thin-scrollbar::-webkit-scrollbar-track {
   background: transparent;
@@ -453,39 +273,27 @@
   background-color: var(--scrollbar-thumb);
   border-radius: 9999px;
 }
-.thin-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: var(--scrollbar-thumb-hover);
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
-/* macOS Big Sur flat squircle app icon */
-.mac-app-squircle {
-  width: 60px;
-  height: 60px;
-  border-radius: 13.5px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #FFFFFF;
-  flex-shrink: 0;
-  transition: transform 120ms ease;
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
 }
-
-/* Category restrained two-stop gradients (exact tones) */
-.mac-gradient-organize {
-  background: linear-gradient(180deg, #4C9BFF 0%, #2D6BE0 100%);
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
 }
-.mac-gradient-convert {
-  background: linear-gradient(180deg, #52D1C0 0%, #2AA698 100%);
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background-clip: padding-box;
 }
-.mac-gradient-edit {
-  background: linear-gradient(180deg, #FFB044 0%, #E67E22 100%);
-}
-.mac-gradient-optimize {
-  background: linear-gradient(180deg, #5E6CFF 0%, #3F46D6 100%);
-}
-.mac-gradient-advanced {
-  background: linear-gradient(180deg, #9B6BFF 0%, #6E45E0 100%);
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 /* Micro-interaction: Dropzone shake for invalid files */
@@ -503,41 +311,25 @@
   .dropzone-shake {
     animation: none !important;
   }
+  *, ::before, ::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }
 
-/* Micro-interaction: Dropzone dotted 14px radial pattern */
-.mac-dropzone-dotted {
-  background-image: radial-gradient(circle, currentColor 1.2px, transparent 1.2px);
-  background-size: 14px 14px;
-}
-
-/* Micro-interaction: Shimmer skeleton loading (1.4s linear, static under reduced motion) */
+/* Shimmer skeleton loading */
 @keyframes mac-shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }
 
 .mac-skeleton {
   background: linear-gradient(
     90deg,
-    rgba(0, 0, 0, 0.05) 0%,
-    rgba(0, 0, 0, 0.12) 50%,
-    rgba(0, 0, 0, 0.05) 100%
-  );
-  background-size: 200% 100%;
-  animation: mac-shimmer 1.4s linear infinite;
-}
-
-.dark .mac-skeleton {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.06) 0%,
-    rgba(255, 255, 255, 0.15) 50%,
-    rgba(255, 255, 255, 0.06) 100%
+    var(--bg-inset) 0%,
+    var(--bg-hover) 50%,
+    var(--bg-inset) 100%
   );
   background-size: 200% 100%;
   animation: mac-shimmer 1.4s linear infinite;
@@ -546,11 +338,7 @@
 @media (prefers-reduced-motion: reduce) {
   .mac-skeleton {
     animation: none !important;
-    background: rgba(0, 0, 0, 0.07) !important;
-  }
-  .dark .mac-skeleton {
-    animation: none !important;
-    background: rgba(255, 255, 255, 0.09) !important;
+    background: var(--bg-inset) !important;
   }
 }
 
@@ -559,12 +347,8 @@
 }
 
 @keyframes skeletonFadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* Finder-style File List Insertion Line */
@@ -578,130 +362,15 @@
   left: 0;
   right: 0;
   height: 2px;
-  background-color: var(--mac-accent);
+  background-color: var(--accent);
   border-radius: 9999px;
-  box-shadow: 0 0 6px var(--mac-accent);
   z-index: 20;
-}
-
-.mac-glass-menubar {
-  background-color: var(--mac-menubar-bg);
-  backdrop-filter: blur(24px) saturate(170%);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
-  border-bottom: 1px solid var(--mac-menubar-border);
-}
-
-.mac-glass-sidebar {
-  background-color: var(--mac-sidebar-bg);
-  backdrop-filter: blur(40px) saturate(180%);
-  -webkit-backdrop-filter: blur(40px) saturate(180%);
-  border-right: 1px solid var(--mac-separator);
-}
-
-.mac-glass-dock {
-  background-color: var(--mac-dock-bg);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border: 1px solid var(--mac-dock-border);
-  box-shadow: var(--mac-dock-shadow);
-}
-
-/* Fallback when backdrop-filter is unsupported or prefers-reduced-transparency */
-@supports not (backdrop-filter: blur(1px)) {
-  .mac-glass-window {
-    background-color: var(--mac-window-bg-solid);
-  }
-  .mac-glass-spotlight {
-    background-color: var(--mac-spotlight-bg-solid);
-  }
-  .liquid-glass-capsule {
-    background-color: var(--glass-capsule-bg-solid);
-  }
-  .liquid-glass-panel {
-    background-color: var(--glass-panel-bg-solid);
-  }
-  .mac-glass-menubar {
-    background-color: var(--mac-window-bg-solid);
-  }
-  .mac-glass-sidebar {
-    background-color: var(--mac-sidebar-bg-solid);
-  }
-  .mac-glass-dock {
-    background-color: var(--mac-spotlight-bg-solid);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .mac-glass-window {
-    background-color: var(--mac-window-bg-solid) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-  .mac-glass-spotlight {
-    background-color: var(--mac-spotlight-bg-solid) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-  .liquid-glass-capsule {
-    background-color: var(--glass-capsule-bg-solid) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-  .liquid-glass-panel {
-    background-color: var(--glass-panel-bg-solid) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-  .mac-glass-menubar {
-    background-color: var(--mac-window-bg-solid) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-  .mac-glass-sidebar {
-    background-color: var(--mac-sidebar-bg-solid) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-  .mac-glass-dock {
-    background-color: var(--mac-spotlight-bg-solid) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-}
-
-/* Reduced motion preference */
-@media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
-}
-
-/* macOS Squircle Icon Helper - 22.37% continuous corner */
-.mac-squircle {
-  border-radius: 22.37%;
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12), 0 2px 5px rgba(0, 0, 0, 0.08);
-  position: relative;
-  overflow: hidden;
-}
-
-.mac-squircle::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 40%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 100%);
-  pointer-events: none;
-  border-radius: 22.37% 22.37% 0 0;
 }
 
 /* macOS Inset System Settings Group */
 .mac-inset-group {
-  background-color: var(--mac-inset-group-bg);
-  border: 1px solid var(--mac-inset-group-border);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
   border-radius: 10px;
   overflow: hidden;
 }
@@ -712,47 +381,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--mac-separator);
+  border-bottom: 1px solid var(--border);
 }
 
 .mac-inset-row:last-child {
   border-bottom: none;
 }
 
-/* Refined macOS Sequoia / Tahoe floating inset scrollbar system */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-}
-
-::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
-}
-::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
-}
-::-webkit-scrollbar-thumb {
-  background-color: var(--scrollbar-thumb);
-  border-radius: 9999px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-  transition: background-color 150ms ease;
-}
-::-webkit-scrollbar-thumb:hover {
-  background-color: var(--scrollbar-thumb-hover);
-}
-::-webkit-scrollbar-thumb:active {
-  background-color: var(--scrollbar-thumb-active);
-}
-::-webkit-scrollbar-corner {
-  background: transparent;
-}
-
-/* =========================================================================
-   DESKTOP APP SHELL (>= 900px)
-   macOS window shell: body does not scroll on desktop; inner panes scroll
-   ========================================================================= */
+/* Desktop App Shell */
 @media (min-width: 900px) {
   html, body {
     overflow: hidden !important;
@@ -771,4 +407,3 @@
     min-height: 100vh;
   }
 }
-

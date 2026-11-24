@@ -473,7 +473,7 @@ export const JPGToPDF: React.FC = () => {
           </div>
 
           {/* Sticky Bottom Action Bar on Mobile */}
-          <div className="max-[700px]:fixed max-[700px]:bottom-0 max-[700px]:left-0 max-[700px]:right-0 max-[700px]:p-3 max-[700px]:bg-white/95 max-[700px]:dark:bg-[#1E1E1E]/95 max-[700px]:backdrop-blur-md max-[700px]:border-t max-[700px]:border-mac-separator max-[700px]:z-30 max-[700px]:shadow-lg sm:static sm:bg-transparent sm:border-t sm:border-border sm:py-4 flex items-center justify-between">
+          <div className="max-[700px]:fixed max-[700px]:bottom-0 max-[700px]:left-0 max-[700px]:right-0 max-[700px]:p-3 max-[700px]:bg-[var(--bg-window)] max-[700px]:border-t max-[700px]:border-[var(--border)] max-[700px]:z-30 max-[700px]:shadow-lg sm:static sm:bg-transparent sm:border-t sm:border-[var(--border)] sm:py-4 flex items-center justify-between">
             <Button variant="ghost" size="sm" onClick={handleReset}>
               Clear All
             </Button>

@@ -117,9 +117,9 @@ export const ShareTarget: React.FC = () => {
                 {sharedFiles.map((f, i) => (
                   <div
                     key={i}
-                    className="flex items-center gap-3 p-2.5 rounded-control bg-black/5 dark:bg-white/5 border border-mac-separator/40"
+                    className="flex items-center gap-3 p-2.5 rounded-control bg-[var(--bg-inset)] border border-[var(--border)]"
                   >
-                    <div className="w-8 h-8 rounded-[6px] bg-mac-accent/15 text-mac-accent flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-[6px] bg-[var(--accent-tint)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
                       {f.type.includes('pdf') ? (
                         <FileText className="w-4 h-4" />
                       ) : (
@@ -150,10 +150,10 @@ export const ShareTarget: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleOpenTool('/jpg-to-pdf')}
-                    className="min-h-[52px] p-3 rounded-card bg-surface hover:bg-black/5 dark:hover:bg-white/5 border border-border flex items-center justify-between text-left transition-colors group"
+                    className="min-h-[52px] p-3 rounded-card bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] border border-[var(--border)] flex items-center justify-between text-left transition-colors group"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-blue-500/15 text-blue-500 flex items-center justify-center">
+                      <div className="w-8 h-8 rounded-full bg-[var(--cat-convert-bg)] text-[var(--cat-convert)] flex items-center justify-center">
                         <ImageIcon className="w-4 h-4" />
                       </div>
                       <div>
@@ -168,10 +168,10 @@ export const ShareTarget: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleOpenTool('/compress-pdf')}
-                      className="min-h-[52px] p-3 rounded-card bg-surface hover:bg-black/5 dark:hover:bg-white/5 border border-border flex items-center justify-between text-left transition-colors group"
+                      className="min-h-[52px] p-3 rounded-card bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] border border-[var(--border)] flex items-center justify-between text-left transition-colors group"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-full bg-[var(--cat-optimize-bg)] text-[var(--cat-optimize)] flex items-center justify-center">
                           <Minimize2 className="w-4 h-4" />
                         </div>
                         <div>
@@ -185,10 +185,10 @@ export const ShareTarget: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleOpenTool('/merge-pdf')}
-                      className="min-h-[52px] p-3 rounded-card bg-surface hover:bg-black/5 dark:hover:bg-white/5 border border-border flex items-center justify-between text-left transition-colors group"
+                      className="min-h-[52px] p-3 rounded-card bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] border border-[var(--border)] flex items-center justify-between text-left transition-colors group"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-indigo-500/15 text-indigo-500 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-full bg-[var(--cat-organize-bg)] text-[var(--cat-organize)] flex items-center justify-center">
                           <Layers className="w-4 h-4" />
                         </div>
                         <div>
@@ -202,10 +202,10 @@ export const ShareTarget: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleOpenTool('/organize-pdf')}
-                      className="min-h-[52px] p-3 rounded-card bg-surface hover:bg-black/5 dark:hover:bg-white/5 border border-border flex items-center justify-between text-left transition-colors group"
+                      className="min-h-[52px] p-3 rounded-card bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] border border-[var(--border)] flex items-center justify-between text-left transition-colors group"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-purple-500/15 text-purple-500 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-full bg-[var(--cat-organize-bg)] text-[var(--cat-organize)] flex items-center justify-center">
                           <LayoutGrid className="w-4 h-4" />
                         </div>
                         <div>
@@ -219,10 +219,10 @@ export const ShareTarget: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleOpenTool('/split-pdf')}
-                      className="min-h-[52px] p-3 rounded-card bg-surface hover:bg-black/5 dark:hover:bg-white/5 border border-border flex items-center justify-between text-left transition-colors group"
+                      className="min-h-[52px] p-3 rounded-card bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] border border-[var(--border)] flex items-center justify-between text-left transition-colors group"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-orange-500/15 text-orange-500 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-full bg-[var(--cat-organize-bg)] text-[var(--cat-organize)] flex items-center justify-center">
                           <Scissors className="w-4 h-4" />
                         </div>
                         <div>
@@ -236,10 +236,10 @@ export const ShareTarget: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleOpenTool('/ocr-pdf')}
-                      className="min-h-[52px] p-3 rounded-card bg-surface hover:bg-black/5 dark:hover:bg-white/5 border border-border flex items-center justify-between text-left transition-colors group"
+                      className="min-h-[52px] p-3 rounded-card bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] border border-[var(--border)] flex items-center justify-between text-left transition-colors group"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-cyan-500/15 text-cyan-500 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-full bg-[var(--cat-convert-bg)] text-[var(--cat-convert)] flex items-center justify-center">
                           <ScanText className="w-4 h-4" />
                         </div>
                         <div>
@@ -253,10 +253,10 @@ export const ShareTarget: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleOpenTool('/protect-pdf')}
-                      className="min-h-[52px] p-3 rounded-card bg-surface hover:bg-black/5 dark:hover:bg-white/5 border border-border flex items-center justify-between text-left transition-colors group"
+                      className="min-h-[52px] p-3 rounded-card bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] border border-[var(--border)] flex items-center justify-between text-left transition-colors group"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-red-500/15 text-red-500 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-full bg-[var(--cat-edit-bg)] text-[var(--cat-edit)] flex items-center justify-center">
                           <Lock className="w-4 h-4" />
                         </div>
                         <div>
@@ -274,7 +274,7 @@ export const ShareTarget: React.FC = () => {
         )}
 
         {/* Privacy & OS Compatibility Note */}
-        <div className="p-3.5 rounded-[10px] bg-black/[0.02] dark:bg-white/[0.02] border border-border text-sm text-text-2 space-y-2">
+        <div className="p-3.5 rounded-[10px] bg-[var(--bg-card)] border border-[var(--border)] text-sm text-text-2 space-y-2">
           <div className="flex items-center gap-2 font-semibold text-text-1 text-xs capitalize tracking-normal">
             <Info className="w-3.5 h-3.5 text-accent" />
             <span>PWA share target &amp; iOS compatibility note</span>

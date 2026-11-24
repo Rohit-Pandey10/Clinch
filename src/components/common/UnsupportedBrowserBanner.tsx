@@ -26,8 +26,8 @@ export const UnsupportedBrowserBanner: React.FC = () => {
       data-testid="browser-capability-banner"
       className={`w-full px-4 py-2 text-xs flex items-center justify-between transition-colors border-b select-none z-50 ${
         isFatal
-          ? 'bg-danger/15 border-danger/30 text-danger'
-          : 'bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400'
+          ? 'bg-[var(--danger-bg)] border-[var(--danger-fg)] text-[var(--danger-fg)]'
+          : 'bg-[var(--warning-bg)] border-[var(--warning-fg)] text-[var(--warning-fg)]'
       }`}
     >
       <div className="max-w-[1040px] mx-auto flex items-center gap-2.5 flex-1 pr-2">
@@ -48,7 +48,7 @@ export const UnsupportedBrowserBanner: React.FC = () => {
         <button
           type="button"
           onClick={() => setDismissed(true)}
-          className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 text-mac-secondary hover:text-mac-text transition-colors"
+          className="p-1 rounded hover:bg-[var(--bg-hover)] text-[var(--text-2)] hover:text-[var(--text-1)] transition-colors"
           title="Dismiss notification"
           aria-label="Dismiss notification"
         >

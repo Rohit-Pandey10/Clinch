@@ -21,13 +21,28 @@
     <link rel="canonical" href="https://clinch-file.vercel.app/" />
 
     <!-- macOS Theme & PWA -->
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1E1E1E" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#EEEEF2" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#050507" />
     <meta name="application-name" content="Clinch" />
     <meta name="apple-mobile-web-app-title" content="Clinch" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="format-detection" content="telephone=no" />
+
+    <!-- No-flash Theme Initialization (CSP-safe) -->
+    <script>
+      (function() {
+        try {
+          var mode = localStorage.getItem('clinch-theme-mode') || localStorage.getItem('clinch-theme');
+          var isDark = mode === 'dark' || ((!mode || mode === 'system') && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
     
     <!-- Open Graph / Facebook / LinkedIn / WhatsApp -->
     <meta property="og:type" content="website" />

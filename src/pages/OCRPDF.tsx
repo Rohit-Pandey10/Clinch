@@ -89,10 +89,10 @@ export const OCRPDF: React.FC = () => {
       {status === 'idle' && !file && (
         <div className="space-y-4">
           {/* Data-light engine notice */}
-          <div data-testid="ocr-engine-notice" className="p-3 rounded-[8px] bg-mac-accent/5 border border-mac-accent/20 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-mac-secondary">
-            <div className="flex items-center gap-2 font-medium text-text-1">
+          <div data-testid="ocr-engine-notice" className="p-3 rounded-[8px] bg-[var(--accent-tint)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-[var(--text-2)]">
+            <div className="flex items-center gap-2 font-medium text-[var(--text-1)]">
               <span>🧠 Neural OCR Engine</span>
-              <span className="text-xs px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 tabular-nums">~15 MB</span>
+              <span className="text-xs px-1.5 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--border)] tabular-nums">~15 MB</span>
             </div>
             <span className="text-caption text-text-3">Downloaded once and cached in browser storage for instant offline use</span>
           </div>

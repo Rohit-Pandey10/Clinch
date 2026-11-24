@@ -42,7 +42,7 @@ export const ToolHeader: React.FC<ToolHeaderProps> = ({
                 {title}
               </h1>
               {badge && (
-                <span className="text-xs uppercase font-semibold tracking-wider px-2 py-0.5 rounded-full bg-warning-bg text-warning-text border border-warning-text/30">
+                <span className="text-xs uppercase font-semibold tracking-wider px-2 py-0.5 rounded-full bg-[var(--warning-bg)] text-[var(--warning-fg)] border border-[var(--warning-fg)]">
                   {badge}
                 </span>
               )}
@@ -53,8 +53,8 @@ export const ToolHeader: React.FC<ToolHeaderProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-control bg-black/5 dark:bg-white/5 border border-border text-caption text-text-2 self-start sm:self-center">
-          <ShieldCheck className="w-3.5 h-3.5 text-success shrink-0" />
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-control bg-[var(--bg-inset)] border border-[var(--border)] text-caption text-[var(--text-2)] self-start sm:self-center">
+          <ShieldCheck className="w-3.5 h-3.5 text-[var(--success-fg)] shrink-0" />
           <span>Local Device Processing</span>
         </div>
       </div>

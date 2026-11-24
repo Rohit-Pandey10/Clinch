@@ -19,10 +19,10 @@ export const Privacy: React.FC = () => {
       </div>
 
       {/* Main Privacy Window */}
-      <div className="mac-glass-window rounded-mac p-6 sm:p-10 shadow-2xl border border-white/20 space-y-8">
+      <div className="bg-[var(--bg-card)] rounded-card p-6 sm:p-10 shadow-elevated border border-[var(--border)] space-y-8">
         {/* Title block */}
         <div className="text-center max-w-[68ch] mx-auto space-y-2">
-          <div className="w-12 h-12 rounded-full bg-success/15 text-success flex items-center justify-center mx-auto mb-2">
+          <div className="w-12 h-12 rounded-full bg-[var(--success-bg)] text-[var(--success-fg)] flex items-center justify-center mx-auto mb-2">
             <ShieldCheck className="w-6 h-6 stroke-[2]" />
           </div>
           <h1 className="text-4xl font-bold tracking-tight text-text-1">

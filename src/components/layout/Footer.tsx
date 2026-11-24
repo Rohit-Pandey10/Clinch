@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLink, Bug, ShieldCheck, Scale, Award, Code2 } from 'lucide-react';
 import { APP_VERSION, GITHUB_REPO_URL } from '../../utils/friendlyErrors';
-import { APP_NAME, APP_TAGLINE } from '../../constants/app';
+import { APP_NAME } from '../../constants/app';
 import { ClinchLogo } from '../common/ClinchLogo';
 
 export const Footer: React.FC = () => {
@@ -28,7 +28,7 @@ export const Footer: React.FC = () => {
             to="/privacy"
             className="text-[var(--text-2)] hover:text-[var(--text-1)] transition-colors min-h-[28px] inline-flex items-center gap-1.5"
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-[#4ADE80]" />
+            <ShieldCheck className="w-3.5 h-3.5 text-[var(--success-fg)]" />
             <span>Privacy</span>
           </Link>
 

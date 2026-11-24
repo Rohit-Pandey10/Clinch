@@ -202,7 +202,7 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
               role="button"
               tabIndex={0}
               onClick={() => window.open('https://ndtv.com', '_blank')}
-              className="relative z-10 h-[56px] px-3.5 rounded-[18px] flex items-center justify-between cursor-pointer transition-colors bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/[0.06] dark:hover:bg-white/[0.07]"
+              className="relative z-10 h-[56px] px-3.5 rounded-[18px] flex items-center justify-between cursor-pointer transition-colors bg-[var(--bg-inset)] hover:bg-[var(--bg-hover)]"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <NewsThumbnailIcon />
@@ -228,7 +228,7 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
                 <StockWaveformIcon />
                 <div className="flex flex-col min-w-0">
                   <span className="text-base font-semibold text-[var(--glass-text-primary)] tracking-tight flex items-center gap-1.5">
-                    <span className="text-[#30D158] text-xs">▲</span> PDFS
+                    <span className="text-[var(--success-fg)] text-xs">▲</span> PDFS
                   </span>
                   <span className="text-caption text-[var(--glass-text-secondary)] truncate">
                     PDF Solutions, Inc.
@@ -239,7 +239,7 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
                 <span className="text-base tabular-nums font-semibold text-[var(--glass-text-primary)] tracking-tight">
                   42.19
                 </span>
-                <span className="text-caption tabular-nums font-medium text-[#30D158]">
+                <span className="text-caption tabular-nums font-medium text-[var(--success-fg)]">
                   +3.22 (8.26%)
                 </span>
               </div>
@@ -266,7 +266,7 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
             </div>
 
             {/* Quick Actions */}
-            <div className="pt-1 flex flex-col gap-1 border-t border-black/5 dark:border-white/5 mt-1">
+            <div className="pt-1 flex flex-col gap-1 border-t border-[var(--border)] mt-1">
               <div
                 role="button"
                 tabIndex={0}

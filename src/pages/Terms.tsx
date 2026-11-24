@@ -18,9 +18,9 @@ export const Terms: React.FC = () => {
         </Link>
       </div>
 
-      <div className="mac-glass-window rounded-mac p-6 sm:p-10 shadow-2xl border border-white/20 space-y-8">
+      <div className="bg-[var(--bg-card)] rounded-card p-6 sm:p-10 shadow-elevated border border-[var(--border)] space-y-8">
         <div className="text-center max-w-[68ch] mx-auto space-y-2">
-          <div className="w-12 h-12 rounded-full bg-accent/15 text-accent flex items-center justify-center mx-auto mb-2">
+          <div className="w-12 h-12 rounded-full bg-[var(--accent-tint)] text-[var(--accent-text)] flex items-center justify-center mx-auto mb-2">
             <Scale className="w-6 h-6 stroke-[2]" />
           </div>
           <h1 className="text-4xl font-bold tracking-tight text-text-1">

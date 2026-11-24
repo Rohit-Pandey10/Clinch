@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Info, ChevronDown, FileQuestion, ArrowRight } from 'lucide-react';
+import { ChevronDown, FileQuestion } from 'lucide-react';
 import { Button } from './Button';
 
 export interface LegacyOfficeNoticeProps {
@@ -26,45 +26,45 @@ export const LegacyOfficeNotice: React.FC<LegacyOfficeNoticeProps> = ({
     <div
       role="status"
       aria-live="polite"
-      className="max-w-lg mx-auto bg-amber-500/10 dark:bg-amber-950/30 border border-amber-500/30 dark:border-amber-600/40 rounded-mac p-6 shadow-sm text-center animate-in fade-in duration-200"
+      className="max-w-lg mx-auto bg-[var(--warning-bg)] border border-[var(--warning-fg)] rounded-card p-6 shadow-sm text-center animate-in fade-in duration-200"
     >
       {/* Icon */}
-      <div className="w-12 h-12 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto mb-3">
+      <div className="w-12 h-12 rounded-full bg-[var(--warning-bg)] text-[var(--warning-fg)] flex items-center justify-center mx-auto mb-3 border border-[var(--warning-fg)]">
         <FileQuestion className="w-6 h-6 stroke-[1.8]" />
       </div>
 
       {/* Header & File Badge */}
-      <h3 className="text-base font-semibold text-mac-text mb-2">
+      <h3 className="text-base font-semibold text-[var(--text-1)] mb-2">
         {isPpt ? 'Older PowerPoint File (.ppt) Detected' : 'Older Word File (.doc) Detected'}
       </h3>
 
-      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-control bg-amber-500/15 text-amber-800 dark:text-amber-200 text-xs font-medium mb-3 max-w-full">
+      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-control bg-[var(--bg-inset)] text-[var(--warning-fg)] text-xs font-medium mb-3 max-w-full border border-[var(--border)]">
         <span className="truncate">{fileName}</span>
       </div>
 
       {/* Required Copy in normal UI typography */}
-      <p className="text-sm text-text-1 leading-relaxed mb-5 max-w-md mx-auto font-normal font-sans">
+      <p className="text-sm text-[var(--text-1)] leading-relaxed mb-5 max-w-md mx-auto font-normal font-sans">
         {copy}
       </p>
 
       {/* Collapsible How to Convert Section */}
-      <div className="w-full text-left bg-black/[0.03] dark:bg-white/[0.04] rounded-control border border-border p-3.5 mb-5 transition-all">
+      <div className="w-full text-left bg-[var(--bg-card)] rounded-control border border-[var(--border)] p-3.5 mb-5 transition-all">
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
           aria-expanded={isExpanded}
-          className="w-full flex items-center justify-between text-sm font-semibold text-text-1 hover:text-accent transition-colors select-none"
+          className="w-full flex items-center justify-between text-sm font-semibold text-[var(--text-1)] hover:text-[var(--accent-text)] transition-colors select-none"
         >
           <span>How to convert to {targetExtension}</span>
           <ChevronDown
-            className={`w-4 h-4 text-text-2 transition-transform duration-200 ${
-              isExpanded ? 'rotate-180 text-accent' : ''
+            className={`w-4 h-4 text-[var(--text-2)] transition-transform duration-200 ${
+              isExpanded ? 'rotate-180 text-[var(--accent-text)]' : ''
             }`}
           />
         </button>
 
         {isExpanded && (
-          <div className="mt-3 pt-3 border-t border-border space-y-3.5 text-sm text-text-2">
+          <div className="mt-3 pt-3 border-t border-[var(--border)] space-y-3.5 text-sm text-[var(--text-2)]">
             {isPpt ? (
               <>
                 <div className="space-y-1">

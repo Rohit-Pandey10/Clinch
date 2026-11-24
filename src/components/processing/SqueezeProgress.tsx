@@ -64,15 +64,15 @@ export const SqueezeProgress: React.FC<SqueezeProgressProps> = ({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label="Compressing document"
-      className="mac-glass-window rounded-[12px] p-6 text-center max-w-md mx-auto shadow-2xl border border-white/20 dark:border-white/10 select-none animate-in fade-in duration-150"
+      className="bg-[var(--bg-card)] rounded-card p-6 text-center max-w-md mx-auto border border-[var(--border)] select-none animate-in fade-in duration-150"
     >
       {/* A5: Progress headline shown once */}
-      <h3 className="text-xl font-semibold text-text-1 mb-1 tracking-tight">
+      <h3 className="text-xl font-semibold text-[var(--text-1)] mb-1 tracking-tight">
         {progressHeadline}
       </h3>
       
       {/* Preset and file name with tooltip */}
-      <div className="flex items-center justify-center gap-1.5 text-base text-text-2 mb-5">
+      <div className="flex items-center justify-center gap-1.5 text-base text-[var(--text-2)] mb-5">
         <span 
           className="truncate max-w-[200px]" 
           title={fileName || 'Document.pdf'}
@@ -80,7 +80,7 @@ export const SqueezeProgress: React.FC<SqueezeProgressProps> = ({
           {fileName || 'Document.pdf'}
         </span>
         <span>·</span>
-        <span className="font-medium text-text-1">
+        <span className="font-medium text-[var(--text-1)]">
           {presetName}
         </span>
       </div>
@@ -93,30 +93,30 @@ export const SqueezeProgress: React.FC<SqueezeProgressProps> = ({
           className="w-full flex flex-col items-center z-10 transition-transform duration-100 ease-out"
           style={{ transform: `translateY(${plateShift}px)` }}
         >
-          <div className="w-full h-3 rounded-full bg-gradient-to-b from-black/5 to-black/20 dark:from-white/20 dark:to-white/5 border border-black/10 dark:border-white/20 shadow-xs flex items-center justify-around px-4">
-            <span className="w-1.5 h-1.5 rounded-full bg-mac-accent/70" />
-            <span className="w-12 h-1 rounded-full bg-white/30 dark:bg-white/10" />
-            <span className="w-1.5 h-1.5 rounded-full bg-mac-accent/70" />
+          <div className="w-full h-3 rounded-full bg-[var(--bg-inset)] border border-[var(--border)] shadow-xs flex items-center justify-around px-4">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+            <span className="w-12 h-1 rounded-full bg-[var(--border-strong)]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
           </div>
         </div>
 
         {/* Center: Compressing Document Card: scaleY follows lerp(100%, 55%, progress) */}
         <div
-          className="relative z-0 w-[140px] h-[86px] rounded-[10px] bg-white dark:bg-[#252836] border border-mac-separator dark:border-white/15 shadow-md flex flex-col items-center justify-center p-2 transition-transform duration-100 ease-out"
+          className="relative z-0 w-[140px] h-[86px] rounded-[10px] bg-[var(--bg-window)] border border-[var(--border)] shadow-sm flex flex-col items-center justify-center p-2 transition-transform duration-100 ease-out"
           style={{
             transform: `scaleY(${cardScaleY}) scaleX(${cardScaleX})`,
           }}
         >
-          <div className="w-7 h-7 rounded-[6px] bg-indigo-500/10 text-indigo-500 flex items-center justify-center mb-1">
+          <div className="w-7 h-7 rounded-[6px] bg-[var(--cat-optimize-bg)] text-[var(--cat-optimize)] flex items-center justify-center mb-1">
             <FileText className="w-4 h-4 stroke-[2]" />
           </div>
 
-          <div className="text-xs font-medium text-text-1 truncate max-w-[120px]">
+          <div className="text-xs font-medium text-[var(--text-1)] truncate max-w-[120px]">
             {fileName || 'Document.pdf'}
           </div>
 
           {originalSize !== undefined && (
-            <div className="text-xs text-text-2 mt-0.5 tabular-nums">
+            <div className="text-xs text-[var(--text-2)] mt-0.5 tabular-nums">
               {formatFileSize(originalSize)}
             </div>
           )}
@@ -127,10 +127,10 @@ export const SqueezeProgress: React.FC<SqueezeProgressProps> = ({
           className="w-full flex flex-col items-center z-10 transition-transform duration-100 ease-out"
           style={{ transform: `translateY(-${plateShift}px)` }}
         >
-          <div className="w-full h-3 rounded-full bg-gradient-to-t from-black/5 to-black/20 dark:from-white/20 dark:to-white/5 border border-black/10 dark:border-white/20 shadow-xs flex items-center justify-around px-4">
-            <span className="w-1.5 h-1.5 rounded-full bg-mac-accent/70" />
-            <span className="w-12 h-1 rounded-full bg-white/30 dark:bg-white/10" />
-            <span className="w-1.5 h-1.5 rounded-full bg-mac-accent/70" />
+          <div className="w-full h-3 rounded-full bg-[var(--bg-inset)] border border-[var(--border)] shadow-xs flex items-center justify-around px-4">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+            <span className="w-12 h-1 rounded-full bg-[var(--border-strong)]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
           </div>
         </div>
 
@@ -138,25 +138,25 @@ export const SqueezeProgress: React.FC<SqueezeProgressProps> = ({
 
       {/* B9: Thin 6px rounded progress bar */}
       <div className="mt-4 max-w-xs mx-auto space-y-1.5">
-        <div className="w-full bg-black/10 dark:bg-white/15 rounded-full h-1.5 overflow-hidden">
+        <div className="w-full bg-[var(--bg-inset)] rounded-full h-1.5 overflow-hidden border border-[var(--border)]">
           <div
-            className="bg-mac-accent h-full transition-all duration-150 ease-out rounded-full"
+            className="bg-[var(--primary)] h-full transition-all duration-150 ease-out rounded-full"
             style={{ width: `${clampPercent}%` }}
           />
         </div>
 
         {/* Status Line: percentage and estimated time remaining */}
-        <div className="flex items-center justify-between text-xs text-mac-secondary pt-0.5">
-          <span className="tabular-nums font-medium text-mac-text">{clampPercent}%</span>
+        <div className="flex items-center justify-between text-xs text-[var(--text-2)] pt-0.5">
+          <span className="tabular-nums font-medium text-[var(--text-1)]">{clampPercent}%</span>
           {timeRemainingText && (
-            <span className="text-mac-secondary">{timeRemainingText}</span>
+            <span className="text-[var(--text-2)]">{timeRemainingText}</span>
           )}
         </div>
       </div>
 
       {/* A5: Cancel is a normal secondary button */}
       {onCancel && (
-        <div className="mt-5 pt-3 border-t border-mac-separator/60">
+        <div className="mt-5 pt-3 border-t border-[var(--border)]">
           <Button
             variant="secondary"
             size="sm"

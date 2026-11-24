@@ -176,7 +176,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
               <span className="leading-[1.55]">{bullets[1]}</span>
             </li>
             <li className="flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-[#4ADE80] shrink-0 mt-0.5 stroke-[2]" />
+              <ShieldCheck className="w-4 h-4 text-[var(--success-fg)] shrink-0 mt-0.5 stroke-[2]" />
               <span className="leading-[1.55]">{bullets[2]}</span>
             </li>
           </ul>

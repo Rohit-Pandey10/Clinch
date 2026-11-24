@@ -1,28 +1,32 @@
-import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   FileText, 
-  Upload, 
   Search,
   X,
+  Upload,
   Combine,
   Scissors,
-  LayoutGrid,
+  Minimize2,
   Image,
-  ArrowDownToLine
+  Lock,
+  RotateCw
 } from 'lucide-react';
 import { CATEGORIES as REGISTRY_CATEGORIES, getToolsByCategory } from '../data/tools';
-import { ToolCategory } from '../types';
 import { DynamicIcon } from '../components/common/DynamicIcon';
 import { Spotlight } from '../components/spotlight/Spotlight';
 import { APP_NAME, APP_TAGLINE } from '../constants/app';
+import { getCategoryTokens } from '../utils/toolColors';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
+
+const HeroDemo = lazyWithRetry(() => import('../components/hero/HeroDemo').then(m => ({ default: m.HeroDemo })));
 
 const CATEGORY_TABS = [
-  { id: 'all', label: 'All tools', roleName: 'All Tools' },
+  { id: 'all', label: 'All', roleName: 'All' },
   { id: 'organize', label: 'Organize', roleName: 'Organize' },
   { id: 'convert', label: 'Convert', roleName: 'Convert' },
   { id: 'edit', label: 'Edit', roleName: 'Edit' },
-  { id: 'optimize-secure', label: 'Optimize', roleName: 'Optimize & Secure' },
+  { id: 'optimize-secure', label: 'Optimize & Secure', roleName: 'Optimize & Secure' },
 ];
 
 const VALID_CATEGORY_IDS = new Set(['all', 'organize', 'convert', 'edit', 'optimize-secure']);
@@ -40,16 +44,17 @@ interface PopularShortcut {
   id: string;
   name: string;
   path: string;
-  iconName: string;
+  category: string;
+  icon: React.ReactNode;
 }
 
 const POPULAR_SHORTCUTS: PopularShortcut[] = [
-  { id: 'merge-pdf', name: 'Merge PDF', path: '/merge-pdf', iconName: 'Combine' },
-  { id: 'split-pdf', name: 'Split PDF', path: '/split-pdf', iconName: 'Scissors' },
-  { id: 'organize-pdf', name: 'Organize', path: '/organize-pdf', iconName: 'LayoutGrid' },
-  { id: 'pdf-to-word', name: 'PDF to Word', path: '/pdf-to-word', iconName: 'FileText' },
-  { id: 'jpg-to-pdf', name: 'JPG to PDF', path: '/jpg-to-pdf', iconName: 'Image' },
-  { id: 'compress-pdf', name: 'Compress', path: '/compress-pdf', iconName: 'ArrowDownToLine' },
+  { id: 'merge-pdf', name: 'Merge', path: '/merge-pdf', category: 'organize', icon: <Combine className="w-4 h-4 stroke-[2]" /> },
+  { id: 'compress-pdf', name: 'Compress', path: '/compress-pdf', category: 'optimize-secure', icon: <Minimize2 className="w-4 h-4 stroke-[2]" /> },
+  { id: 'split-pdf', name: 'Split', path: '/split-pdf', category: 'organize', icon: <Scissors className="w-4 h-4 stroke-[2]" /> },
+  { id: 'pdf-to-jpg', name: 'PDF to JPG', path: '/pdf-to-jpg', category: 'convert', icon: <Image className="w-4 h-4 stroke-[2]" /> },
+  { id: 'protect-pdf', name: 'Protect', path: '/protect-pdf', category: 'optimize-secure', icon: <Lock className="w-4 h-4 stroke-[2]" /> },
+  { id: 'rotate-pdf', name: 'Rotate', path: '/rotate-pdf', category: 'organize', icon: <RotateCw className="w-4 h-4 stroke-[2]" /> },
 ];
 
 export const Home: React.FC = () => {
@@ -67,7 +72,7 @@ export const Home: React.FC = () => {
   // Sync category with URL hash
   const handleSelectCategory = useCallback((catId: string) => {
     setActiveCategory(catId);
-    setSearchQuery(''); // Intelligently clear search so user sees tools in the selected category
+    setSearchQuery('');
     const newHash = catId === 'all' ? '#all' : `#${catId}`;
     if (window.location.hash !== newHash) {
       window.history.replaceState(null, '', newHash);
@@ -157,9 +162,9 @@ export const Home: React.FC = () => {
   return (
     <section 
       aria-label="Clinch Workspace" 
-      className="flex-1 w-full px-4 sm:px-8 py-8 sm:py-10 flex flex-col justify-start min-w-0 bg-[var(--bg-canvas)]"
+      className="flex-1 w-full px-4 sm:px-6 py-6 sm:py-8 flex flex-col justify-start min-w-0 bg-[var(--bg-window)] text-[var(--text-1)] select-none"
     >
-      <div className="w-full max-w-[920px] mx-auto space-y-8">
+      <div className="w-full max-w-content-max mx-auto flex flex-col gap-gutter-xl">
         {/* Hidden native file input for universal dropzone */}
         <input
           ref={fileDropInputRef}
@@ -174,98 +179,99 @@ export const Home: React.FC = () => {
           }}
         />
 
-        {/* =========================================================================
-            1. HERO TITLE & TAGLINE (Linear / Stripe Caliber Restraint)
-           ========================================================================= */}
-        <div className="space-y-1.5">
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--text-1)]">
+        {/* 1. Title + Tagline */}
+        <div className="flex flex-col gap-gutter-xs">
+          <h1 className="font-headline text-headline-lg text-[var(--text-1)]">
             {APP_NAME}
           </h1>
-          <p className="text-sm sm:text-base text-[var(--text-2)] font-normal">
+          <p className="font-body text-body-md text-[var(--text-2)]">
             {APP_TAGLINE}
           </p>
         </div>
 
-        {/* =========================================================================
-            2. SEARCH CAPSULE & CATEGORY PILLS (Match Stitch Reference)
-           ========================================================================= */}
-        <div className="space-y-3">
-          {/* Search Capsule Input */}
-          <div className="relative w-full h-11 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] focus-within:border-[var(--accent)] focus-within:ring-1 focus-within:ring-[var(--accent)] flex items-center px-3.5 shadow-subtle transition-all">
-            <Search className="w-4 h-4 text-[var(--text-3)] shrink-0 mr-2.5" />
-            <input
-              ref={searchInputRef}
-              type="text"
-              role="combobox"
-              aria-expanded={totalMatchingTools > 0 && searchQuery.trim().length > 0}
-              aria-activedescendant={searchQuery.trim().length > 0 && firstMatchingTool ? `tool-opt-${firstMatchingTool.id}` : undefined}
-              value={searchQuery}
-              onChange={(e) => {
-                const val = e.target.value;
-                setSearchQuery(val);
-                if (val.trim() && activeCategory !== 'all') {
-                  setActiveCategory('all');
-                  if (window.location.hash !== '#all') {
-                    window.history.replaceState(null, '', '#all');
+        {/* 2. Search Field */}
+        <div className="flex flex-col gap-gutter-md">
+          <form 
+            role="search" 
+            onSubmit={(e) => e.preventDefault()}
+            className="h-11 px-gutter-lg rounded-control bg-[var(--bg-card)] border border-[var(--border)] flex items-center justify-between gap-gutter-md focus-within:border-[var(--accent-text)] transition-colors"
+          >
+            <div className="flex items-center gap-gutter-sm flex-1">
+              <Search className="w-4 h-4 text-[var(--text-3)] shrink-0" aria-hidden="true" />
+              <input
+                ref={searchInputRef}
+                type="search"
+                role="combobox"
+                aria-label="Search tools"
+                aria-expanded={totalMatchingTools > 0 && searchQuery.trim().length > 0}
+                aria-activedescendant={searchQuery.trim().length > 0 && firstMatchingTool ? `tool-opt-${firstMatchingTool.id}` : undefined}
+                value={searchQuery}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSearchQuery(val);
+                  if (val.trim() && activeCategory !== 'all') {
+                    setActiveCategory('all');
+                    if (window.location.hash !== '#all') {
+                      window.history.replaceState(null, '', '#all');
+                    }
                   }
-                }
-              }}
-              placeholder="Search tools, actions, shortcuts..."
-              className="w-full bg-transparent text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none font-normal"
-            />
+                }}
+                placeholder="Search tools"
+                className="w-full bg-transparent border-0 p-0 font-body text-body-md text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:ring-0"
+              />
+            </div>
             {searchQuery ? (
               <button
                 type="button"
                 aria-label="Clear search"
                 onClick={() => setSearchQuery('')}
-                className="w-6 h-6 rounded-md flex items-center justify-center text-[var(--text-3)] hover:text-[var(--text-1)] hover:bg-[var(--bg-inset)] transition-colors shrink-0"
+                className="w-5 h-5 rounded-control flex items-center justify-center text-[var(--text-3)] hover:text-[var(--text-1)] hover:bg-[var(--bg-hover)] transition-colors shrink-0"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             ) : (
-              <kbd className="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-xs text-[var(--text-3)] bg-[var(--bg-inset)] border border-[var(--border-subtle)] rounded font-sans shrink-0">
-                ⌘K
+              <kbd className="px-gutter-sm py-0.5 rounded bg-[var(--bg-sidebar)] border border-[var(--border)] font-mono text-mono-sm text-[var(--text-3)] shrink-0">
+                Cmd+K
               </kbd>
             )}
-          </div>
-
-          {/* Category Filter Pills */}
-          <div 
-            role="tablist"
-            aria-label="Filter tools by category"
-            className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1"
-          >
-            {CATEGORY_TABS.map((tab) => {
-              const isActive = activeCategory === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-label={tab.roleName}
-                  aria-selected={isActive}
-                  onClick={() => handleSelectCategory(tab.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all select-none whitespace-nowrap ${
-                    isActive
-                      ? 'bg-[var(--bg-raised)] text-[var(--text-1)] border border-[var(--border-strong)] shadow-xs'
-                      : 'text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--bg-inset)]/60 border border-transparent'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+          </form>
         </div>
 
-        {/* =========================================================================
-            3. UNIVERSAL DROPZONE (Match Stitch Reference)
-            1.5px dashed --border-strong, 16px radius, upload icon tile,
-            "Drop a PDF or image here", solid high-contrast "Choose files" button.
-            Quietly hidden during active search so matching tools surface immediately.
-           ========================================================================= */}
+        {/* Optional Desktop Hero Demo (Stageshow) */}
+        {!searchQuery.trim() && activeCategory === 'all' && (
+          <Suspense fallback={null}>
+            <HeroDemo />
+          </Suspense>
+        )}
+
+        {/* 3. Category Filter Tabs */}
+        <div role="tablist" aria-label="Tool categories" className="flex flex-wrap items-center gap-gutter-sm">
+          {CATEGORY_TABS.map((tab) => {
+            const isActive = activeCategory === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-label={tab.roleName}
+                aria-selected={isActive}
+                onClick={() => handleSelectCategory(tab.id)}
+                className={`px-gutter-md py-1.5 rounded-chip font-label text-label-md transition-all select-none whitespace-nowrap ${
+                  isActive
+                    ? 'bg-[var(--bg-hover)] border border-[var(--border-strong)] text-[var(--text-1)] font-semibold'
+                    : 'bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-2)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-1)]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 4. Universal File Dropzone */}
         {!searchQuery.trim() && (
-          <div
+          <section
+            aria-label="Drop PDF files"
             onDragOver={(e) => {
               e.preventDefault();
               setIsDropzoneDragging(true);
@@ -282,84 +288,82 @@ export const Home: React.FC = () => {
               }
             }}
             onClick={() => fileDropInputRef.current?.click()}
-            className={`group cursor-pointer rounded-2xl border-[1.5px] border-dashed p-8 sm:p-10 text-center flex flex-col items-center justify-center transition-all select-none relative ${
+            className={`rounded-card bg-[var(--bg-card)] border-2 border-dashed p-gutter-xl flex items-center justify-between gap-gutter-lg cursor-pointer transition-colors select-none ${
               isDropzoneDragging
-                ? 'border-[var(--accent)] bg-[var(--accent)]/5 scale-[1.004] ring-2 ring-[var(--accent)]/20'
-                : 'border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-inset)]/40 hover:border-[var(--text-2)] shadow-subtle'
+                ? 'border-[var(--accent-text)] bg-[var(--bg-hover)]'
+                : 'border-[var(--border-strong)] hover:border-[var(--accent-text)]'
             }`}
           >
-            {/* Centered Upload Icon Tile */}
-            <div className="w-10 h-10 rounded-xl bg-[var(--bg-inset)] border border-[var(--border-subtle)] text-[var(--text-1)] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shadow-xs">
-              <Upload className="w-5 h-5 stroke-[1.8]" />
+            <div className="flex items-center gap-gutter-lg">
+              <div className="w-11 h-11 rounded-control bg-[var(--cat-organize-bg)] text-[var(--cat-organize)] flex items-center justify-center shrink-0">
+                <Upload className="w-5 h-5 stroke-[2]" aria-hidden="true" />
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <span className="font-headline text-headline-sm text-[var(--text-1)]">
+                  Drop a PDF to get started
+                </span>
+                <span className="font-caption text-caption text-[var(--text-2)]">
+                  Processed locally in WebAssembly. Zero cloud uploads.
+                </span>
+              </div>
             </div>
-
-            {/* Heading */}
-            <div className="text-base font-medium text-[var(--text-1)] mb-3">
-              Drop a PDF or image here
-            </div>
-
-            {/* Solid High-Contrast Primary "Choose files" Button */}
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 fileDropInputRef.current?.click();
               }}
-              className="px-4 py-2 rounded-lg bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] font-medium text-xs shadow-sm hover:opacity-90 active:scale-[0.98] transition-all mb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="px-gutter-lg py-2.5 rounded-control bg-[var(--primary)] text-[var(--primary-fg)] font-semibold text-label-lg shrink-0 hover:bg-[var(--primary-hover)] active:scale-[0.98] transition-all"
             >
               Choose files
             </button>
-
-            {/* Supported Formats Plain Text Line (Zero Monospace) */}
-            <p className="text-xs text-[var(--text-3)] font-normal">
-              Supports PDF, Word, Excel, PowerPoint, and images
-            </p>
-          </div>
+          </section>
         )}
 
         {/* Toast Notification */}
         {dragToast && (
-          <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-[var(--bg-raised)] text-[var(--text-1)] px-4 py-2.5 rounded-full text-xs shadow-elevated border border-[var(--border-strong)] animate-in fade-in slide-in-from-bottom-2 duration-150">
+          <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-[var(--bg-card)] text-[var(--text-1)] px-4 py-2.5 rounded-chip text-xs shadow-elevated border border-[var(--border-strong)] animate-in fade-in duration-150">
             {dragToast}
           </div>
         )}
 
-        {/* =========================================================================
-            4. POPULAR SHORTCUTS (6 Tiles in Stitch Grid)
-           ========================================================================= */}
+        {/* 5. Popular Shortcuts Row */}
         {activeCategory === 'all' && !searchQuery && (
-          <div className="space-y-3" data-testid="popular-strip">
-            <div className="text-xs font-semibold text-[var(--text-2)] select-none">
-              Popular shortcuts
+          <section aria-label="Popular shortcuts" className="flex flex-col gap-gutter-sm" data-testid="popular-strip">
+            <h2 className="font-badge text-badge uppercase tracking-wider text-[var(--text-3)]">
+              Popular
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-gutter-sm">
+              {POPULAR_SHORTCUTS.map((shortcut) => {
+                const tokens = getCategoryTokens(shortcut.category);
+                return (
+                  <button
+                    key={shortcut.id}
+                    type="button"
+                    onClick={() => navigate(shortcut.path)}
+                    className="p-gutter-sm rounded-card bg-[var(--bg-card)] border border-[var(--border)] hover:bg-[var(--bg-hover)] flex flex-col items-center gap-1.5 text-center cursor-pointer transition-colors"
+                  >
+                    <span 
+                      className="w-8 h-8 rounded-control flex items-center justify-center shrink-0"
+                      style={{ backgroundColor: tokens.bg, color: tokens.fg }}
+                    >
+                      {shortcut.icon}
+                    </span>
+                    <span className="font-caption text-caption text-[var(--text-1)] truncate w-full">
+                      {shortcut.name}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              {POPULAR_SHORTCUTS.map((shortcut) => (
-                <button
-                  key={shortcut.id}
-                  type="button"
-                  onClick={() => navigate(shortcut.path)}
-                  className="flex flex-col items-center justify-center p-3.5 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-inset)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-all group cursor-pointer shadow-subtle hover:shadow-card hover:-translate-y-0.5 text-center"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-[var(--bg-inset)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-1)] mb-2 group-hover:scale-105 transition-transform shadow-xs">
-                    <DynamicIcon name={shortcut.iconName} className="w-4 h-4 stroke-[1.8]" />
-                  </div>
-                  <span className="text-xs font-medium text-[var(--text-1)] truncate w-full">
-                    {shortcut.name}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
+          </section>
         )}
 
-        {/* =========================================================================
-            5. MAIN RESPONSIVE TOOL GRID (3 Columns in Stitch Layout)
-            Preserves ALL 21 tools across the 4 groups. Exactly once per tool.
-           ========================================================================= */}
-        <div className="space-y-8" data-testid="tools-grid">
+        {/* 6. Main Tool Cards Grid (Grouped by Category, exactly once per tool) */}
+        <div className="flex flex-col gap-gutter-xl" data-testid="tools-grid">
           {totalMatchingTools === 0 ? (
             <div className="text-center py-12 space-y-3">
-              <p className="text-sm font-medium text-[var(--text-2)]">No matching tools</p>
+              <p className="font-body text-body-md text-[var(--text-2)]">No matching tools</p>
               <button
                 type="button"
                 onClick={() => {
@@ -367,63 +371,65 @@ export const Home: React.FC = () => {
                   setActiveCategory('all');
                   window.history.replaceState(null, '', '#all');
                 }}
-                className="px-4 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-xs text-[var(--text-1)] font-medium transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-control bg-[var(--bg-card)] border border-[var(--border)] text-caption font-semibold text-[var(--text-1)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
               >
                 Reset search filters
               </button>
             </div>
           ) : (
-            displayGroups.map((group) => (
-              <div key={group.id} className="space-y-3.5">
-                {/* Category Heading */}
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold capitalize text-[var(--text-2)] tracking-tight">
+            displayGroups.map((group) => {
+              const groupTokens = getCategoryTokens(group.id);
+
+              return (
+                <section key={group.id} aria-label={`${group.label} tools`} className="flex flex-col gap-gutter-sm">
+                  <h2 className="font-badge text-badge uppercase tracking-wider text-[var(--text-3)]">
                     {group.label}
                   </h2>
-                </div>
 
-                {/* 3 Columns Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                  {group.tools.map((tool) => {
-                    const isBeta = tool.status === 'beta' || tool.badge === 'Beta' || tool.category === 'convert';
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-sm">
+                    {group.tools.map((tool) => {
+                      const isBeta = tool.status === 'beta' || tool.badge === 'Beta' || tool.category === 'convert';
+                      const toolTokens = getCategoryTokens(tool.category || group.id);
 
-                    return (
-                      <button
-                        key={tool.id}
-                        id={`tool-opt-${tool.id}`}
-                        data-tool-id={tool.id}
-                        data-testid="tool-card"
-                        type="button"
-                        onClick={() => navigate(tool.path)}
-                        className="p-4 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-inset)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-left transition-all duration-120 group flex flex-col justify-between shadow-subtle hover:shadow-card hover:-translate-y-0.5 min-h-[108px] cursor-pointer"
-                      >
-                        <div>
-                          {/* Squircle Icon & Title */}
-                          <div className="flex items-center gap-3 mb-2">
-                            <div className="w-8 h-8 rounded-lg bg-[var(--bg-inset)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-1)] shrink-0 group-hover:scale-105 transition-transform shadow-xs">
-                              <DynamicIcon name={tool.iconName} className="w-4 h-4 stroke-[1.8]" />
-                            </div>
-                            <span className="text-sm font-semibold text-[var(--text-1)] truncate flex-1">
-                              {tool.name}
-                            </span>
-                            {isBeta && (
-                              <span className="text-xs font-medium px-1.5 py-0.5 rounded-full bg-[var(--warning-bg)] text-[var(--warning-fg)] border border-[var(--warning-fg)]/30 shrink-0">
-                                Beta
+                      return (
+                        <button
+                          key={tool.id}
+                          id={`tool-opt-${tool.id}`}
+                          data-tool-id={tool.id}
+                          data-testid="tool-card"
+                          type="button"
+                          onClick={() => navigate(tool.path)}
+                          className="p-gutter-md rounded-card bg-[var(--bg-card)] border border-[var(--border)] hover:bg-[var(--bg-hover)] flex items-start gap-gutter-md cursor-pointer transition-colors text-left"
+                        >
+                          <span 
+                            className="w-9 h-9 rounded-control flex items-center justify-center shrink-0"
+                            style={{ backgroundColor: toolTokens.bg, color: toolTokens.fg }}
+                          >
+                            <DynamicIcon name={tool.iconName} className="w-4 h-4 stroke-[2]" />
+                          </span>
+
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-headline text-headline-sm text-[var(--text-1)] truncate">
+                                {tool.name}
                               </span>
-                            )}
+                              {isBeta && (
+                                <span className="px-1.5 py-0.5 rounded bg-[var(--warning-bg)] text-[var(--warning-fg)] font-badge text-badge shrink-0">
+                                  Beta
+                                </span>
+                              )}
+                            </div>
+                            <div className="font-caption text-caption text-[var(--text-2)] line-clamp-1 mt-0.5">
+                              {tool.shortSubtitle || tool.description}
+                            </div>
                           </div>
-
-                          {/* Description */}
-                          <p className="text-xs text-[var(--text-2)] leading-relaxed line-clamp-2">
-                            {tool.shortSubtitle || tool.description}
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              );
+            })
           )}
         </div>
       </div>
@@ -431,25 +437,25 @@ export const Home: React.FC = () => {
       {/* Smart Tool Chooser Modal on File Drop */}
       {droppedFiles && (
         <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--bg-canvas)]/80 animate-in fade-in duration-150"
           onClick={() => setDroppedFiles(null)}
         >
           <div 
             data-testid="smart-tool-chooser"
-            className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-6 max-w-md w-full shadow-2xl text-center space-y-4"
+            className="bg-[var(--bg-card)] border border-[var(--border)] rounded-card p-6 max-w-md w-full shadow-elevated text-center space-y-4"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
           >
-            <div className="w-10 h-10 rounded-xl bg-[var(--bg-inset)] border border-[var(--border-subtle)] text-[var(--text-1)] flex items-center justify-center mx-auto">
-              <FileText className="w-5 h-5 stroke-[1.8]" />
+            <div className="w-10 h-10 rounded-control bg-[var(--cat-organize-bg)] text-[var(--cat-organize)] flex items-center justify-center mx-auto">
+              <FileText className="w-5 h-5 stroke-[2]" />
             </div>
 
             <div>
-              <div className="text-sm font-semibold text-[var(--text-1)] truncate">
+              <div className="font-headline text-headline-sm text-[var(--text-1)] truncate">
                 {droppedFiles[0].name}
               </div>
-              <p className="text-xs text-[var(--text-2)] mt-1">
+              <p className="font-caption text-caption text-[var(--text-2)] mt-1">
                 Choose an action for this document:
               </p>
             </div>
@@ -458,28 +464,28 @@ export const Home: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/compress-pdf', { state: { initialFiles: droppedFiles } })}
-                className="p-3 rounded-xl bg-[var(--bg-inset)] hover:bg-[var(--bg-raised)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-all text-xs font-medium text-[var(--text-1)]"
+                className="p-3 rounded-control bg-[var(--bg-window)] hover:bg-[var(--bg-hover)] border border-[var(--border)] transition-all font-label text-label-md text-[var(--text-1)]"
               >
                 Compress PDF
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/split-pdf', { state: { initialFiles: droppedFiles } })}
-                className="p-3 rounded-xl bg-[var(--bg-inset)] hover:bg-[var(--bg-raised)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-all text-xs font-medium text-[var(--text-1)]"
+                className="p-3 rounded-control bg-[var(--bg-window)] hover:bg-[var(--bg-hover)] border border-[var(--border)] transition-all font-label text-label-md text-[var(--text-1)]"
               >
                 Split PDF
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/organize-pdf', { state: { initialFiles: droppedFiles } })}
-                className="p-3 rounded-xl bg-[var(--bg-inset)] hover:bg-[var(--bg-raised)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-all text-xs font-medium text-[var(--text-1)]"
+                className="p-3 rounded-control bg-[var(--bg-window)] hover:bg-[var(--bg-hover)] border border-[var(--border)] transition-all font-label text-label-md text-[var(--text-1)]"
               >
                 Organize PDF
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/protect-pdf', { state: { initialFiles: droppedFiles } })}
-                className="p-3 rounded-xl bg-[var(--bg-inset)] hover:bg-[var(--bg-raised)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-all text-xs font-medium text-[var(--text-1)]"
+                className="p-3 rounded-control bg-[var(--bg-window)] hover:bg-[var(--bg-hover)] border border-[var(--border)] transition-all font-label text-label-md text-[var(--text-1)]"
               >
                 Protect PDF
               </button>
@@ -489,7 +495,7 @@ export const Home: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setDroppedFiles(null)}
-                className="text-xs text-[var(--text-3)] hover:text-[var(--text-1)] transition-colors"
+                className="font-caption text-caption text-[var(--text-3)] hover:text-[var(--text-1)] transition-colors"
               >
                 Cancel
               </button>

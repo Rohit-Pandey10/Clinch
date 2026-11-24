@@ -1,28 +1,25 @@
 import { describe, it, expect } from 'vitest';
 import { TOOLS } from '../data/tools';
-import { getToolGradient, CATEGORY_GRADIENTS } from './toolColors';
+import { getCategoryTokens, CATEGORY_TOKENS } from './toolColors';
 import { ToolCategory } from '../types';
 
 describe('Tool Colors & Category Consistency', () => {
-  const EXPECTED_GRADIENTS: Record<ToolCategory, string> = {
-    organize: 'linear-gradient(180deg, #4C9BFF 0%, #2D6BE0 100%)',
-    convert: 'linear-gradient(180deg, #52D1C0 0%, #2AA698 100%)',
-    edit: 'linear-gradient(180deg, #FFB044 0%, #E67E22 100%)',
-    'optimize-secure': 'linear-gradient(180deg, #5E6CFF 0%, #6E45E0 100%)',
-  };
-
-  it('matches category gradient specification', () => {
-    for (const [cat, grad] of Object.entries(EXPECTED_GRADIENTS)) {
-      expect(CATEGORY_GRADIENTS[cat as ToolCategory]).toBe(grad);
+  it('matches category token specification', () => {
+    const categories: ToolCategory[] = ['organize', 'convert', 'edit', 'optimize-secure'];
+    for (const cat of categories) {
+      const tokens = CATEGORY_TOKENS[cat];
+      expect(tokens.fg).toBe(`var(--cat-${cat === 'optimize-secure' ? 'optimize' : cat})`);
+      expect(tokens.bg).toBe(`var(--cat-${cat === 'optimize-secure' ? 'optimize' : cat}-bg)`);
     }
   });
 
-  it('verifies all tools have canonical categories and matching gradients', () => {
+  it('verifies all tools have canonical categories and matching tokens', () => {
     const VALID_CATEGORIES = new Set<string>(['organize', 'convert', 'edit', 'optimize-secure']);
 
     for (const tool of TOOLS) {
       expect(VALID_CATEGORIES.has(tool.category)).toBe(true);
-      expect(getToolGradient(tool.category)).toBe(CATEGORY_GRADIENTS[tool.category]);
+      const tokens = getCategoryTokens(tool.category);
+      expect(tokens).toBeDefined();
       expect(typeof tool.shortSubtitle).toBe('string');
       expect(tool.shortSubtitle.length).toBeGreaterThan(0);
       expect(tool.shortSubtitle.length).toBeLessThanOrEqual(48);

@@ -2,8 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation, Outlet } from 'react-router-dom';
 import {
   ChevronDown,
-  X,
-  Grid
+  Home as HomeIcon,
+  X
 } from 'lucide-react';
 import { CATEGORIES, getToolsByCategory } from '../../data/tools';
 import { DynamicIcon } from '../common/DynamicIcon';
@@ -66,26 +66,46 @@ export const AppWindowLayout: React.FC = () => {
 
   return (
     <div className="w-full flex-1 flex flex-col min-h-0 min-[901px]:h-full min-[901px]:overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-1)] select-none">
-      {/* Full-Bleed Desktop App Shell (>= 900px) / Natural Mobile Shell (< 900px) */}
+      {/* Outer Window Container: Subtle 1px border & flat surface matching Stitch */}
       <div
-        className={`mac-glass-window w-full flex flex-1 min-h-0 relative ${
+        className={`w-full flex flex-1 min-h-0 relative bg-[var(--bg-window)] border-t border-[var(--border)] ${
           isDesktop
-            ? 'h-full max-h-[calc(100vh-52px)] overflow-hidden'
-            : 'min-h-[calc(100vh-52px)] overflow-visible'
+            ? 'h-full max-h-[calc(100vh-44px)] overflow-hidden'
+            : 'min-h-[calc(100vh-44px)] overflow-visible'
         }`}
       >
         {/* =========================================================================
             FIXED 240px SIDEBAR (Desktop >= 900px)
-            #0C0C0E background, 1px right border #222227, thin overlay scroll,
-            4 sentence-case groups, neutral active row (#18181C bg, 1px #2A2A32 border)
+            #0F0F13 dark / #F6F6F8 light, 1px right border, thin overlay scroll,
+            Selected row = hover tone + accent-text icon
            ========================================================================= */}
         {isSidebarOpen && (
           <aside
-            className="w-[240px] shrink-0 bg-[var(--bg-sidebar)] border-r border-[var(--border-subtle)] hidden min-[901px]:flex flex-col h-full overflow-hidden select-none transition-all duration-150"
+            className="w-[240px] shrink-0 bg-[var(--bg-sidebar)] border-r border-[var(--border)] hidden min-[901px]:flex flex-col h-full overflow-hidden select-none transition-all duration-150"
             aria-label="PDF Tools Navigation"
           >
             {/* Scrollable Categories List */}
-            <div className="flex-1 min-h-0 overflow-y-auto px-2.5 pt-3 pb-12 space-y-3.5 thin-scrollbar">
+            <div className="flex-1 min-h-0 overflow-y-auto px-3 pt-3 pb-12 space-y-4 thin-scrollbar">
+              {/* Home Navigation Item */}
+              <div className="flex flex-col">
+                <Link
+                  to="/"
+                  aria-current={isHome ? 'page' : undefined}
+                  className={`w-full h-8 flex items-center gap-2.5 px-2.5 rounded-control text-left transition-colors text-sm ${
+                    isHome
+                      ? 'bg-[var(--bg-hover)] text-[var(--text-1)] font-medium'
+                      : 'border border-transparent text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--bg-hover)] font-normal'
+                  }`}
+                >
+                  <HomeIcon
+                    className={`w-4 h-4 shrink-0 stroke-[2] ${
+                      isHome ? 'text-[var(--accent-text)]' : 'text-[var(--text-3)]'
+                    }`}
+                  />
+                  <span className="font-label text-label-md">Home</span>
+                </Link>
+              </div>
+
               {sidebarCategories.map((cat) => {
                 const isCollapsed = !!collapsedSections[cat.id];
 
@@ -94,11 +114,11 @@ export const AppWindowLayout: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => toggleSection(cat.id)}
-                      className="w-full flex items-center justify-between text-xs font-semibold text-[var(--text-3)] px-2 py-1 rounded hover:text-[var(--text-2)] transition-colors select-none group"
+                      className="w-full flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[var(--text-3)] px-2.5 py-1 rounded-control hover:text-[var(--text-2)] transition-colors select-none group"
                     >
-                      <span className="capitalize">{cat.label}</span>
+                      <span>{cat.label}</span>
                       <ChevronDown
-                        className={`w-3 h-3 text-[var(--text-3)] transition-transform duration-150 ${
+                        className={`w-3.5 h-3.5 text-[var(--text-3)] transition-transform duration-150 ${
                           isCollapsed ? '-rotate-90' : 'rotate-0'
                         }`}
                       />
@@ -107,7 +127,6 @@ export const AppWindowLayout: React.FC = () => {
                     {!isCollapsed && (
                       <div className="space-y-0.5 pt-0.5">
                         {cat.tools.map((tool) => {
-                          // On Home (/), no tool row is highlighted
                           const isActive = !isHome && location.pathname === tool.path;
                           const isBeta = tool.status === 'beta' || tool.badge === 'Beta' || tool.category === 'convert';
 
@@ -115,23 +134,23 @@ export const AppWindowLayout: React.FC = () => {
                             <Link
                               key={tool.id}
                               to={tool.path}
-                              className={`w-full h-8 flex items-center gap-2.5 px-2.5 rounded-md text-left transition-colors text-sm ${
+                              className={`w-full h-8 flex items-center gap-2.5 px-2.5 rounded-control text-left transition-colors text-sm ${
                                 isActive
-                                  ? 'bg-[var(--bg-inset)] border border-[#2A2A32] text-[var(--text-1)] font-medium shadow-xs'
-                                  : 'border border-transparent text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--bg-inset)]/50 font-normal'
+                                  ? 'bg-[var(--bg-hover)] text-[var(--text-1)] font-medium'
+                                  : 'border border-transparent text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--bg-hover)] font-normal'
                               }`}
                             >
                               <DynamicIcon
                                 name={tool.iconName}
                                 className={`w-3.5 h-3.5 shrink-0 stroke-[1.8] ${
-                                  isActive ? 'text-[var(--text-1)]' : 'text-[var(--text-3)]'
+                                  isActive ? 'text-[var(--accent-text)]' : 'text-[var(--text-3)]'
                                 }`}
                               />
 
-                              <span className="truncate flex-1">{tool.name}</span>
+                              <span className="truncate flex-1 font-body text-caption">{tool.name}</span>
 
                               {isBeta && (
-                                <span className="text-xs font-medium px-1.5 py-0.2 rounded-full bg-[var(--warning-bg)] text-[var(--warning-fg)] border border-[var(--warning-fg)]/30 shrink-0">
+                                <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-[var(--warning-bg)] text-[var(--warning-fg)] shrink-0">
                                   Beta
                                 </span>
                               )}
@@ -146,7 +165,7 @@ export const AppWindowLayout: React.FC = () => {
             </div>
 
             {/* Pinned Footer Links in Sidebar */}
-            <div className="p-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--text-2)] font-normal shrink-0 bg-[var(--bg-sidebar)]">
+            <div className="p-3 border-t border-[var(--border)] flex items-center justify-between text-xs text-[var(--text-2)] font-normal shrink-0 bg-[var(--bg-sidebar)]">
               <Link to="/privacy" className="hover:text-[var(--text-1)] transition-colors">
                 Privacy
               </Link>
@@ -168,20 +187,21 @@ export const AppWindowLayout: React.FC = () => {
         )}
 
         {/* =========================================================================
-            MAIN WORKSPACE (#09090B / --bg-canvas)
+            MAIN WORKSPACE
+            #0B0B0E dark / #FFFFFF light (--bg-window)
             Independently scrolling on desktop (>= 900px), natural full-page scroll on mobile (< 900px).
-            Max-width 920px on Home, 720px on tool pages.
+            Centered content max-w-[760px] (content-max).
            ========================================================================= */}
         <div
           id="main-scroll-pane"
           role="region"
           aria-label="Workspace content"
-          className={`flex-1 min-w-0 bg-[var(--bg-canvas)] transition-colors relative flex flex-col ${
+          className={`flex-1 min-w-0 bg-[var(--bg-window)] transition-colors relative flex flex-col ${
             isDesktop ? 'overflow-y-auto h-full' : 'overflow-visible h-auto'
           }`}
         >
           <div className="flex-1 flex flex-col min-w-0">
-            <div className={`w-full mx-auto flex-1 flex flex-col ${isHome ? 'max-w-[920px]' : 'max-w-[720px]'}`}>
+            <div className={`w-full mx-auto flex-1 flex flex-col ${isHome ? 'max-w-[760px]' : 'max-w-[720px]'}`}>
               <Outlet />
             </div>
           </div>
@@ -195,55 +215,44 @@ export const AppWindowLayout: React.FC = () => {
          ========================================================================= */}
       {mobilePickerOpen && (
         <div
-          className="min-[901px]:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150 flex flex-col justify-end"
+          className="min-[901px]:hidden fixed inset-0 z-50 bg-[var(--bg-canvas)]/80 flex flex-col justify-end"
           onClick={() => setMobilePickerOpen(false)}
         >
           <div
-            className="w-full max-h-[80vh] overflow-y-auto bg-[var(--bg-surface)] rounded-t-2xl p-4 sm:p-6 space-y-4 shadow-2xl border-t border-[var(--border-subtle)] animate-in slide-in-from-bottom-5 duration-200"
+            className="w-full max-h-[85vh] bg-[var(--bg-card)] border-t border-[var(--border)] rounded-t-[18px] p-4 overflow-y-auto space-y-4 shadow-elevated"
             onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-label="All PDF tools"
           >
-            <div className="w-10 h-1 rounded-full bg-[var(--text-3)]/40 mx-auto mb-3" />
-            <div className="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)] text-sm font-semibold text-[var(--text-1)]">
-              <span>Switch PDF Tool</span>
+            <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+              <span className="font-semibold text-sm text-[var(--text-1)]">All PDF Tools</span>
               <button
                 type="button"
                 onClick={() => setMobilePickerOpen(false)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[var(--accent)] text-sm font-semibold hover:opacity-80 transition-opacity"
+                className="min-w-[44px] min-h-[44px] rounded-control flex items-center justify-center text-[var(--text-2)] hover:text-[var(--text-1)]"
+                aria-label="Close"
               >
-                Done
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="space-y-4">
-              {sidebarCategories.map(cat => (
+              {sidebarCategories.map((cat) => (
                 <div key={cat.id} className="space-y-1.5">
-                  <div className="text-xs font-semibold text-[var(--text-3)] px-2 uppercase tracking-wider">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-3)] px-1">
                     {cat.label}
                   </div>
-                  <div className="space-y-1">
-                    {cat.tools.map((tool) => {
-                      const isActive = !isHome && location.pathname === tool.path;
-                      return (
-                        <Link
-                          key={tool.id}
-                          to={tool.path}
-                          onClick={() => setMobilePickerOpen(false)}
-                          className={`w-full min-h-[44px] flex items-center justify-between px-3.5 py-2 rounded-lg text-left transition-colors text-sm ${
-                            isActive
-                              ? 'bg-[var(--bg-inset)] text-[var(--text-1)] font-medium border border-[#2A2A32]'
-                              : 'bg-[var(--bg-canvas)]/40 text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--bg-inset)]/40'
-                          }`}
-                        >
-                          <div className="flex items-center gap-3">
-                            <DynamicIcon name={tool.iconName} className="w-4 h-4 shrink-0 text-[var(--text-2)]" />
-                            <span>{tool.name}</span>
-                          </div>
-                          {isActive && (
-                            <span className="text-xs text-[var(--accent)] font-medium">Active</span>
-                          )}
-                        </Link>
-                      );
-                    })}
+                  <div className="grid grid-cols-2 gap-2">
+                    {cat.tools.map((tool) => (
+                      <Link
+                        key={tool.id}
+                        to={tool.path}
+                        className="p-2.5 rounded-card bg-[var(--bg-card)] border border-[var(--border)] hover:bg-[var(--bg-hover)] text-xs font-medium text-[var(--text-1)] flex items-center gap-2"
+                      >
+                        <DynamicIcon name={tool.iconName} className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+                        <span className="truncate">{tool.name}</span>
+                      </Link>
+                    ))}
                   </div>
                 </div>
               ))}

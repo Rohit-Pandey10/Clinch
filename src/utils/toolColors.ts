@@ -1,32 +1,73 @@
 import { ToolCategory } from '../types';
 
+export interface CategoryTokenSet {
+  fg: string;
+  bg: string;
+  fgClass: string;
+  bgClass: string;
+}
+
+export const CATEGORY_TOKENS: Record<ToolCategory, CategoryTokenSet> = {
+  organize: {
+    fg: 'var(--cat-organize)',
+    bg: 'var(--cat-organize-bg)',
+    fgClass: 'text-[var(--cat-organize)]',
+    bgClass: 'bg-[var(--cat-organize-bg)]',
+  },
+  convert: {
+    fg: 'var(--cat-convert)',
+    bg: 'var(--cat-convert-bg)',
+    fgClass: 'text-[var(--cat-convert)]',
+    bgClass: 'bg-[var(--cat-convert-bg)]',
+  },
+  edit: {
+    fg: 'var(--cat-edit)',
+    bg: 'var(--cat-edit-bg)',
+    fgClass: 'text-[var(--cat-edit)]',
+    bgClass: 'bg-[var(--cat-edit-bg)]',
+  },
+  'optimize-secure': {
+    fg: 'var(--cat-optimize)',
+    bg: 'var(--cat-optimize-bg)',
+    fgClass: 'text-[var(--cat-optimize)]',
+    bgClass: 'bg-[var(--cat-optimize-bg)]',
+  },
+};
+
+/**
+ * Legacy compatibility gradient map pointing to flat tinted tokens
+ */
 export const CATEGORY_GRADIENTS: Record<ToolCategory, string> = {
-  organize: 'linear-gradient(180deg, #4C9BFF 0%, #2D6BE0 100%)',
-  convert: 'linear-gradient(180deg, #52D1C0 0%, #2AA698 100%)',
-  edit: 'linear-gradient(180deg, #FFB044 0%, #E67E22 100%)',
-  'optimize-secure': 'linear-gradient(180deg, #5E6CFF 0%, #6E45E0 100%)',
+  organize: 'var(--cat-organize-bg)',
+  convert: 'var(--cat-convert-bg)',
+  edit: 'var(--cat-edit-bg)',
+  'optimize-secure': 'var(--cat-optimize-bg)',
 };
 
 export const CATEGORY_COLORS: Record<ToolCategory, string> = {
-  organize: '#2D6BE0',
-  convert: '#2AA698',
-  edit: '#E67E22',
-  'optimize-secure': '#5E6CFF',
+  organize: 'var(--cat-organize)',
+  convert: 'var(--cat-convert)',
+  edit: 'var(--cat-edit)',
+  'optimize-secure': 'var(--cat-optimize)',
 };
 
 /**
- * Returns the canonical two-stop gradient for a tool based strictly on its registry category.
- * Organize = blue, Convert = teal, Edit = orange, Optimize = indigo, Advanced = purple.
+ * Returns the canonical flat token classes for a category tile.
  */
-export function getToolGradient(category: string): string {
+export function getCategoryTokens(category: string): CategoryTokenSet {
   const cat = (category || '').toLowerCase() as ToolCategory;
-  return CATEGORY_GRADIENTS[cat] || CATEGORY_GRADIENTS.organize;
+  return CATEGORY_TOKENS[cat] || CATEGORY_TOKENS.organize;
 }
 
 /**
- * Returns the canonical tint color for a category icon.
+ * Backward-compatible helper for category color token
  */
 export function getCategoryColor(category: string): string {
   const cat = (category || '').toLowerCase() as ToolCategory;
-  return CATEGORY_COLORS[cat] || CATEGORY_COLORS.organize;
+  return (CATEGORY_TOKENS[cat] || CATEGORY_TOKENS.organize).fg;
+}
+
+export function getToolGradient(category: string): string {
+  const cat = (category || '').toLowerCase() as ToolCategory;
+  return (CATEGORY_TOKENS[cat] || CATEGORY_TOKENS.organize).bg;
 }

@@ -6,19 +6,19 @@ import { Button } from '../components/common/Button';
 export const NotFound: React.FC = () => {
   return (
     <div className="min-h-[60vh] flex items-center justify-center px-4 py-16">
-      <div className="max-w-md w-full mac-glass-window rounded-mac p-8 text-center shadow-2xl border border-white/20 space-y-5">
-        <div className="w-12 h-12 rounded-full bg-mac-accent/10 text-mac-accent flex items-center justify-center mx-auto">
+      <div className="max-w-md w-full bg-[var(--bg-card)] rounded-card p-8 text-center shadow-elevated border border-[var(--border)] space-y-5">
+        <div className="w-12 h-12 rounded-full bg-[var(--accent-tint)] text-[var(--accent-text)] flex items-center justify-center mx-auto">
           <FileQuestion className="w-6 h-6 stroke-[1.75]" />
         </div>
 
         <div>
-          <span className="inline-block px-2 py-0.5 rounded-control text-xs font-semibold bg-black/5 dark:bg-white/10 text-text-2 mb-2 border border-border">
+          <span className="inline-block px-2 py-0.5 rounded-control text-xs font-semibold bg-[var(--bg-inset)] text-[var(--text-2)] mb-2 border border-[var(--border)]">
             404 Error
           </span>
-          <h1 className="text-4xl font-bold tracking-tight text-text-1">
+          <h1 className="text-4xl font-bold tracking-tight text-[var(--text-1)]">
             Page Not Found
           </h1>
-          <p className="text-md leading-[1.65] text-text-2 mt-1.5 max-w-[62ch]">
+          <p className="text-md leading-[1.65] text-[var(--text-2)] mt-1.5 max-w-[62ch]">
             The page or tool route you are looking for does not exist or may have been moved.
           </p>
         </div>

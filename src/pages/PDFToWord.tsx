@@ -210,24 +210,24 @@ export const PDFToWord: React.FC = () => {
           />
 
           {/* Conversion Metrics Summary */}
-          <div className="mac-glass-card rounded-mac p-5 border border-white/10 space-y-3">
+          <div className="bg-[var(--bg-card)] rounded-card p-5 border border-[var(--border)] space-y-3">
             <h4 className="text-xs font-semibold text-text-3 capitalize tracking-normal">
               Document Reconstruction Summary
             </h4>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-              <div className="bg-white/5 dark:bg-black/20 rounded-lg p-3 border border-white/5">
+              <div className="bg-[var(--bg-inset)] rounded-lg p-3 border border-[var(--border)]">
                 <p className="text-xl font-bold text-text-1 tabular-nums">{result.summary.pageCount}</p>
                 <p className="text-caption text-text-2 mt-0.5">Pages Processed</p>
               </div>
-              <div className="bg-white/5 dark:bg-black/20 rounded-lg p-3 border border-white/5">
+              <div className="bg-[var(--bg-inset)] rounded-lg p-3 border border-[var(--border)]">
                 <p className="text-xl font-bold text-text-1 tabular-nums">{result.summary.wordCount.toLocaleString()}</p>
                 <p className="text-caption text-text-2 mt-0.5">Words Extracted</p>
               </div>
-              <div className="bg-white/5 dark:bg-black/20 rounded-lg p-3 border border-white/5">
+              <div className="bg-[var(--bg-inset)] rounded-lg p-3 border border-[var(--border)]">
                 <p className="text-xl font-bold text-text-1 tabular-nums">{result.summary.tableCount}</p>
                 <p className="text-caption text-text-2 mt-0.5">Tables Formatted</p>
               </div>
-              <div className="bg-white/5 dark:bg-black/20 rounded-lg p-3 border border-white/5">
+              <div className="bg-[var(--bg-inset)] rounded-lg p-3 border border-[var(--border)]">
                 <p className="text-xl font-bold text-text-1 tabular-nums">
                   {(result.summary.durationMs / 1000).toFixed(1)}s
                 </p>
@@ -259,10 +259,10 @@ export const PDFToWord: React.FC = () => {
           />
 
           {/* Plain Statement of Flowing Document */}
-          <div className="mac-glass-card rounded-mac p-4 border border-white/10 flex items-start gap-3 text-xs text-mac-secondary leading-relaxed">
-            <Info className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+          <div className="bg-[var(--bg-card)] rounded-card p-4 border border-[var(--border)] flex items-start gap-3 text-xs text-[var(--text-2)] leading-relaxed">
+            <Info className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-0.5" />
             <div>
-              <strong className="text-mac-text block mb-0.5">
+              <strong className="text-[var(--text-1)] block mb-0.5">
                 Flowing, Editable Document Notice:
               </strong>
               Clinch reconstructs clean, flowing Microsoft Word (.docx) documents with headings,
@@ -272,25 +272,25 @@ export const PDFToWord: React.FC = () => {
           </div>
 
           {/* Collapsible Supported & Not Supported */}
-          <div className="mac-glass-card rounded-mac border border-white/10 overflow-hidden">
+          <div className="bg-[var(--bg-card)] rounded-card border border-[var(--border)] overflow-hidden">
             <button
               type="button"
               onClick={() => setIsLimitationsOpen(!isLimitationsOpen)}
-              className="w-full px-5 py-3.5 flex items-center justify-between text-left text-xs font-semibold text-mac-text hover:bg-white/5 transition-colors"
+              className="w-full px-5 py-3.5 flex items-center justify-between text-left text-xs font-semibold text-[var(--text-1)] hover:bg-[var(--bg-hover)] transition-colors"
             >
               <span className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                <ShieldCheck className="w-4 h-4 text-[var(--success-fg)]" />
                 Supported features & limitations
               </span>
               {isLimitationsOpen ? (
-                <ChevronDown className="w-4 h-4 text-mac-secondary" />
+                <ChevronDown className="w-4 h-4 text-[var(--text-2)]" />
               ) : (
-                <ChevronRight className="w-4 h-4 text-mac-secondary" />
+                <ChevronRight className="w-4 h-4 text-[var(--text-2)]" />
               )}
             </button>
 
             {isLimitationsOpen && (
-              <div className="px-5 pb-5 pt-1 text-xs text-mac-secondary space-y-4 border-t border-white/10 animate-in fade-in duration-150">
+              <div className="px-5 pb-5 pt-1 text-xs text-[var(--text-2)] space-y-4 border-t border-[var(--border)] animate-in fade-in duration-150">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                   <div className="space-y-2">
                     <h5 className="font-semibold text-emerald-400 flex items-center gap-1.5">
@@ -342,15 +342,15 @@ export const PDFToWord: React.FC = () => {
           )}
 
           {/* File Card */}
-          <div className="mac-glass-window rounded-mac p-6 border border-white/10 space-y-5 shadow-lg">
-            <div className="flex items-center justify-between pb-4 border-b border-white/10">
+          <div className="bg-[var(--bg-card)] rounded-card p-6 border border-[var(--border)] space-y-5 shadow-elevated">
+            <div className="flex items-center justify-between pb-4 border-b border-[var(--border)]">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+                <div className="w-10 h-10 rounded-xl bg-[var(--cat-convert-bg)] border border-[var(--border)] flex items-center justify-center text-[var(--cat-convert)]">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-mac-text">{file.name}</h3>
-                  <p className="text-xs text-mac-secondary mt-0.5">
+                  <h3 className="text-sm font-semibold text-[var(--text-1)]">{file.name}</h3>
+                  <p className="text-xs text-[var(--text-2)] mt-0.5">
                     {formatFileSize(file.size)} • Ready for client-side Word compilation
                   </p>
                 </div>
@@ -363,44 +363,44 @@ export const PDFToWord: React.FC = () => {
 
             {/* Layout Options */}
             <div className="space-y-3">
-              <h4 className="text-xs font-semibold text-mac-secondary uppercase tracking-wider">
+              <h4 className="text-xs font-semibold text-[var(--text-3)] uppercase tracking-wider">
                 Reconstruction Options
               </h4>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="flex items-center gap-3 p-3 rounded-mac bg-white/5 dark:bg-black/20 border border-white/5 cursor-pointer hover:bg-white/10 transition-colors">
+                <label className="flex items-center gap-3 p-3 rounded-card bg-[var(--bg-inset)] border border-[var(--border)] cursor-pointer hover:bg-[var(--bg-hover)] transition-colors">
                   <input
                     type="checkbox"
                     checked={detectColumns}
                     onChange={(e) => setDetectColumns(e.target.checked)}
-                    className="rounded border-white/20 text-accent focus:ring-accent"
+                    className="rounded border-[var(--border)] text-[var(--primary)] focus:ring-[var(--accent-text)]"
                   />
                   <div className="text-xs">
-                    <span className="font-semibold text-mac-text block">Multi-Column Detection</span>
-                    <span className="text-mac-secondary">Preserve left-to-right academic column flow</span>
+                    <span className="font-semibold text-[var(--text-1)] block">Multi-Column Detection</span>
+                    <span className="text-[var(--text-2)]">Preserve left-to-right academic column flow</span>
                   </div>
                 </label>
 
-                <label className="flex items-center gap-3 p-3 rounded-mac bg-white/5 dark:bg-black/20 border border-white/5 cursor-pointer hover:bg-white/10 transition-colors">
+                <label className="flex items-center gap-3 p-3 rounded-card bg-[var(--bg-inset)] border border-[var(--border)] cursor-pointer hover:bg-[var(--bg-hover)] transition-colors">
                   <input
                     type="checkbox"
                     checked={detectTables}
                     onChange={(e) => setDetectTables(e.target.checked)}
-                    className="rounded border-white/20 text-accent focus:ring-accent"
+                    className="rounded border-[var(--border)] text-[var(--primary)] focus:ring-[var(--accent-text)]"
                   />
                   <div className="text-xs">
-                    <span className="font-semibold text-mac-text block">Table & Grid Detection</span>
-                    <span className="text-mac-secondary">Convert aligned columns into Word tables</span>
+                    <span className="font-semibold text-[var(--text-1)] block">Table & Grid Detection</span>
+                    <span className="text-[var(--text-2)]">Convert aligned columns into Word tables</span>
                   </div>
                 </label>
               </div>
             </div>
 
             {/* Flowing Document Notice */}
-            <div className="p-4 rounded-mac bg-white/5 border border-white/10 flex items-start gap-3 text-xs text-mac-secondary leading-relaxed">
-              <Info className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+            <div className="p-4 rounded-card bg-[var(--bg-inset)] border border-[var(--border)] flex items-start gap-3 text-xs text-[var(--text-2)] leading-relaxed">
+              <Info className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-0.5" />
               <div>
-                <strong className="text-mac-text block mb-0.5">Reflowable Document Notice:</strong>
+                <strong className="text-[var(--text-1)] block mb-0.5">Reflowable Document Notice:</strong>
                 Output is generated as an editable, reflowable Word (.docx) document with standard Word
                 styles. Text flows smoothly for editing in Microsoft Word, Apple Pages, and LibreOffice.
               </div>
