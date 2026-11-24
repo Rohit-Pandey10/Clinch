@@ -10,13 +10,13 @@ if (!fs.existsSync(OUT_DIR)) {
 }
 
 async function pollForDeployment(maxAttempts = 36, intervalMs = 5000) {
-  console.log(`Polling ${LIVE_URL} for new deployment (#050507 theme-color)...`);
+  console.log(`Polling ${LIVE_URL} for new deployment (viewport-fit=cover)...`);
   for (let i = 0; i < maxAttempts; i++) {
     try {
       const res = await fetch(LIVE_URL, { cache: 'no-store' });
       const html = await res.text();
-      if (html.includes('#050507') && html.includes('#EEEEF2')) {
-        console.log(`\n✓ New deployment is LIVE! (Detected #050507 in ${i * (intervalMs / 1000)}s)`);
+      if (html.includes('viewport-fit=cover') || html.includes('MaterialSymbolsOutlined.woff2')) {
+        console.log(`\n✓ New deployment is LIVE! (Detected in ${i * (intervalMs / 1000)}s)`);
         return true;
       }
     } catch (e) {
@@ -40,10 +40,12 @@ async function runLiveVerification() {
     { name: 'desktop_1440_home_light', viewport: { width: 1440, height: 900 }, colorScheme: 'light', path: '/' },
     { name: 'mobile_390_home_dark', viewport: { width: 390, height: 844 }, colorScheme: 'dark', path: '/' },
     { name: 'mobile_390_home_light', viewport: { width: 390, height: 844 }, colorScheme: 'light', path: '/' },
-    { name: 'desktop_1440_rotate_empty_dark', viewport: { width: 1440, height: 900 }, colorScheme: 'dark', path: '/rotate-pdf' },
-    { name: 'mobile_390_rotate_empty_dark', viewport: { width: 390, height: 844 }, colorScheme: 'dark', path: '/rotate-pdf' },
-    { name: 'desktop_1440_compress_dark', viewport: { width: 1440, height: 900 }, colorScheme: 'dark', path: '/compress-pdf' },
-    { name: 'desktop_1440_merge_dark', viewport: { width: 1440, height: 900 }, colorScheme: 'dark', path: '/merge-pdf' },
+    { name: 'mobile_390_all_tools_dark', viewport: { width: 390, height: 844 }, colorScheme: 'dark', path: '/all-tools' },
+    { name: 'mobile_390_recent_dark', viewport: { width: 390, height: 844 }, colorScheme: 'dark', path: '/recent' },
+    { name: 'mobile_390_settings_dark', viewport: { width: 390, height: 844 }, colorScheme: 'dark', path: '/settings' },
+    { name: 'mobile_390_compress_dark', viewport: { width: 390, height: 844 }, colorScheme: 'dark', path: '/compress-pdf' },
+    { name: 'mobile_390_merge_dark', viewport: { width: 390, height: 844 }, colorScheme: 'dark', path: '/merge-pdf' },
+    { name: 'mobile_390_protect_dark', viewport: { width: 390, height: 844 }, colorScheme: 'dark', path: '/protect-pdf' },
   ];
 
   for (const t of tests) {
