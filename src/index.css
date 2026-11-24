@@ -134,16 +134,23 @@
     font-size: 16px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    min-width: 320px;
   }
 
   body {
     background-color: var(--bg-canvas);
     color: var(--text-1);
     min-height: 100vh;
+    min-width: 320px;
     font-size: 0.9375rem;
     line-height: 1.5;
     letter-spacing: -0.006em;
-    overflow-x: hidden;
+    overflow-x: auto;
+  }
+
+  #root {
+    min-width: 320px;
+    width: 100%;
   }
 }
 

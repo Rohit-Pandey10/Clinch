@@ -18,7 +18,7 @@ export const MobileLayout: React.FC = () => {
   const toolIconName = currentTool?.iconName;
 
   return (
-    <div className="min-h-[100dvh] w-full max-w-[430px] mx-auto flex flex-col justify-between bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased relative overflow-x-hidden pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
+    <div className="min-h-[100dvh] w-full min-w-[320px] max-w-[430px] mx-auto flex flex-col justify-between bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased relative overflow-x-hidden pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
       {/* Contextual Top Header */}
       <MobileHeader isToolScreen={!isTabScreen} toolTitle={toolTitle} toolIconName={toolIconName} />
 
@@ -34,7 +34,7 @@ export const MobileLayout: React.FC = () => {
 
       {/* Floating Bottom Dock (Tabs + Capsule Search) - Rendered on Tab screens only */}
       {isTabScreen && (
-        <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 px-page-margin pb-[max(env(safe-area-inset-bottom,0px),12px)] pt-gutter-sm bg-gradient-to-t from-light-background via-light-background/95 to-transparent dark:from-dark-background dark:via-dark-background/95 flex flex-col gap-gutter-sm pointer-events-none">
+        <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full min-w-[320px] max-w-[430px] z-40 px-page-margin pb-[max(env(safe-area-inset-bottom,0px),12px)] pt-gutter-sm bg-gradient-to-t from-light-background via-light-background/95 to-transparent dark:from-dark-background dark:via-dark-background/95 flex flex-col gap-gutter-sm pointer-events-none">
           {/* Floating Search Capsule Trigger */}
           <button
             type="button"

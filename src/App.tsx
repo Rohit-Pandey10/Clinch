@@ -133,8 +133,9 @@ function AppShell() {
         >
           Skip to main content
         </a>
-        <div className="min-h-[100dvh] w-full bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface">
-          <UnsupportedBrowserBanner />
+        <div className="min-h-[100dvh] w-full min-w-[320px] bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface flex flex-col items-center overflow-x-auto">
+          <div className="w-full min-w-[320px] max-w-[430px] flex-1 flex flex-col">
+            <UnsupportedBrowserBanner />
           <ErrorBoundary resetKey={location.pathname}>
             <Suspense fallback={<PageLoader />}>
               <Routes>
@@ -178,6 +179,7 @@ function AppShell() {
               </Routes>
             </Suspense>
           </ErrorBoundary>
+          </div>
         </div>
       </>
     );
@@ -192,10 +194,11 @@ function AppShell() {
       >
         Skip to main content
       </a>
-      <div className="flex flex-col min-h-screen min-[901px]:h-screen min-[901px]:overflow-hidden bg-transparent text-mac-text">
-        <UnsupportedBrowserBanner />
-        <Header />
-        <main id="main-content" tabIndex={-1} className="flex-grow min-h-0 outline-none flex flex-col min-[901px]:overflow-hidden">
+      <div className="w-full min-h-screen bg-[var(--bg-canvas)] text-mac-text flex flex-col items-center overflow-x-auto">
+        <div className="w-full min-w-[768px] max-w-[1440px] flex flex-col min-h-screen min-[901px]:h-screen min-[901px]:overflow-hidden bg-[var(--bg-window)] border-x border-[var(--border)] shadow-sm">
+          <UnsupportedBrowserBanner />
+          <Header />
+          <main id="main-content" tabIndex={-1} className="flex-grow min-h-0 outline-none flex flex-col min-[901px]:overflow-hidden">
           <ErrorBoundary resetKey={location.pathname}>
             <Suspense fallback={<PageLoader />}>
               <Routes>
@@ -240,6 +243,7 @@ function AppShell() {
           </ErrorBoundary>
         </main>
         <Dock />
+        </div>
       </div>
     </>
   );
