@@ -10,12 +10,12 @@ if (!fs.existsSync(OUT_DIR)) {
 }
 
 async function pollForDeployment(maxAttempts = 36, intervalMs = 5000) {
-  console.log(`Polling ${LIVE_URL} for new deployment (viewport-fit=cover)...`);
+  console.log(`Polling ${LIVE_URL} for new deployment without Material Symbols...`);
   for (let i = 0; i < maxAttempts; i++) {
     try {
       const res = await fetch(LIVE_URL, { cache: 'no-store' });
       const html = await res.text();
-      if (html.includes('viewport-fit=cover') || html.includes('MaterialSymbolsOutlined.woff2')) {
+      if (!html.includes('MaterialSymbolsOutlined.woff2') && html.includes('viewport-fit=cover')) {
         console.log(`\n✓ New deployment is LIVE! (Detected in ${i * (intervalMs / 1000)}s)`);
         return true;
       }
