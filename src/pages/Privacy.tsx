@@ -151,7 +151,7 @@ export const Privacy: React.FC = () => {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-sm text-accent-text hover:underline font-medium"
           >
-            <span>Verify source code on GitHub (Rohit-Pandey10/clinch)</span>
+            <span>GitHub (Rohit-Pandey10)</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>

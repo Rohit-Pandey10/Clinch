@@ -8,7 +8,6 @@ import {
 import { CATEGORIES, getToolsByCategory } from '../../data/tools';
 import { DynamicIcon } from '../common/DynamicIcon';
 import { REPO_URL } from '../../constants/app';
-import { Footer } from './Footer';
 import { useWindowContext } from '../../context/WindowContext';
 
 export function useIsDesktop(): boolean {
@@ -207,7 +206,6 @@ export const AppWindowLayout: React.FC = () => {
               <Outlet />
             </div>
           </div>
-          <Footer />
         </div>
       </div>
 

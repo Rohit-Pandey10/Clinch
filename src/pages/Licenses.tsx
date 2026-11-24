@@ -62,7 +62,7 @@ export const Licenses: React.FC = () => {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-sm text-[var(--accent-text)] hover:underline font-medium"
             >
-              <span>GitHub Repository</span>
+              <span>GitHub</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>

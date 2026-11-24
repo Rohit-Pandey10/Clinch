@@ -220,16 +220,9 @@ export function formatDiagnosticDetails(
  * Generates a prefilled GitHub issue URL.
  */
 export function generateGitHubIssueUrl(
-  info: FriendlyErrorInfo,
-  toolName: string
+  _info: FriendlyErrorInfo,
+  _toolName: string
 ): string {
-  const title = encodeURIComponent(`[Bug][${info.code}] Failure in ${toolName}`);
-  const body = encodeURIComponent(
-    `### Problem Description\nAn error occurred while using **${toolName}**.\n\n` +
-    `### Diagnostic Information (Sanitized)\n\`\`\`\n${formatDiagnosticDetails(info, toolName)}\n\`\`\`\n\n` +
-    `### Steps to Reproduce\n1. Go to '${toolName}'\n2. Attempted operation\n3. Received error code: ${info.code}\n\n` +
-    `### Expected Behaviour\nThe document completes successfully.`
-  );
-  return `${GITHUB_REPO_URL}/issues/new?title=${title}&body=${body}`;
+  return GITHUB_REPO_URL;
 }
 

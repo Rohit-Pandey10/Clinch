@@ -222,7 +222,7 @@ export const Header: React.FC = () => {
                     onClick={() => setOpenMenu(null)}
                     className="w-full block px-2.5 py-1.5 rounded-control text-caption text-[var(--text-1)] hover:bg-[var(--bg-hover)] transition-colors"
                   >
-                    GitHub Repository
+                    GitHub
                   </a>
                 </div>
               )}

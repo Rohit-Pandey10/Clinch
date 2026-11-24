@@ -56,13 +56,11 @@ describe('Friendly Errors and Sanitized Reporting', () => {
     expect(report).not.toContain('Confidential');
   });
 
-  it('generates a valid prefilled GitHub issue URL with sanitized parameters', () => {
+  it('redirects issue reporting to the user GitHub profile without dead links', () => {
     const info = categorizeError(new Error('Memory allocation failure'), 'Compress PDF', 12 * 1024 * 1024);
     const url = generateGitHubIssueUrl(info, 'Compress PDF');
 
-    expect(url).toContain('https://github.com/Rohit-Pandey10/clinch/issues/new');
-    expect(url).toContain(encodeURIComponent('ERR_MEM_CAPACITY'));
-    expect(url).toContain(encodeURIComponent('Compress PDF'));
+    expect(url).toBe('https://github.com/Rohit-Pandey10');
   });
 });
 
