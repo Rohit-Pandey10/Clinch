@@ -77,6 +77,16 @@
   /* Focus & Scrollbar */
   --scrollbar-thumb: #8C8C98;
   --scrollbar-track: transparent;
+
+  /* Mobile Stitch Category Tiles */
+  --tile-red: #FCEBEB;
+  --tile-red-fg: #D83B01;
+  --tile-green: #D8EBE9;
+  --tile-green-fg: #0B8577;
+  --tile-blue: #DEE5FA;
+  --tile-blue-fg: #2F5FE0;
+  --tile-orange: #F1E5D6;
+  --tile-orange-fg: #A85F00;
 }
 
 .dark {
@@ -155,4 +165,58 @@
   /* Focus & Scrollbar */
   --scrollbar-thumb: #666672;
   --scrollbar-track: transparent;
+
+  /* Mobile Stitch Category Tiles */
+  --tile-red: #381F1D;
+  --tile-red-fg: #FF7A72;
+  --tile-green: #1B3335;
+  --tile-green-fg: #3DD6C3;
+  --tile-blue: #22293F;
+  --tile-blue-fg: #6C9BFF;
+  --tile-orange: #382B1C;
+  --tile-orange-fg: #F5A524;
+}
+
+/* Typography & Material Symbols Self-Hosted */
+@font-face {
+  font-family: 'Red Hat Mono';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/RedHatMono.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: block;
+  src: url('/fonts/MaterialSymbolsOutlined.woff2') format('woff2');
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

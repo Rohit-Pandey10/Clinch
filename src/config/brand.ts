@@ -16,7 +16,13 @@ const getEnvSiteUrl = (): string | undefined => {
   return undefined;
 };
 
-export const APP_NAME = 'Clinch';
+// Brand constants - change 'name' to rename everywhere
+export const name = 'Clinch';
+export const fullName = `${name} Files`;
+
+// Aliases for backwards compatibility across existing modules
+export const APP_NAME = name;
+export const APP_FULL_NAME = fullName;
 export const APP_TAGLINE = 'Fast, private PDF tools that run in your browser.';
 export const APP_DESCRIPTION =
   'Merge, split, compress, convert, and edit PDFs directly on your device. Free, offline-ready, and zero file uploads.';

@@ -9,11 +9,12 @@ import { Dock } from './components/layout/Dock';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { UnsupportedBrowserBanner } from './components/common/UnsupportedBrowserBanner';
 import { lazyWithRetry } from './utils/lazyWithRetry';
+import { useIsMobile } from './hooks/useIsMobile';
 import { Loader2 } from 'lucide-react';
 import { GlobalSpotlightModal } from './components/spotlight/GlobalSpotlightModal';
 import { updateRouteSEO } from './utils/seo';
 
-// Lazy loaded pages with automatic retry on chunk-hash mismatch after new deploys
+// Lazy loaded desktop pages with automatic retry on chunk-hash mismatch after new deploys
 const Home = lazyWithRetry(() => import('./pages/Home').then(m => ({ default: m.Home })));
 const MergePDF = lazyWithRetry(() => import('./pages/MergePDF').then(m => ({ default: m.MergePDF })));
 const SplitPDF = lazyWithRetry(() => import('./pages/SplitPDF').then(m => ({ default: m.SplitPDF })));
@@ -42,6 +43,16 @@ const Licenses = lazyWithRetry(() => import('./pages/Licenses').then(m => ({ def
 const ShareTarget = lazyWithRetry(() => import('./pages/ShareTarget').then(m => ({ default: m.ShareTarget })));
 const NotFound = lazyWithRetry(() => import('./pages/NotFound').then(m => ({ default: m.NotFound })));
 const Styleguide = import.meta.env.DEV ? lazyWithRetry(() => import('./pages/Styleguide').then(m => ({ default: m.Styleguide }))) : null;
+
+// Lazy-loaded phone-specific mobile shell & screens (< 768px)
+const MobileLayout = lazyWithRetry(() => import('./components/mobile/MobileLayout').then(m => ({ default: m.MobileLayout })));
+const MobileHome = lazyWithRetry(() => import('./pages/mobile/MobileHome').then(m => ({ default: m.MobileHome })));
+const MobileAllTools = lazyWithRetry(() => import('./pages/mobile/MobileAllTools').then(m => ({ default: m.MobileAllTools })));
+const MobileRecent = lazyWithRetry(() => import('./pages/mobile/MobileRecent').then(m => ({ default: m.MobileRecent })));
+const MobileSettings = lazyWithRetry(() => import('./pages/mobile/MobileSettings').then(m => ({ default: m.MobileSettings })));
+const MobileCompress = lazyWithRetry(() => import('./pages/mobile/tools/MobileCompress').then(m => ({ default: m.MobileCompress })));
+const MobileMerge = lazyWithRetry(() => import('./pages/mobile/tools/MobileMerge').then(m => ({ default: m.MobileMerge })));
+const MobileProtect = lazyWithRetry(() => import('./pages/mobile/tools/MobileProtect').then(m => ({ default: m.MobileProtect })));
 
 function RouteMetaManager() {
   const { pathname } = useLocation();
@@ -110,7 +121,69 @@ function TestCrash(): JSX.Element {
 
 function AppShell() {
   const location = useLocation();
+  const isMobile = useIsMobile();
 
+  // Mobile Phone Experience (< 768px)
+  if (isMobile) {
+    return (
+      <>
+        <a
+          href="#mobile-main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-light-primary dark:focus:bg-dark-primary focus:text-white focus:rounded-control text-xs font-medium shadow-lg transition-transform"
+        >
+          Skip to main content
+        </a>
+        <div className="min-h-[100dvh] w-full bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface">
+          <UnsupportedBrowserBanner />
+          <ErrorBoundary resetKey={location.pathname}>
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                {(import.meta.env.DEV || import.meta.env.MODE === 'test' || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('test') === '1')) && (
+                  <Route path="/_test-crash" element={<TestCrash />} />
+                )}
+                <Route element={<MobileLayout />}>
+                  <Route path="/" element={<MobileHome />} />
+                  <Route path="/all-tools" element={<MobileAllTools />} />
+                  <Route path="/recent" element={<MobileRecent />} />
+                  <Route path="/settings" element={<MobileSettings />} />
+                  <Route path="/compress-pdf" element={<MobileCompress />} />
+                  <Route path="/merge-pdf" element={<MobileMerge />} />
+                  <Route path="/protect-pdf" element={<MobileProtect />} />
+
+                  {/* Standard tool routes in mobile container */}
+                  <Route path="/split-pdf" element={<SplitPDF />} />
+                  <Route path="/pdf-to-jpg" element={<PDFToJPG />} />
+                  <Route path="/jpg-to-pdf" element={<JPGToPDF />} />
+                  <Route path="/rotate-pdf" element={<RotatePDF />} />
+                  <Route path="/organize-pdf" element={<OrganizePDF />} />
+                  <Route path="/delete-pages" element={<DeletePages />} />
+                  <Route path="/extract-pages" element={<ExtractPages />} />
+                  <Route path="/add-page-numbers" element={<AddPageNumbers />} />
+                  <Route path="/watermark" element={<WatermarkPDF />} />
+                  <Route path="/pdf-to-word" element={<PDFToWord />} />
+                  <Route path="/word-to-pdf" element={<WordToPDF />} />
+                  <Route path="/add-text" element={<AddTextPDF />} />
+                  <Route path="/crop-pdf" element={<CropPDF />} />
+                  <Route path="/metadata" element={<PDFMetadata />} />
+                  <Route path="/ocr-pdf" element={<OCRPDF />} />
+                  <Route path="/unlock-pdf" element={<UnlockPDF />} />
+                  <Route path="/excel-to-pdf" element={<ExcelToPDF />} />
+                  <Route path="/powerpoint-to-pdf" element={<PowerPointToPDF />} />
+                  <Route path="/privacy" element={<Privacy />} />
+                  <Route path="/terms" element={<Terms />} />
+                  <Route path="/licenses" element={<Licenses />} />
+                  <Route path="/share-target" element={<ShareTarget />} />
+                  <Route path="*" element={<NotFound />} />
+                </Route>
+              </Routes>
+            </Suspense>
+          </ErrorBoundary>
+        </div>
+      </>
+    );
+  }
+
+  // Desktop Shell (>= 768px) - 100% Unchanged
   return (
     <>
       <a
@@ -131,6 +204,9 @@ function AppShell() {
                 )}
                 <Route element={<AppWindowLayout />}>
                   <Route path="/" element={<Home />} />
+                  <Route path="/all-tools" element={<Home />} />
+                  <Route path="/recent" element={<Home />} />
+                  <Route path="/settings" element={<Home />} />
                   <Route path="/merge-pdf" element={<MergePDF />} />
                   <Route path="/split-pdf" element={<SplitPDF />} />
                   <Route path="/compress-pdf" element={<CompressPDF />} />
