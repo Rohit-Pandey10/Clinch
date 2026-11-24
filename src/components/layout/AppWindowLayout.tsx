@@ -98,7 +98,8 @@ export const AppWindowLayout: React.FC = () => {
                   }`}
                 >
                   <HomeIcon
-                    className={`w-4 h-4 shrink-0 stroke-[2] ${
+                    strokeWidth={1.75}
+                    className={`w-4 h-4 shrink-0 ${
                       isHome ? 'text-[var(--accent-text)]' : 'text-[var(--text-3)]'
                     }`}
                   />
@@ -128,7 +129,7 @@ export const AppWindowLayout: React.FC = () => {
                       <div className="space-y-0.5 pt-0.5">
                         {cat.tools.map((tool) => {
                           const isActive = !isHome && location.pathname === tool.path;
-                          const isBeta = tool.status === 'beta' || tool.badge === 'Beta' || tool.category === 'convert';
+                          const isBeta = tool.badge === 'Beta' && (tool.id === 'excel-to-pdf' || tool.id === 'powerpoint-to-pdf');
 
                           return (
                             <Link
@@ -142,7 +143,8 @@ export const AppWindowLayout: React.FC = () => {
                             >
                               <DynamicIcon
                                 name={tool.iconName}
-                                className={`w-3.5 h-3.5 shrink-0 stroke-[1.8] ${
+                                strokeWidth={1.75}
+                                className={`w-3.5 h-3.5 shrink-0 ${
                                   isActive ? 'text-[var(--accent-text)]' : 'text-[var(--text-3)]'
                                 }`}
                               />

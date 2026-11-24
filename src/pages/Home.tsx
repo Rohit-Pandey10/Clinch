@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo, useCallback, Suspense } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   FileText, 
@@ -16,10 +16,6 @@ import { CATEGORIES as REGISTRY_CATEGORIES, getToolsByCategory } from '../data/t
 import { DynamicIcon } from '../components/common/DynamicIcon';
 import { Spotlight } from '../components/spotlight/Spotlight';
 import { APP_NAME, APP_TAGLINE } from '../constants/app';
-import { getCategoryTokens } from '../utils/toolColors';
-import { lazyWithRetry } from '../utils/lazyWithRetry';
-
-const HeroDemo = lazyWithRetry(() => import('../components/hero/HeroDemo').then(m => ({ default: m.HeroDemo })));
 
 const CATEGORY_TABS = [
   { id: 'all', label: 'All', roleName: 'All' },
@@ -49,12 +45,12 @@ interface PopularShortcut {
 }
 
 const POPULAR_SHORTCUTS: PopularShortcut[] = [
-  { id: 'merge-pdf', name: 'Merge', path: '/merge-pdf', category: 'organize', icon: <Combine className="w-4 h-4 stroke-[2]" /> },
-  { id: 'compress-pdf', name: 'Compress', path: '/compress-pdf', category: 'optimize-secure', icon: <Minimize2 className="w-4 h-4 stroke-[2]" /> },
-  { id: 'split-pdf', name: 'Split', path: '/split-pdf', category: 'organize', icon: <Scissors className="w-4 h-4 stroke-[2]" /> },
-  { id: 'pdf-to-jpg', name: 'PDF to JPG', path: '/pdf-to-jpg', category: 'convert', icon: <Image className="w-4 h-4 stroke-[2]" /> },
-  { id: 'protect-pdf', name: 'Protect', path: '/protect-pdf', category: 'optimize-secure', icon: <Lock className="w-4 h-4 stroke-[2]" /> },
-  { id: 'rotate-pdf', name: 'Rotate', path: '/rotate-pdf', category: 'organize', icon: <RotateCw className="w-4 h-4 stroke-[2]" /> },
+  { id: 'merge-pdf', name: 'Merge', path: '/merge-pdf', category: 'organize', icon: <Combine className="w-5 h-5 text-[var(--text-1)]" strokeWidth={1.75} /> },
+  { id: 'compress-pdf', name: 'Compress', path: '/compress-pdf', category: 'optimize-secure', icon: <Minimize2 className="w-5 h-5 text-[var(--text-1)]" strokeWidth={1.75} /> },
+  { id: 'split-pdf', name: 'Split', path: '/split-pdf', category: 'organize', icon: <Scissors className="w-5 h-5 text-[var(--text-1)]" strokeWidth={1.75} /> },
+  { id: 'pdf-to-jpg', name: 'PDF to JPG', path: '/pdf-to-jpg', category: 'convert', icon: <Image className="w-5 h-5 text-[var(--text-1)]" strokeWidth={1.75} /> },
+  { id: 'protect-pdf', name: 'Protect', path: '/protect-pdf', category: 'optimize-secure', icon: <Lock className="w-5 h-5 text-[var(--text-1)]" strokeWidth={1.75} /> },
+  { id: 'rotate-pdf', name: 'Rotate', path: '/rotate-pdf', category: 'organize', icon: <RotateCw className="w-5 h-5 text-[var(--text-1)]" strokeWidth={1.75} /> },
 ];
 
 export const Home: React.FC = () => {
@@ -237,13 +233,6 @@ export const Home: React.FC = () => {
           </form>
         </div>
 
-        {/* Optional Desktop Hero Demo (Stageshow) */}
-        {!searchQuery.trim() && activeCategory === 'all' && (
-          <Suspense fallback={null}>
-            <HeroDemo />
-          </Suspense>
-        )}
-
         {/* 3. Category Filter Tabs */}
         <div role="tablist" aria-label="Tool categories" className="flex flex-wrap items-center gap-gutter-sm">
           {CATEGORY_TABS.map((tab) => {
@@ -295,9 +284,7 @@ export const Home: React.FC = () => {
             }`}
           >
             <div className="flex items-center gap-gutter-lg">
-              <div className="w-11 h-11 rounded-control bg-[var(--cat-organize-bg)] text-[var(--cat-organize)] flex items-center justify-center shrink-0">
-                <Upload className="w-5 h-5 stroke-[2]" aria-hidden="true" />
-              </div>
+              <Upload className="w-6 h-6 text-[var(--text-1)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <div className="flex flex-col gap-0.5">
                 <span className="font-headline text-headline-sm text-[var(--text-1)]">
                   Drop a PDF to get started
@@ -334,27 +321,19 @@ export const Home: React.FC = () => {
               Popular
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-gutter-sm">
-              {POPULAR_SHORTCUTS.map((shortcut) => {
-                const tokens = getCategoryTokens(shortcut.category);
-                return (
-                  <button
-                    key={shortcut.id}
-                    type="button"
-                    onClick={() => navigate(shortcut.path)}
-                    className="p-gutter-sm rounded-card bg-[var(--bg-card)] border border-[var(--border)] hover:bg-[var(--bg-hover)] flex flex-col items-center gap-1.5 text-center cursor-pointer transition-colors"
-                  >
-                    <span 
-                      className="w-8 h-8 rounded-control flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: tokens.bg, color: tokens.fg }}
-                    >
-                      {shortcut.icon}
-                    </span>
-                    <span className="font-caption text-caption text-[var(--text-1)] truncate w-full">
-                      {shortcut.name}
-                    </span>
-                  </button>
-                );
-              })}
+              {POPULAR_SHORTCUTS.map((shortcut) => (
+                <button
+                  key={shortcut.id}
+                  type="button"
+                  onClick={() => navigate(shortcut.path)}
+                  className="p-gutter-sm py-3 rounded-card bg-[var(--bg-card)] border border-[var(--border)] hover:bg-[var(--bg-hover)] flex flex-col items-center justify-center gap-2 text-center cursor-pointer transition-colors"
+                >
+                  {shortcut.icon}
+                  <span className="font-caption text-caption text-[var(--text-1)] truncate w-full">
+                    {shortcut.name}
+                  </span>
+                </button>
+              ))}
             </div>
           </section>
         )}
@@ -377,59 +356,53 @@ export const Home: React.FC = () => {
               </button>
             </div>
           ) : (
-            displayGroups.map((group) => {
-              const groupTokens = getCategoryTokens(group.id);
+            displayGroups.map((group) => (
+              <section key={group.id} aria-label={`${group.label} tools`} className="flex flex-col gap-gutter-sm">
+                <h2 className="font-badge text-badge uppercase tracking-wider text-[var(--text-3)]">
+                  {group.label}
+                </h2>
 
-              return (
-                <section key={group.id} aria-label={`${group.label} tools`} className="flex flex-col gap-gutter-sm">
-                  <h2 className="font-badge text-badge uppercase tracking-wider text-[var(--text-3)]">
-                    {group.label}
-                  </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-sm">
+                  {group.tools.map((tool) => {
+                    const isBeta = tool.badge === 'Beta';
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-sm">
-                    {group.tools.map((tool) => {
-                      const isBeta = tool.status === 'beta' || tool.badge === 'Beta' || tool.category === 'convert';
-                      const toolTokens = getCategoryTokens(tool.category || group.id);
+                    return (
+                      <button
+                        key={tool.id}
+                        id={`tool-opt-${tool.id}`}
+                        data-tool-id={tool.id}
+                        data-testid="tool-card"
+                        type="button"
+                        onClick={() => navigate(tool.path)}
+                        className="p-gutter-md rounded-card bg-[var(--bg-card)] border border-[var(--border)] hover:bg-[var(--bg-hover)] flex items-start gap-gutter-md cursor-pointer transition-colors text-left"
+                      >
+                        <DynamicIcon
+                          name={tool.iconName}
+                          className="w-5 h-5 text-[var(--text-1)] shrink-0 mt-0.5"
+                          strokeWidth={1.75}
+                        />
 
-                      return (
-                        <button
-                          key={tool.id}
-                          id={`tool-opt-${tool.id}`}
-                          data-tool-id={tool.id}
-                          data-testid="tool-card"
-                          type="button"
-                          onClick={() => navigate(tool.path)}
-                          className="p-gutter-md rounded-card bg-[var(--bg-card)] border border-[var(--border)] hover:bg-[var(--bg-hover)] flex items-start gap-gutter-md cursor-pointer transition-colors text-left"
-                        >
-                          <span 
-                            className="w-9 h-9 rounded-control flex items-center justify-center shrink-0"
-                            style={{ backgroundColor: toolTokens.bg, color: toolTokens.fg }}
-                          >
-                            <DynamicIcon name={tool.iconName} className="w-4 h-4 stroke-[2]" />
-                          </span>
-
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-headline text-headline-sm text-[var(--text-1)] truncate">
-                                {tool.name}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-headline text-headline-sm text-[var(--text-1)] truncate">
+                              {tool.name}
+                            </span>
+                            {isBeta && (
+                              <span className="px-1.5 py-0.5 rounded bg-[var(--warning-bg)] text-[var(--warning-fg)] font-badge text-badge shrink-0">
+                                Beta
                               </span>
-                              {isBeta && (
-                                <span className="px-1.5 py-0.5 rounded bg-[var(--warning-bg)] text-[var(--warning-fg)] font-badge text-badge shrink-0">
-                                  Beta
-                                </span>
-                              )}
-                            </div>
-                            <div className="font-caption text-caption text-[var(--text-2)] line-clamp-1 mt-0.5">
-                              {tool.shortSubtitle || tool.description}
-                            </div>
+                            )}
                           </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-              );
-            })
+                          <div className="font-caption text-caption text-[var(--text-2)] line-clamp-1 mt-0.5">
+                            {tool.shortSubtitle || tool.description}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            ))
           )}
         </div>
       </div>
@@ -447,8 +420,8 @@ export const Home: React.FC = () => {
             role="dialog"
             aria-modal="true"
           >
-            <div className="w-10 h-10 rounded-control bg-[var(--cat-organize-bg)] text-[var(--cat-organize)] flex items-center justify-center mx-auto">
-              <FileText className="w-5 h-5 stroke-[2]" />
+            <div className="flex items-center justify-center mx-auto">
+              <FileText className="w-8 h-8 text-[var(--text-1)]" strokeWidth={1.75} />
             </div>
 
             <div>

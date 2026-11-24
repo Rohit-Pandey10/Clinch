@@ -11,26 +11,26 @@ export interface ClinchLogoProps {
  * Precision-cut "C" mark paired with 16px semibold (-0.02em tracking) "Clinch" wordmark.
  */
 export const ClinchLogo: React.FC<ClinchLogoProps> = ({
-  size = 20,
   className = '',
   showWordmark = false,
 }) => {
   const icon = (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 32 32"
-      width={size}
-      height={size}
-      fill="none"
-      className="shrink-0 select-none rounded-[6px]"
+    <span
+      className="w-6 h-6 rounded-control bg-light-text-1 dark:bg-dark-text-1 text-light-surface dark:text-dark-surface flex items-center justify-center shrink-0"
       aria-hidden="true"
     >
-      <rect width="32" height="32" rx="8" fill="var(--btn-primary-bg, #09090B)" />
-      <path
-        d="M23.5 12.25A8.5 8.5 0 1 0 23.5 19.75H19.4A4.75 4.75 0 1 1 19.4 12.25H23.5Z"
-        fill="var(--btn-primary-fg, #FAFAFA)"
-      />
-    </svg>
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+      >
+        <path d="M17.5 8.5a6.5 6.5 0 1 0 0 7" />
+      </svg>
+    </span>
   );
 
   if (!showWordmark) {
@@ -42,9 +42,9 @@ export const ClinchLogo: React.FC<ClinchLogoProps> = ({
   }
 
   return (
-    <span className={`inline-flex items-center gap-2 select-none ${className}`}>
+    <span className={`inline-flex items-center gap-gutter-sm select-none ${className}`}>
       {icon}
-      <span className="font-semibold text-base leading-none tracking-[-0.02em] text-[var(--text-1)]">
+      <span className="font-headline text-headline-sm text-light-text-1 dark:text-dark-text-1">
         Clinch
       </span>
     </span>
@@ -52,22 +52,23 @@ export const ClinchLogo: React.FC<ClinchLogoProps> = ({
 };
 
 export const ClinchIconOnly: React.FC<{ size?: number; className?: string }> = ({
-  size = 20,
   className = '',
 }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 32 32"
-    width={size}
-    height={size}
-    fill="none"
-    className={`shrink-0 select-none rounded-[6px] ${className}`}
+  <span
+    className={`w-6 h-6 rounded-control bg-light-text-1 dark:bg-dark-text-1 text-light-surface dark:text-dark-surface flex items-center justify-center shrink-0 ${className}`}
     aria-hidden="true"
   >
-    <rect width="32" height="32" rx="8" fill="var(--btn-primary-bg, #09090B)" />
-    <path
-      d="M23.5 12.25A8.5 8.5 0 1 0 23.5 19.75H19.4A4.75 4.75 0 1 1 19.4 12.25H23.5Z"
-      fill="var(--btn-primary-fg, #FAFAFA)"
-    />
-  </svg>
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3.2"
+      strokeLinecap="round"
+    >
+      <path d="M17.5 8.5a6.5 6.5 0 1 0 0 7" />
+    </svg>
+  </span>
 );
+

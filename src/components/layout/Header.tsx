@@ -237,7 +237,7 @@ export const Header: React.FC = () => {
             data-testid="offline-ready-indicator"
             className="hidden sm:flex items-center gap-1.5 px-2.5 py-0.5 rounded-chip bg-[var(--bg-card)] border border-[var(--border)] text-xs text-[var(--text-2)] font-medium"
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-[var(--success-fg)] shrink-0 stroke-[2.2]" />
+            <ShieldCheck className="w-3.5 h-3.5 text-[var(--success-fg)] shrink-0" strokeWidth={1.75} />
             <span className="whitespace-nowrap font-caption text-caption">Works offline, files stay on your device</span>
           </div>
 
