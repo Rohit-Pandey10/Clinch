@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Moon, ShieldCheck, Trash2, ChevronRight, ExternalLink } from 'lucide-react';
 import { useTheme, ThemeMode } from '../../context/ThemeContext';
 import { clearRecentOperations } from '../../utils/recentHistory';
+import { REPO_URL } from '../../constants/app';
 
 export const MobileSettings: React.FC = () => {
   const { themeMode, setThemeMode } = useTheme();
@@ -108,7 +109,7 @@ export const MobileSettings: React.FC = () => {
           <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">v1.0.0 (WASM)</span>
         </div>
         <a
-          href="https://github.com/Rohit-Pandey10/file-toolkit"
+          href={REPO_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="min-h-[52px] px-gutter-lg flex items-center justify-between text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-raised dark:hover:bg-dark-surface-raised active:bg-light-hover dark:active:bg-dark-hover transition-colors"
