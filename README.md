@@ -3,7 +3,7 @@
 <div align="center">
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Rohit-Pandey10/clinch/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
+[![CI](https://github.com/Rohit-Pandey10/Clinch/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 [![WCAG AA](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-success)](https://www.w3.org/WAI/WCAG21/quickref/)
 [![Offline First](https://img.shields.io/badge/PWA-Offline%20First-green)](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps)
 [![Zero Cloud Uploads](https://img.shields.io/badge/Privacy-100%25%20On--Device-brightgreen)](#zero-upload-privacy-guarantee)
@@ -105,19 +105,25 @@ Every tool runs within an isolated error boundary. If a corrupted PDF throws an 
 3. **No File Telemetry**: Network activity is restricted to static asset retrieval (JS chunks, WASM binaries, font subsets).
 4. **Immediate Memory Cleanup**: Revocation hooks (`useObjectUrls`) automatically release browser object URLs and Blob references upon completion or unmount.
 
+### Vendored Client-Side Assets (`public/`)
+Because Clinch runs 100% client-side and supports offline PWA usage without external CDN dependencies, the following runtime binaries and models are vendored in `public/`:
+- **`qpdf.wasm`**: WebAssembly build of QPDF for lossless PDF compression and password decryption.
+- **`public/tesseract/`**: Tesseract.js WASM core, worker, and `eng.traineddata` model for on-device OCR.
+- **`pdf.worker-4.10.38.mjs` / `pdf.worker.min.mjs`**: Versioned PDF.js worker loaded at runtime (`src/services/pdf/pdfjsConfig.ts`, `src/workers/pdfToWord.worker.ts`) and unversioned fallback precached by `public/sw.js`.
+
 ---
 
 ## Local Development & Testing
 
 ### Prerequisites
-- Node.js 20 or higher
+- Node.js 22.6 or higher
 - npm or pnpm
 
 ### Setup
 ```bash
 # Clone the repository
-git clone https://github.com/Rohit-Pandey10/clinch.git
-cd clinch
+git clone https://github.com/Rohit-Pandey10/Clinch.git
+cd Clinch
 
 # Install dependencies
 npm install
@@ -132,7 +138,7 @@ npm run dev
 # 1. Type check & ESLint
 npm run lint
 
-# 2. Vitest Unit & Integration Suite (14 files, 63 tests)
+# 2. Vitest Unit & Integration Suite (19 files, 84 tests)
 npm test
 
 # 3. Production Build & Static SEO Prerendering

@@ -6,10 +6,11 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const OUT_DIR = path.resolve(__dirname, '../../docs/screenshots');
-const ARTIFACT_DIR = '/Users/rohitpandey/.gemini/antigravity/brain/004766d7-875d-4d6b-8dce-f69c8be8cc8a';
+const ARTIFACT_DIR = process.env.ARTIFACT_DIR || path.resolve(__dirname, '../../test-results/artifacts');
 
 function saveImage(srcPath: string, filename: string) {
   if (fs.existsSync(srcPath)) {
+    fs.mkdirSync(ARTIFACT_DIR, { recursive: true });
     const dest = path.join(ARTIFACT_DIR, filename);
     fs.copyFileSync(srcPath, dest);
   }

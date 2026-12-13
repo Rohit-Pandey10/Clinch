@@ -8,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const FIXTURES_DIR = path.join(ROOT_DIR, 'tests', 'fixtures');
-const STITCH_DIR = '/Users/rohitpandey/.gemini/antigravity/brain/e8a1fce1-48c1-4666-bf12-a1179f91bbb8/scratch/stitch/stitch_design_system_refinement';
+const STITCH_DIR = process.env.STITCH_DIR || path.join(ROOT_DIR, 'docs', 'screenshots', 'stitch');
 const OUTPUT_DIR = path.join(ROOT_DIR, 'review-output', 'stitch-side-by-side');
 
 fs.mkdirSync(OUTPUT_DIR, { recursive: true });
