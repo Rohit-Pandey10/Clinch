@@ -3,12 +3,15 @@ import fs from 'fs';
 import path from 'path';
 
 const OUT_DIR = 'docs/screenshots';
-const ARTIFACT_DIR = '/Users/rohitpandey/.gemini/antigravity/brain/004766d7-875d-4d6b-8dce-f69c8be8cc8a';
+const ARTIFACT_DIR = process.env.ARTIFACT_DIR || path.resolve(OUT_DIR);
 
 function saveImage(src) {
+  fs.mkdirSync(ARTIFACT_DIR, { recursive: true });
   const base = path.basename(src);
   const dest = path.join(ARTIFACT_DIR, base);
-  fs.copyFileSync(src, dest);
+  if (path.resolve(src) !== path.resolve(dest)) {
+    fs.copyFileSync(src, dest);
+  }
 }
 
 async function run() {
