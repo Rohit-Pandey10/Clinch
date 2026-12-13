@@ -24,8 +24,17 @@ scripts/*.docx
 
 # Generated artifacts and large binary captures
 docs/screenshots/
+docs/bundle-stats.html
+bundle-stats.html
 graphify-out/
 review-output/
+DEVSTATE*.md
+DEV_STATE*.md
+GEMINI*
+CLAUDE*
+AGENTS*
+.agent*
+artifacts/
 
 # Editor directories and files
 .vscode/*
