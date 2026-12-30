@@ -1,0 +1,54 @@
+# Clinch
+
+> Free, private, offline-ready web toolkit for PDF, Office, Image, Mac, and Video files. All processing runs locally in browser RAM via WebAssembly and Web Workers with zero cloud uploads.
+
+- Live app: https://clinch-file.vercel.app/
+- Source code (MIT): https://github.com/Rohit-Pandey10/Clinch
+- Privacy guarantee: https://clinch-file.vercel.app/privacy
+
+## Core Facts
+- 100% client-side — zero file uploads, zero accounts, zero watermarks, zero daily limits.
+- Self-hosted WebAssembly & workers (pdf-lib, PDF.js, QPDF WASM, Tesseract.js, FFmpeg WASM MIT, heic2any, utif2).
+- Offline-first PWA with strict Content Security Policy.
+- Higher local-compute limits: PDF up to 500 MB (1 GB merge), Word/Excel up to 250 MB, PowerPoint up to 500 MB, Images up to 500 MB, Video clips up to 500 MB.
+
+## PDF — Organize
+- [Merge PDF](https://clinch-file.vercel.app/merge-pdf): Combine multiple PDFs into one document (up to 1 GB total).
+- [Split PDF](https://clinch-file.vercel.app/split-pdf): Split a PDF into individual pages or custom ranges.
+- [Rotate PDF](https://clinch-file.vercel.app/rotate-pdf): Rotate pages 90°, 180°, or 270°.
+- [Organize PDF](https://clinch-file.vercel.app/organize-pdf): Visually reorder, duplicate, or rotate pages.
+- [Delete Pages](https://clinch-file.vercel.app/delete-pages): Permanently remove unwanted pages.
+- [Extract Pages](https://clinch-file.vercel.app/extract-pages): Pull selected pages into a new PDF.
+- [Add Page Numbers](https://clinch-file.vercel.app/add-page-numbers): Stamp customizable page numbers.
+
+## PDF & Office — Convert
+- [PDF to Word](https://clinch-file.vercel.app/pdf-to-word): Convert searchable PDFs into editable .docx files.
+- [Word to PDF](https://clinch-file.vercel.app/word-to-pdf): Convert .docx documents into PDF.
+- [PDF to JPG](https://clinch-file.vercel.app/pdf-to-jpg): Export PDF pages as JPG or PNG images.
+- [JPG to PDF](https://clinch-file.vercel.app/jpg-to-pdf): Combine JPG, PNG, WebP, and GIF images into a PDF.
+- [Excel to PDF](https://clinch-file.vercel.app/excel-to-pdf): Convert .xlsx, .xls, and .csv spreadsheets to PDF tables.
+- [PowerPoint to PDF](https://clinch-file.vercel.app/powerpoint-to-pdf): Convert .pptx decks to PDF handouts.
+
+## Video Converter
+- [Video Converter](https://clinch-file.vercel.app/video-converter): Convert, compress, trim, mute, or extract audio from MP4, MOV, WebM, MKV, AVI, M4V, WMV, FLV, GIF, MP3, M4A, and WAV locally via FFmpeg WASM.
+
+## Mac Files Converter
+- [Mac Files](https://clinch-file.vercel.app/mac-files): Convert HEIC, HEIF, multi-page TIFF, Apple Pages, Numbers, Keynote, and macOS ICNS files into JPG, PNG, WebP, PDF, or ICO.
+
+## Image Studio
+- [Resize Image](https://clinch-file.vercel.app/resize-image): Batch resize JPG, PNG, WebP, AVIF, BMP, and SVG images by pixels, percentage, or presets.
+- [Compress Image](https://clinch-file.vercel.app/compress-image): Compress images by quality or target KB with automatic EXIF metadata stripping.
+- [Convert Image](https://clinch-file.vercel.app/convert-image): Convert between JPG, JPEG, PNG, WebP, AVIF, BMP, ICO (multi-size favicon), and SVG.
+- [Edit & Crop Image](https://clinch-file.vercel.app/edit-image): Crop, rotate, flip, adjust brightness/contrast, grayscale, watermark, and auto-trim images.
+
+## PDF — Edit & Annotate
+- [Add Watermark](https://clinch-file.vercel.app/watermark): Stamp Unicode text watermarks across PDF pages.
+- [Add Text](https://clinch-file.vercel.app/add-text): Insert multilingual Unicode text onto PDF pages.
+- [Crop PDF](https://clinch-file.vercel.app/crop-pdf): Trim margins using PDF CropBox boundaries.
+- [PDF Metadata](https://clinch-file.vercel.app/metadata): Edit or clear Title, Author, Subject, and Keywords.
+
+## PDF — Optimize & Secure
+- [Compress PDF](https://clinch-file.vercel.app/compress-pdf): Shrink PDFs losslessly with QPDF WASM or raster downsampling.
+- [OCR Scanned PDF](https://clinch-file.vercel.app/ocr-pdf): Extract searchable text locally via Tesseract.js.
+- [Protect PDF](https://clinch-file.vercel.app/protect-pdf): Encrypt PDFs with AES-128 or AES-256 passwords.
+- [Unlock PDF](https://clinch-file.vercel.app/unlock-pdf): Remove PDF passwords using QPDF WASM.

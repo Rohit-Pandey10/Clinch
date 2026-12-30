@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /share-target
+Disallow: /recent
+Disallow: /settings
 
 Sitemap: https://clinch-file.vercel.app/sitemap.xml

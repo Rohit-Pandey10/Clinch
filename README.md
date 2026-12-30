@@ -1,167 +1,169 @@
-# Clinch — 100% Client-Side PDF Workstation
+# Clinch — Private, Local-First PDF, Image, Video & Mac File Toolkit
 
 <div align="center">
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-B8341A.svg)](LICENSE)
 [![CI](https://github.com/Rohit-Pandey10/Clinch/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
-[![WCAG AA](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-success)](https://www.w3.org/WAI/WCAG21/quickref/)
-[![Offline First](https://img.shields.io/badge/PWA-Offline%20First-green)](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps)
-[![Zero Cloud Uploads](https://img.shields.io/badge/Privacy-100%25%20On--Device-brightgreen)](#zero-upload-privacy-guarantee)
+[![WCAG AA](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-176E40)](https://www.w3.org/WAI/WCAG21/quickref/)
+[![Offline First](https://img.shields.io/badge/PWA-Offline%20First-176E40)](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps)
+[![Zero Uploads](https://img.shields.io/badge/Privacy-100%25%20On--Device-181715)](#zero-upload-privacy-architecture)
 
-**A professional, authentic macOS Sequoia/Tahoe desktop PDF suite running entirely in browser RAM.**  
-Zero cloud uploads · Zero document telemetry · Zero server costs · Instant execution.
+**27 fast, free document and media tools running directly in your browser.**  
+Zero cloud uploads · Zero accounts · Zero watermarks · Higher local-compute limits · Offline-ready PWA
 
-[**Explore Live Production App**](https://clinch-file.vercel.app)
+[**Open Live App → clinch-file.vercel.app**](https://clinch-file.vercel.app)
 
 </div>
 
 ---
 
-## Overview
+## Why Clinch?
 
-**Clinch** is a production-grade personal document toolkit modeled after the macOS desktop paradigm. It provides 21 essential PDF manipulation tools directly in the browser using WebAssembly and Web Workers.
+Most online converters upload your private PDFs, contracts, photos, and videos to a remote server, impose strict file caps, and gate batch exports behind subscriptions.
 
-Your documents **never leave your device**. All decompression, rasterization, OCR neural network execution, AES-256 encryption, and format conversion happens in local browser memory.
+**Clinch runs entirely inside your browser's memory** using WebAssembly and Web Workers. Because computation happens on your own hardware:
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                             macOS Menubar & Toolbar                         │
-├──────────────────┬──────────────────────────────────────────────────────────┤
-│                  │  Tahoe Liquid Glass Spotlight (⌘K)                       │
-│  macOS           │  ┌─────────────────────────────────────────────────────┐ │
-│  Source List     │  │ 🔍 Search tools, actions, file types...         ⌘K  │ │
-│  Sidebar         │  └─────────────────────────────────────────────────────┘ │
-│                  │                                                          │
-│  • Organize (5)  │  Interactive Tool Canvas                                 │
-│  • Convert (6)   │  ┌─────────────────────────────────────────────────────┐ │
-│  • Edit (5)      │  │                                                     │ │
-│  • Optimize (1)  │  │  Client-Side WebAssembly & Web Workers Engine       │ │
-│  • Advanced (4)  │  │  (pdf-lib, PDF.js, QPDF WASM, Tesseract.js)          │ │
-│                  │  │                                                     │ │
-│                  │  └─────────────────────────────────────────────────────┘ │
-├──────────────────┴──────────────────────────────────────────────────────────┤
-│                           macOS Interactive Dock                            │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+- **100% Private:** Zero bytes of your files or passwords ever leave your device. Disconnect Wi-Fi and it still works.
+- **Higher Local Limits:** Built for desktop RAM instead of server quotas (PDF up to 500 MB / 1 GB merge, Office up to 250–500 MB, Images up to 500 MB, Video clips up to 500 MB in 32-bit FFmpeg WASM).
+- **Zero Friction:** No sign-ups, no queues, no daily caps, no watermarks.
+- **Editorial, Calm UI:** Warm archival paper / dark carbon surfaces, consistent typography scale, dedicated top-level sections (`PDF | Images | Video | Mac | Compress`), and a fast `⌘K` Spotlight command palette with typo-tolerant search.
 
 ---
 
-## Complete Tool Matrix (21 Native Tools)
+## Complete Tool Directory (27 Tools)
 
-| Category | Tool | Route | Engine / Technology | Text Preserved? |
-| :--- | :--- | :--- | :--- | :--- |
-| **Organize** | **Merge PDF** | `/merge-pdf` | `pdf-lib` vector page merging | Yes |
-| | **Split PDF** | `/split-pdf` | `pdf-lib` + `jszip` archive generation | Yes |
-| | **Rotate PDF** | `/rotate-pdf` | `pdf-lib` `/Rotate` matrix transforms | Yes |
-| | **Organize Pages** | `/organize-pdf` | `pdf-lib` + `pdfjs-dist` visual reordering | Yes |
-| | **Delete Pages** | `/delete-pages` | `pdf-lib` selective page exclusion | Yes |
-| | **Extract Pages** | `/extract-pages` | `pdf-lib` range extraction | Yes |
-| **Convert** | **PDF to JPG/PNG** | `/pdf-to-jpg` | `pdfjs-dist` Canvas renderer + `jszip` | N/A (Image) |
-| | **JPG to PDF** | `/jpg-to-pdf` | `pdf-lib` image embedder | Yes |
-| | **PDF to Word** | `/pdf-to-word` | `pdfjs-dist` + `docx` in Web Worker | Yes (Editable docx) |
-| | **Word to PDF** | `/word-to-pdf` | `mammoth` + `pdf-lib` | Yes |
-| | **Excel to PDF** | `/excel-to-pdf` | `exceljs` + `pdf-lib` + `@pdf-lib/fontkit` | Yes |
-| | **PowerPoint to PDF**| `/powerpoint-to-pdf`| `jszip` OpenXML + `pdf-lib` + fontkit | Yes |
-| **Edit** | **Watermark** | `/watermark` | `pdf-lib` with rotated offset geometry & Noto Sans Unicode | Yes |
-| | **Add Page Numbers**| `/add-page-numbers` | `pdf-lib` with CropBox/Rotate frame geometry | Yes |
-| | **Add Text** | `/add-text` | `pdf-lib` + `@pdf-lib/fontkit` (Latin + Devanagari + CJK) | Yes |
-| | **Crop PDF** | `/crop-pdf` | `pdf-lib` `/CropBox` geometry calculation | Yes |
-| | **Edit Metadata** | `/metadata` | `pdf-lib` Info Dictionary & XMP metadata | Yes |
-| **Optimize** | **Compress PDF** | `/compress-pdf` | Dual-mode: `qpdf` WASM + Canvas downsampler | Choice (Yes/No) |
-| **Advanced** | **Protect PDF** | `/protect-pdf` | ISO 32000-1 AES-256 encryption (`@pdfsmaller/pdf-encrypt`) | Yes |
-| | **Unlock PDF** | `/unlock-pdf` | `qpdf` WebAssembly decryption engine | Yes |
-| | **OCR PDF** | `/ocr-pdf` | Bundled `tesseract.js` neural network WASM | Plain Text Output |
+### PDF — Organize
+| Tool | Route | Engine |
+| :--- | :--- | :--- |
+| **Merge PDF** | `/merge-pdf` | `pdf-lib` vector merging |
+| **Split PDF** | `/split-pdf` | `pdf-lib` + `jszip` |
+| **Rotate PDF** | `/rotate-pdf` | `pdf-lib` `/Rotate` matrix transform |
+| **Organize PDF** | `/organize-pdf` | `pdf-lib` + `pdfjs-dist` drag-and-drop |
+| **Delete Pages** | `/delete-pages` | `pdf-lib` selective exclusion |
+| **Extract Pages** | `/extract-pages` | `pdf-lib` range extraction |
+| **Add Page Numbers** | `/add-page-numbers` | `pdf-lib` CropBox/Rotate-aware stamping |
 
----
+### PDF & Office — Convert
+| Tool | Route | Engine |
+| :--- | :--- | :--- |
+| **PDF to Word** | `/pdf-to-word` | `pdfjs-dist` + `docx` (Web Worker) |
+| **Word to PDF** | `/word-to-pdf` | `mammoth` + `pdf-lib` + embedded fonts |
+| **PDF to JPG** | `/pdf-to-jpg` | `pdfjs-dist` canvas renderer + `jszip` |
+| **JPG to PDF** | `/jpg-to-pdf` | `pdf-lib` image embedder |
+| **Excel to PDF** | `/excel-to-pdf` | `exceljs` + `pdf-lib` + `@pdf-lib/fontkit` |
+| **PowerPoint to PDF** | `/powerpoint-to-pdf` | `jszip` OpenXML + `pdf-lib` + fontkit |
 
-## Architecture & Design Highlights
+### Video Converter
+| Tool | Route | Engine |
+| :--- | :--- | :--- |
+| **Video Converter** | `/video-converter` | Self-hosted FFmpeg WASM (`@ffmpeg/core@0.12.6`, MIT) — MP4, MOV, WebM, MKV, AVI, M4V, WMV, FLV, animated GIF, MP3/M4A/WAV extraction, trim, mute, compress |
 
-### 1. Single Source of Truth
-All menus, sidebars, dock launchers, spotlight results, footers, and routing derive from a unified tool registry in [`src/data/tools.ts`](src/data/tools.ts), ensuring zero duplication across components.
+### Mac Files Converter
+| Tool | Route | Engine |
+| :--- | :--- | :--- |
+| **Mac Files** | `/mac-files` | `heic2any` (HEIC/HEIF), `utif2` (multi-page TIFF), `jszip` + `pdf-lib` (Pages, Numbers, Keynote QuickLook previews), pure-JS `.icns` icon extractor |
 
-### 2. Decomposed Spotlight Search
-Spotlight search is modularized into high-cohesion subcomponents:
-- `SpotlightSearchInput`: Capsule input with inline ghost completion chip (2px visual gap).
-- `SpotlightPanel`: Filter chips, dynamic format definitions (PDF, Word, Excel, PPTX), and result rows.
-- `SpotlightRow`: Top-hit row, subsequent tool rows, and quick actions.
-- `useSpotlightKeyboard`: Arrow navigation, glider animation mathematics, Tab completion, and Enter activation.
-- `SpotlightIcons`: Handcrafted SVG Tahoe icons.
+### Image Studio (JPG, PNG, WebP, AVIF, BMP, ICO, SVG)
+| Tool | Route | Engine |
+| :--- | :--- | :--- |
+| **Resize Image** | `/resize-image` | HTML Canvas + batch ZIP (exact px, %, social presets) |
+| **Compress Image** | `/compress-image` | Adjustable quality + target-KB binary search + EXIF strip |
+| **Convert Image** | `/convert-image` | Canvas + pure-JS 24-bit BMP & multi-size `.ico` encoders |
+| **Edit & Crop Image** | `/edit-image` | Crop, rotate, flip, brightness/contrast, grayscale, watermark, auto-trim |
 
-### 3. Route-Level Error Boundary
-Every tool runs within an isolated error boundary. If a corrupted PDF throws an uncaught error in a worker, the outer macOS Menubar and bottom Dock remain fully responsive, allowing users to switch tools or return to Home effortlessly without a browser crash.
+### PDF — Edit & Annotate
+| Tool | Route | Engine |
+| :--- | :--- | :--- |
+| **Add Watermark** | `/watermark` | `pdf-lib` + Noto Sans Unicode (Latin, Devanagari, Arabic, CJK) |
+| **Add Text** | `/add-text` | `pdf-lib` + `@pdf-lib/fontkit` multilingual Unicode |
+| **Crop PDF** | `/crop-pdf` | `pdf-lib` `/CropBox` boundary editing |
+| **PDF Metadata** | `/metadata` | `pdf-lib` Info dictionary & metadata sanitizer |
 
-### 4. WCAG 2.1 AA Accessibility
-- **Semantic Headings**: Authentic `<h1>` on Home and consistent hierarchy across all tool views.
-- **Accessible Skip Link**: Allows keyboard navigation to jump directly to `#main-content`.
-- **High-Contrast Design Tokens**: All badges, tertiary labels, and secondary texts pass WCAG AA (> 4.5:1 ratio).
-- **Clean ARIA Attributes**: `aria-activedescendant` is populated strictly when the combobox listbox is visible.
-
----
-
-## Zero-Upload Privacy Guarantee
-
-1. **Origin-Isolated Processing**: Document streams and array buffers are decoded inside browser memory using WebAssembly (`qpdf.wasm`) and local Web Workers (`tesseract.js`, `pdfToWord.worker.ts`).
-2. **Zero Cloud Uploads**: The application has zero backend API endpoints for document storage.
-3. **No File Telemetry**: Network activity is restricted to static asset retrieval (JS chunks, WASM binaries, font subsets).
-4. **Immediate Memory Cleanup**: Revocation hooks (`useObjectUrls`) automatically release browser object URLs and Blob references upon completion or unmount.
-
-### Vendored Client-Side Assets (`public/`)
-Because Clinch runs 100% client-side and supports offline PWA usage without external CDN dependencies, the following runtime binaries and models are vendored in `public/`:
-- **`qpdf.wasm`**: WebAssembly build of QPDF for lossless PDF compression and password decryption.
-- **`public/tesseract/`**: Tesseract.js WASM core, worker, and `eng.traineddata` model for on-device OCR.
-- **`pdf.worker-4.10.38.mjs` / `pdf.worker.min.mjs`**: Versioned PDF.js worker loaded at runtime (`src/services/pdf/pdfjsConfig.ts`, `src/workers/pdfToWord.worker.ts`) and unversioned fallback precached by `public/sw.js`.
+### PDF — Optimize & Secure
+| Tool | Route | Engine |
+| :--- | :--- | :--- |
+| **Compress PDF** | `/compress-pdf` | Dual-mode: `qpdf` WASM lossless + scan-aware raster downsampling |
+| **OCR Scanned PDF** | `/ocr-pdf` | Bundled `tesseract.js` Web Worker neural OCR |
+| **Protect PDF** | `/protect-pdf` | AES-128 / AES-256 encryption (`@pdfsmaller/pdf-encrypt`) |
+| **Unlock PDF** | `/unlock-pdf` | `qpdf` WebAssembly decryption |
 
 ---
 
-## Local Development & Testing
+## Local-Compute Limits
+
+Defined in one source of truth: [`src/config/limits.ts`](src/config/limits.ts). Hard caps exist only to prevent browser/WebAssembly out-of-memory crashes; warning thresholds inform without blocking.
+
+| Workload | Soft Warning | Hard Cap / Practical Limit |
+| :--- | :--- | :--- |
+| **PDF (standard tools)** | 500 MB | Non-blocking (browser RAM) |
+| **Merge PDF** | — | Up to 1 GB total |
+| **Images** | — | Up to 500 MB (no hard block) |
+| **Word (`.docx`)** | 100 MB | 250 MB |
+| **Excel / CSV** | 75 MB | 250 MB |
+| **PowerPoint (`.pptx`)** | 150 MB | 500 MB |
+| **OCR PDF** | — | Up to 250 MB / 100 pages |
+| **Video (FFmpeg WASM)** | — | Best under 500 MB (32-bit WASM linear memory) |
+| **Raster Guardrail** | Auto-downshift | 1 GB desktop / 256 MB low-memory + Safari `4096 px` cap |
+
+---
+
+## Zero-Upload Privacy Architecture
+
+1. **Client-Side Execution:** Every decoder, converter, compressor, OCR worker, and video transcoder runs strictly inside browser RAM and Web Workers.
+2. **Strict CSP (`vercel.json`):** No external fonts, no CDN scripts, no analytics leaking document contents. All fonts, WASM binaries, and models are self-hosted.
+3. **Automatic Cleanup:** `useObjectUrls` revokes Blob and Object URLs on completion or unmount to free memory immediately.
+4. **Offline Proof:** Load Clinch once, enable Airplane Mode, and continue converting files with zero network connectivity.
+
+### Self-Hosted Runtime Assets (`public/`)
+- **`public/qpdf.wasm`** — QPDF WebAssembly build for lossless PDF compression and decryption.
+- **`public/ffmpeg/ffmpeg-core.{js,wasm}`** — Single-threaded MIT-licensed FFmpeg WASM core (`@ffmpeg/core@0.12.6`, no `SharedArrayBuffer`/COEP required; copied automatically on `postinstall` and gitignored).
+- **`public/tesseract/`** — Tesseract.js core, worker, and English OCR language model (`eng.traineddata`).
+- **`public/pdf.worker-*.mjs`** — Versioned PDF.js worker copied at build time for reliable offline caching.
+
+---
+
+## Key Architecture Highlights
+
+- **Single Tool Registry:** [`src/data/tools.ts`](src/data/tools.ts) drives navigation menus, sidebars, search ranking, route metadata, FAQs, HowTo schema, and static SEO prerendering.
+- **Typo-Tolerant Search (`⌘K`):** [`src/services/search/ranking.ts`](src/services/search/ranking.ts) indexes tool names, subtitles, SEO keywords, file extensions, and task synonyms (e.g. `heic`, `mov to mp4`, `strip exif`, `favicon`, `pages to pdf`) with Damerau-Levenshtein typo tolerance. Both the centered navbar `⌘K` palette and the Home inline search share the same scoring engine.
+- **WCAG 2.1 AA Design System:** Unified type scale in [`tailwind.config.js`](tailwind.config.js), verified contrast tokens in [`src/styles/tokens.test.ts`](src/styles/tokens.test.ts), full keyboard navigation, and accessible skip links.
+- **Static SEO Prerendering:** Post-build script [`scripts/prerender-seo.mjs`](scripts/prerender-seo.mjs) generates dedicated HTML files, canonical URLs, Open Graph/Twitter cards, `WebApplication`/`BreadcrumbList`/`HowTo`/`FAQPage` JSON-LD, `sitemap.xml`, and service worker cache hashes for every route.
+
+---
+
+## Local Development
 
 ### Prerequisites
-- Node.js 22.6 or higher
-- npm or pnpm
+- Node.js `>= 22.6.0`
+- `npm`
 
 ### Setup
 ```bash
-# Clone the repository
 git clone https://github.com/Rohit-Pandey10/Clinch.git
 cd Clinch
-
-# Install dependencies
 npm install
-
-# Run development server
 npm run dev
 ```
 
-### Verification & Quality Commands
-
+### Verification Commands
 ```bash
-# 1. Type check & ESLint
+# Tailwind utility guard + TypeScript + ESLint
 npm run lint
 
-# 2. Vitest Unit & Integration Suite (19 files, 84 tests)
+# Vitest unit & integration suite (27 files, 196 tests)
 npm test
 
-# 3. Production Build & Static SEO Prerendering
+# Production build + static SEO prerendering (34 routes)
 npm run build
 
-# 4. Playwright End-to-End Suite & Axe WCAG AA Audit
-npx playwright test
+# Playwright end-to-end & Axe WCAG AA audit
+npm run test:e2e
 ```
 
 ---
 
-## Continuous Integration (CI)
+## Contributing & License
 
-Every commit and pull request triggers a multi-stage GitHub Actions pipeline (`.github/workflows/ci.yml`):
-1. **TypeScript Typecheck**: `tsc --noEmit`
-2. **ESLint**: Flat config validation with 0 errors
-3. **Vitest Unit Suite**: Full coverage across `services/*`, workers, and utilities
-4. **Production Build**: Vite build + SEO prerendering + SW hash generation
-5. **Playwright E2E & Axe**: End-to-end user workflows and automated WCAG AA accessibility audits against `vite preview`
-6. **Artifact Upload**: Automated test report uploads on failure for fast diagnosis
+Contributions, bug reports, and pull requests are welcome at [github.com/Rohit-Pandey10/Clinch](https://github.com/Rohit-Pandey10/Clinch).
 
----
-
-## License
-
-Clinch is open source software licensed under the [MIT License](LICENSE).
+Licensed under the [MIT License](LICENSE).

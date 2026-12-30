@@ -16,7 +16,7 @@ export interface RouteSEOInfo {
   description: string;
   keywords: string[];
   canonical: string;
-  category: 'Organize' | 'Convert' | 'Edit' | 'Optimize' | 'Advanced' | 'General';
+  category: 'Organize' | 'Convert' | 'Edit' | 'Optimize' | 'Images' | 'Advanced' | 'General';
   howToTitle?: string;
   howToSteps?: SEOHowToStep[];
   faqs?: SEOFAQ[];
@@ -26,7 +26,7 @@ export const SITE_URL = APP_URL;
 export const SITE_NAME = APP_NAME;
 export { DEFAULT_OG_IMAGE };
 
-function mapCategory(category: string): 'Organize' | 'Convert' | 'Edit' | 'Optimize' | 'Advanced' | 'General' {
+function mapCategory(category: string): RouteSEOInfo['category'] {
   switch (category) {
     case 'organize':
       return 'Organize';
@@ -36,6 +36,8 @@ function mapCategory(category: string): 'Organize' | 'Convert' | 'Edit' | 'Optim
       return 'Edit';
     case 'optimize-secure':
       return 'Optimize';
+    case 'images':
+      return 'Images';
     default:
       return 'General';
   }
@@ -43,47 +45,64 @@ function mapCategory(category: string): 'Organize' | 'Convert' | 'Edit' | 'Optim
 
 // 1. Home Route
 const HOME_SEO: RouteSEOInfo = {
-  title: 'Clinch — Free, Private PDF Tools in Your Browser',
-  description: 'Merge, split, compress, convert, and edit PDFs directly in your browser. Free, offline-ready, and 100% private with zero file uploads to any server.',
+  title: 'Clinch — Free, Private PDF, Image, Video & Mac File Tools',
+  description: 'Merge, compress, convert, and edit PDF, Word, Excel, PowerPoint, images, HEIC/Pages/Keynote, and video locally in your browser. Free, offline-ready, zero uploads.',
   keywords: [
     'pdf tools',
     'free pdf editor',
     'compress pdf',
     'merge pdf',
     'split pdf',
-    'convert pdf to word',
-    'client-side pdf',
-    'private pdf tools',
-    'offline pdf',
-    'pdf to jpg',
-    'jpg to pdf',
-    'protect pdf',
-    'ocr pdf online',
+    'pdf to word',
+    'word to pdf',
     'excel to pdf',
-    'powerpoint to pdf',
-    'zero server uploads',
-    'zero server upload pdf'
+    'pptx to pdf',
+    'ocr pdf',
+    'protect pdf',
+    'image converter',
+    'resize image',
+    'compress image',
+    'png to jpg',
+    'jpg to webp',
+    'avif to jpg',
+    'strip exif',
+    'heic to jpg',
+    'pages to pdf',
+    'keynote to pdf',
+    'tiff to jpg',
+    'icns to png',
+    'video converter',
+    'mov to mp4',
+    'mp4 to gif',
+    'mp4 to mp3',
+    'offline file converter',
+    'zero upload converter',
+    'client-side wasm'
   ],
   canonical: `${APP_URL}/`,
   category: 'General',
-  howToTitle: 'How to Use Clinch Private PDF Tools',
+  howToTitle: 'How to Convert and Edit Files Locally with Clinch',
   howToSteps: [
-    { name: 'Choose a PDF Tool', text: 'Select any tool from Organize, Convert, Edit, or Optimize & Secure categories.' },
-    { name: 'Drop Your Document', text: 'Select or drop your PDF or document file directly into the tool window.' },
-    { name: 'Process Locally & Download', text: 'Your file is modified in browser memory with zero cloud uploads. Download your finished document instantly.' }
+    { name: 'Pick a Tool', text: 'Select any PDF, Office, Image, Mac File, or Video tool from the top bar or press Cmd/Ctrl+K.' },
+    { name: 'Drop Your File', text: 'Drop your document, photo, or video clip directly into the browser window — nothing is uploaded.' },
+    { name: 'Process Locally & Download', text: 'Clinch runs WebAssembly and Web Workers inside your local RAM with generous desktop limits. Download immediately.' }
   ],
   faqs: [
     {
       question: 'Are my files uploaded to any cloud server?',
-      answer: 'Never. Clinch is built with client-side WebAssembly, PDF.js, and browser APIs. All file processing happens entirely inside your local device RAM.'
+      answer: 'Never. Clinch processes PDF, Office, image, Mac, and video files exclusively inside your browser using WebAssembly and Web Workers with zero uploads.'
     },
     {
       question: 'Is Clinch completely free to use?',
-      answer: 'Yes, 100% free with no subscriptions, no account creation, no watermarks, and no artificial daily limits.'
+      answer: 'Yes, 100% free and MIT open source — no accounts, no subscriptions, no watermarks, and no daily quotas.'
     },
     {
-      question: 'Can Clinch work without internet?',
-      answer: 'Yes! Clinch registers a Service Worker and functions as a Progressive Web App (PWA). Once loaded, core PDF manipulation tools work completely offline.'
+      question: 'What file types does Clinch support?',
+      answer: 'PDF, DOCX, XLSX/XLS/CSV, PPTX, JPG, JPEG, PNG, WebP, AVIF, BMP, ICO, SVG, HEIC, HEIF, TIFF, Pages, Numbers, Keynote, ICNS, MP4, MOV, WebM, MKV, AVI, GIF, MP3, M4A, and WAV.'
+    },
+    {
+      question: 'Can Clinch work offline?',
+      answer: 'Yes. Clinch registers a Service Worker as an offline-first PWA. Once loaded, core tools continue to work with Wi-Fi off.'
     }
   ]
 };
@@ -92,13 +111,13 @@ const HOME_SEO: RouteSEOInfo = {
 const INFO_SEO: Record<string, RouteSEOInfo> = {
   '/privacy': {
     title: 'Privacy Policy & Zero-Upload Guarantee — Clinch',
-    description: 'Learn how Clinch protects your confidential documents with 100% in-browser processing, local WebAssembly execution, and zero cloud server uploads.',
+    description: 'Learn how Clinch protects your confidential documents, photos, and videos with 100% in-browser processing, strict CSP, and zero cloud uploads.',
     keywords: [
       'clinch privacy policy',
       'zero upload pdf',
       'client side privacy',
       'local document processing',
-      'confidential pdf tools',
+      'offline video converter privacy',
       'offline pdf security'
     ],
     canonical: `${APP_URL}/privacy`,
@@ -106,17 +125,17 @@ const INFO_SEO: Record<string, RouteSEOInfo> = {
     faqs: [
       {
         question: 'Does Clinch transmit any document data over the network?',
-        answer: 'No. All document operations execute strictly within local browser RAM. Zero bytes of your files or passwords ever leave your machine.'
+        answer: 'No. All document, image, Mac, and video operations execute strictly inside local browser memory. Zero bytes of your files or passwords leave your machine.'
       },
       {
         question: 'How can I verify that my files are processed locally?',
-        answer: 'You can disconnect Wi-Fi or turn on Airplane mode; Clinch continues to work completely offline.'
+        answer: 'Disconnect Wi-Fi or turn on Airplane mode; Clinch continues to process files completely offline.'
       }
     ]
   },
   '/terms': {
     title: 'Terms of Service & MIT Open Source — Clinch',
-    description: 'Read the Clinch terms of service. Free, open-source software licensed under MIT with local document processing and zero cloud server file storage.',
+    description: 'Read the Clinch terms of service. Free, open-source software licensed under MIT with local file processing and zero cloud storage.',
     keywords: [
       'clinch terms of service',
       'mit license pdf',
@@ -128,11 +147,11 @@ const INFO_SEO: Record<string, RouteSEOInfo> = {
   },
   '/licenses': {
     title: 'Open Source Software Licenses & Credits — Clinch',
-    description: 'Review open-source licenses and software credits powering Clinch. Built with pdf-lib, PDF.js, qpdf WASM, Tesseract.js, and browser Web Standards.',
+    description: 'Review open-source licenses and software credits powering Clinch: pdf-lib, PDF.js, qpdf WASM, FFmpeg WASM (MIT), Tesseract.js, heic2any, and utif2.',
     keywords: [
       'clinch open source licenses',
       'pdf-lib license',
-      'pdf.js license',
+      'ffmpeg wasm mit',
       'qpdf license',
       'tesseract license'
     ],
@@ -141,7 +160,7 @@ const INFO_SEO: Record<string, RouteSEOInfo> = {
   }
 };
 
-// 3. Compile Registry: Home + 21 Tools + Info Routes
+// 3. Compile Registry: Home + 27 Tools + Info Routes
 export const SEO_DATA: Record<string, RouteSEOInfo> = {
   '/': HOME_SEO,
   ...Object.fromEntries(
@@ -150,7 +169,7 @@ export const SEO_DATA: Record<string, RouteSEOInfo> = {
       {
         title: tool.seo?.title || `${tool.name} — ${APP_NAME}`,
         description: tool.seo?.description || tool.description,
-        keywords: tool.seo?.keywords || [tool.name.toLowerCase(), 'pdf tool'],
+        keywords: tool.seo?.keywords || [tool.name.toLowerCase(), 'local file tool'],
         canonical: `${APP_URL}${tool.path}`,
         category: mapCategory(tool.category),
         howToTitle: tool.seo?.howToTitle,

@@ -50,6 +50,7 @@ export function updateRouteSEO(pathname: string): RouteSEOInfo {
   setMeta('property', 'og:site_name', SITE_NAME);
   setMeta('property', 'og:type', 'website');
   setMeta('property', 'og:image', DEFAULT_OG_IMAGE);
+  setMeta('property', 'og:image:alt', seo.title);
 
   // 6. Twitter / X Card
   setMeta('name', 'twitter:card', 'summary_large_image');
@@ -57,6 +58,7 @@ export function updateRouteSEO(pathname: string): RouteSEOInfo {
   setMeta('name', 'twitter:description', seo.description);
   setMeta('name', 'twitter:url', seo.canonical);
   setMeta('name', 'twitter:image', DEFAULT_OG_IMAGE);
+  setMeta('name', 'twitter:image:alt', seo.title);
 
   // 7. Dynamic JSON-LD Structured Data for this Route
   let ldJsonScript = document.getElementById('route-ld-json') as HTMLScriptElement | null;
@@ -103,9 +105,11 @@ export function updateRouteSEO(pathname: string): RouteSEOInfo {
       '@id': `${seo.canonical}#software`,
       'name': pathname === '/' ? SITE_NAME : `${seo.title.split(' — ')[0]} — ${SITE_NAME}`,
       'url': seo.canonical,
+      'image': DEFAULT_OG_IMAGE,
       'applicationCategory': 'UtilitiesApplication',
       'operatingSystem': 'Any',
       'browserRequirements': 'Requires JavaScript and modern WebAssembly support.',
+      'isAccessibleForFree': true,
       'offers': {
         '@type': 'Offer',
         'price': '0',

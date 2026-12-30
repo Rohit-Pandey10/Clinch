@@ -40,53 +40,72 @@ async function run() {
         return 'Edit';
       case 'optimize-secure':
         return 'Optimize';
+      case 'images':
+        return 'Images';
       default:
         return 'General';
     }
   }
 
   const HOME_SEO = {
-    title: 'Clinch — Free, Private PDF Tools in Your Browser',
-    description: 'Merge, split, compress, convert, and edit PDFs directly in your browser. Free, offline-ready, and 100% private with zero file uploads to any server.',
+    title: 'Clinch — Free, Private PDF, Image, Video & Mac File Tools',
+    description: 'Merge, compress, convert, and edit PDF, Word, Excel, PowerPoint, images, HEIC/Pages/Keynote, and video locally in your browser. Free, offline-ready, zero uploads.',
     keywords: [
       'pdf tools',
       'free pdf editor',
       'compress pdf',
       'merge pdf',
       'split pdf',
-      'convert pdf to word',
-      'client-side pdf',
-      'private pdf tools',
-      'offline pdf',
-      'pdf to jpg',
-      'jpg to pdf',
-      'protect pdf',
-      'ocr pdf online',
+      'pdf to word',
+      'word to pdf',
       'excel to pdf',
-      'powerpoint to pdf',
-      'zero server uploads',
-      'zero server upload pdf'
+      'pptx to pdf',
+      'ocr pdf',
+      'protect pdf',
+      'image converter',
+      'resize image',
+      'compress image',
+      'png to jpg',
+      'jpg to webp',
+      'avif to jpg',
+      'strip exif',
+      'heic to jpg',
+      'pages to pdf',
+      'keynote to pdf',
+      'tiff to jpg',
+      'icns to png',
+      'video converter',
+      'mov to mp4',
+      'mp4 to gif',
+      'mp4 to mp3',
+      'offline file converter',
+      'zero upload converter',
+      'client-side wasm'
     ],
     canonical: `${APP_URL}/`,
     category: 'General',
-    howToTitle: 'How to Use Clinch Private PDF Tools',
+    howToTitle: 'How to Convert and Edit Files Locally with Clinch',
     howToSteps: [
-      { name: 'Choose a PDF Tool', text: 'Select any tool from Organize, Convert, Edit, or Optimize & Secure categories.' },
-      { name: 'Drop Your Document', text: 'Select or drop your PDF or document file directly into the tool window.' },
-      { name: 'Process Locally & Download', text: 'Your file is modified in browser memory with zero cloud uploads. Download your finished document instantly.' }
+      { name: 'Pick a Tool', text: 'Select any PDF, Office, Image, Mac File, or Video tool from the top bar or press Cmd/Ctrl+K.' },
+      { name: 'Drop Your File', text: 'Drop your document, photo, or video clip directly into the browser window — nothing is uploaded.' },
+      { name: 'Process Locally & Download', text: 'Clinch runs WebAssembly and Web Workers inside your local RAM with generous desktop limits. Download immediately.' }
     ],
     faqs: [
       {
         question: 'Are my files uploaded to any cloud server?',
-        answer: 'Never. Clinch is built with client-side WebAssembly, PDF.js, and browser APIs. All file processing happens entirely inside your local device RAM.'
+        answer: 'Never. Clinch processes PDF, Office, image, Mac, and video files exclusively inside your browser using WebAssembly and Web Workers with zero uploads.'
       },
       {
         question: 'Is Clinch completely free to use?',
-        answer: 'Yes, 100% free with no subscriptions, no account creation, no watermarks, and no artificial daily limits.'
+        answer: 'Yes, 100% free and MIT open source — no accounts, no subscriptions, no watermarks, and no daily quotas.'
       },
       {
-        question: 'Can Clinch work without internet?',
-        answer: 'Yes! Clinch registers a Service Worker and functions as a Progressive Web App (PWA). Once loaded, core PDF manipulation tools work completely offline.'
+        question: 'What file types does Clinch support?',
+        answer: 'PDF, DOCX, XLSX/XLS/CSV, PPTX, JPG, JPEG, PNG, WebP, AVIF, BMP, ICO, SVG, HEIC, HEIF, TIFF, Pages, Numbers, Keynote, ICNS, MP4, MOV, WebM, MKV, AVI, GIF, MP3, M4A, and WAV.'
+      },
+      {
+        question: 'Can Clinch work offline?',
+        answer: 'Yes. Clinch registers a Service Worker as an offline-first PWA. Once loaded, core tools continue to work with Wi-Fi off.'
       }
     ]
   };
@@ -101,17 +120,19 @@ async function run() {
     },
     '/recent': {
       title: 'Recent Operations — Clinch',
-      description: 'View your recent PDF processing history stored securely on this device only.',
-      keywords: ['recent pdf operations', 'clinch history'],
+      description: 'View your recent PDF, image, Mac, and video processing history stored securely on this device only.',
+      keywords: ['recent file operations', 'clinch history'],
       canonical: `${APP_URL}/recent`,
       category: 'General',
+      noindex: true,
     },
     '/settings': {
       title: 'Settings & Appearance — Clinch',
       description: 'Customize theme appearance, manage local storage, and view privacy guarantees.',
-      keywords: ['clinch settings', 'theme mode', 'pdf settings'],
+      keywords: ['clinch settings', 'theme mode'],
       canonical: `${APP_URL}/settings`,
       category: 'General',
+      noindex: true,
     },
     '/privacy': {
       title: 'Privacy Policy & Zero-Upload Guarantee — Clinch',
@@ -206,6 +227,11 @@ async function run() {
       html = html.replace(/<meta name="keywords" content=".*?" \/>/s, `<meta name="keywords" content="${escapeAttr(seo.keywords.join(', '))}" />`);
     }
 
+    // Update robots meta for thin utility routes
+    if (seo.noindex) {
+      html = html.replace(/<meta name="robots" content=".*?" \/>/s, `<meta name="robots" content="noindex, follow" />`);
+    }
+
     // Update canonical link
     html = html.replace(/<link rel="canonical" href=".*?" \/>/s, `<link rel="canonical" href="${seo.canonical}" />`);
 
@@ -240,21 +266,42 @@ async function run() {
             'url': `${SITE_URL}/`
           }
         },
+        ...(routePath !== '/' ? [{
+          '@type': 'BreadcrumbList',
+          'itemListElement': [
+            { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': `${SITE_URL}/` },
+            ...(seo.category !== 'General' ? [{ '@type': 'ListItem', 'position': 2, 'name': seo.category, 'item': `${SITE_URL}/#${seo.category.toLowerCase()}` }] : []),
+            { '@type': 'ListItem', 'position': seo.category !== 'General' ? 3 : 2, 'name': toolPureName, 'item': seo.canonical }
+          ]
+        }] : []),
         {
           '@type': 'WebApplication',
           '@id': `${seo.canonical}#software`,
           'name': toolPureName,
           'description': seo.description,
           'url': seo.canonical,
+          'image': DEFAULT_OG_IMAGE,
           'applicationCategory': 'UtilitiesApplication',
           'operatingSystem': 'Any',
           'browserRequirements': 'Requires JavaScript and modern WebAssembly support.',
+          'isAccessibleForFree': true,
           'offers': {
             '@type': 'Offer',
             'price': '0',
             'priceCurrency': 'USD'
           }
         },
+        ...(seo.howToSteps && seo.howToSteps.length > 0 ? [{
+          '@type': 'HowTo',
+          'name': seo.howToTitle || `How to use ${toolPureName}`,
+          'description': seo.description,
+          'step': seo.howToSteps.map((step, idx) => ({
+            '@type': 'HowToStep',
+            'position': idx + 1,
+            'name': step.name,
+            'text': step.text
+          }))
+        }] : []),
         ...(seo.faqs && seo.faqs.length > 0 ? [{
           '@type': 'FAQPage',
           '@id': `${seo.canonical}#faq`,
@@ -290,9 +337,11 @@ async function run() {
   const today = new Date().toISOString().split('T')[0];
   console.log(`Generating sitemap.xml with real build date ${today} (dropping changefreq and priority)...`);
 
-  const sitemapUrls = Object.values(SEO_DATA).map((seo) => {
-    return `  <url>\n    <loc>${seo.canonical}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`;
-  }).join('\n');
+  const sitemapUrls = Object.values(SEO_DATA)
+    .filter((seo) => !seo.noindex)
+    .map((seo) => {
+      return `  <url>\n    <loc>${seo.canonical}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`;
+    }).join('\n');
 
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`;
 
