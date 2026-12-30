@@ -40,19 +40,16 @@ export const AppWindowLayout: React.FC = () => {
     setCollapsedSections(prev => ({ ...prev, [id]: !prev[id] }));
   };
 
-  // Listen to open-mobile-tool-picker custom event
   useEffect(() => {
     const handleOpenPicker = () => setMobilePickerOpen(true);
     window.addEventListener('open-mobile-tool-picker', handleOpenPicker);
     return () => window.removeEventListener('open-mobile-tool-picker', handleOpenPicker);
   }, []);
 
-  // Close mobile picker on route change
   useEffect(() => {
     setMobilePickerOpen(false);
   }, [location.pathname]);
 
-  // 4 canonical consolidated categories
   const sidebarCategories = useMemo(() => {
     return CATEGORIES.map(cat => ({
       id: cat.id,
@@ -65,44 +62,41 @@ export const AppWindowLayout: React.FC = () => {
 
   return (
     <div className="w-full flex-1 flex flex-col min-h-0 min-[901px]:h-full min-[901px]:overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-1)] select-none">
-      {/* Outer Window Container: Subtle 1px border & flat surface matching Stitch */}
       <div
-        className={`w-full flex flex-1 min-h-0 relative bg-[var(--bg-window)] border-t border-[var(--border)] ${
+        className={`w-full flex flex-1 min-h-0 relative bg-[var(--bg-window)] ${
           isDesktop
-            ? 'h-full max-h-[calc(100vh-44px)] overflow-hidden'
-            : 'min-h-[calc(100vh-44px)] overflow-visible'
+            ? 'h-full max-h-[calc(100vh-48px)] overflow-hidden'
+            : 'min-h-[calc(100vh-48px)] overflow-visible'
         }`}
       >
-        {/* =========================================================================
-            FIXED 240px SIDEBAR (Desktop >= 900px)
-            #0F0F13 dark / #F6F6F8 light, 1px right border, thin overlay scroll,
-            Selected row = hover tone + accent-text icon
-           ========================================================================= */}
+        {/* FIXED 232px ARCHIVAL RAIL SIDEBAR (Desktop >= 900px) */}
         {isSidebarOpen && (
           <aside
-            className="w-[240px] shrink-0 bg-[var(--bg-sidebar)] border-r border-[var(--border)] hidden min-[901px]:flex flex-col h-full overflow-hidden select-none transition-all duration-150"
+            className="w-[232px] shrink-0 bg-[var(--bg-sidebar)] border-r border-[var(--border)] hidden min-[901px]:flex flex-col h-full overflow-hidden select-none transition-colors"
             aria-label="PDF Tools Navigation"
           >
-            {/* Scrollable Categories List */}
-            <div className="flex-1 min-h-0 overflow-y-auto px-3 pt-3 pb-12 space-y-4 thin-scrollbar">
-              {/* Home Navigation Item */}
+            <div className="flex-1 min-h-0 overflow-y-auto px-3 pt-3 pb-8 space-y-4 thin-scrollbar">
+              {/* Home / Workbench Item */}
               <div className="flex flex-col">
                 <Link
                   to="/"
                   aria-current={isHome ? 'page' : undefined}
-                  className={`w-full h-8 flex items-center gap-2.5 px-2.5 rounded-control text-left transition-colors text-sm ${
+                  className={`relative w-full h-9 flex items-center gap-2.5 px-2.5 rounded-control text-left transition-colors ${
                     isHome
-                      ? 'bg-[var(--bg-hover)] text-[var(--text-1)] font-medium'
-                      : 'border border-transparent text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--bg-hover)] font-normal'
+                      ? 'bg-[var(--bg-hover)] text-[var(--text-1)] font-semibold'
+                      : 'text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--bg-hover)] font-normal'
                   }`}
                 >
+                  {isHome && (
+                    <span className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-full bg-[var(--primary)]" aria-hidden="true" />
+                  )}
                   <HomeIcon
                     strokeWidth={1.75}
                     className={`w-4 h-4 shrink-0 ${
                       isHome ? 'text-[var(--accent-text)]' : 'text-[var(--text-3)]'
                     }`}
                   />
-                  <span className="font-label text-label-md">Home</span>
+                  <span className="font-label text-label-md">Workbench</span>
                 </Link>
               </div>
 
@@ -114,7 +108,7 @@ export const AppWindowLayout: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => toggleSection(cat.id)}
-                      className="w-full flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[var(--text-3)] px-2.5 py-1 rounded-control hover:text-[var(--text-2)] transition-colors select-none group"
+                      className="w-full flex items-center justify-between font-mono text-xs uppercase tracking-[0.06em] text-[var(--text-3)] px-2.5 py-1 rounded-control hover:text-[var(--text-1)] transition-colors select-none"
                     >
                       <span>{cat.label}</span>
                       <ChevronDown
@@ -128,18 +122,21 @@ export const AppWindowLayout: React.FC = () => {
                       <div className="space-y-0.5 pt-0.5">
                         {cat.tools.map((tool) => {
                           const isActive = !isHome && location.pathname === tool.path;
-                          const isBeta = tool.badge === 'Beta' && (tool.id === 'excel-to-pdf' || tool.id === 'powerpoint-to-pdf');
+                          const isBeta = tool.badge === 'Beta';
 
                           return (
                             <Link
                               key={tool.id}
                               to={tool.path}
-                              className={`w-full h-8 flex items-center gap-2.5 px-2.5 rounded-control text-left transition-colors text-sm ${
+                              className={`relative w-full h-[30px] flex items-center gap-2.5 px-2.5 rounded-control text-left transition-colors ${
                                 isActive
                                   ? 'bg-[var(--bg-hover)] text-[var(--text-1)] font-medium'
-                                  : 'border border-transparent text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--bg-hover)] font-normal'
+                                  : 'text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--bg-hover)] font-normal'
                               }`}
                             >
+                              {isActive && (
+                                <span className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-full bg-[var(--primary)]" aria-hidden="true" />
+                              )}
                               <DynamicIcon
                                 name={tool.iconName}
                                 strokeWidth={1.75}
@@ -151,7 +148,7 @@ export const AppWindowLayout: React.FC = () => {
                               <span className="truncate flex-1 font-body text-caption">{tool.name}</span>
 
                               {isBeta && (
-                                <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-[var(--warning-bg)] text-[var(--warning-fg)] shrink-0">
+                                <span className="font-mono text-xs px-1.5 py-0.5 rounded bg-[var(--warning-bg)] text-[var(--warning-fg)] shrink-0 leading-none">
                                   Beta
                                 </span>
                               )}
@@ -165,16 +162,14 @@ export const AppWindowLayout: React.FC = () => {
               })}
             </div>
 
-            {/* Pinned Footer Links in Sidebar */}
-            <div className="p-3 border-t border-[var(--border)] flex items-center justify-between text-xs text-[var(--text-2)] font-normal shrink-0 bg-[var(--bg-sidebar)]">
+            {/* Quiet Rail Footer */}
+            <div className="px-4 py-3 border-t border-[var(--border)] flex items-center justify-between text-xs text-[var(--text-3)] font-normal shrink-0 bg-[var(--bg-sidebar)]">
               <Link to="/privacy" className="hover:text-[var(--text-1)] transition-colors">
                 Privacy
               </Link>
-              <span>·</span>
               <Link to="/terms" className="hover:text-[var(--text-1)] transition-colors">
                 Terms
               </Link>
-              <span>·</span>
               <a
                 href={REPO_URL}
                 target="_blank"
@@ -187,12 +182,7 @@ export const AppWindowLayout: React.FC = () => {
           </aside>
         )}
 
-        {/* =========================================================================
-            MAIN WORKSPACE
-            #0B0B0E dark / #FFFFFF light (--bg-window)
-            Independently scrolling on desktop (>= 900px), natural full-page scroll on mobile (< 900px).
-            Centered content max-w-[760px] (content-max).
-           ========================================================================= */}
+        {/* MAIN WORKSPACE */}
         <div
           id="main-scroll-pane"
           role="region"
@@ -202,54 +192,51 @@ export const AppWindowLayout: React.FC = () => {
           }`}
         >
           <div className="flex-1 flex flex-col min-w-0">
-            <div className={`w-full mx-auto flex-1 flex flex-col ${isHome ? 'max-w-[760px]' : 'max-w-[720px]'}`}>
+            <div className={`w-full mx-auto flex-1 flex flex-col ${isHome ? 'max-w-[960px]' : 'max-w-[760px]'}`}>
               <Outlet />
             </div>
           </div>
         </div>
       </div>
 
-      {/* =========================================================================
-          MOBILE BOTTOM-SHEET TOOL PICKER (< 900px)
-          44px min touch targets, clean categorization
-         ========================================================================= */}
+      {/* Tablet / Compact Tool Picker (< 900px) */}
       {mobilePickerOpen && (
         <div
-          className="min-[901px]:hidden fixed inset-0 z-50 bg-[var(--bg-canvas)]/80 flex flex-col justify-end"
+          className="min-[901px]:hidden fixed inset-0 z-50 bg-[var(--bg-overlay)] flex flex-col justify-end"
           onClick={() => setMobilePickerOpen(false)}
         >
           <div
-            className="w-full max-h-[85vh] bg-[var(--bg-card)] border-t border-[var(--border)] rounded-t-[18px] p-4 overflow-y-auto space-y-4 shadow-elevated"
+            className="w-full max-h-[85vh] bg-[var(--bg-card)] border-t border-[var(--border)] rounded-t-card p-5 overflow-y-auto space-y-5 shadow-elevated"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-label="All PDF tools"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
-              <span className="font-semibold text-sm text-[var(--text-1)]">All PDF Tools</span>
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
+              <span className="font-headline font-semibold text-base text-[var(--text-1)]">All PDF Tools</span>
               <button
                 type="button"
                 onClick={() => setMobilePickerOpen(false)}
-                className="min-w-[44px] min-h-[44px] rounded-control flex items-center justify-center text-[var(--text-2)] hover:text-[var(--text-1)]"
+                className="min-w-[44px] min-h-[44px] -mr-2 rounded-control flex items-center justify-center text-[var(--text-2)] hover:text-[var(--text-1)]"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-5">
               {sidebarCategories.map((cat) => (
-                <div key={cat.id} className="space-y-1.5">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-3)] px-1">
+                <div key={cat.id} className="space-y-2">
+                  <div className="font-mono text-xs uppercase tracking-[0.06em] text-[var(--text-3)] px-1">
                     {cat.label}
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
                     {cat.tools.map((tool) => (
                       <Link
                         key={tool.id}
                         to={tool.path}
-                        className="p-2.5 rounded-card bg-[var(--bg-card)] border border-[var(--border)] hover:bg-[var(--bg-hover)] text-xs font-medium text-[var(--text-1)] flex items-center gap-2"
+                        className="min-h-[44px] px-2 py-2 hover:bg-[var(--bg-hover)] text-sm font-medium text-[var(--text-1)] flex items-center gap-3 transition-colors"
                       >
-                        <DynamicIcon name={tool.iconName} className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+                        <DynamicIcon name={tool.iconName} className="w-4 h-4 text-[var(--text-3)] shrink-0" />
                         <span className="truncate">{tool.name}</span>
                       </Link>
                     ))}

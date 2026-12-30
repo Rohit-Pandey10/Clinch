@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import { TOOL_CATEGORIES, getToolsByCategory, MobileCategory, TOOLS_REGISTRY, ToolItem } from '../../config/tools';
+import { TOOL_CATEGORIES, getToolsByCategory, MobileCategory, ToolItem } from '../../config/tools';
 
 export const MobileAllTools: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>('all');
@@ -11,17 +11,19 @@ export const MobileAllTools: React.FC = () => {
     ...TOOL_CATEGORIES,
   ];
 
-  const getCategoryBorderClass = (catId: MobileCategory) => {
+  const getCategoryDotColor = (catId: MobileCategory) => {
     switch (catId) {
       case 'organize':
-        return 'border-cat-organize-light dark:border-cat-organize-dark';
+        return 'var(--cat-organize)';
       case 'convert':
-        return 'border-cat-convert-light dark:border-cat-convert-dark';
+        return 'var(--cat-convert)';
       case 'optimize':
-        return 'border-cat-optimize-light dark:border-cat-optimize-dark';
+        return 'var(--cat-optimize)';
+      case 'images':
+        return 'var(--cat-images)';
       case 'security':
       default:
-        return 'border-cat-edit-light dark:border-cat-edit-dark';
+        return 'var(--cat-edit)';
     }
   };
 
@@ -30,17 +32,15 @@ export const MobileAllTools: React.FC = () => {
     : TOOL_CATEGORIES.filter((c) => c.id === activeCategory);
 
   return (
-    <div className="flex flex-col gap-gutter-lg pt-gutter-sm">
-      {/* Title */}
-      <h1 className="font-display text-display-lg text-light-on-surface dark:text-dark-on-surface font-bold tracking-tight">
+    <div className="flex flex-col gap-5 pt-2">
+      <h1 className="font-display text-[1.875rem] font-bold leading-tight tracking-[-0.025em] text-[var(--text-1)]">
         All Tools
       </h1>
 
-      {/* Category Segmented Scrollable Control */}
       <div
         role="tablist"
         aria-label="Tool categories"
-        className="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar -mx-page-margin px-page-margin py-1"
+        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-5 px-5 py-0.5"
       >
         {categories.map((cat) => {
           const isActive = activeCategory === cat.id;
@@ -51,10 +51,10 @@ export const MobileAllTools: React.FC = () => {
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveCategory(cat.id)}
-              className={`shrink-0 min-h-[40px] px-gutter-md rounded-full font-label text-label-md transition-all duration-state-change ${
+              className={`shrink-0 min-h-[36px] px-2.5 rounded-control font-label text-xs transition-colors ${
                 isActive
-                  ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-semibold shadow-xs'
-                  : 'bg-light-surface/90 dark:bg-dark-surface/90 border border-light-outline dark:border-dark-outline text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface active:bg-light-surface-raised dark:active:bg-dark-surface-raised'
+                  ? 'bg-[var(--primary)] text-[var(--primary-fg)] font-semibold'
+                  : 'bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-2)] active:bg-[var(--bg-hover)]'
               }`}
             >
               {cat.label}
@@ -63,41 +63,47 @@ export const MobileAllTools: React.FC = () => {
         })}
       </div>
 
-      {/* Text-First List (No icons on rows, 3px category left accent on headers) */}
-      <div className="flex flex-col gap-gutter-xl pb-24">
+      <div className="flex flex-col gap-7">
         {visibleGroups.map((group) => {
           const tools = getToolsByCategory(group.id);
           if (tools.length === 0) return null;
 
           return (
-            <section key={group.id} aria-label={`${group.label} tools`} className="flex flex-col gap-gutter-sm">
-              <h2 className={`border-l-[3px] ${getCategoryBorderClass(group.id)} pl-2.5 font-badge text-badge uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant font-semibold`}>
-                {group.label}
-              </h2>
+            <section key={group.id} aria-label={`${group.label} tools`} className="flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <span
+                  className="w-2 h-2 rounded-full shrink-0"
+                  style={{ backgroundColor: getCategoryDotColor(group.id) }}
+                  aria-hidden="true"
+                />
+                <h2 className="font-mono text-xs uppercase tracking-[0.06em] text-[var(--text-3)]">
+                  {group.label}
+                </h2>
+              </div>
 
-              <div className="rounded-xl bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-xl border border-light-outline dark:border-dark-outline divide-y divide-light-outline dark:divide-dark-outline overflow-hidden shadow-sm">
+              <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border)]">
                 {tools.map((tool: ToolItem) => (
                   <Link
                     key={tool.id}
                     to={tool.path}
-                    className="min-h-[64px] px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md active:bg-light-surface-raised dark:active:bg-dark-surface-raised transition-colors"
+                    className="min-h-[60px] py-3 flex items-center justify-between gap-3 active:bg-[var(--bg-hover)]/60 transition-colors"
                   >
                     <div className="flex flex-col min-w-0">
-                      <div className="flex items-center gap-gutter-sm flex-wrap">
-                        <span className="font-headline text-headline-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-headline text-[0.9375rem] font-semibold text-[var(--text-1)]">
                           {tool.name}
                         </span>
                         {tool.isExperimental && (
-                          <span className="px-2 py-0.5 rounded-full bg-light-warning dark:bg-dark-warning text-light-on-warning dark:text-dark-on-warning font-label text-badge font-semibold">
-                            Experimental
+                          <span className="px-1.5 py-0.5 rounded bg-[var(--warning-bg)] text-[var(--warning-fg)] font-mono text-xs leading-none">
+                            Beta
                           </span>
                         )}
                       </div>
-                      <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                      <span className="font-caption text-caption text-[var(--text-2)] leading-snug">
                         {tool.mobileSubtitle}
                       </span>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-light-on-surface-subtle dark:text-dark-on-surface-subtle shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <ChevronRight className="w-4 h-4 text-[var(--text-3)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   </Link>
                 ))}
               </div>

@@ -18,7 +18,7 @@ export interface PDFPageInfo {
   originalIndex: number; // 0-based index in the source doc
 }
 
-export type ToolCategory = 'organize' | 'convert' | 'edit' | 'optimize-secure';
+export type ToolCategory = 'organize' | 'convert' | 'edit' | 'optimize-secure' | 'images';
 
 export interface SEOHowToStep {
   name: string;

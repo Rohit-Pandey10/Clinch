@@ -26,10 +26,14 @@ import {
   Lock,
   Unlock,
   FileText,
+  Maximize2,
+  ImageDown,
+  ArrowLeftRight,
+  SlidersHorizontal,
   LucideIcon,
 } from 'lucide-react';
 
-export type MobileCategory = 'organize' | 'convert' | 'optimize' | 'security';
+export type MobileCategory = 'organize' | 'convert' | 'optimize' | 'security' | 'images';
 
 export interface ToolItem {
   id: string;
@@ -47,6 +51,7 @@ export interface ToolItem {
 export const TOOL_CATEGORIES: { id: MobileCategory; label: string }[] = [
   { id: 'organize', label: 'Organize' },
   { id: 'convert', label: 'Convert' },
+  { id: 'images', label: 'Images' },
   { id: 'optimize', label: 'Optimize & Secure' },
   { id: 'security', label: 'Security' },
 ];
@@ -73,6 +78,10 @@ export const TOOL_ICON_MAP: Record<string, LucideIcon> = {
   Info,
   Lock,
   Unlock,
+  Maximize2,
+  ImageDown,
+  ArrowLeftRight,
+  SlidersHorizontal,
 };
 
 export function getToolIcon(iconNameOrToolId: string): LucideIcon {
@@ -210,7 +219,6 @@ export const TOOLS_REGISTRY: ToolItem[] = [
     keywords: ['word to pdf', 'docx to pdf', 'doc', 'convert word'],
     iconName: 'FileType2',
     isPopular: false,
-    isExperimental: true,
   },
   {
     id: 'excel-to-pdf',
@@ -222,7 +230,6 @@ export const TOOLS_REGISTRY: ToolItem[] = [
     keywords: ['excel to pdf', 'xlsx', 'csv', 'sheets', 'tables', 'spreadsheet'],
     iconName: 'FileSpreadsheet',
     isPopular: false,
-    isExperimental: true,
   },
   {
     id: 'powerpoint-to-pdf',
@@ -234,7 +241,6 @@ export const TOOLS_REGISTRY: ToolItem[] = [
     keywords: ['powerpoint to pdf', 'pptx', 'presentation', 'slides', 'ppt'],
     iconName: 'Presentation',
     isPopular: false,
-    isExperimental: true,
   },
 
   // Optimize & Edit
@@ -310,7 +316,7 @@ export const TOOLS_REGISTRY: ToolItem[] = [
     id: 'protect-pdf',
     name: 'Protect',
     path: '/protect-pdf',
-    description: 'Add military-grade AES-256 password encryption to your PDF document.',
+    description: 'Add AES-256 password encryption to your PDF document.',
     mobileSubtitle: 'Lock PDF with an AES-256 password',
     category: 'security',
     keywords: ['protect', 'password', 'encrypt', 'lock', 'secure', 'aes-256'],
@@ -326,6 +332,52 @@ export const TOOLS_REGISTRY: ToolItem[] = [
     category: 'security',
     keywords: ['unlock', 'decrypt', 'remove password', 'open protected'],
     iconName: 'Unlock',
+    isPopular: false,
+  },
+
+  // Images
+  {
+    id: 'resize-image',
+    name: 'Resize Image',
+    path: '/resize-image',
+    description: 'Resize JPG, PNG, and WebP images by exact pixels, percent, or presets.',
+    mobileSubtitle: 'Change image dimensions or scale',
+    category: 'images',
+    keywords: ['resize', 'image', 'photo', 'jpg', 'jpeg', 'png', 'webp', 'dimensions', 'width', 'height', 'scale'],
+    iconName: 'Maximize2',
+    isPopular: false,
+  },
+  {
+    id: 'compress-image',
+    name: 'Compress Image',
+    path: '/compress-image',
+    description: 'Shrink JPG, PNG, and WebP file sizes by quality or target KB locally.',
+    mobileSubtitle: 'Shrink photo size to target KB',
+    category: 'images',
+    keywords: ['compress image', 'reduce photo size', 'jpg', 'jpeg', 'png', 'webp', 'kb', 'strip exif', 'optimize image'],
+    iconName: 'ImageDown',
+    isPopular: false,
+  },
+  {
+    id: 'convert-image',
+    name: 'Convert Image',
+    path: '/convert-image',
+    description: 'Convert between JPG, PNG, WebP, BMP, and GIF formats in batch.',
+    mobileSubtitle: 'Switch between JPG, PNG & WebP',
+    category: 'images',
+    keywords: ['convert image', 'png to jpg', 'jpg to png', 'webp to jpg', 'jpg to webp', 'png to webp', 'format'],
+    iconName: 'ArrowLeftRight',
+    isPopular: false,
+  },
+  {
+    id: 'edit-image',
+    name: 'Edit & Crop Image',
+    path: '/edit-image',
+    description: 'Crop, rotate, flip, adjust tone, watermark, and trim images locally.',
+    mobileSubtitle: 'Crop, rotate, filter & watermark',
+    category: 'images',
+    keywords: ['edit image', 'crop image', 'rotate image', 'flip', 'grayscale', 'brightness', 'contrast', 'watermark', 'auto trim'],
+    iconName: 'SlidersHorizontal',
     isPopular: false,
   },
 ];

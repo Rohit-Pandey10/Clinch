@@ -66,15 +66,14 @@ export const OCRPDF: React.FC = () => {
   return (
     <ToolLayout
       title="OCR Scanned PDF"
-      description="Extract machine-readable text from scanned PDFs, photos, and rasterized documents using in-browser optical character recognition."
+      description="Extract searchable text from scanned PDFs and image-based documents locally in your browser."
       iconName="ScanText"
-      badge="OCR"
     >
       {status === 'processing' && (
         <ProcessingIndicator
           progress={progress}
           statusText={statusText}
-          subText="Analyzing pixel patterns and running Tesseract OCR locally in a background WebAssembly thread. Note: The first run may take a few seconds while neural network models initialize."
+          subText="Recognizing text locally. The first run may take a few seconds while language data loads."
         />
       )}
 
@@ -87,22 +86,16 @@ export const OCRPDF: React.FC = () => {
       )}
 
       {status === 'idle' && !file && (
-        <div className="space-y-4">
-          {/* Data-light engine notice */}
-          <div data-testid="ocr-engine-notice" className="p-3 rounded-[8px] bg-[var(--accent-tint)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-[var(--text-2)]">
-            <div className="flex items-center gap-2 font-medium text-[var(--text-1)]">
-              <span>🧠 Neural OCR Engine</span>
-              <span className="text-xs px-1.5 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--border)] tabular-nums">~15 MB</span>
-            </div>
-            <span className="text-caption text-text-3">Downloaded once and cached in browser storage for instant offline use</span>
-          </div>
-
+        <div className="space-y-3">
           <FileDropzone
             onFilesSelected={handleFileSelected}
             multiple={false}
-            title="Select a scanned PDF for OCR"
-            description="Drop any scanned document or picture-based PDF to recognize text."
+            title="Select a scanned PDF"
+            description="Drop a scanned or image-based PDF to extract text."
           />
+          <p data-testid="ocr-engine-notice" className="font-mono text-xs text-[var(--text-3)] text-center tabular-nums">
+            English OCR · downloads ~15 MB language data once for offline use
+          </p>
         </div>
       )}
 
@@ -131,8 +124,8 @@ export const OCRPDF: React.FC = () => {
               >
                 <option value="eng">English (bundled offline)</option>
               </select>
-              <p className="text-sm text-text-2">
-                OCR models run 100% locally on your machine with zero server uploads. Note that the first run may take a few seconds to load neural network weights into browser memory.
+              <p className="text-caption text-[var(--text-2)]">
+                Runs locally in your browser. The first run downloads English language data once and caches it offline.
               </p>
             </div>
           </div>

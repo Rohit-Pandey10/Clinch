@@ -1,11 +1,6 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
-import {
-  Presentation,
-  AlertTriangle,
-  Info,
-  CheckCircle2,
-} from 'lucide-react';
+import { Presentation, Info, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { ToolLayout } from '../components/tools/ToolLayout';
 import { FileDropzone } from '../components/upload/FileDropzone';
 import { Button } from '../components/common/Button';
@@ -15,18 +10,28 @@ import { ProcessingError } from '../components/processing/ProcessingError';
 import { LegacyOfficeNotice } from '../components/common/LegacyOfficeNotice';
 import { SuggestedToolNotice } from '../components/common/SuggestedToolNotice';
 import { validatePptxFile, SuggestedTool } from '../utils/fileValidation';
-import { convertPptxToPDF, PptxConversionResult } from '../services/pdf/pptx';
+import {
+  convertPptxToPDF,
+  inspectPptxFile,
+  isCancelledError,
+  PptxConversionResult,
+  PptxInspectMeta,
+} from '../services/pdf/pptx';
 import { downloadFile } from '../utils/download';
+import { formatFileSize } from '../utils/formatFileSize';
 
 export const PowerPointToPDF: React.FC = () => {
   const location = useLocation();
   const [file, setFile] = useState<File | null>(null);
+  const [deckMeta, setDeckMeta] = useState<PptxInspectMeta | null>(null);
+  const [fileWarning, setFileWarning] = useState<string | null>(null);
 
   // Status & Progress
   const [status, setStatus] = useState<'idle' | 'processing' | 'success' | 'error' | 'legacy'>('idle');
   const [progress, setProgress] = useState(0);
   const [statusText, setStatusText] = useState('');
   const [subText, setSubText] = useState('');
+  const [countText, setCountText] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [legacyFileName, setLegacyFileName] = useState('');
   const [suggestedTool, setSuggestedTool] = useState<SuggestedTool | null>(null);
@@ -34,15 +39,35 @@ export const PowerPointToPDF: React.FC = () => {
   // Result
   const [result, setResult] = useState<PptxConversionResult | null>(null);
 
-  // Cancellation callback ref
+  // Cancellation & mount safety refs
   const cancelRef = useRef<(() => void) | null>(null);
+  const isMountedRef = useRef(true);
+  const initialHandledRef = useRef(false);
 
-  const handleFileSelected = async (files: File[]) => {
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (cancelRef.current) {
+        cancelRef.current();
+        cancelRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleFileSelected = useCallback(async (files: File[]) => {
     if (files.length === 0) return;
     const selected = files[0];
     setSuggestedTool(null);
+    setDeckMeta(null);
+    setFileWarning(null);
+    setResult(null);
+    setErrorMessage('');
+    setLegacyFileName('');
 
     const validation = await validatePptxFile(selected);
+    if (!isMountedRef.current) return;
+
     if (!validation.valid) {
       if (validation.isLegacy) {
         setLegacyFileName(selected.name);
@@ -56,52 +81,70 @@ export const PowerPointToPDF: React.FC = () => {
         setFile(null);
         return;
       }
+      setFile(selected);
       setErrorMessage(validation.error || 'Invalid PowerPoint file.');
       setStatus('error');
       return;
     }
 
     setFile(selected);
+    setFileWarning(validation.warning || null);
     setStatus('idle');
-    setResult(null);
-    setErrorMessage('');
-    setLegacyFileName('');
-  };
+
+    // Lightweight metadata read for real slide count & aspect ratio
+    const meta = await inspectPptxFile(selected);
+    if (isMountedRef.current && meta) {
+      setDeckMeta(meta);
+    }
+  }, []);
 
   useEffect(() => {
-    if (location.state && (location.state as any).initialFiles) {
-      handleFileSelected((location.state as any).initialFiles);
+    if (initialHandledRef.current) return;
+    const state = location.state as { initialFiles?: File[] } | null;
+    if (state?.initialFiles && state.initialFiles.length > 0) {
+      initialHandledRef.current = true;
+      handleFileSelected(state.initialFiles);
     }
-  }, [location.state]);
+  }, [location.state, handleFileSelected]);
 
   const handleConvert = async () => {
     if (!file) return;
 
     setStatus('processing');
     setProgress(5);
-    setStatusText('Parsing presentation structure and slide geometries...');
-    setSubText('Reading DrawingML shape coordinates, text boxes, and embedded media.');
+    setStatusText('Reading presentation structure');
+    setSubText('Inspecting slide dimensions, theme colors, and embedded media locally.');
+    setCountText('');
 
     try {
       const conversionResult = await convertPptxToPDF(
         file,
         (current, total, percent) => {
+          if (!isMountedRef.current) return;
           setProgress(percent);
-          setStatusText(`Converting slide ${current} of ${total}...`);
-          setSubText('Typesetting text runs and drawing vector geometries.');
+          if (current > 0 && total > 0) {
+            setStatusText(`Converting slide ${current} of ${total}`);
+            setCountText(`Slide ${current} / ${total}`);
+            setSubText('Wrapping text, rendering shapes, and embedding media.');
+          }
         },
         (cancelFn) => {
           cancelRef.current = cancelFn;
         }
       );
 
+      if (!isMountedRef.current) return;
       setResult(conversionResult);
       setStatus('success');
-    } catch (err: any) {
-      if (err.message?.includes('cancelled')) {
+    } catch (err: unknown) {
+      if (!isMountedRef.current) return;
+      if (isCancelledError(err)) {
         setStatus('idle');
+        setProgress(0);
+        setCountText('');
       } else {
-        setErrorMessage(err.message || 'Failed to convert presentation to PDF.');
+        const message = err instanceof Error ? err.message : 'Failed to convert presentation to PDF.';
+        setErrorMessage(message);
         setStatus('error');
       }
     } finally {
@@ -114,38 +157,56 @@ export const PowerPointToPDF: React.FC = () => {
       cancelRef.current();
       cancelRef.current = null;
     }
+    setStatus('idle');
+    setProgress(0);
+    setCountText('');
   };
+
+  const outputFilename = file ? `${file.name.replace(/\.[^/.]+$/, '')}.pdf` : 'presentation.pdf';
 
   const handleDownload = () => {
     if (!result?.pdfBytes || !file) return;
-    const baseName = file.name.replace(/\.[^/.]+$/, '');
-    downloadFile(result.pdfBytes, `${baseName}.pdf`);
+    downloadFile(result.pdfBytes, outputFilename);
   };
 
   const handleReset = () => {
-    handleCancel();
+    if (cancelRef.current) {
+      cancelRef.current();
+      cancelRef.current = null;
+    }
     setFile(null);
+    setDeckMeta(null);
+    setFileWarning(null);
     setResult(null);
     setStatus('idle');
     setProgress(0);
+    setCountText('');
     setErrorMessage('');
     setLegacyFileName('');
     setSuggestedTool(null);
   };
 
   const skipped = result?.skippedElements;
-  const totalSkipped = skipped
-    ? skipped.charts + skipped.smartArt + skipped.videos + skipped.animations + skipped.complexGradients
-    : 0;
+  const skippedItems = skipped
+    ? [
+        skipped.charts > 0 ? `${skipped.charts} chart${skipped.charts === 1 ? '' : 's'} (requires Excel calculation engine)` : null,
+        skipped.smartArt > 0 ? `${skipped.smartArt} SmartArt diagram${skipped.smartArt === 1 ? '' : 's'}` : null,
+        skipped.videos > 0 ? `${skipped.videos} embedded video${skipped.videos === 1 ? '' : 's'}` : null,
+        skipped.animations > 0 ? `${skipped.animations} animation sequence${skipped.animations === 1 ? '' : 's'} omitted for static PDF` : null,
+        skipped.complexGradients > 0 ? `${skipped.complexGradients} gradient fill${skipped.complexGradients === 1 ? '' : 's'} flattened to solid color` : null,
+        (skipped.unsupportedImages ?? 0) > 0
+          ? `${skipped.unsupportedImages} unsupported image format${skipped.unsupportedImages === 1 ? '' : 's'} (e.g. EMF/WMF/TIFF)`
+          : null,
+      ].filter((item): item is string => item !== null)
+    : [];
 
   return (
     <ToolLayout
       title="PowerPoint to PDF"
-      description="Convert PowerPoint presentations (.pptx) into paginated PDF slide decks in your browser."
+      description="Convert PowerPoint presentations (.pptx) into paginated PDF slide decks directly in your browser."
       iconName="Presentation"
-      badge="Experimental"
     >
-      {/* Legacy .ppt Detected Notice (Calm Amber Inline Card) */}
+      {/* Legacy .ppt Detected Notice */}
       {status === 'legacy' && (
         <LegacyOfficeNotice
           fileName={legacyFileName}
@@ -160,53 +221,57 @@ export const PowerPointToPDF: React.FC = () => {
           progress={progress}
           statusText={statusText}
           subText={subText}
+          countText={countText}
           onCancel={handleCancel}
-          cancelLabel="Cancel Conversion"
+          cancelLabel="Cancel conversion"
         />
       )}
 
       {/* Success State */}
       {status === 'success' && result && (
-        <div className="space-y-6 max-w-xl mx-auto">
+        <div className="space-y-6 max-w-md mx-auto">
           <ProcessingSuccess
-            filename={`${file?.name.replace(/\.[^/.]+$/, '')}.pdf`}
+            filename={outputFilename}
             outputSize={result.pdfBytes.byteLength}
             onDownload={handleDownload}
             onReset={handleReset}
-            downloadLabel="Download Generated Slide Deck"
+            downloadLabel="Download PDF"
+            resetLabel="Convert another presentation"
           />
 
-          {/* Conversion Summary & Skipped Elements Report */}
-          <div className="bg-surface rounded-card border border-border p-5 text-xs space-y-3 shadow-subtle">
-            <div className="flex items-center gap-2 font-semibold text-main">
-              <CheckCircle2 className="w-4 h-4 text-success flex-shrink-0" />
-              <span>Conversion Summary: {result.slideCount} Slide(s) Converted</span>
+          {/* Deck Conversion Summary */}
+          <div className="bg-[var(--bg-card)] rounded-card border border-[var(--border)] p-5 space-y-3">
+            <div className="flex items-center gap-2 text-body-sm font-semibold text-[var(--text-1)]">
+              <CheckCircle2 className="w-4 h-4 text-[var(--success-fg)] shrink-0" />
+              <span className="tabular-nums">
+                {result.slideCount} {result.slideCount === 1 ? 'slide' : 'slides'} converted
+              </span>
             </div>
 
-            <div className="text-secondary leading-relaxed space-y-1">
-              <p>
-                Each slide was typeset at its native aspect ratio with text positions, fonts, fills, and embedded images preserved.
-              </p>
-              {totalSkipped > 0 ? (
-                <div className="mt-3 pt-2 border-t border-border space-y-1 text-amber-600 dark:text-amber-400">
-                  <div className="flex items-center gap-1.5 font-medium">
-                    <Info className="w-3.5 h-3.5 flex-shrink-0" />
-                    <span>Unsupported Elements Skipped ({totalSkipped} Total):</span>
-                  </div>
-                  <ul className="list-disc pl-5 space-y-0.5 text-sm">
-                    {skipped?.charts ? <li>{skipped.charts} chart(s) skipped (requires server-side Excel calculation engine)</li> : null}
-                    {skipped?.smartArt ? <li>{skipped.smartArt} SmartArt diagram(s) skipped</li> : null}
-                    {skipped?.videos ? <li>{skipped.videos} embedded video(s) skipped</li> : null}
-                    {skipped?.animations ? <li>{skipped.animations} animation timing sequence(s) omitted for static PDF</li> : null}
-                    {skipped?.complexGradients ? <li>{skipped.complexGradients} multi-stop gradient(s) flattened</li> : null}
-                  </ul>
-                </div>
-              ) : (
-                <p className="text-green-600 dark:text-green-400 font-medium text-sm pt-1">
-                  All slides and vector elements converted cleanly with zero skipped items.
-                </p>
-              )}
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border-subtle)] font-mono text-xs text-[var(--text-2)] tabular-nums">
+              <span>Page format</span>
+              <span className="text-[var(--text-1)] font-medium">
+                {result.slideDimensions.aspectLabel} · {Math.round(result.slideDimensions.widthPt)} × {Math.round(result.slideDimensions.heightPt)} pt
+              </span>
             </div>
+
+            {skippedItems.length > 0 ? (
+              <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--warning-fg)]">
+                  <Info className="w-3.5 h-3.5 shrink-0" />
+                  <span>Notes on converted elements</span>
+                </div>
+                <ul className="list-disc pl-5 space-y-1 text-caption text-[var(--text-2)] leading-relaxed">
+                  {skippedItems.map((item, idx) => (
+                    <li key={idx}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <p className="text-caption text-[var(--success-fg)] pt-2 border-t border-[var(--border-subtle)]">
+                All slide shapes, text, and images converted with nothing skipped.
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -215,15 +280,16 @@ export const PowerPointToPDF: React.FC = () => {
       {status === 'error' && (
         <ProcessingError
           message={errorMessage}
-          onRetry={() => setStatus('idle')}
+          file={file}
+          toolName="PowerPoint to PDF"
+          onRetry={file ? handleConvert : undefined}
           onReset={handleReset}
         />
       )}
 
       {/* File Dropzone */}
       {status === 'idle' && !file && (
-        <div className="space-y-6 max-w-2xl mx-auto">
-          {/* Suggested Tool Notice if another file type was dropped */}
+        <div className="space-y-6">
           {suggestedTool && (
             <SuggestedToolNotice
               toolName={suggestedTool.name}
@@ -233,78 +299,71 @@ export const PowerPointToPDF: React.FC = () => {
             />
           )}
 
-          {/* Experimental Notice Banner */}
-          <div className="bg-warning-bg border border-warning-text/30 rounded-card p-4 text-base text-warning-text space-y-1.5">
-            <div className="flex items-center gap-2 font-semibold">
-              <AlertTriangle className="w-4 h-4 text-warning-text flex-shrink-0" />
-              <span>Experimental Tool Notice: Approximate Layout Rendering</span>
-            </div>
-            <p className="leading-relaxed text-text-2">
-              In-browser presentation typesetting approximates layout, shapes, text coordinates, and embedded images.
-              Proprietary animations, SmartArt diagrams, Excel-linked charts, and complex 3D visual styles are skipped.
-              Legacy <code>.ppt</code> files are not supported.
-            </p>
-          </div>
-
           <FileDropzone
             onFilesSelected={handleFileSelected}
             accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
             multiple={false}
-            title="Drop a .pptx file here"
-            description="or choose a file from your device • 100% locally converted in your browser"
+            title="Drop a .pptx presentation here"
+            description="Drop a .pptx presentation to convert locally in your browser."
           />
         </div>
       )}
 
-      {/* Configuration View */}
+      {/* Ready-to-Convert View */}
       {status === 'idle' && file && (
-        <div className="space-y-6 max-w-lg mx-auto">
-          {/* Experimental Notice Banner */}
-          <div className="bg-amber-500/10 border border-amber-500/20 rounded-card p-4 text-xs text-amber-600 dark:text-amber-400 space-y-1">
-            <div className="flex items-center gap-2 font-semibold">
-              <AlertTriangle className="w-4 h-4 text-amber-500 flex-shrink-0" />
-              <span>Approximate Visual Layout Notice</span>
-            </div>
-            <p className="leading-relaxed">
-              Slide dimensions, text boxes, and pictures are drawn onto individual PDF pages.
-              Exact font kerning and WordArt effects may differ slightly from desktop PowerPoint.
-            </p>
-          </div>
+        <div className="crop-mark-sheet paper-sheet-shadow p-6 sm:p-7 max-w-lg mx-auto space-y-6">
+          <span className="crop-marks-bottom" aria-hidden="true" />
 
-          {/* Presentation Card */}
-          <div className="bg-surface rounded-card border border-border p-5 shadow-subtle space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-surface-muted border border-border flex items-center justify-center text-main">
-                <Presentation className="w-5 h-5 text-accent" />
-              </div>
-              <div className="min-w-0">
-                <h4 className="text-sm font-semibold text-main truncate">{file.name}</h4>
-                <p className="text-xs text-secondary">
-                  {(file.size / 1024 / 1024).toFixed(2)} MB • PowerPoint Presentation
-                </p>
-              </div>
+          {/* Selected Deck Header */}
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-control bg-[var(--accent-tint)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0">
+              <Presentation className="w-5 h-5 text-[var(--accent-text)] stroke-[1.75]" />
             </div>
-
-            <div className="pt-3 border-t border-border space-y-2 text-xs text-secondary">
-              <div className="flex items-center justify-between">
-                <span>Output Format:</span>
-                <span className="font-medium text-main">Vector PDF Document</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Slide Aspect Ratio:</span>
-                <span className="font-medium text-main">Preserved (16:9 / 4:3)</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Processing Mode:</span>
-                <span className="font-medium text-main">100% Client-Side Web Worker</span>
-              </div>
+            <div className="min-w-0 flex-1">
+              <h2 className="font-headline text-headline-sm font-semibold text-[var(--text-1)] truncate" title={file.name}>
+                {file.name}
+              </h2>
+              <p className="font-mono text-xs text-[var(--text-3)] mt-0.5 tabular-nums">
+                {formatFileSize(file.size)} · PowerPoint (.pptx)
+              </p>
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="pt-2 flex items-center justify-between">
-            <Button variant="ghost" size="sm" onClick={handleReset}>
-              Choose Another File
+          {/* Real Deck Metadata Ledger */}
+          <dl className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border)] text-body-sm">
+            <div className="py-2.5 flex items-center justify-between gap-4">
+              <dt className="text-[var(--text-2)]">Slides</dt>
+              <dd className="font-mono text-xs text-[var(--text-1)] font-medium tabular-nums">
+                {deckMeta ? `${deckMeta.slideCount} ${deckMeta.slideCount === 1 ? 'slide' : 'slides'}` : 'Detected on convert'}
+              </dd>
+            </div>
+            <div className="py-2.5 flex items-center justify-between gap-4">
+              <dt className="text-[var(--text-2)]">Page size</dt>
+              <dd className="font-mono text-xs text-[var(--text-1)] font-medium tabular-nums">
+                {deckMeta
+                  ? `${deckMeta.slideDimensions.aspectLabel} · ${Math.round(deckMeta.slideDimensions.widthPt)} × ${Math.round(deckMeta.slideDimensions.heightPt)} pt`
+                  : 'Native aspect ratio'}
+              </dd>
+            </div>
+            <div className="py-2.5 flex items-center justify-between gap-4">
+              <dt className="text-[var(--text-2)]">Output</dt>
+              <dd className="font-mono text-xs text-[var(--text-1)] font-medium truncate" title={outputFilename}>
+                {outputFilename}
+              </dd>
+            </div>
+          </dl>
+
+          {fileWarning && (
+            <div className="flex items-start gap-2.5 p-3 rounded-control bg-[var(--warning-bg)] border border-[var(--warning-fg)]/25 text-[var(--warning-fg)] text-caption">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span className="leading-relaxed">{fileWarning}</span>
+            </div>
+          )}
+
+          {/* Action Row */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <Button variant="ghost" size="md" onClick={handleReset}>
+              Choose another file
             </Button>
             <Button
               variant="primary"

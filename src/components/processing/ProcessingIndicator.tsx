@@ -3,7 +3,7 @@ import { Loader2, XCircle } from 'lucide-react';
 import { Button } from '../common/Button';
 
 interface ProcessingIndicatorProps {
-  progress?: number; // 0 to 100
+  progress?: number;
   statusText?: string;
   subText?: string;
   countText?: string;
@@ -13,8 +13,8 @@ interface ProcessingIndicatorProps {
 
 export const ProcessingIndicator: React.FC<ProcessingIndicatorProps> = ({
   progress,
-  statusText = 'Processing document...',
-  subText = 'Executing local operations in memory on your device.',
+  statusText = 'Processing document…',
+  subText = 'Working locally in browser memory. Nothing leaves your device.',
   countText,
   onCancel,
   cancelLabel = 'Cancel',
@@ -36,46 +36,44 @@ export const ProcessingIndicator: React.FC<ProcessingIndicatorProps> = ({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label={statusText}
-      className="mac-glass-window rounded-card p-6 text-center max-w-md mx-auto shadow-lg border border-border animate-in fade-in duration-150 select-none"
+      className="crop-mark-sheet paper-sheet-shadow p-8 text-center max-w-md mx-auto select-none"
     >
-      <div className="w-12 h-12 rounded-full bg-accent/10 text-accent flex items-center justify-center mx-auto mb-3">
-        <Loader2 className="w-6 h-6 animate-spin stroke-[2]" />
+      <span className="crop-marks-bottom" aria-hidden="true" />
+
+      <div className="w-11 h-11 rounded-control bg-[var(--accent-tint)] text-[var(--accent-text)] flex items-center justify-center mx-auto mb-4">
+        <Loader2 className="w-5 h-5 animate-spin stroke-[2]" />
       </div>
 
-      {/* Title: 20px / 600 (Section 4.C) */}
-      <h2 className="text-xl font-semibold text-text-1 mb-1.5 tracking-tight">
+      <h2 className="font-headline text-headline-md font-semibold text-[var(--text-1)] mb-1.5">
         {statusText}
       </h2>
 
-      {/* Step text: 15px secondary (Section 4.C) */}
-      <p className="text-base text-text-2 mb-4 leading-relaxed">
+      <p className="text-body-sm text-[var(--text-2)] mb-5 leading-relaxed">
         {subText}
       </p>
 
-      {/* Determinate 6px Rounded Progress Bar tied to REAL progress (Section 4.C) */}
       {clampPercent !== undefined && (
-        <div className="space-y-1.5 max-w-xs mx-auto mb-4">
-          <div className="w-full bg-border rounded-full h-1.5 overflow-hidden">
+        <div className="space-y-2 max-w-xs mx-auto mb-5">
+          <div className="w-full bg-[var(--bg-inset)] rounded-full h-1.5 overflow-hidden border border-[var(--border-subtle)]">
             <div
-              className="bg-accent h-full transition-all duration-150 ease-out rounded-full"
+              className="bg-[var(--primary)] h-full transition-all duration-150 ease-out rounded-full"
               style={{ width: `${clampPercent}%` }}
             />
           </div>
-          <div className="flex items-center justify-between text-sm text-text-3 tabular-nums font-normal">
+          <div className="flex items-center justify-between font-mono text-xs text-[var(--text-3)] tabular-nums">
             <span>{countText || ''}</span>
             <span className="ml-auto">{clampPercent}%</span>
           </div>
         </div>
       )}
 
-      {/* Cancel as a secondary button (Section 4.C) */}
-      <div className="mt-4 pt-3 border-t border-border flex justify-center">
+      <div className="pt-4 border-t border-[var(--border-subtle)] flex justify-center">
         <Button
           type="button"
           variant="secondary"
           size="md"
           onClick={handleCancel}
-          leftIcon={<XCircle className="w-4 h-4 stroke-[2]" />}
+          leftIcon={<XCircle className="w-4 h-4 stroke-[1.75]" />}
         >
           {cancelLabel}
         </Button>

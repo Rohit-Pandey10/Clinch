@@ -23,10 +23,9 @@ export const MobileRecent: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col gap-gutter-lg pt-gutter-sm">
-      {/* Title + Action */}
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-display-lg text-light-on-surface dark:text-dark-on-surface font-bold tracking-tight">
+    <div className="flex flex-col gap-5 pt-2">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="font-display text-[1.875rem] font-bold leading-tight tracking-[-0.025em] text-[var(--text-1)]">
           Recent
         </h1>
         {operations.length > 0 && (
@@ -36,62 +35,69 @@ export const MobileRecent: React.FC = () => {
               clearRecentOperations();
               loadOperations();
             }}
-            className="min-h-[48px] px-gutter-xs flex items-center font-label text-label-md text-light-primary dark:text-dark-accent-text hover:underline"
+            className="min-h-[44px] px-2 flex items-center font-label text-label-md text-[var(--accent-text)] hover:underline"
           >
-            Clear history
+            Clear
           </button>
         )}
       </div>
 
       {operations.length > 0 ? (
-        <section aria-label="Recent operations" className="flex flex-col gap-gutter-sm">
-          <p className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Stored only on this phone.
+        <section aria-label="Recent operations" className="flex flex-col gap-3">
+          <p className="font-mono text-xs text-[var(--text-3)]">
+            Stored only on this device.
           </p>
 
-          <div className="rounded-xl bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-xl border border-light-outline dark:border-dark-outline divide-y divide-light-outline dark:divide-dark-outline overflow-hidden shadow-sm">
+          <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border)]">
             {operations.map((op) => {
               const ext = getExtension(op.fileName);
               return (
                 <Link
                   key={op.id}
                   to={op.toolPath}
-                  className="min-h-[64px] px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md active:bg-light-surface-raised dark:active:bg-dark-surface-raised transition-colors"
+                  className="min-h-[64px] py-3 flex items-center justify-between gap-3 active:bg-[var(--bg-hover)]/60 transition-colors"
                 >
-                  <div className="flex items-center gap-gutter-md min-w-0">
-                    <span className="px-2 py-1 rounded bg-light-surface-raised dark:bg-dark-surface-raised border border-light-outline dark:border-dark-outline font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0 font-medium">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="px-2 py-1 rounded-control bg-[var(--bg-inset)] border border-[var(--border)] font-mono text-xs text-[var(--text-2)] shrink-0 font-medium">
                       {ext}
                     </span>
                     <div className="flex flex-col min-w-0">
-                      <span className="font-headline text-headline-sm font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
+                      <span className="font-headline text-[0.9375rem] font-semibold text-[var(--text-1)] truncate">
                         {op.fileName}
                       </span>
-                      <span className="font-caption text-caption text-light-on-surface-variant dark:text-dark-on-surface-variant truncate flex items-center gap-1.5">
+                      <span className="font-caption text-caption text-[var(--text-2)] truncate flex items-center gap-1.5 tabular-nums">
                         <span>{op.toolName}</span>
-                        <span>•</span>
-                        <span className="font-mono text-mono-sm">{formatFileSize(op.fileSize)}</span>
-                        <span>•</span>
+                        <span>·</span>
+                        <span className="font-mono text-xs">{formatFileSize(op.fileSize)}</span>
+                        <span>·</span>
                         <span>{formatRelativeTime(op.timestamp)}</span>
                       </span>
                     </div>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-light-on-surface-subtle dark:text-dark-on-surface-subtle shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <ChevronRight className="w-4 h-4 text-[var(--text-3)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 </Link>
               );
             })}
           </div>
         </section>
       ) : (
-        <div className="rounded-xl bg-light-surface/70 dark:bg-dark-surface/70 border border-light-outline dark:border-dark-outline p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
-          <div className="w-16 h-16 rounded-full bg-light-surface-raised dark:bg-dark-surface-raised flex items-center justify-center text-light-on-surface-subtle dark:text-dark-on-surface-subtle">
-            <History className="w-8 h-8" strokeWidth={1.75} aria-hidden="true" />
+        <div className="crop-mark-sheet p-7 text-center flex flex-col items-center gap-3 mt-2">
+          <span className="crop-marks-bottom" aria-hidden="true" />
+          <div className="w-11 h-11 rounded-control bg-[var(--bg-inset)] border border-[var(--border)] flex items-center justify-center text-[var(--text-3)]">
+            <History className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
           </div>
-          <h2 className="font-headline text-headline-md font-semibold text-light-on-surface dark:text-dark-on-surface">
-            No recent operations
+          <h2 className="font-headline text-lg font-semibold text-[var(--text-1)]">
+            No recent files yet
           </h2>
-          <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-xs">
-            Documents you compress, merge, or protect on this device will be listed here for quick access.
+          <p className="font-body text-body-sm text-[var(--text-2)] max-w-[28ch]">
+            Documents you compress, merge, or lock on this phone appear here.
           </p>
+          <Link
+            to="/all-tools"
+            className="mt-1 h-10 px-4 rounded-control bg-[var(--primary)] text-[var(--primary-fg)] font-semibold text-label-lg inline-flex items-center justify-center hover:bg-[var(--primary-hover)] transition-colors"
+          >
+            Browse tools
+          </Link>
         </div>
       )}
     </div>

@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo } from 'react';
 import { useLocation, Link } from 'react-router-dom';
-import { 
-  AlertCircle, 
-  RefreshCw, 
-  Info, 
+import {
+  AlertCircle,
+  RefreshCw,
+  Info,
   ChevronDown,
   ChevronLeft,
   CheckCircle2,
@@ -32,9 +32,9 @@ export interface ToolLayoutProps {
 function getGoodToKnowBullets(paragraph?: string): [string, string, string] {
   if (!paragraph) {
     return [
-      'Executes locally inside your browser memory with zero cloud uploads.',
+      'Processed locally in your browser.',
       'Supports standard PDF documents up to 150 MB.',
-      'All original document formatting, vector paths, and fonts are preserved.'
+      'Original formatting, vectors, and fonts are preserved.'
     ];
   }
   const sentences = paragraph.split(/(?<=[.!?])\s+/).filter(s => s.trim().length > 0);
@@ -44,13 +44,13 @@ function getGoodToKnowBullets(paragraph?: string): [string, string, string] {
     return [
       sentences[0],
       sentences[1],
-      'Processed client-side in browser RAM — zero server uploads.'
+      'Processed locally in your browser.'
     ];
   } else {
     return [
       paragraph,
-      'Supports standard documents up to 150 MB directly in your browser.',
-      'Processed client-side in browser RAM — zero server uploads.'
+      'Supports standard documents up to 150 MB.',
+      'Processed locally in your browser.'
     ];
   }
 }
@@ -70,7 +70,6 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
     return getToolByPath(location.pathname);
   }, [location.pathname]);
 
-  // The in-content h1 and window title bar must match the sidebar name exactly
   const canonicalName = currentTool?.name || title;
 
   useEffect(() => {
@@ -89,21 +88,21 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
 
   return (
     <div className="w-full flex-1 flex flex-col relative">
-      {/* Sliding Error Sheet from toolbar (Section 4.E) */}
+      {/* Sliding Error Banner */}
       {error && (
-        <div 
+        <div
           role="alert"
-          className="sticky top-0 left-0 right-0 z-30 flex justify-center px-4 animate-in slide-in-from-top-3 duration-200"
+          className="sticky top-0 left-0 right-0 z-30 flex justify-center px-4"
         >
-          <div className="w-full max-w-lg bg-bg-card/95 backdrop-blur-md rounded-b-mac p-5 border-x border-b border-danger/30 shadow-2xl flex flex-col items-center text-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-danger/10 text-danger flex items-center justify-center shrink-0">
+          <div className="w-full max-w-lg bg-[var(--bg-card)] rounded-b-card p-5 border-x border-b border-[var(--danger-fg)]/35 shadow-elevated flex flex-col items-center text-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-[var(--danger-bg)] text-[var(--danger-fg)] flex items-center justify-center shrink-0">
               <AlertCircle className="w-5 h-5 stroke-[2]" />
             </div>
             <div className="space-y-1">
-              <h2 className="text-[1.0625rem] font-semibold text-text-1 leading-snug">
+              <h2 className="font-headline text-[1.0625rem] font-semibold text-[var(--text-1)] leading-snug">
                 Operation could not complete
               </h2>
-              <p className="text-base text-text-2 max-w-md leading-relaxed">
+              <p className="text-body-sm text-[var(--text-2)] max-w-md leading-relaxed">
                 {error.message}
               </p>
             </div>
@@ -118,11 +117,11 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
               </Button>
             </div>
             {error.details && (
-              <details className="w-full text-left mt-1 pt-2 border-t border-border">
-                <summary className="text-caption font-medium text-text-3 cursor-pointer hover:text-text-1 select-none">
+              <details className="w-full text-left mt-1 pt-2 border-t border-[var(--border)]">
+                <summary className="text-caption font-medium text-[var(--text-3)] cursor-pointer hover:text-[var(--text-1)] select-none">
                   Details
                 </summary>
-                <pre className="text-caption font-mono p-2.5 mt-1.5 rounded-[6px] bg-inset border border-border overflow-x-auto whitespace-pre-wrap text-text-1 max-h-40 leading-tight">
+                <pre className="text-caption font-mono p-2.5 mt-1.5 rounded-control bg-[var(--bg-inset)] border border-[var(--border)] overflow-x-auto whitespace-pre-wrap text-[var(--text-1)] max-h-40 leading-tight">
                   {error.details}
                 </pre>
               </details>
@@ -131,74 +130,67 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
         </div>
       )}
 
-      {/* Content Column: max 720px centred */}
-      <div className="w-full max-w-[720px] mx-auto px-4 sm:px-6 pt-6 pb-20 sm:pb-14 flex-1 flex flex-col justify-start">
-        {/* Navigation: Back link */}
-        <Link 
-          to="/" 
+      {/* Centered Content Column */}
+      <div className="w-full max-w-[760px] mx-auto px-5 sm:px-8 pt-7 pb-20 sm:pb-16 flex-1 flex flex-col justify-start">
+        <Link
+          to="/"
           aria-label="Back to all tools"
-          className="inline-flex items-center gap-1.5 text-xs text-[var(--text-3)] hover:text-[var(--text-1)] mb-4 transition-colors w-fit focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)] rounded"
+          className="inline-flex items-center gap-1 font-mono text-xs text-[var(--text-3)] hover:text-[var(--accent-text)] mb-5 transition-colors w-fit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
-          <span>Back to all tools</span>
+          <span>Workbench</span>
         </Link>
 
-        {/* Order: 1. h1 (tool name, identical to sidebar name) */}
-        <h1 className="text-[1.5rem] sm:text-[1.75rem] font-bold text-[var(--text-1)] leading-[1.15] tracking-[-0.02em] mb-2 break-words">
+        <h1 className="font-display text-[2rem] sm:text-[2.25rem] font-bold text-[var(--text-1)] leading-[1.06] tracking-[-0.025em] mb-2.5 break-words">
           {canonicalName}
         </h1>
 
-        {/* Order: 2. Lead / description sentence */}
-        <p className="text-sm sm:text-base text-[var(--text-2)] leading-[1.5] max-w-[62ch] mb-6 font-normal">
+        <p className="font-body text-body-lg text-[var(--text-2)] leading-[1.5] max-w-[60ch] mb-7">
           {description || currentTool?.description}
         </p>
 
-        {/* Order: 3. Tool interactive content (Dropzone in empty state, or options/processing/result) */}
         <div className="w-full">
           {children}
         </div>
 
-        {/* Order: 4. Good to know (3 short bullets, sentence case heading, no paragraph) */}
-        <div 
+        {/* Good to know — hairline top rule, clean list */}
+        <div
           data-testid="tool-guidance-limits"
-          className="mt-8 pt-6 border-t border-[var(--border-subtle)]"
+          className="mt-10 pt-7 border-t border-[var(--border)]"
         >
-          <h2 className="text-base font-semibold text-[var(--text-1)] mb-3">
+          <h2 className="font-mono text-xs uppercase tracking-[0.06em] text-[var(--text-3)] mb-4">
             Good to know
           </h2>
-          <ul className="space-y-2.5 text-sm text-[var(--text-2)]">
-            <li className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5 stroke-[2]" />
+          <ul className="space-y-3 text-body-sm text-[var(--text-2)] max-w-[68ch]">
+            <li className="flex items-start gap-3">
+              <CheckCircle2 className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-0.5 stroke-[1.75]" />
               <span className="leading-[1.55]">{bullets[0]}</span>
             </li>
-            <li className="flex items-start gap-2.5">
-              <Info className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5 stroke-[2]" />
+            <li className="flex items-start gap-3">
+              <Info className="w-4 h-4 text-[var(--text-3)] shrink-0 mt-0.5 stroke-[1.75]" />
               <span className="leading-[1.55]">{bullets[1]}</span>
             </li>
-            <li className="flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-[var(--success-fg)] shrink-0 mt-0.5 stroke-[2]" />
+            <li className="flex items-start gap-3">
+              <ShieldCheck className="w-4 h-4 text-[var(--success-fg)] shrink-0 mt-0.5 stroke-[1.75]" />
               <span className="leading-[1.55]">{bullets[2]}</span>
             </li>
           </ul>
         </div>
 
-        {/* Order: 5. FAQ (native <details>) */}
+        {/* FAQ — hairline-divided list (no heavy stacked boxes) */}
         {seoInfo?.faqs && seoInfo.faqs.length > 0 && (
-          <section aria-label="Frequently asked questions" className="mt-8 pt-6 border-t border-[var(--border-subtle)]">
-            <h2 className="text-base font-semibold text-[var(--text-1)] mb-3">
+          <section aria-label="Frequently asked questions" className="mt-10 pt-7 border-t border-[var(--border)]">
+            <h2 className="font-mono text-xs uppercase tracking-[0.06em] text-[var(--text-3)] mb-3">
               Frequently asked questions
             </h2>
-            <div className="space-y-2.5">
+            <div className="divide-y divide-[var(--border-subtle)] border-b border-[var(--border-subtle)]">
               {seoInfo.faqs.map((faq, idx) => (
-                <details 
-                  key={idx} 
-                  className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition-all"
-                >
-                  <summary className="cursor-pointer font-medium text-sm text-[var(--text-1)] flex items-center justify-between outline-none select-none">
-                    <span className="pr-4">{faq.question}</span>
+                <details key={idx} className="group py-4">
+                  <summary className="cursor-pointer font-headline font-semibold text-[0.9375rem] text-[var(--text-1)] flex items-center justify-between gap-4 outline-none select-none list-none">
+                    <span>{faq.question}</span>
                     <ChevronDown className="w-4 h-4 text-[var(--text-3)] transition-transform duration-150 group-open:rotate-180 shrink-0" />
                   </summary>
-                  <p className="mt-2.5 text-sm text-[var(--text-2)] leading-[1.55] max-w-[68ch]">
+                  <p className="mt-2.5 text-body-sm text-[var(--text-2)] leading-[1.6] max-w-[66ch]">
                     {faq.answer}
                   </p>
                 </details>

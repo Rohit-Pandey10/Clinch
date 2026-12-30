@@ -20,7 +20,7 @@ export const MobileTabBar: React.FC = () => {
   return (
     <nav
       aria-label="Mobile primary navigation"
-      className="rounded-xl bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-2xl border border-light-outline dark:border-dark-outline px-gutter-sm py-gutter-xs grid grid-cols-4 items-center shadow-lg"
+      className="grid grid-cols-4 items-center gap-1"
     >
       {TABS.map((tab) => {
         const IconComponent = tab.Icon;
@@ -30,15 +30,15 @@ export const MobileTabBar: React.FC = () => {
             to={tab.path}
             end={tab.path === '/'}
             className={({ isActive }) =>
-              `min-h-[52px] flex flex-col items-center justify-center gap-1 rounded-lg transition-colors duration-state-change select-none ${
+              `min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-control transition-colors duration-150 select-none ${
                 isActive
-                  ? 'bg-light-primary-soft dark:bg-dark-primary-soft text-light-primary dark:text-dark-on-primary-soft font-semibold'
-                  : 'text-light-on-surface-variant dark:text-dark-on-surface-variant active:bg-light-surface-raised dark:active:bg-dark-surface-raised'
+                  ? 'bg-[var(--accent-tint)] text-[var(--accent-text)] font-semibold'
+                  : 'text-[var(--text-2)] hover:text-[var(--text-1)] active:bg-[var(--bg-hover)]'
               }`
             }
           >
-            <IconComponent size={22} strokeWidth={1.75} aria-hidden="true" />
-            <span className="font-badge text-badge">{tab.label}</span>
+            <IconComponent size={20} strokeWidth={1.75} aria-hidden="true" />
+            <span className="font-label text-xs leading-tight">{tab.label}</span>
           </NavLink>
         );
       })}

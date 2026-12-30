@@ -1,180 +1,192 @@
 /* src/styles/tokens.css */
-/* Clinch Design System - Midnight Dark & Paper Light */
+/* Clinch Design System — Archival Paper (Light) & Warm Carbon (Dark) */
 
 :root {
   color-scheme: light;
   --color-scheme: light;
 
-  /* Surfaces & Canvas */
-  --bg-canvas: #EEEEF2;
-  --bg-window: #FFFFFF;
-  --bg-sidebar: #F6F6F8;
+  /* Surfaces & Canvas (warm archival paper) */
+  --bg-canvas: #F5F2EB;
+  --bg-window: #FCFAF6;
+  --bg-sidebar: #EFECE4;
   --bg-card: #FFFFFF;
-  --bg-surface: #FFFFFF;
+  --bg-surface: #FCFAF6;
   --bg-surface-raised: #FFFFFF;
-  --bg-hover: #EDEDF1;
-  --bg-inset: #EDEDF1;
-  --bg-overlay: rgba(0, 0, 0, 0.4);
+  --bg-hover: #E7E2D7;
+  --bg-inset: #EDE9E0;
+  --bg-overlay: rgba(24, 23, 21, 0.42);
 
-  /* Text & Foreground */
-  --text-1: #111114;
-  --text-2: #4B4B55;
-  --text-3: #686874;
+  /* Text & Foreground (warm ink) */
+  --text-1: #181715;
+  --text-2: #504C45;
+  --text-3: #686259;
 
-  /* Borders / Outlines */
-  --border: #E1E1E7;
-  --border-subtle: #E1E1E7;
-  --border-strong: #8C8C98;
+  /* Borders / Hairlines */
+  --border: #E2DDD2;
+  --border-subtle: #EAE5DB;
+  --border-strong: #857E72;
 
-  /* Primary Accent */
-  --primary: #1F5EFF;
+  /* Primary Accent — Vermilion Stamp */
+  --primary: #B8341A;
   --primary-fg: #FFFFFF;
-  --primary-hover: #1850D6;
-  --accent: #1F5EFF;
-  --accent-fill: #1F5EFF;
-  --accent-text: #1850D6;
-  --accent-tint: #DEE5FA;
-  --focus-ring: #1850D6;
+  --primary-hover: #9E2B14;
+  --accent: #B8341A;
+  --accent-fill: #B8341A;
+  --accent-text: #A82E16;
+  --accent-tint: #F7E5E0;
+  --focus-ring: #A82E16;
 
-  /* Category Tokens */
-  --cat-organize: #2F5FE0;
-  --cat-organize-bg: #DEE5FA;
-  --cat-convert: #0B8577;
-  --cat-convert-bg: #D8EBE9;
-  --cat-edit: #A85F00;
-  --cat-edit-bg: #F1E5D6;
-  --cat-optimize: #6D4AE0;
-  --cat-optimize-bg: #E8E2FA;
+  /* Category Ink Tokens */
+  --cat-organize: #2452B8;
+  --cat-organize-bg: #E3EAF8;
+  --cat-convert: #0F6E61;
+  --cat-convert-bg: #DCEEEB;
+  --cat-edit: #9A5408;
+  --cat-edit-bg: #F5E8D6;
+  --cat-optimize: #5F3DC4;
+  --cat-optimize-bg: #EBE4F9;
+  --cat-images: #9C2B6E;
+  --cat-images-bg: #F6E2EE;
 
-  /* Semantic Feedback Pairs */
-  --success: #1B7F4B;
-  --success-fg: #1B7F4B;
+  /* Semantic Status Pairs */
+  --success: #176E40;
+  --success-fg: #176E40;
   --success-on: #FFFFFF;
-  --success-bg: #DCFCE7;
-  --success-tint: #DCFCE7;
-  --success-text: #1B7F4B;
+  --success-bg: #DFF2E7;
+  --success-tint: #DFF2E7;
+  --success-text: #176E40;
 
-  --warning: #FFF4DB;
-  --warning-bg: #FFF4DB;
-  --warning-fg: #8A5A00;
-  --warning-text: #8A5A00;
-  --warning-tint: #FFF4DB;
+  --warning: #FDF1D3;
+  --warning-bg: #FDF1D3;
+  --warning-fg: #7D4E00;
+  --warning-text: #7D4E00;
+  --warning-tint: #FDF1D3;
 
-  --danger: #B42318;
-  --danger-fg: #B42318;
+  --danger: #A62117;
+  --danger-fg: #A62117;
   --danger-on: #FFFFFF;
-  --danger-bg: #FEE2E2;
-  --danger-tint: #FEE2E2;
-  --danger-text: #B42318;
+  --danger-bg: #FBE3E1;
+  --danger-tint: #FBE3E1;
+  --danger-text: #A62117;
 
   /* Segmented Control */
-  --seg-bg: #EDEDF1;
+  --seg-bg: #EDE9E0;
   --seg-thumb: #FFFFFF;
-  --seg-border: #E1E1E7;
-  --seg-label-selected: #111114;
-  --seg-label-unselected: #4B4B55;
+  --seg-border: #DDD7CB;
+  --seg-label-selected: #181715;
+  --seg-label-unselected: #504C45;
 
   /* Focus & Scrollbar */
-  --scrollbar-thumb: #8C8C98;
+  --scrollbar-thumb: #B6AFA2;
   --scrollbar-track: transparent;
 
-  /* Mobile Stitch Category Tiles */
-  --tile-red: #FCEBEB;
-  --tile-red-fg: #D83B01;
-  --tile-green: #D8EBE9;
-  --tile-green-fg: #0B8577;
-  --tile-blue: #DEE5FA;
-  --tile-blue-fg: #2F5FE0;
-  --tile-orange: #F1E5D6;
-  --tile-orange-fg: #A85F00;
+  /* Mobile Category Tiles (kept for backwards compatibility) */
+  --tile-red: #FBE3E1;
+  --tile-red-fg: #A62117;
+  --tile-green: #DCEEEB;
+  --tile-green-fg: #0F6E61;
+  --tile-blue: #E3EAF8;
+  --tile-blue-fg: #2452B8;
+  --tile-orange: #F5E8D6;
+  --tile-orange-fg: #9A5408;
+
+  /* Registration mark stroke */
+  --mark-color: #857E72;
+  --mark-color-active: #B8341A;
 }
 
 .dark {
   color-scheme: dark;
   --color-scheme: dark;
 
-  /* Surfaces & Canvas */
-  --bg-canvas: #050507;
-  --bg-window: #0B0B0E;
-  --bg-sidebar: #0F0F13;
-  --bg-card: #14141A;
-  --bg-surface: #0B0B0E;
-  --bg-surface-raised: #14141A;
-  --bg-hover: #1A1A21;
-  --bg-inset: #1A1A21;
-  --bg-overlay: rgba(0, 0, 0, 0.65);
+  /* Surfaces & Canvas (warm carbon) */
+  --bg-canvas: #0D0C0B;
+  --bg-window: #141312;
+  --bg-sidebar: #100F0E;
+  --bg-card: #1B1A18;
+  --bg-surface: #141312;
+  --bg-surface-raised: #1E1D1A;
+  --bg-hover: #24221F;
+  --bg-inset: #1D1C19;
+  --bg-overlay: rgba(8, 7, 6, 0.72);
 
-  /* Text & Foreground */
-  --text-1: #F2F2F5;
-  --text-2: #A8A8B3;
-  --text-3: #8A8A96;
+  /* Text & Foreground (warm ivory) */
+  --text-1: #F4F1EA;
+  --text-2: #ABA59B;
+  --text-3: #918B81;
 
-  /* Borders / Outlines */
-  --border: #25252D;
-  --border-subtle: #25252D;
-  --border-strong: #666672;
+  /* Borders / Hairlines */
+  --border: #2A2824;
+  --border-subtle: #23211E;
+  --border-strong: #6E6960;
 
-  /* Primary Accent */
-  --primary: #2A63F0;
-  --primary-fg: #FFFFFF;
-  --primary-hover: #4075F5;
-  --accent: #2A63F0;
-  --accent-fill: #2A63F0;
-  --accent-text: #7AA5FF;
-  --accent-tint: #1C2744;
-  --focus-ring: #7AA5FF;
+  /* Primary Accent — Vermilion Stamp */
+  --primary: #E05334;
+  --primary-fg: #141312;
+  --primary-hover: #EA6A4E;
+  --accent: #E05334;
+  --accent-fill: #E05334;
+  --accent-text: #F27D63;
+  --accent-tint: #2F1A15;
+  --focus-ring: #F27D63;
 
-  /* Category Tokens */
-  --cat-organize: #6C9BFF;
-  --cat-organize-bg: #22293F;
-  --cat-convert: #3DD6C3;
-  --cat-convert-bg: #1B3335;
-  --cat-edit: #F5A524;
-  --cat-edit-bg: #382B1C;
-  --cat-optimize: #A78BFA;
-  --cat-optimize-bg: #2C273E;
+  /* Category Ink Tokens */
+  --cat-organize: #7EA6FF;
+  --cat-organize-bg: #1F2638;
+  --cat-convert: #45D1BE;
+  --cat-convert-bg: #182E2D;
+  --cat-edit: #F0AE43;
+  --cat-edit-bg: #322618;
+  --cat-optimize: #B296FA;
+  --cat-optimize-bg: #262036;
+  --cat-images: #F082C0;
+  --cat-images-bg: #331D2B;
 
-  /* Semantic Feedback Pairs */
-  --success: #3DD68C;
-  --success-fg: #3DD68C;
-  --success-on: #050507;
-  --success-bg: #10261C;
-  --success-tint: #10261C;
-  --success-text: #3DD68C;
+  /* Semantic Status Pairs */
+  --success: #42CF88;
+  --success-fg: #42CF88;
+  --success-on: #0D0C0B;
+  --success-bg: #12291E;
+  --success-tint: #12291E;
+  --success-text: #42CF88;
 
-  --warning: #2A200C;
-  --warning-bg: #2A200C;
-  --warning-fg: #F5B544;
-  --warning-text: #F5B544;
-  --warning-tint: #2A200C;
+  --warning: #2B2210;
+  --warning-bg: #2B2210;
+  --warning-fg: #F4BE58;
+  --warning-text: #F4BE58;
+  --warning-tint: #2B2210;
 
-  --danger: #FF7A72;
-  --danger-fg: #FF7A72;
-  --danger-on: #050507;
-  --danger-bg: #2D1414;
-  --danger-tint: #2D1414;
-  --danger-text: #FF7A72;
+  --danger: #F87A72;
+  --danger-fg: #F87A72;
+  --danger-on: #0D0C0B;
+  --danger-bg: #2F1615;
+  --danger-tint: #2F1615;
+  --danger-text: #F87A72;
 
   /* Segmented Control */
-  --seg-bg: #1A1A21;
-  --seg-thumb: #14141A;
-  --seg-border: #25252D;
-  --seg-label-selected: #F2F2F5;
-  --seg-label-unselected: #A8A8B3;
+  --seg-bg: #1D1C19;
+  --seg-thumb: #2A2824;
+  --seg-border: #2A2824;
+  --seg-label-selected: #F4F1EA;
+  --seg-label-unselected: #ABA59B;
 
   /* Focus & Scrollbar */
-  --scrollbar-thumb: #666672;
+  --scrollbar-thumb: #4A463F;
   --scrollbar-track: transparent;
 
-  /* Mobile Stitch Category Tiles */
-  --tile-red: #381F1D;
-  --tile-red-fg: #FF7A72;
-  --tile-green: #1B3335;
-  --tile-green-fg: #3DD6C3;
-  --tile-blue: #22293F;
-  --tile-blue-fg: #6C9BFF;
-  --tile-orange: #382B1C;
-  --tile-orange-fg: #F5A524;
+  /* Mobile Category Tiles */
+  --tile-red: #2F1615;
+  --tile-red-fg: #F87A72;
+  --tile-green: #182E2D;
+  --tile-green-fg: #45D1BE;
+  --tile-blue: #1F2638;
+  --tile-blue-fg: #7EA6FF;
+  --tile-orange: #322618;
+  --tile-orange-fg: #F0AE43;
+
+  /* Registration mark stroke */
+  --mark-color: #6E6960;
+  --mark-color-active: #E05334;
 }
 
 /* Typography Self-Hosted */

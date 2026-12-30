@@ -32,6 +32,12 @@ export const CATEGORY_TOKENS: Record<ToolCategory, CategoryTokenSet> = {
     fgClass: 'text-[var(--cat-optimize)]',
     bgClass: 'bg-[var(--cat-optimize-bg)]',
   },
+  images: {
+    fg: 'var(--cat-images)',
+    bg: 'var(--cat-images-bg)',
+    fgClass: 'text-[var(--cat-images)]',
+    bgClass: 'bg-[var(--cat-images-bg)]',
+  },
 };
 
 /**
@@ -42,6 +48,7 @@ export const CATEGORY_GRADIENTS: Record<ToolCategory, string> = {
   convert: 'var(--cat-convert-bg)',
   edit: 'var(--cat-edit-bg)',
   'optimize-secure': 'var(--cat-optimize-bg)',
+  images: 'var(--cat-images-bg)',
 };
 
 export const CATEGORY_COLORS: Record<ToolCategory, string> = {
@@ -49,6 +56,7 @@ export const CATEGORY_COLORS: Record<ToolCategory, string> = {
   convert: 'var(--cat-convert)',
   edit: 'var(--cat-edit)',
   'optimize-secure': 'var(--cat-optimize)',
+  images: 'var(--cat-images)',
 };
 
 /**

@@ -2,30 +2,71 @@ import * as XLSX from 'xlsx';
 import ExcelJS from 'exceljs';
 import { PDFDocument, rgb, StandardFonts, PDFPage, PDFFont } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
+import {
+  columnIndexToLetter,
+  detectSpreadsheetFormat,
+  formatCellValue,
+  friendlySpreadsheetError,
+  getPageDimensions,
+  hasSolidFill,
+  paginateColumns,
+  parseExcelColor,
+  parseRangeRef,
+  relativeLuminance,
+  resolveSheetOrientation,
+  segmentUnicodeRuns,
+  stripUnsupportedEmoji,
+  stripUtf8Bom,
+  wrapTextLines,
+  type ExcelToPDFOptions,
+  type TextScript,
+} from '../services/pdf/excel';
 
 export interface ExcelWorkerRequest {
   id: string;
   fileBytes: Uint8Array;
-  options: {
-    selectedSheets?: string[];
-    orientation?: 'portrait' | 'landscape' | 'auto';
-    paperSize?: 'A4' | 'Letter';
-    layoutMode?: 'fit' | 'split';
-    repeatHeader?: boolean;
-    showGridLines?: boolean;
-    includePageNumbers?: boolean;
-    margins?: number;
-  };
+  options: ExcelToPDFOptions;
 }
 
 export type ExcelWorkerMessage =
   | { type: 'progress'; current: number; total: number; sheetName: string; percent: number }
-  | { type: 'success'; id: string; pdfBytes: Uint8Array; summary?: { sheetCount: number; pageCount: number; chartsSkipped: number } }
+  | {
+      type: 'success';
+      id: string;
+      pdfBytes: Uint8Array;
+      summary?: { sheetCount: number; pageCount: number; chartsSkipped: number };
+    }
   | { type: 'error'; id: string; error: string };
+
+interface MergeInfo {
+  isMaster: boolean;
+  startR: number;
+  endR: number;
+  startC: number;
+  endC: number;
+}
+
+interface FontBundle {
+  sans: PDFFont;
+  sansBold: PDFFont;
+  sansItalic: PDFFont;
+  sansBoldItalic: PDFFont;
+  serif: PDFFont;
+  serifBold: PDFFont;
+  serifItalic: PDFFont;
+  mono: PDFFont;
+  monoBold: PDFFont;
+  getUnicodeFont: (script: TextScript) => Promise<PDFFont | null>;
+}
 
 const ctx: Worker = self as any;
 
-// Helper to fetch font binary bytes
+const FALLBACK_FONT_FILES: Record<Exclude<TextScript, 'latin'>, string> = {
+  devanagari: '/fonts/NotoSansDevanagari-Regular.woff',
+  arabic: '/fonts/NotoSansArabic-Regular.woff',
+  cjk: '/fonts/NotoSansSC-Regular.woff',
+};
+
 async function loadFontBytes(url: string): Promise<Uint8Array | null> {
   try {
     const res = await fetch(url);
@@ -37,226 +78,475 @@ async function loadFontBytes(url: string): Promise<Uint8Array | null> {
   }
 }
 
-// ARGB hex color parser
-function parseExcelColor(colorObj: any): { r: number; g: number; b: number } | null {
-  if (!colorObj) return null;
-  const argb = typeof colorObj === 'string' ? colorObj : colorObj.argb;
-  if (!argb) return null;
-  let hex = String(argb).replace(/^#/, '');
-  if (hex.length === 8) {
-    hex = hex.substring(2); // Strip Alpha
+function getCellFont(fontInfo: any, fonts: FontBundle): PDFFont {
+  const name = String(fontInfo?.name || '').toLowerCase();
+  const bold = !!fontInfo?.bold;
+  const italic = !!fontInfo?.italic;
+
+  if (name.includes('times') || name.includes('cambria') || name.includes('georgia') || name.includes('serif')) {
+    if (bold) return fonts.serifBold;
+    if (italic) return fonts.serifItalic;
+    return fonts.serif;
   }
-  if (hex.length === 6) {
-    const r = parseInt(hex.substring(0, 2), 16) / 255;
-    const g = parseInt(hex.substring(2, 4), 16) / 255;
-    const b = parseInt(hex.substring(4, 6), 16) / 255;
-    if (!isNaN(r) && !isNaN(g) && !isNaN(b)) {
-      return { r, g, b };
-    }
+  if (name.includes('courier') || name.includes('consolas') || name.includes('mono') || name.includes('menlo')) {
+    if (bold) return fonts.monoBold;
+    return fonts.mono;
   }
-  return null;
+  if (bold && italic) return fonts.sansBoldItalic;
+  if (bold) return fonts.sansBold;
+  if (italic) return fonts.sansItalic;
+  return fonts.sans;
 }
 
-// Cell value and format converter
-function formatCellValue(val: any, numFmt?: string): string {
-  if (val === null || val === undefined || val === '') return '';
-  if (typeof val === 'object' && val.richText) {
-    return val.richText.map((t: any) => t.text).join('');
-  }
-  if (typeof val === 'object' && val.formula) {
-    return val.result !== undefined ? formatCellValue(val.result, numFmt) : '';
-  }
-  if (val instanceof Date) {
-    const y = val.getFullYear();
-    const m = String(val.getMonth() + 1).padStart(2, '0');
-    const d = String(val.getDate()).padStart(2, '0');
-    if (numFmt && (numFmt.toLowerCase().includes('yy') || numFmt.toLowerCase().includes('dd'))) {
-      if (numFmt.includes('/')) return `${m}/${d}/${y}`;
-      if (numFmt.includes('-')) return `${y}-${m}-${d}`;
-    }
-    return `${y}-${m}-${d}`;
-  }
-  if (typeof val === 'number') {
-    if (!numFmt || numFmt === 'General' || numFmt === '@') {
-      return Number.isInteger(val) ? val.toLocaleString('en-US') : String(val);
-    }
-    const isPercent = numFmt.includes('%');
-    const isCurrency =
-      numFmt.includes('$') ||
-      numFmt.includes('€') ||
-      numFmt.includes('£') ||
-      numFmt.includes('¥') ||
-      numFmt.includes('₹');
-    const symbol = numFmt.includes('$')
-      ? '$'
-      : numFmt.includes('€')
-      ? '€'
-      : numFmt.includes('£')
-      ? '£'
-      : numFmt.includes('¥')
-      ? '¥'
-      : numFmt.includes('₹')
-      ? '₹'
-      : '';
-
-    if (isPercent) {
-      const pVal = val * 100;
-      const decMatches = numFmt.match(/\.(0+)/);
-      const dec = decMatches ? decMatches[1].length : 1;
-      return pVal.toFixed(dec) + '%';
-    }
-
-    const isNegative = val < 0;
-    const absVal = Math.abs(val);
-    const hasComma = numFmt.includes(',');
-    const decMatches = numFmt.match(/\.(0+)/);
-    const dec = decMatches ? decMatches[1].length : (numFmt.includes('.0') ? 2 : 0);
-
-    const formattedNumber = hasComma
-      ? absVal.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })
-      : absVal.toFixed(dec);
-
-    if (isCurrency) {
-      if (isNegative) {
-        if (numFmt.includes('(')) return `(${symbol}${formattedNumber})`;
-        return `-${symbol}${formattedNumber}`;
-      }
-      return `${symbol}${formattedNumber}`;
-    }
-
-    if (isNegative) {
-      if (numFmt.includes('(')) return `(${formattedNumber})`;
-      return `-${formattedNumber}`;
-    }
-    return formattedNumber;
-  }
-  return String(val);
-}
-
-// Text wrapping within cell boundaries
-function wrapTextLines(text: string, maxWidth: number, font: PDFFont, fontSize: number): string[] {
-  if (!text) return [''];
-  const cleaned = String(text).replace(/[\r\n]+/g, ' ').trim();
-  if (!cleaned) return [''];
-
+function safeMeasureText(font: PDFFont, text: string, size: number): number {
+  if (!text) return 0;
   try {
-    if (font.widthOfTextAtSize(cleaned, fontSize) <= maxWidth) {
-      return [cleaned];
-    }
+    return font.widthOfTextAtSize(text, size);
   } catch {
-    return [cleaned.slice(0, 30)];
+    return Array.from(text).length * (size * 0.56);
   }
+}
 
-  const words = cleaned.split(/\s+/);
-  const lines: string[] = [];
-  let currentLine = '';
+function needsUnicodeFallback(text: string): boolean {
+  if (!text) return false;
+  for (const ch of text) {
+    const cp = ch.codePointAt(0);
+    if (!cp) continue;
+    if (
+      (cp >= 0x0900 && cp <= 0x097f) || // Devanagari
+      (cp >= 0xa8e0 && cp <= 0xa8ff) ||
+      (cp >= 0x0600 && cp <= 0x06ff) || // Arabic
+      (cp >= 0x0750 && cp <= 0x077f) ||
+      (cp >= 0x08a0 && cp <= 0x08ff) ||
+      (cp >= 0xfb50 && cp <= 0xfdff) ||
+      (cp >= 0xfe70 && cp <= 0xfeff) ||
+      (cp >= 0x4e00 && cp <= 0x9fff) || // CJK
+      (cp >= 0x3400 && cp <= 0x4dbf) ||
+      (cp >= 0x3000 && cp <= 0x303f) ||
+      (cp >= 0xff00 && cp <= 0xffef)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
 
-  for (const word of words) {
-    const candidate = currentLine ? `${currentLine} ${word}` : word;
-    let candidateWidth: number;
+async function measureMixedTextWidth(
+  text: string,
+  size: number,
+  primaryFont: PDFFont,
+  fonts: FontBundle
+): Promise<number> {
+  const cleaned = stripUnsupportedEmoji(text);
+  if (!cleaned) return 0;
+  if (!needsUnicodeFallback(cleaned)) {
+    return safeMeasureText(primaryFont, cleaned, size);
+  }
+  const runs = segmentUnicodeRuns(cleaned);
+  let total = 0;
+  for (const run of runs) {
+    const f = run.script === 'latin' ? primaryFont : (await fonts.getUnicodeFont(run.script)) || primaryFont;
+    total += safeMeasureText(f, run.text, size);
+  }
+  return total;
+}
+
+async function drawMixedText(
+  page: PDFPage,
+  text: string,
+  x: number,
+  y: number,
+  size: number,
+  primaryFont: PDFFont,
+  fonts: FontBundle,
+  color: { r: number; g: number; b: number }
+): Promise<void> {
+  const cleaned = stripUnsupportedEmoji(text);
+  if (!cleaned) return;
+
+  if (!needsUnicodeFallback(cleaned)) {
     try {
-      candidateWidth = font.widthOfTextAtSize(candidate, fontSize);
+      page.drawText(cleaned, {
+        x,
+        y,
+        size,
+        font: primaryFont,
+        color: rgb(color.r, color.g, color.b),
+      });
     } catch {
-      candidateWidth = candidate.length * (fontSize * 0.55);
+      // Fallback: filter to characters encodable by the primary font
+      const safeChars = Array.from(cleaned).filter((ch) => {
+        try {
+          primaryFont.widthOfTextAtSize(ch, size);
+          return true;
+        } catch {
+          return false;
+        }
+      });
+      if (safeChars.length > 0) {
+        try {
+          page.drawText(safeChars.join(''), {
+            x,
+            y,
+            size,
+            font: primaryFont,
+            color: rgb(color.r, color.g, color.b),
+          });
+        } catch {
+          // Ignore completely unencodable glyph
+        }
+      }
+    }
+    return;
+  }
+
+  const runs = segmentUnicodeRuns(cleaned);
+  const hasRtl = runs.some((r) => r.isRtl);
+  const ordered = hasRtl ? [...runs].reverse() : runs;
+  let offsetX = 0;
+
+  for (const run of ordered) {
+    const f = run.script === 'latin' ? primaryFont : (await fonts.getUnicodeFont(run.script)) || primaryFont;
+    const width = safeMeasureText(f, run.text, size);
+    try {
+      page.drawText(run.text, {
+        x: x + offsetX,
+        y,
+        size,
+        font: f,
+        color: rgb(color.r, color.g, color.b),
+      });
+    } catch {
+      // Skip individual unencodable run without dropping the rest of the cell
+    }
+    offsetX += width;
+  }
+}
+
+function loadWithSheetJsIntoExcelJs(fileBytes: Uint8Array, format: 'xlsx' | 'xls' | 'csv'): {
+  worksheets: ExcelJS.Worksheet[];
+  isPlainTabular: boolean;
+} {
+  const isCsv = format === 'csv';
+  const input = isCsv ? stripUtf8Bom(new TextDecoder('utf-8').decode(fileBytes)) : fileBytes;
+  if (isCsv && !(input as string).trim()) {
+    throw new Error('This spreadsheet file is empty.');
+  }
+
+  const sWb = XLSX.read(input, {
+    type: isCsv ? 'string' : 'array',
+    cellDates: true,
+    cellNF: true,
+    raw: false,
+  });
+
+  const wb = new ExcelJS.Workbook();
+  for (const name of sWb.SheetNames) {
+    const sWs = sWb.Sheets[name];
+    const ws = wb.addWorksheet(name || 'Sheet');
+    if (!sWs || !sWs['!ref']) continue;
+
+    const rows = XLSX.utils.sheet_to_json(sWs, {
+      header: 1,
+      raw: false,
+      defval: '',
+    }) as string[][];
+
+    rows.forEach((r) => {
+      ws.addRow(Array.isArray(r) ? r : []);
+    });
+
+    // Apply numeric 1-based merge ranges so columns beyond Z (AA, AB, ...) never break.
+    if (Array.isArray(sWs['!merges'])) {
+      for (const m of sWs['!merges']) {
+        try {
+          ws.mergeCells(m.s.r + 1, m.s.c + 1, m.e.r + 1, m.e.c + 1);
+        } catch {
+          // Ignore overlapping/invalid merge declarations
+        }
+      }
     }
 
-    if (candidateWidth <= maxWidth) {
-      currentLine = candidate;
-    } else {
-      if (currentLine) lines.push(currentLine);
-      currentLine = word;
+    // Preserve explicit column widths when SheetJS exposes them (!cols)
+    if (Array.isArray(sWs['!cols'])) {
+      sWs['!cols'].forEach((cInfo: any, idx: number) => {
+        if (!cInfo) return;
+        const col = ws.getColumn(idx + 1);
+        if (typeof cInfo.wch === 'number' && cInfo.wch > 0) {
+          col.width = cInfo.wch;
+        } else if (typeof cInfo.wpx === 'number' && cInfo.wpx > 0) {
+          col.width = cInfo.wpx / 7.5;
+        }
+        if (cInfo.hidden) col.hidden = true;
+      });
+    }
+
+    // Style row 1 cleanly as header for plain CSV/XLS exports
+    if (ws.rowCount > 0) {
+      const firstRow = ws.getRow(1);
+      firstRow.eachCell({ includeEmpty: false }, (cell) => {
+        cell.font = { bold: true, size: 9.5, color: { argb: 'FF181715' } };
+        cell.fill = {
+          type: 'pattern',
+          pattern: 'solid',
+          fgColor: { argb: 'FFEFECE4' },
+        };
+      });
     }
   }
-  if (currentLine) lines.push(currentLine);
-  return lines.length > 0 ? lines : [cleaned];
+
+  return { worksheets: wb.worksheets, isPlainTabular: true };
+}
+
+function estimateNaturalColumnWidths(
+  ws: ExcelJS.Worksheet,
+  visibleCols: number[],
+  visibleRows: number[],
+  font: PDFFont
+): number[] {
+  const sampleRows = visibleRows.slice(0, 100);
+  return visibleCols.map((cNum) => {
+    const col = ws.getColumn(cNum);
+    if (typeof col.width === 'number' && col.width > 0) {
+      return Math.max(36, Math.min(240, col.width * 7.0 + 10));
+    }
+
+    let maxW = 38;
+    for (const rNum of sampleRows) {
+      const cell = ws.getRow(rNum).getCell(cNum);
+      const text = formatCellValue(cell.value, cell.numFmt);
+      if (!text) continue;
+      // Use longest single line for width estimation
+      const lines = text.split(/\r?\n/);
+      for (const line of lines) {
+        const w = safeMeasureText(font, line.slice(0, 48), 9) + 12;
+        if (w > maxW) maxW = w;
+      }
+    }
+    return Math.max(36, Math.min(220, maxW));
+  });
+}
+
+function buildMergeMap(ws: ExcelJS.Worksheet): Map<string, MergeInfo> {
+  const mergeMap = new Map<string, MergeInfo>();
+  const merges: string[] = Array.isArray(ws.model?.merges) ? ws.model.merges : [];
+
+  for (const rawRef of merges) {
+    const parsed = parseRangeRef(rawRef);
+    if (!parsed) continue;
+    const { sR, sC, eR, eC } = parsed;
+    if (sR === eR && sC === eC) continue;
+
+    for (let r = sR; r <= eR; r++) {
+      for (let c = sC; c <= eC; c++) {
+        mergeMap.set(`${r},${c}`, {
+          isMaster: r === sR && c === sC,
+          startR: sR,
+          endR: eR,
+          startC: sC,
+          endC: eC,
+        });
+      }
+    }
+  }
+  return mergeMap;
+}
+
+function resolveCellText(cell: ExcelJS.Cell): string {
+  const val = cell.value as any;
+  if (val && typeof val === 'object' && ('formula' in val || 'sharedFormula' in val)) {
+    if (val.result !== undefined && val.result !== null) {
+      return formatCellValue(val.result, cell.numFmt);
+    }
+    return '';
+  }
+  return formatCellValue(val, cell.numFmt);
+}
+
+function isCellNumeric(cell: ExcelJS.Cell): boolean {
+  const val = cell.value as any;
+  if (typeof val === 'number') return true;
+  if (val && typeof val === 'object' && ('formula' in val || 'sharedFormula' in val)) {
+    return typeof val.result === 'number';
+  }
+  return false;
+}
+
+async function drawPlaceholderPage(
+  pdfDoc: PDFDocument,
+  sheetName: string,
+  message: string,
+  pageSize: { width: number; height: number },
+  margin: number,
+  fonts: FontBundle,
+  includePageNumbers: boolean
+): Promise<void> {
+  const page = pdfDoc.addPage([pageSize.width, pageSize.height]);
+  await drawMixedText(
+    page,
+    `Sheet: ${sheetName}`,
+    margin,
+    pageSize.height - margin - 16,
+    13,
+    fonts.sansBold,
+    fonts,
+    { r: 0.094, g: 0.09, b: 0.082 }
+  );
+  await drawMixedText(
+    page,
+    message,
+    margin,
+    pageSize.height - margin - 42,
+    9.5,
+    fonts.sans,
+    fonts,
+    { r: 0.41, g: 0.38, b: 0.35 }
+  );
+  if (includePageNumbers) {
+    const footerY = Math.max(14, margin - 18);
+    await drawMixedText(
+      page,
+      `Sheet: ${sheetName}`,
+      margin,
+      footerY,
+      7.5,
+      fonts.sans,
+      fonts,
+      { r: 0.45, g: 0.42, b: 0.39 }
+    );
+    const label = 'Page 1 of 1';
+    const lw = safeMeasureText(fonts.sans, label, 7.5);
+    page.drawText(label, {
+      x: pageSize.width - margin - lw,
+      y: footerY,
+      size: 7.5,
+      font: fonts.sans,
+      color: rgb(0.45, 0.42, 0.39),
+    });
+  }
 }
 
 ctx.onmessage = async (event: MessageEvent<ExcelWorkerRequest>) => {
   const { id, fileBytes, options } = event.data;
 
   try {
-    // 1. Initialize PDFDocument and register Fontkit
+    if (!fileBytes || fileBytes.length === 0) {
+      throw new Error('This spreadsheet file is empty.');
+    }
+
     const pdfDoc = await PDFDocument.create();
     pdfDoc.registerFontkit(fontkit);
 
-    // 2. Load metric-compatible fonts asynchronously with standard font fallbacks
     const [
       sansBytes,
       sansBoldBytes,
       sansItalicBytes,
+      sansBoldItalicBytes,
       serifBytes,
       serifBoldBytes,
+      serifItalicBytes,
       monoBytes,
       monoBoldBytes,
     ] = await Promise.all([
       loadFontBytes('/fonts/LiberationSans-Regular.ttf'),
       loadFontBytes('/fonts/LiberationSans-Bold.ttf'),
       loadFontBytes('/fonts/LiberationSans-Italic.ttf'),
+      loadFontBytes('/fonts/LiberationSans-BoldItalic.ttf'),
       loadFontBytes('/fonts/LiberationSerif-Regular.ttf'),
       loadFontBytes('/fonts/LiberationSerif-Bold.ttf'),
+      loadFontBytes('/fonts/LiberationSerif-Italic.ttf'),
       loadFontBytes('/fonts/LiberationMono-Regular.ttf'),
       loadFontBytes('/fonts/LiberationMono-Bold.ttf'),
     ]);
 
-    const fonts = {
-      sans: sansBytes ? await pdfDoc.embedFont(sansBytes) : await pdfDoc.embedStandardFont(StandardFonts.Helvetica),
-      sansBold: sansBoldBytes ? await pdfDoc.embedFont(sansBoldBytes) : await pdfDoc.embedStandardFont(StandardFonts.HelveticaBold),
-      sansItalic: sansItalicBytes ? await pdfDoc.embedFont(sansItalicBytes) : await pdfDoc.embedStandardFont(StandardFonts.HelveticaOblique),
-      serif: serifBytes ? await pdfDoc.embedFont(serifBytes) : await pdfDoc.embedStandardFont(StandardFonts.TimesRoman),
-      serifBold: serifBoldBytes ? await pdfDoc.embedFont(serifBoldBytes) : await pdfDoc.embedStandardFont(StandardFonts.TimesRomanBold),
-      mono: monoBytes ? await pdfDoc.embedFont(monoBytes) : await pdfDoc.embedStandardFont(StandardFonts.Courier),
-      monoBold: monoBoldBytes ? await pdfDoc.embedFont(monoBoldBytes) : await pdfDoc.embedStandardFont(StandardFonts.CourierBold),
+    const sans = sansBytes
+      ? await pdfDoc.embedFont(sansBytes)
+      : await pdfDoc.embedStandardFont(StandardFonts.Helvetica);
+    const sansBold = sansBoldBytes
+      ? await pdfDoc.embedFont(sansBoldBytes)
+      : await pdfDoc.embedStandardFont(StandardFonts.HelveticaBold);
+    const sansItalic = sansItalicBytes
+      ? await pdfDoc.embedFont(sansItalicBytes)
+      : await pdfDoc.embedStandardFont(StandardFonts.HelveticaOblique);
+    const sansBoldItalic = sansBoldItalicBytes
+      ? await pdfDoc.embedFont(sansBoldItalicBytes)
+      : sansBold;
+    const serif = serifBytes
+      ? await pdfDoc.embedFont(serifBytes)
+      : await pdfDoc.embedStandardFont(StandardFonts.TimesRoman);
+    const serifBold = serifBoldBytes
+      ? await pdfDoc.embedFont(serifBoldBytes)
+      : await pdfDoc.embedStandardFont(StandardFonts.TimesRomanBold);
+    const serifItalic = serifItalicBytes
+      ? await pdfDoc.embedFont(serifItalicBytes)
+      : await pdfDoc.embedStandardFont(StandardFonts.TimesRomanItalic);
+    const mono = monoBytes
+      ? await pdfDoc.embedFont(monoBytes)
+      : await pdfDoc.embedStandardFont(StandardFonts.Courier);
+    const monoBold = monoBoldBytes
+      ? await pdfDoc.embedFont(monoBoldBytes)
+      : await pdfDoc.embedStandardFont(StandardFonts.CourierBold);
+
+    const unicodeCache = new Map<TextScript, PDFFont | null>();
+    const getUnicodeFont = async (script: TextScript): Promise<PDFFont | null> => {
+      if (script === 'latin') return sans;
+      if (unicodeCache.has(script)) return unicodeCache.get(script) || null;
+      const bytes = await loadFontBytes(FALLBACK_FONT_FILES[script]);
+      if (!bytes) {
+        unicodeCache.set(script, null);
+        return null;
+      }
+      try {
+        const embedded = await pdfDoc.embedFont(bytes, { subset: true });
+        unicodeCache.set(script, embedded);
+        return embedded;
+      } catch {
+        unicodeCache.set(script, null);
+        return null;
+      }
     };
 
-    const getCellFont = (fontInfo: any): PDFFont => {
-      const name = (fontInfo?.name || '').toLowerCase();
-      const bold = !!fontInfo?.bold;
-      const italic = !!fontInfo?.italic;
-
-      if (name.includes('times') || name.includes('cambria') || name.includes('serif')) {
-        if (bold) return fonts.serifBold;
-        return fonts.serif;
-      }
-      if (name.includes('courier') || name.includes('consolas') || name.includes('mono')) {
-        if (bold) return fonts.monoBold;
-        return fonts.mono;
-      }
-      if (bold && italic) return fonts.sansBold;
-      if (bold) return fonts.sansBold;
-      if (italic) return fonts.sansItalic;
-      return fonts.sans;
+    const fonts: FontBundle = {
+      sans,
+      sansBold,
+      sansItalic,
+      sansBoldItalic,
+      serif,
+      serifBold,
+      serifItalic,
+      mono,
+      monoBold,
+      getUnicodeFont,
     };
 
-    const margin = options.margins || 36;
-    const isZip = fileBytes[0] === 0x50 && fileBytes[1] === 0x4b;
-    const isOle = fileBytes[0] === 0xd0 && fileBytes[1] === 0xcf;
+    const margin = Math.max(24, Math.min(72, options.margins ?? 36));
+    const includePageNumbers = options.includePageNumbers !== false;
+    const showGridLines = options.showGridLines !== false;
+    const repeatHeader = options.repeatHeader !== false;
+    const layoutMode = options.layoutMode === 'split' ? 'split' : 'fit';
+    const format = detectSpreadsheetFormat(fileBytes);
 
     let worksheets: ExcelJS.Worksheet[] = [];
     const chartsSkippedTotal = 0;
 
-    // 3. Parse workbook (XLSX via ExcelJS, XLS/CSV via SheetJS into ExcelJS)
-    if (isZip) {
-      const wb = new ExcelJS.Workbook();
-      await wb.xlsx.load(fileBytes.buffer as any);
-      worksheets = wb.worksheets;
-    } else {
-      const textOrBuf = !isOle ? new TextDecoder('utf-8').decode(fileBytes) : fileBytes;
-      const sWb = XLSX.read(textOrBuf, { type: !isOle ? 'string' : 'array', cellStyles: true, cellDates: true, cellNF: true });
-      const wb = new ExcelJS.Workbook();
-      for (const name of sWb.SheetNames) {
-        const sWs = sWb.Sheets[name];
-        const ws = wb.addWorksheet(name);
-        const rows = XLSX.utils.sheet_to_json(sWs, { header: 1, raw: false, defval: '' }) as (string | number)[][];
-        rows.forEach((r) => ws.addRow(r));
-        if (sWs['!merges']) {
-          sWs['!merges'].forEach((m: any) => {
-            const sCol = String.fromCharCode(65 + m.s.c);
-            const eCol = String.fromCharCode(65 + m.e.c);
-            try { ws.mergeCells(`${sCol}${m.s.r + 1}:${eCol}${m.e.r + 1}`); } catch {}
-          });
+    if (format === 'xlsx') {
+      const isolated = fileBytes.slice().buffer;
+      try {
+        const wb = new ExcelJS.Workbook();
+        await wb.xlsx.load(isolated);
+        worksheets = wb.worksheets;
+      } catch (excelJsErr: any) {
+        const msg = String(excelJsErr?.message || '').toLowerCase();
+        if (msg.includes('password') || msg.includes('encrypted') || msg.includes('ecma-376')) {
+          throw new Error(friendlySpreadsheetError(excelJsErr), { cause: excelJsErr });
         }
+        // Fallback to SheetJS for quirky third-party .xlsx files that trip ExcelJS
+        const fallback = loadWithSheetJsIntoExcelJs(fileBytes, 'xlsx');
+        worksheets = fallback.worksheets;
       }
-      worksheets = wb.worksheets;
+    } else {
+      const loaded = loadWithSheetJsIntoExcelJs(fileBytes, format);
+      worksheets = loaded.worksheets;
     }
 
     if (options.selectedSheets && options.selectedSheets.length > 0) {
@@ -269,377 +559,655 @@ ctx.onmessage = async (event: MessageEvent<ExcelWorkerRequest>) => {
 
     const totalSheets = worksheets.length;
 
-    // 4. Iterate and render each worksheet
     for (let sIdx = 0; sIdx < totalSheets; sIdx++) {
       const ws = worksheets[sIdx];
-
-      // Progress reporting
-      const sheetProgress = Math.round((sIdx / totalSheets) * 100);
+      const basePercent = Math.round((sIdx / totalSheets) * 100);
       ctx.postMessage({
         type: 'progress',
         current: sIdx + 1,
         total: totalSheets,
         sheetName: ws.name,
-        percent: sheetProgress,
+        percent: basePercent,
       });
 
-      // Handle completely empty sheet
-      if (ws.rowCount === 0 || ws.columnCount === 0) {
-        const page = pdfDoc.addPage([595.28, 841.89]);
-        page.drawText(`Sheet: ${ws.name}`, {
-          x: margin,
-          y: 841.89 - margin - 18,
-          size: 14,
-          font: fonts.sansBold,
-          color: rgb(0.1, 0.12, 0.16),
-        });
-        page.drawText('(This sheet contains no data or visible cells)', {
-          x: margin,
-          y: 841.89 - margin - 45,
-          size: 10,
-          font: fonts.sans,
-          color: rgb(0.5, 0.55, 0.6),
-        });
-        page.drawText(`Sheet: ${ws.name} | Page 1 of 1`, {
-          x: margin,
-          y: margin - 10,
-          size: 8,
-          font: fonts.sans,
-          color: rgb(0.5, 0.55, 0.6),
-        });
-        continue;
-      }
-
-      // Filter visible columns and visible rows
       const visibleCols: number[] = [];
       for (let c = 1; c <= ws.columnCount; c++) {
-        const col = ws.getColumn(c);
-        if (!col.hidden) visibleCols.push(c);
+        if (!ws.getColumn(c).hidden) visibleCols.push(c);
       }
-      if (visibleCols.length === 0) continue;
 
       const visibleRows: number[] = [];
       for (let r = 1; r <= ws.rowCount; r++) {
-        const row = ws.getRow(r);
-        if (!row.hidden) visibleRows.push(r);
-      }
-      if (visibleRows.length === 0) continue;
-
-      // Determine page orientation & paper size
-      let isLandscape = options.orientation === 'landscape';
-      if (options.orientation === 'auto' || !options.orientation) {
-        isLandscape = ws.pageSetup?.orientation === 'landscape' || visibleCols.length > 7;
+        if (!ws.getRow(r).hidden) visibleRows.push(r);
       }
 
-      const isLetter = options.paperSize === 'Letter';
-      const baseWidth = isLetter ? 612 : 595.28;
-      const baseHeight = isLetter ? 792 : 841.89;
-
-      const pageWidth = isLandscape ? baseHeight : baseWidth;
-      const pageHeight = isLandscape ? baseWidth : baseHeight;
-      const usableWidth = pageWidth - 2 * margin;
-
-      // Calculate column widths in points
-      const rawWidths = visibleCols.map((c) => {
-        const col = ws.getColumn(c);
-        const w = col.width ? col.width * 7.2 + 10 : 65;
-        return Math.max(35, Math.min(250, w));
-      });
-      const sumRaw = rawWidths.reduce((a, b) => a + b, 0);
-      const colWidths = rawWidths.map((w) => (w / sumRaw) * usableWidth);
-
-      // Map merged ranges
-      const merges = ws.model?.merges || [];
-      const mergeMap = new Map<string, { isMaster: boolean; startR: number; endR: number; startC: number; endC: number }>();
-      for (const m of merges) {
-        const parts = m.split(':');
-        if (parts.length === 2) {
-          const sMatch = parts[0].match(/^([A-Z]+)(\d+)$/);
-          const eMatch = parts[1].match(/^([A-Z]+)(\d+)$/);
-          if (sMatch && eMatch) {
-            let sC = 0, eC = 0;
-            for (let i = 0; i < sMatch[1].length; i++) sC = sC * 26 + (sMatch[1].charCodeAt(i) - 64);
-            for (let i = 0; i < eMatch[1].length; i++) eC = eC * 26 + (eMatch[1].charCodeAt(i) - 64);
-            const sR = parseInt(sMatch[2], 10);
-            const eR = parseInt(eMatch[2], 10);
-
-            for (let r = sR; r <= eR; r++) {
-              for (let c = sC; c <= eC; c++) {
-                mergeMap.set(`${r},${c}`, {
-                  isMaster: r === sR && c === sC,
-                  startR: sR,
-                  endR: eR,
-                  startC: sC,
-                  endC: eC,
-                });
-              }
-            }
+      // Trim trailing completely empty columns/rows for cleaner layout
+      let lastContentColIdx = -1;
+      for (let i = visibleCols.length - 1; i >= 0; i--) {
+        const cNum = visibleCols[i];
+        let hasData = false;
+        for (let ri = 0; ri < visibleRows.length; ri++) {
+          const val = resolveCellText(ws.getRow(visibleRows[ri]).getCell(cNum));
+          if (val !== '') {
+            hasData = true;
+            break;
           }
+        }
+        if (hasData) {
+          lastContentColIdx = i;
+          break;
         }
       }
 
-      let currentPage!: PDFPage;
-      let currentY = 0;
-      let sheetPageNum = 1;
+      const activeCols = lastContentColIdx >= 0 ? visibleCols.slice(0, lastContentColIdx + 1) : [];
+      const defaultDims = getPageDimensions(
+        options.paperSize,
+        resolveSheetOrientation(options.orientation, ws.pageSetup?.orientation, activeCols.length)
+      );
 
-      const startPage = () => {
-        currentPage = pdfDoc.addPage([pageWidth, pageHeight]);
-        currentY = pageHeight - margin;
+      if (ws.rowCount === 0 || ws.columnCount === 0 || visibleRows.length === 0 || activeCols.length === 0) {
+        await drawPlaceholderPage(
+          pdfDoc,
+          ws.name,
+          '(This sheet contains no visible data.)',
+          defaultDims,
+          margin,
+          fonts,
+          includePageNumbers
+        );
+        continue;
+      }
 
-        // Top Sheet Title Banner
-        currentPage.drawText(`Sheet: ${ws.name}`, {
-          x: margin,
-          y: currentY - 12,
-          size: 11,
-          font: fonts.sansBold,
-          color: rgb(0.1, 0.12, 0.16),
-        });
-        currentY -= 24;
-      };
+      const naturalWidths = estimateNaturalColumnWidths(ws, activeCols, visibleRows, fonts.sans);
+      const totalNaturalWidth = naturalWidths.reduce((a, b) => a + b, 0);
 
-      startPage();
+      const isLandscape = resolveSheetOrientation(
+        options.orientation,
+        ws.pageSetup?.orientation,
+        activeCols.length,
+        totalNaturalWidth
+      );
+      const pageDims = getPageDimensions(options.paperSize, isLandscape);
+      const pageWidth = pageDims.width;
+      const pageHeight = pageDims.height;
+      const usableWidth = pageWidth - 2 * margin;
+      const footerReserve = includePageNumbers ? 22 : 10;
+      const titleReserve = 24;
+      const bodyTopStart = pageHeight - margin - titleReserve;
+      const bodyBottomLimit = margin + footerReserve;
+      const maxBodyHeight = Math.max(80, bodyTopStart - bodyBottomLimit);
 
-      // Render rows with chunked progress updates for large sheets (10k rows)
-      const chunkSize = 250;
-      for (let i = 0; i < visibleRows.length; i++) {
-        // Yield periodically for worker responsiveness
-        if (i > 0 && i % chunkSize === 0) {
-          await new Promise((resolve) => setTimeout(resolve, 0));
-          const subPercent = Math.min(99, Math.round(((sIdx + i / visibleRows.length) / totalSheets) * 100));
-          ctx.postMessage({
-            type: 'progress',
-            current: sIdx + 1,
-            total: totalSheets,
-            sheetName: ws.name,
-            percent: subPercent,
+      const bands = paginateColumns(activeCols, naturalWidths, usableWidth, layoutMode);
+      const mergeMap = buildMergeMap(ws);
+      const headerRowNum = visibleRows[0];
+
+      // Track pages rendered for this sheet so every footer gets exact "Page X of Y"
+      const sheetPages: { page: PDFPage; bandLabel?: string }[] = [];
+
+      const renderCellContent = async (
+        page: PDFPage,
+        row: ExcelJS.Row,
+        cNum: number,
+        x: number,
+        topY: number,
+        w: number,
+        h: number,
+        scaleFactor: number,
+        isRepeatedHeader: boolean,
+        skipBorders: boolean
+      ) => {
+        const cell = row.getCell(cNum);
+        const padX = Math.max(2, 4 * scaleFactor);
+        const padY = 3;
+
+        // A. Fill
+        const explicitFill = hasSolidFill(cell.fill);
+        if (explicitFill) {
+          page.drawRectangle({
+            x,
+            y: topY - h,
+            width: w,
+            height: h,
+            color: rgb(explicitFill.r, explicitFill.g, explicitFill.b),
+          });
+        } else if (isRepeatedHeader) {
+          // Archival warm inset tint for repeated headers
+          page.drawRectangle({
+            x,
+            y: topY - h,
+            width: w,
+            height: h,
+            color: rgb(0.937, 0.925, 0.894),
           });
         }
 
-        const rNum = visibleRows[i];
-        const row = ws.getRow(rNum);
-        const isHeaderRow = rNum === 1;
+        // B. Borders or subtle gridlines
+        if (!skipBorders) {
+          const border = cell.border;
+          const hasAnyBorder = !!(border && (border.top || border.bottom || border.left || border.right));
 
-        // Compute row height
-        let maxCellLines = 1;
-        for (let cIdx = 0; cIdx < visibleCols.length; cIdx++) {
-          const cNum = visibleCols[cIdx];
-          const cell = row.getCell(cNum);
-          const text = formatCellValue(cell.value, cell.numFmt);
-          if (text && cell.alignment?.wrapText) {
-            const lines = wrapTextLines(text, colWidths[cIdx] - 8, getCellFont(cell.font), cell.font?.size || 10);
-            if (lines.length > maxCellLines) maxCellLines = lines.length;
-          }
-        }
-        const rowHeight = Math.max(row.height ? row.height * 1.15 : 18, maxCellLines * 13 + 6);
-
-        // Check page pagination boundary
-        if (currentY - rowHeight < margin + 20) {
-          if (options.includePageNumbers !== false) {
-            currentPage.drawText(`Sheet: ${ws.name} | Page ${sheetPageNum}`, {
-              x: margin,
-              y: margin - 12,
-              size: 7.5,
-              font: fonts.sans,
-              color: rgb(0.5, 0.5, 0.5),
-            });
-          }
-          sheetPageNum++;
-          startPage();
-
-          // Draw repeated header row if option enabled
-          if (options.repeatHeader && !isHeaderRow && visibleRows.length > 0) {
-            const hRow = ws.getRow(1);
-            let hX = margin;
-            for (let cIdx = 0; cIdx < visibleCols.length; cIdx++) {
-              const cNum = visibleCols[cIdx];
-              const w = colWidths[cIdx];
-              const cell = hRow.getCell(cNum);
-              currentPage.drawRectangle({
-                x: hX,
-                y: currentY - 20,
-                width: w,
-                height: 20,
-                color: rgb(0.93, 0.94, 0.97),
-                borderColor: rgb(0.78, 0.8, 0.85),
-                borderWidth: 0.5,
+          if (hasAnyBorder && border) {
+            if (border.top) {
+              const bCol = parseExcelColor(border.top.color) || { r: 0.25, g: 0.24, b: 0.22 };
+              page.drawLine({
+                start: { x, y: topY },
+                end: { x: x + w, y: topY },
+                thickness: border.top.style === 'thick' ? 1.25 : 0.65,
+                color: rgb(bCol.r, bCol.g, bCol.b),
               });
-              const text = formatCellValue(cell.value, cell.numFmt);
-              currentPage.drawText(text, {
-                x: hX + 4,
-                y: currentY - 14,
-                size: 9,
-                font: fonts.sansBold,
-                color: rgb(0.1, 0.15, 0.2),
+            }
+            if (border.bottom) {
+              const bCol = parseExcelColor(border.bottom.color) || { r: 0.25, g: 0.24, b: 0.22 };
+              const isDbl = border.bottom.style === 'double';
+              page.drawLine({
+                start: { x, y: topY - h },
+                end: { x: x + w, y: topY - h },
+                thickness: isDbl ? 0.5 : border.bottom.style === 'thick' ? 1.25 : 0.65,
+                color: rgb(bCol.r, bCol.g, bCol.b),
               });
-              hX += w;
-            }
-            currentY -= 20;
-          }
-        }
-
-        // Draw Row Cells
-        let currentX = margin;
-        for (let cIdx = 0; cIdx < visibleCols.length; cIdx++) {
-          const cNum = visibleCols[cIdx];
-          let w = colWidths[cIdx];
-          const cell = row.getCell(cNum);
-
-          const mergeInfo = mergeMap.get(`${rNum},${cNum}`);
-          if (mergeInfo && !mergeInfo.isMaster) {
-            currentX += w;
-            continue;
-          }
-
-          if (mergeInfo && mergeInfo.isMaster) {
-            w = 0;
-            for (let c = mergeInfo.startC; c <= mergeInfo.endC; c++) {
-              const idx = visibleCols.indexOf(c);
-              if (idx !== -1) w += colWidths[idx];
-            }
-          }
-
-          // A. Draw cell fill
-          const fill = cell.fill as any;
-          const fillCol = parseExcelColor(fill?.fgColor);
-          if (fillCol) {
-            currentPage.drawRectangle({
-              x: currentX,
-              y: currentY - rowHeight,
-              width: w,
-              height: rowHeight,
-              color: rgb(fillCol.r, fillCol.g, fillCol.b),
-            });
-          }
-
-          // B. Draw cell borders / gridlines
-          const hasBorder = cell.border;
-          if (hasBorder) {
-            if (cell.border.top) {
-              const bCol = parseExcelColor(cell.border.top.color) || { r: 0.2, g: 0.2, b: 0.2 };
-              currentPage.drawLine({ start: { x: currentX, y: currentY }, end: { x: currentX + w, y: currentY }, thickness: 0.75, color: rgb(bCol.r, bCol.g, bCol.b) });
-            }
-            if (cell.border.bottom) {
-              const bCol = parseExcelColor(cell.border.bottom.color) || { r: 0.2, g: 0.2, b: 0.2 };
-              const isDbl = cell.border.bottom.style === 'double';
-              currentPage.drawLine({ start: { x: currentX, y: currentY - rowHeight }, end: { x: currentX + w, y: currentY - rowHeight }, thickness: isDbl ? 0.5 : 0.75, color: rgb(bCol.r, bCol.g, bCol.b) });
               if (isDbl) {
-                currentPage.drawLine({ start: { x: currentX, y: currentY - rowHeight + 1.5 }, end: { x: currentX + w, y: currentY - rowHeight + 1.5 }, thickness: 0.5, color: rgb(bCol.r, bCol.g, bCol.b) });
+                page.drawLine({
+                  start: { x, y: topY - h + 1.6 },
+                  end: { x: x + w, y: topY - h + 1.6 },
+                  thickness: 0.5,
+                  color: rgb(bCol.r, bCol.g, bCol.b),
+                });
               }
             }
-            if (cell.border.left) {
-              const bCol = parseExcelColor(cell.border.left.color) || { r: 0.2, g: 0.2, b: 0.2 };
-              currentPage.drawLine({ start: { x: currentX, y: currentY }, end: { x: currentX, y: currentY - rowHeight }, thickness: 0.75, color: rgb(bCol.r, bCol.g, bCol.b) });
+            if (border.left) {
+              const bCol = parseExcelColor(border.left.color) || { r: 0.25, g: 0.24, b: 0.22 };
+              page.drawLine({
+                start: { x, y: topY },
+                end: { x, y: topY - h },
+                thickness: border.left.style === 'thick' ? 1.25 : 0.65,
+                color: rgb(bCol.r, bCol.g, bCol.b),
+              });
             }
-            if (cell.border.right) {
-              const bCol = parseExcelColor(cell.border.right.color) || { r: 0.2, g: 0.2, b: 0.2 };
-              currentPage.drawLine({ start: { x: currentX + w, y: currentY }, end: { x: currentX + w, y: currentY - rowHeight }, thickness: 0.75, color: rgb(bCol.r, bCol.g, bCol.b) });
+            if (border.right) {
+              const bCol = parseExcelColor(border.right.color) || { r: 0.25, g: 0.24, b: 0.22 };
+              page.drawLine({
+                start: { x: x + w, y: topY },
+                end: { x: x + w, y: topY - h },
+                thickness: border.right.style === 'thick' ? 1.25 : 0.65,
+                color: rgb(bCol.r, bCol.g, bCol.b),
+              });
             }
-          } else if (options.showGridLines !== false) {
-            currentPage.drawRectangle({
-              x: currentX,
-              y: currentY - rowHeight,
+            // Add subtle fallback gridline on missing sides so structured tables remain legible
+            if (showGridLines) {
+              const gridCol = rgb(0.86, 0.84, 0.80);
+              if (!border.top) {
+                page.drawLine({ start: { x, y: topY }, end: { x: x + w, y: topY }, thickness: 0.35, color: gridCol });
+              }
+              if (!border.bottom) {
+                page.drawLine({ start: { x, y: topY - h }, end: { x: x + w, y: topY - h }, thickness: 0.35, color: gridCol });
+              }
+              if (!border.left) {
+                page.drawLine({ start: { x, y: topY }, end: { x, y: topY - h }, thickness: 0.35, color: gridCol });
+              }
+              if (!border.right) {
+                page.drawLine({ start: { x: x + w, y: topY }, end: { x: x + w, y: topY - h }, thickness: 0.35, color: gridCol });
+              }
+            }
+          } else if (showGridLines || isRepeatedHeader) {
+            page.drawRectangle({
+              x,
+              y: topY - h,
               width: w,
-              height: rowHeight,
-              borderColor: rgb(0.85, 0.87, 0.90),
-              borderWidth: 0.5,
+              height: h,
+              borderColor: isRepeatedHeader ? rgb(0.75, 0.72, 0.67) : rgb(0.85, 0.83, 0.79),
+              borderWidth: isRepeatedHeader ? 0.55 : 0.4,
+            });
+          }
+        }
+
+        // C. Text
+        const text = resolveCellText(cell);
+        if (!text) return;
+
+        const baseFontSize = Math.max(7, Math.min(16, cell.font?.size || 9.2));
+        const fontSize = Math.max(6, Math.min(16, baseFontSize * scaleFactor));
+        const lineHeight = fontSize * 1.24;
+        const cellFont = isRepeatedHeader ? fonts.sansBold : getCellFont(cell.font, fonts);
+
+        let textColor = parseExcelColor(cell.font?.color);
+        if (!textColor) {
+          if (explicitFill && relativeLuminance(explicitFill) < 0.35) {
+            textColor = { r: 0.96, g: 0.95, b: 0.92 };
+          } else {
+            textColor = { r: 0.094, g: 0.09, b: 0.082 };
+          }
+        }
+
+        const innerW = Math.max(6, w - padX * 2);
+        const maxLinesForHeight = Math.max(1, Math.floor((h - padY * 1.5) / lineHeight));
+        const lines = wrapTextLines(
+          text,
+          innerW,
+          (t) => safeMeasureText(cellFont, stripUnsupportedEmoji(t), fontSize),
+          maxLinesForHeight
+        );
+
+        const alignH =
+          cell.alignment?.horizontal ||
+          (isCellNumeric(cell) ? 'right' : 'left');
+        const alignV = cell.alignment?.vertical || 'middle';
+        const totalTextHeight = lines.length * lineHeight;
+
+        let firstLineY: number;
+        if (alignV === 'top') {
+          firstLineY = topY - padY - fontSize * 0.82;
+        } else if (alignV === 'bottom') {
+          firstLineY = topY - h + padY + (lines.length - 1) * lineHeight + fontSize * 0.2;
+        } else {
+          firstLineY = topY - (h - totalTextHeight) / 2 - fontSize * 0.82;
+        }
+
+        for (let lIdx = 0; lIdx < lines.length; lIdx++) {
+          const line = lines[lIdx];
+          if (!line) continue;
+          const lineWidth = await measureMixedTextWidth(line, fontSize, cellFont, fonts);
+          let textX = x + padX;
+          if (alignH === 'center') {
+            textX = x + Math.max(padX, (w - lineWidth) / 2);
+          } else if (alignH === 'right') {
+            textX = Math.max(x + padX, x + w - lineWidth - padX);
+          }
+          const textY = firstLineY - lIdx * lineHeight;
+          await drawMixedText(page, line, textX, textY, fontSize, cellFont, fonts, textColor);
+        }
+      };
+
+      const computeRowHeightForBand = (
+        row: ExcelJS.Row,
+        bandCols: number[],
+        bandWidths: number[],
+        scaleFactor: number
+      ): number => {
+        const minRowH = row.height ? Math.max(14, row.height * 1.05 * Math.max(0.75, scaleFactor)) : Math.max(14, 17 * Math.max(0.8, scaleFactor));
+        let maxNeeded = minRowH;
+        const padX = Math.max(2, 4 * scaleFactor);
+
+        for (let cIdx = 0; cIdx < bandCols.length; cIdx++) {
+          const cNum = bandCols[cIdx];
+          const mergeInfo = mergeMap.get(`${row.number},${cNum}`);
+          if (mergeInfo && !mergeInfo.isMaster) continue;
+
+          const cell = row.getCell(cNum);
+          const text = resolveCellText(cell);
+          if (!text) continue;
+
+          let cellW = bandWidths[cIdx];
+          if (mergeInfo && mergeInfo.isMaster) {
+            let spanW = 0;
+            for (let mc = mergeInfo.startC; mc <= mergeInfo.endC; mc++) {
+              const idx = bandCols.indexOf(mc);
+              if (idx !== -1) spanW += bandWidths[idx];
+            }
+            if (spanW > 0) cellW = spanW;
+          }
+
+          const baseFontSize = Math.max(7, Math.min(16, cell.font?.size || 9.2));
+          const fontSize = Math.max(6, Math.min(16, baseFontSize * scaleFactor));
+          const lineHeight = fontSize * 1.24;
+          const cellFont = getCellFont(cell.font, fonts);
+          const innerW = Math.max(6, cellW - padX * 2);
+
+          // Wrap lines whenever text contains newlines, wrapText is set, or text exceeds cell width.
+          const needsWrap =
+            cell.alignment?.wrapText ||
+            text.includes('\n') ||
+            text.includes('\r') ||
+            safeMeasureText(cellFont, stripUnsupportedEmoji(text), fontSize) > innerW;
+
+          if (needsWrap) {
+            const lines = wrapTextLines(
+              text,
+              innerW,
+              (t) => safeMeasureText(cellFont, stripUnsupportedEmoji(t), fontSize)
+            );
+            const needed = lines.length * lineHeight + 6;
+            if (needed > maxNeeded) maxNeeded = needed;
+          }
+        }
+
+        // Prevent a single cell from exceeding usable page height (which would loop forever).
+        return Math.min(maxBodyHeight, maxNeeded);
+      };
+
+      const renderBandHeaderRow = async (
+        page: PDFPage,
+        topY: number,
+        bandCols: number[],
+        bandWidths: number[],
+        scaleFactor: number,
+        headerHeight: number
+      ) => {
+        const hRow = ws.getRow(headerRowNum);
+        let hX = margin;
+        for (let cIdx = 0; cIdx < bandCols.length; cIdx++) {
+          const cNum = bandCols[cIdx];
+          const mergeInfo = mergeMap.get(`${headerRowNum},${cNum}`);
+
+          // Check if slave of a merge whose master is inside this same band
+          if (mergeInfo && !mergeInfo.isMaster) {
+            const masterInBand = bandCols.indexOf(mergeInfo.startC) !== -1 && mergeInfo.startR === headerRowNum;
+            if (masterInBand) {
+              hX += bandWidths[cIdx];
+              continue;
+            }
+          }
+
+          let w = bandWidths[cIdx];
+          if (mergeInfo && mergeInfo.isMaster && mergeInfo.endC > mergeInfo.startC) {
+            w = 0;
+            for (let mc = mergeInfo.startC; mc <= mergeInfo.endC; mc++) {
+              const idx = bandCols.indexOf(mc);
+              if (idx !== -1) w += bandWidths[idx];
+            }
+            if (w <= 0) w = bandWidths[cIdx];
+          }
+
+          await renderCellContent(page, hRow, cNum, hX, topY, w, headerHeight, scaleFactor, true, false);
+          hX += bandWidths[cIdx];
+        }
+      };
+
+      // Render each horizontal column band across pages
+      let currentPage: PDFPage | null = null;
+      let currentY = bodyTopStart;
+
+      for (let bIdx = 0; bIdx < bands.length; bIdx++) {
+        const band = bands[bIdx];
+        const firstColLetter = columnIndexToLetter(band.cols[0] - 1);
+        const lastColLetter = columnIndexToLetter(band.cols[band.cols.length - 1] - 1);
+        const bandLabel =
+          bands.length > 1 ? `Cols ${firstColLetter}–${lastColLetter}` : undefined;
+
+        const rowHeights = visibleRows.map((rNum) =>
+          computeRowHeightForBand(ws.getRow(rNum), band.cols, band.widths, band.scaleFactor)
+        );
+        const headerHeight = Math.min(maxBodyHeight * 0.35, rowHeights[0]);
+
+        const startPage = async (): Promise<PDFPage> => {
+          const page = pdfDoc.addPage([pageWidth, pageHeight]);
+          const titleText = bandLabel ? `Sheet: ${ws.name}  (${bandLabel})` : `Sheet: ${ws.name}`;
+          await drawMixedText(
+            page,
+            titleText,
+            margin,
+            pageHeight - margin - 12,
+            10.5,
+            fonts.sansBold,
+            fonts,
+            { r: 0.094, g: 0.09, b: 0.082 }
+          );
+          // Thin archival rule beneath sheet header
+          page.drawLine({
+            start: { x: margin, y: pageHeight - margin - 18 },
+            end: { x: pageWidth - margin, y: pageHeight - margin - 18 },
+            thickness: 0.5,
+            color: rgb(0.84, 0.82, 0.77),
+          });
+          currentY = bodyTopStart;
+          sheetPages.push({ page, bandLabel });
+          return page;
+        };
+
+        currentPage = await startPage();
+
+        // Track which row indices belong to each page slice for safe vertical merge heights
+        let pageStartRowIdx = 0;
+        const chunkSize = 200;
+
+        for (let i = 0; i < visibleRows.length; i++) {
+          if (i > 0 && i % chunkSize === 0) {
+            await new Promise((resolve) => setTimeout(resolve, 0));
+            const frac = (bIdx + i / visibleRows.length) / bands.length;
+            const percent = Math.min(99, Math.round(((sIdx + frac) / totalSheets) * 100));
+            ctx.postMessage({
+              type: 'progress',
+              current: sIdx + 1,
+              total: totalSheets,
+              sheetName: ws.name,
+              percent,
             });
           }
 
-          // C. Draw cell text
-          const cellText = formatCellValue(cell.value, cell.numFmt);
-          if (cellText) {
-            const font = getCellFont(cell.font);
-            const fontSize = Math.max(7, Math.min(18, cell.font?.size || 9.5));
-            const textCol = parseExcelColor(cell.font?.color) || { r: 0.12, g: 0.14, b: 0.18 };
-            const lines = cell.alignment?.wrapText ? wrapTextLines(cellText, w - 8, font, fontSize) : [cellText];
-            const alignH = cell.alignment?.horizontal || (typeof cell.value === 'number' ? 'right' : 'left');
+          const rNum = visibleRows[i];
+          const row = ws.getRow(rNum);
+          const rowHeight = rowHeights[i];
 
-            for (let lIdx = 0; lIdx < lines.length; lIdx++) {
-              const line = lines[lIdx];
-              let tWidth = 0;
-              try { tWidth = font.widthOfTextAtSize(line, fontSize); } catch { tWidth = line.length * (fontSize * 0.55); }
+          // Paginate when row won't fit on current page
+          if (i > pageStartRowIdx && currentY - rowHeight < bodyBottomLimit) {
+            currentPage = await startPage();
+            pageStartRowIdx = i;
 
-              let textX = currentX + 4;
-              if (alignH === 'center') textX = currentX + (w - tWidth) / 2;
-              else if (alignH === 'right') textX = currentX + w - tWidth - 4;
-
-              const textY = currentY - (rowHeight / 2) - (fontSize / 3) - (lIdx * (fontSize * 1.2));
-              try {
-                currentPage.drawText(line, {
-                  x: textX,
-                  y: textY,
-                  size: fontSize,
-                  font,
-                  color: rgb(textCol.r, textCol.g, textCol.b),
-                });
-              } catch {
-                // Safe glyph fallback
-              }
+            if (repeatHeader && rNum !== headerRowNum && headerHeight < maxBodyHeight * 0.5) {
+              await renderBandHeaderRow(
+                currentPage,
+                currentY,
+                band.cols,
+                band.widths,
+                band.scaleFactor,
+                headerHeight
+              );
+              currentY -= headerHeight;
             }
           }
 
-          currentX += w;
-        }
+          // Compute row index where this page will break so vertical merges stay within page bounds
+          let predictedY = currentY - rowHeight;
+          let maxRowIdxOnPage = i;
+          for (let look = i + 1; look < visibleRows.length; look++) {
+            if (predictedY - rowHeights[look] < bodyBottomLimit) break;
+            predictedY -= rowHeights[look];
+            maxRowIdxOnPage = look;
+          }
 
-        currentY -= rowHeight;
+          let currentX = margin;
+          for (let cIdx = 0; cIdx < band.cols.length; cIdx++) {
+            const cNum = band.cols[cIdx];
+            const mergeInfo = mergeMap.get(`${rNum},${cNum}`);
+
+            if (mergeInfo && !mergeInfo.isMaster) {
+              // If the master cell is both on this band AND within rows above on this page, skip drawing
+              const masterColIdx = band.cols.indexOf(mergeInfo.startC);
+              const masterRowIdx = visibleRows.indexOf(mergeInfo.startR);
+              const masterOnThisPage =
+                masterColIdx !== -1 && masterRowIdx >= pageStartRowIdx && masterRowIdx <= i;
+              if (masterOnThisPage) {
+                currentX += band.widths[cIdx];
+                continue;
+              }
+            }
+
+            let cellW = band.widths[cIdx];
+            let cellH = rowHeight;
+            let drawRowNum = rNum;
+            let drawColNum = cNum;
+
+            if (mergeInfo && mergeInfo.isMaster) {
+              // Sum widths for spanned columns inside this band
+              let spanW = 0;
+              for (let mc = mergeInfo.startC; mc <= mergeInfo.endC; mc++) {
+                const idx = band.cols.indexOf(mc);
+                if (idx !== -1) spanW += band.widths[idx];
+              }
+              if (spanW > 0) cellW = spanW;
+
+              // Sum heights for spanned visible rows that fit on the current page
+              let spanH = 0;
+              for (let mrIdx = i; mrIdx <= maxRowIdxOnPage; mrIdx++) {
+                if (visibleRows[mrIdx] > mergeInfo.endR) break;
+                spanH += rowHeights[mrIdx];
+              }
+              if (spanH > 0) cellH = spanH;
+            } else if (mergeInfo && !mergeInfo.isMaster) {
+              // Vertical merge continued from a previous page or horizontal merge from previous band:
+              // draw fill/border cleanly with empty text so the table grid stays intact.
+              drawRowNum = mergeInfo.startR;
+              drawColNum = mergeInfo.startC;
+              const contCell = ws.getRow(drawRowNum).getCell(drawColNum);
+              const contFill = hasSolidFill(contCell.fill);
+              if (contFill) {
+                currentPage.drawRectangle({
+                  x: currentX,
+                  y: currentY - cellH,
+                  width: cellW,
+                  height: cellH,
+                  color: rgb(contFill.r, contFill.g, contFill.b),
+                });
+              }
+              if (showGridLines) {
+                currentPage.drawRectangle({
+                  x: currentX,
+                  y: currentY - cellH,
+                  width: cellW,
+                  height: cellH,
+                  borderColor: rgb(0.85, 0.83, 0.79),
+                  borderWidth: 0.4,
+                });
+              }
+              currentX += band.widths[cIdx];
+              continue;
+            }
+
+            await renderCellContent(
+              currentPage,
+              row,
+              drawColNum,
+              currentX,
+              currentY,
+              cellW,
+              cellH,
+              band.scaleFactor,
+              false,
+              false
+            );
+
+            currentX += band.widths[cIdx];
+          }
+
+          currentY -= rowHeight;
+        }
       }
 
-      // Render embedded images if present
-      if (ws.getImages) {
+      // Render embedded raster images cleanly BELOW the table (never overlapping row 1!)
+      if (ws.getImages && currentPage) {
         const images = ws.getImages();
         for (const img of images) {
           try {
-            const media = (ws as any).workbook.getImage(img.imageId);
-            if (media && media.buffer) {
-              const embImg = media.extension === 'png' ? await pdfDoc.embedPng(media.buffer) : await pdfDoc.embedJpg(media.buffer);
-              const anyImg = img as any;
-              const imgW = anyImg.ext?.width ? Math.min(anyImg.ext.width * 0.75, usableWidth) : 100;
-              const imgH = anyImg.ext?.height ? anyImg.ext.height * 0.75 : 50;
-              currentPage.drawImage(embImg, {
-                x: margin + 4,
-                y: pageHeight - margin - imgH - 10,
-                width: imgW,
-                height: imgH,
-              });
+            const media = (ws as any).workbook?.getImage?.(img.imageId);
+            if (!media || !media.buffer) continue;
+            const ext = String(media.extension || '').toLowerCase();
+            if (ext !== 'png' && ext !== 'jpg' && ext !== 'jpeg') continue;
+
+            const embImg =
+              ext === 'png'
+                ? await pdfDoc.embedPng(media.buffer)
+                : await pdfDoc.embedJpg(media.buffer);
+
+            const natW = embImg.width || 100;
+            const natH = embImg.height || 60;
+            const anyImg = img as any;
+            let imgW = anyImg.ext?.width ? anyImg.ext.width * 0.75 : natW * 0.75;
+            let imgH = anyImg.ext?.height ? anyImg.ext.height * 0.75 : natH * 0.75;
+
+            const scale = Math.min(1, usableWidth / imgW, maxBodyHeight / imgH);
+            imgW *= scale;
+            imgH *= scale;
+
+            if (currentY - imgH - 12 < bodyBottomLimit) {
+              const imgPage = pdfDoc.addPage([pageWidth, pageHeight]);
+              await drawMixedText(
+                imgPage,
+                `Sheet: ${ws.name} (Image)`,
+                margin,
+                pageHeight - margin - 12,
+                10.5,
+                fonts.sansBold,
+                fonts,
+                { r: 0.094, g: 0.09, b: 0.082 }
+              );
+              currentPage = imgPage;
+              currentY = bodyTopStart;
+              sheetPages.push({ page: imgPage });
+            } else {
+              currentY -= 12;
             }
-          } catch (e: any) {
-            console.warn('Could not embed image:', e?.message);
+
+            currentPage.drawImage(embImg, {
+              x: margin,
+              y: currentY - imgH,
+              width: imgW,
+              height: imgH,
+            });
+            currentY -= imgH + 8;
+          } catch {
+            // Skip unsupported or corrupt embedded images without breaking table export
           }
         }
       }
 
-      // Final footer on last page of sheet
-      if (options.includePageNumbers !== false) {
-        currentPage.drawText(`Sheet: ${ws.name} | Page ${sheetPageNum}`, {
-          x: margin,
-          y: margin - 12,
-          size: 7.5,
-          font: fonts.sans,
-          color: rgb(0.5, 0.5, 0.5),
-        });
+      // Draw exact "Page X of Y" footers across every page rendered for this sheet
+      if (includePageNumbers) {
+        const footerY = Math.max(14, margin - 18);
+        const totalSheetPages = sheetPages.length;
+        for (let pIdx = 0; pIdx < totalSheetPages; pIdx++) {
+          const entry = sheetPages[pIdx];
+          const leftLabel = entry.bandLabel
+            ? `Sheet: ${ws.name} (${entry.bandLabel})`
+            : `Sheet: ${ws.name}`;
+          await drawMixedText(
+            entry.page,
+            leftLabel,
+            margin,
+            footerY,
+            7.5,
+            fonts.sans,
+            fonts,
+            { r: 0.45, g: 0.42, b: 0.39 }
+          );
+          const rightLabel = `Page ${pIdx + 1} of ${totalSheetPages}`;
+          const rightW = safeMeasureText(fonts.sans, rightLabel, 7.5);
+          entry.page.drawText(rightLabel, {
+            x: pageWidth - margin - rightW,
+            y: footerY,
+            size: 7.5,
+            font: fonts.sans,
+            color: rgb(0.45, 0.42, 0.39),
+          });
+        }
       }
     }
 
-    // 5. Save and return PDF bytes
+    if (pdfDoc.getPageCount() === 0) {
+      throw new Error('No pages could be generated from this spreadsheet.');
+    }
+
     const pdfBytes = await pdfDoc.save();
+    const transferable =
+      pdfBytes.byteOffset === 0 && pdfBytes.byteLength === pdfBytes.buffer.byteLength
+        ? pdfBytes
+        : pdfBytes.slice();
+
     ctx.postMessage(
       {
         type: 'success',
         id,
-        pdfBytes,
+        pdfBytes: transferable,
         summary: {
           sheetCount: totalSheets,
           pageCount: pdfDoc.getPageCount(),
           chartsSkipped: chartsSkippedTotal,
         },
       },
-      [pdfBytes.buffer]
+      [transferable.buffer]
     );
   } catch (err: any) {
     ctx.postMessage({
       type: 'error',
       id,
-      error: err?.message || 'Failed to convert spreadsheet to PDF.',
+      error: friendlySpreadsheetError(err),
     });
   }
 };

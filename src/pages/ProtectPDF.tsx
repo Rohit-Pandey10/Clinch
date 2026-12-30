@@ -230,21 +230,16 @@ export const ProtectPDF: React.FC = () => {
       )}
 
       {status === 'idle' && !file && (
-        <div className="space-y-4">
-          <div data-testid="qpdf-engine-notice" className="p-3 rounded-[8px] bg-[var(--accent-tint)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-[var(--text-2)]">
-            <div className="flex items-center gap-2 font-medium text-[var(--text-1)]">
-              <span>🔒 QPDF WebAssembly Engine</span>
-              <span className="text-xs px-1.5 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--border)] tabular-nums">~1.8 MB WASM</span>
-            </div>
-            <span className="text-caption text-text-3">Cryptographic operations execute in local WebAssembly memory</span>
-          </div>
-
+        <div className="space-y-3">
           <FileDropzone
             onFilesSelected={handleFileSelected}
             multiple={false}
-            title="Select a PDF to password protect"
-            description="Drop any document here to apply standard AES-256 encryption."
+            title="Select a PDF to protect"
+            description="Drop a document to lock it with AES-256 encryption."
           />
+          <p data-testid="qpdf-engine-notice" className="font-mono text-xs text-[var(--text-3)] text-center tabular-nums">
+            Standard AES-256 encryption · loads ~1.8 MB local module on first use
+          </p>
         </div>
       )}
 
@@ -405,18 +400,11 @@ export const ProtectPDF: React.FC = () => {
                 </div>
               </div>
 
-              {/* Privacy and Security Notice */}
-              <div className="bg-surface-muted p-3 rounded-card border border-border text-sm text-text-2 space-y-1">
-                <div className="flex items-center gap-1.5 font-medium text-text-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-accent" />
-                  Genuine AES-256 ISO 32000 Cryptography
-                </div>
-                <p>
-                  Standard password protection compatible with Adobe Acrobat, Apple Preview, Google Chrome, and mobile PDF readers.
-                </p>
-                <p className="text-caption text-text-3">
-                  Processed 100% locally in your browser. Passwords are never sent across the network and are cleared from memory immediately.
-                </p>
+              <div className="pt-3 border-t border-[var(--border-subtle)] text-caption text-[var(--text-2)] flex items-start gap-2">
+                <ShieldCheck className="w-4 h-4 text-[var(--success-fg)] shrink-0 mt-0.5" />
+                <span>
+                  Compatible with Preview, Acrobat, Chrome, and mobile readers. Passwords stay in local memory and are never uploaded.
+                </span>
               </div>
             </div>
           </div>

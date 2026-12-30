@@ -18,40 +18,36 @@ export const MobileLayout: React.FC = () => {
   const toolIconName = currentTool?.iconName;
 
   return (
-    <div className="min-h-[100dvh] w-full min-w-[320px] max-w-[430px] mx-auto flex flex-col justify-between bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased relative overflow-x-hidden pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
+    <div className="min-h-[100dvh] w-full min-w-[320px] max-w-[430px] mx-auto flex flex-col justify-between bg-[var(--bg-window)] text-[var(--text-1)] font-body antialiased relative overflow-x-hidden pt-[env(safe-area-inset-top,0px)]">
       {/* Contextual Top Header */}
       <MobileHeader isToolScreen={!isTabScreen} toolTitle={toolTitle} toolIconName={toolIconName} />
 
-      {/* Main Screen Outlet */}
+      {/* Main Screen Outlet — generous bottom clearance so fixed bar never overlaps content */}
       <main
         id="mobile-main-content"
-        className={`flex-1 flex flex-col px-page-margin pt-gutter-sm ${
-          isTabScreen ? 'pb-[160px]' : 'pb-gutter-xl'
+        className={`flex-1 flex flex-col px-5 pt-4 ${
+          isTabScreen ? 'pb-[140px]' : 'pb-10'
         }`}
       >
         <Outlet />
       </main>
 
-      {/* Floating Bottom Dock (Tabs + Capsule Search) - Rendered on Tab screens only */}
+      {/* Solid Anchored Bottom Bar (Zero glass blur, crisp hairline top border) */}
       {isTabScreen && (
-        <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full min-w-[320px] max-w-[430px] z-40 px-page-margin pb-[max(env(safe-area-inset-bottom,0px),12px)] pt-gutter-sm bg-gradient-to-t from-light-background via-light-background/95 to-transparent dark:from-dark-background dark:via-dark-background/95 flex flex-col gap-gutter-sm pointer-events-none">
-          {/* Floating Search Capsule Trigger */}
+        <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full min-w-[320px] max-w-[430px] z-40 bg-[var(--bg-sidebar)] border-t border-[var(--border)] px-4 pt-2.5 pb-[max(env(safe-area-inset-bottom,0px),10px)] flex flex-col gap-2">
           <button
             type="button"
             onClick={() => setIsSearchOpen(true)}
             aria-label="Search tools"
-            className="min-h-[52px] w-full rounded-full bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-2xl border border-light-outline dark:border-dark-outline px-gutter-lg flex items-center gap-gutter-md shadow-lg pointer-events-auto text-left active:scale-[0.99] transition-transform duration-state-change"
+            className="min-h-[44px] w-full rounded-control bg-[var(--bg-card)] border border-[var(--border)] px-3.5 flex items-center gap-2.5 text-left active:scale-[0.99] transition-transform duration-150"
           >
-            <Search className="w-5 h-5 text-light-primary dark:text-dark-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span className="font-body text-body-md text-light-on-surface-subtle dark:text-dark-on-surface-subtle select-none">
-              Search tools, e.g. compress, merge…
+            <Search className="w-4 h-4 text-[var(--accent-text)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span className="font-body text-body-sm text-[var(--text-3)] select-none truncate">
+              Jump to a tool (compress, merge…)
             </span>
           </button>
 
-          {/* 4-Tab Bottom Navigation Bar */}
-          <div className="pointer-events-auto">
-            <MobileTabBar />
-          </div>
+          <MobileTabBar />
         </div>
       )}
 

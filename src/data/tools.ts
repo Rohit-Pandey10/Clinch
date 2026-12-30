@@ -11,6 +11,7 @@ export const CATEGORIES: ToolCategoryInfo[] = [
   { id: 'convert', label: 'Convert', description: 'Convert PDF to and from office formats and images' },
   { id: 'edit', label: 'Edit & annotate', description: 'Watermark, add text, crop, and edit metadata' },
   { id: 'optimize-secure', label: 'Optimize & protect', description: 'Compress, OCR, password protect, and unlock documents' },
+  { id: 'images', label: 'Images', description: 'Resize, compress, convert, crop, and edit JPG, PNG & WebP' },
 ];
 
 export function getToolsByCategory(category: ToolCategory): ToolDefinition[] {
@@ -309,9 +310,8 @@ export const TOOLS: ToolDefinition[] = [
     path: '/pdf-to-word',
     category: 'convert',
     iconName: 'FileEdit',
-    badge: 'Beta',
-    status: 'beta',
-    guidanceParagraph: 'Converts searchable PDF documents into editable Microsoft Word (.docx) files. Supports documents under 50MB. Text content and paragraph flow are preserved, but complex multi-column magazine layouts, non-standard embedded font glyphs, and decorative vector masks may be simplified or reflowed into standard Word paragraphs.',
+    status: 'ready',
+    guidanceParagraph: 'Converts searchable PDF documents into editable Microsoft Word (.docx) files. Supports documents up to 150 MB. Text content and paragraph flow are preserved, while complex magazine layouts or decorative vector masks may reflow into standard Word paragraphs.',
     seo: {
       title: 'Convert PDF to Word DOCX Free (Offline) — Clinch',
       description: 'Convert PDF documents to editable Microsoft Word DOCX files offline in your browser. Reconstruct headings, tables, and text with zero file uploads.',
@@ -349,8 +349,7 @@ export const TOOLS: ToolDefinition[] = [
     path: '/word-to-pdf',
     category: 'convert',
     iconName: 'FileType2',
-    badge: 'Beta',
-    status: 'beta',
+    status: 'ready',
     guidanceParagraph: 'Converts modern Microsoft Word (.docx) documents into viewable and printable PDF files. Supports .docx files up to 50MB. Document body text, tables, and standard headings are preserved; legacy binary .doc files (Word 97-2003) and dynamic Word macro scripts (.docm) are not supported; proprietary Word-specific drawing canvas smart art may render with simplified styling.',
     seo: {
       title: 'Convert Word DOCX to PDF Online Free — Clinch',
@@ -459,9 +458,8 @@ export const TOOLS: ToolDefinition[] = [
     path: '/excel-to-pdf',
     category: 'convert',
     iconName: 'FileSpreadsheet',
-    badge: 'Beta',
-    status: 'beta',
-    guidanceParagraph: 'Renders modern Microsoft Excel (.xlsx) spreadsheets and worksheets into printable PDF documents. Supports .xlsx files up to 50MB. Cell values, formula results, and tabular grids are preserved; legacy binary .xls formats and dynamic visual basic macros are not supported; complex 3D charts, external live data links, and pivot tables may render with simplified static styling.',
+    status: 'ready',
+    guidanceParagraph: 'Renders Excel (.xlsx, .xls) and CSV spreadsheets into printable PDF tables. Supports files up to 50 MB. Cell values, formula results, and tabular grids are preserved; dynamic macros, live external links, and complex 3D charts render with simplified static styling.',
     seo: {
       title: 'Convert Excel Sheets to PDF Free — Clinch',
       description: 'Convert Excel XLSX spreadsheets to clean PDF tables directly in your browser. Format columns and layout offline with zero file uploads or data leaks.',
@@ -495,8 +493,7 @@ export const TOOLS: ToolDefinition[] = [
     path: '/powerpoint-to-pdf',
     category: 'convert',
     iconName: 'Presentation',
-    badge: 'Beta',
-    status: 'beta',
+    status: 'ready',
     guidanceParagraph: 'Converts PowerPoint presentations (.pptx) into clean PDF slideshow handouts. Supports .pptx files up to 50MB. Legacy binary .ppt files and dynamic presentation animations, slide transitions, audio, and embedded video clips are not preserved in the static PDF output.',
     seo: {
       title: 'Convert PowerPoint PPTX to PDF Free — Clinch',
@@ -717,14 +714,13 @@ export const TOOLS: ToolDefinition[] = [
   {
     id: 'ocr-pdf',
     name: 'OCR Scanned PDF',
-    description: 'Extract searchable text from scanned PDFs in-browser via Tesseract neural net.',
+    description: 'Extract searchable text from scanned PDFs locally in your browser.',
     shortSubtitle: 'Extract text from scanned documents',
     path: '/ocr-pdf',
     category: 'optimize-secure',
     iconName: 'ScanText',
-    badge: 'OCR',
     status: 'ready',
-    guidanceParagraph: 'Extracts searchable machine-readable text from scanned PDFs and images using in-browser neural network OCR. Supports PDF files up to 50MB and up to 30 pages at a time. Generates plain text transcripts and recognized page text; original visual styling is not preserved in the plain text output.',
+    guidanceParagraph: 'Extracts searchable text from scanned PDFs and image documents locally in your browser. Supports PDF files up to 50 MB and up to 30 pages at a time. Generates plain text transcripts; original visual layout is not preserved in plain text output.',
     seo: {
       title: 'OCR PDF Extract Text Online Free — Clinch',
       description: 'Extract text from scanned PDFs locally using in-browser neural net OCR. Copy searchable text offline with zero server uploads and complete privacy.',
@@ -780,7 +776,7 @@ export const TOOLS: ToolDefinition[] = [
       faqs: [
         {
           question: 'What encryption standard does Clinch use?',
-          answer: 'Clinch applies enterprise-grade 256-bit AES encryption using native Web Crypto and qpdf WebAssembly.'
+          answer: 'Clinch uses standard 256-bit AES encryption processed locally in your browser.'
         }
       ]
     }
@@ -817,6 +813,110 @@ export const TOOLS: ToolDefinition[] = [
           question: 'Can Clinch brute-force passwords without knowing them?',
           answer: 'No. You must supply the valid password. Clinch decrypts the file in local memory so you never send confidential passwords to external servers.'
         }
+      ]
+    }
+  },
+
+  // Images
+  {
+    id: 'resize-image',
+    name: 'Resize Image',
+    description: 'Resize JPG, JPEG, PNG, and WebP images by exact pixels, percentage, or social/print presets.',
+    shortSubtitle: 'Change dimensions, scale or fit presets',
+    path: '/resize-image',
+    category: 'images',
+    iconName: 'Maximize2',
+    status: 'ready',
+    guidanceParagraph: 'Resizes single or batched JPG, JPEG, PNG, WebP, BMP, and GIF images strictly inside browser Canvas memory. Supports locking aspect ratio, avoiding accidental enlargement, and one-click presets for HD, 4K, social posts, and web thumbnails. All EXIF and GPS metadata are stripped automatically on export.',
+    seo: {
+      title: 'Resize Image Online Free (JPG, PNG, WebP) — Clinch',
+      description: 'Resize JPG, JPEG, PNG, and WebP images by exact pixels or percentage directly in your browser. Batch resize with ZIP download and zero uploads.',
+      keywords: ['resize image', 'image resizer', 'resize jpg', 'resize png', 'resize webp', 'batch resize images', 'private image resizer'],
+      howToTitle: 'How to Resize Images Offline',
+      howToSteps: [
+        { name: 'Drop Images', text: 'Select one or multiple JPG, PNG, or WebP files.' },
+        { name: 'Set Target Size', text: 'Enter exact width and height, pick a percentage scale, or choose a preset.' },
+        { name: 'Download', text: 'Export a single resized file or download the whole batch as a ZIP archive.' }
+      ],
+      faqs: [
+        { question: 'Are my photos uploaded anywhere?', answer: 'No. All resizing and re-encoding run locally in your browser canvas memory with zero network uploads.' },
+        { question: 'Can I resize multiple images at once?', answer: 'Yes. Drop a batch of images to apply identical dimensions or scale and download all results as a single ZIP.' }
+      ]
+    }
+  },
+  {
+    id: 'compress-image',
+    name: 'Compress Image',
+    description: 'Reduce JPG, PNG, and WebP file sizes using quality control or a target KB budget.',
+    shortSubtitle: 'Shrink photos to target KB or quality',
+    path: '/compress-image',
+    category: 'images',
+    iconName: 'ImageDown',
+    status: 'ready',
+    guidanceParagraph: 'Compresses JPG, JPEG, PNG, and WebP photos using adjustable quality sliders or automatic target-size binary search (e.g. under 100 KB or 200 KB). Re-encoding via browser canvas automatically strips embedded EXIF, camera, and GPS location metadata for extra privacy.',
+    seo: {
+      title: 'Compress Image Online Free (Target KB, No Upload) — Clinch',
+      description: 'Compress JPG, PNG, and WebP images under 100 KB or 200 KB in your browser. Strip EXIF metadata and batch export with zero server uploads.',
+      keywords: ['compress image', 'compress jpg', 'compress png', 'reduce image size kb', 'image compressor offline', 'strip exif metadata'],
+      howToTitle: 'How to Compress Images to a Target Size',
+      howToSteps: [
+        { name: 'Add Photos', text: 'Drop one or more JPG, PNG, or WebP images.' },
+        { name: 'Pick Quality or Target KB', text: 'Drag the quality slider or enable target size (e.g. 200 KB).' },
+        { name: 'Compare & Save', text: 'Inspect the live before/after file size and download immediately.' }
+      ],
+      faqs: [
+        { question: 'Why doesn’t PNG shrink as much with the quality slider?', answer: 'PNG is lossless. To shrink PNG photos dramatically, switch the output format to WebP or JPG inside the studio.' },
+        { question: 'Does compression remove GPS location metadata?', answer: 'Yes. Re-encoding through the HTML5 canvas strips EXIF, camera model, and GPS tags automatically.' }
+      ]
+    }
+  },
+  {
+    id: 'convert-image',
+    name: 'Convert Image',
+    description: 'Convert between JPG, PNG, WebP, AVIF, BMP, ICO, SVG, and GIF formats with background fill and favicon size controls.',
+    shortSubtitle: 'Convert JPG, PNG, WebP, AVIF, BMP & ICO',
+    path: '/convert-image',
+    category: 'images',
+    iconName: 'ArrowLeftRight',
+    status: 'ready',
+    guidanceParagraph: 'Converts single or batched images between JPEG (.jpg), PNG (.png), and WebP (.webp) inside browser memory. When converting transparent PNG or WebP images to JPEG, choose a clean background fill color (white, black, archival paper, or custom hex).',
+    seo: {
+      title: 'Convert Image Format Free (JPG, PNG, WebP) — Clinch',
+      description: 'Convert PNG to JPG, JPG to WebP, or WebP to PNG offline in your browser. Control transparency background fills and export batches as ZIP.',
+      keywords: ['convert image', 'png to jpg', 'jpg to png', 'jpg to webp', 'webp to png', 'batch image converter'],
+      howToTitle: 'How to Convert Image Formats Locally',
+      howToSteps: [
+        { name: 'Choose Images', text: 'Drop JPG, PNG, WebP, BMP, or GIF files into the studio.' },
+        { name: 'Select Output Format', text: 'Pick JPG, PNG, or WebP and optionally set a background fill for JPG exports.' },
+        { name: 'Export', text: 'Download converted files individually or together in a ZIP.' }
+      ],
+      faqs: [
+        { question: 'What happens to transparent areas when converting PNG to JPG?', answer: 'JPEG does not support transparency, so Clinch fills transparent pixels with your chosen background color (white by default).' }
+      ]
+    }
+  },
+  {
+    id: 'edit-image',
+    name: 'Edit & Crop Image',
+    description: 'Crop by ratio, auto-trim borders, rotate, flip, adjust tone, and stamp watermarks.',
+    shortSubtitle: 'Crop, rotate, flip, filters & watermark',
+    path: '/edit-image',
+    category: 'images',
+    iconName: 'SlidersHorizontal',
+    status: 'ready',
+    guidanceParagraph: 'Provides non-destructive client-side cropping (aspect ratio presets, edge trim, and auto-crop), 90° rotations, horizontal/vertical flips, brightness/contrast/saturation/blur/grayscale/sepia adjustments, and customizable text watermarks. Export cleanly in JPG, PNG, or WebP.',
+    seo: {
+      title: 'Edit, Crop & Watermark Images Free — Clinch',
+      description: 'Crop, rotate, flip, adjust color, and add watermarks to JPG, PNG, and WebP images right in your browser. Zero uploads and instant export.',
+      keywords: ['edit image', 'crop image', 'rotate image', 'flip image', 'watermark image', 'grayscale image', 'auto trim border'],
+      howToTitle: 'How to Edit and Crop Images in Your Browser',
+      howToSteps: [
+        { name: 'Load Image', text: 'Drop one or more photos into the editor.' },
+        { name: 'Transform & Style', text: 'Crop, rotate, flip, tune brightness/contrast, or stamp a text watermark.' },
+        { name: 'Export', text: 'Toggle Before/After preview and download as JPG, PNG, or WebP.' }
+      ],
+      faqs: [
+        { question: 'Are edits destructive to my original file?', answer: 'No. Your original file is never overwritten—Clinch renders a fresh output copy for download.' }
       ]
     }
   },

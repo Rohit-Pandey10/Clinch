@@ -183,14 +183,9 @@ export const MergePDF: React.FC = () => {
       {status === 'idle' && (
         <div className="space-y-6">
           {warningMessage && (
-            <div className="flex items-start gap-3 p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-mac text-xs text-mac-text leading-relaxed">
-              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-              <div>
-                <strong className="block font-semibold mb-0.5 text-amber-500">
-                  Large File Notice
-                </strong>
-                {warningMessage}
-              </div>
+            <div className="flex items-start gap-2.5 p-3.5 bg-[var(--warning-bg)] border border-[var(--warning-fg)]/25 rounded-control text-caption text-[var(--warning-fg)] leading-relaxed">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{warningMessage}</span>
             </div>
           )}
 

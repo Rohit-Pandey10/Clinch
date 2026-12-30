@@ -37,6 +37,7 @@ const UnlockPDF = lazyWithRetry(() => import('./pages/UnlockPDF').then(m => ({ d
 const ProtectPDF = lazyWithRetry(() => import('./pages/ProtectPDF').then(m => ({ default: m.ProtectPDF })));
 const ExcelToPDF = lazyWithRetry(() => import('./pages/ExcelToPDF').then(m => ({ default: m.ExcelToPDF })));
 const PowerPointToPDF = lazyWithRetry(() => import('./pages/PowerPointToPDF').then(m => ({ default: m.PowerPointToPDF })));
+const ImageStudio = lazyWithRetry(() => import('./pages/ImageStudio').then(m => ({ default: m.ImageStudio })));
 const Privacy = lazyWithRetry(() => import('./pages/Privacy').then(m => ({ default: m.Privacy })));
 const Terms = lazyWithRetry(() => import('./pages/Terms').then(m => ({ default: m.Terms })));
 const Licenses = lazyWithRetry(() => import('./pages/Licenses').then(m => ({ default: m.Licenses })));
@@ -170,6 +171,11 @@ function AppShell() {
                   <Route path="/unlock-pdf" element={<UnlockPDF />} />
                   <Route path="/excel-to-pdf" element={<ExcelToPDF />} />
                   <Route path="/powerpoint-to-pdf" element={<PowerPointToPDF />} />
+                  <Route path="/resize-image" element={<ImageStudio initialMode="resize" />} />
+                  <Route path="/compress-image" element={<ImageStudio initialMode="compress" />} />
+                  <Route path="/convert-image" element={<ImageStudio initialMode="convert" />} />
+                  <Route path="/edit-image" element={<ImageStudio initialMode="edit" />} />
+                  <Route path="/image-studio" element={<ImageStudio initialMode="resize" />} />
                   <Route path="/privacy" element={<Privacy />} />
                   <Route path="/terms" element={<Terms />} />
                   <Route path="/licenses" element={<Licenses />} />
@@ -231,6 +237,11 @@ function AppShell() {
                   <Route path="/protect-pdf" element={<ProtectPDF />} />
                   <Route path="/excel-to-pdf" element={<ExcelToPDF />} />
                   <Route path="/powerpoint-to-pdf" element={<PowerPointToPDF />} />
+                  <Route path="/resize-image" element={<ImageStudio initialMode="resize" />} />
+                  <Route path="/compress-image" element={<ImageStudio initialMode="compress" />} />
+                  <Route path="/convert-image" element={<ImageStudio initialMode="convert" />} />
+                  <Route path="/edit-image" element={<ImageStudio initialMode="edit" />} />
+                  <Route path="/image-studio" element={<ImageStudio initialMode="resize" />} />
                   <Route path="/privacy" element={<Privacy />} />
                   <Route path="/terms" element={<Terms />} />
                   <Route path="/licenses" element={<Licenses />} />

@@ -392,6 +392,7 @@ export const CompressPDF: React.FC = () => {
           multiple={false}
           title="Select a PDF to compress"
           description="Drop any document to reduce its file size locally on your device."
+          acceptedSentence="PDF up to 100 MB · Local only"
         />
       )}
 
@@ -417,56 +418,44 @@ export const CompressPDF: React.FC = () => {
             </button>
           </div>
 
-          {/* Large File Notice */}
           {largeFileWarning && (
-            <div className="flex items-start gap-2.5 p-3 bg-amber-500/10 border border-amber-500/20 rounded-[8px] text-xs text-mac-text">
-              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-              <div>
-                <strong className="block font-semibold mb-0.5 text-amber-500">Large File Notice</strong>
-                {largeFileWarning}
-              </div>
+            <div className="flex items-start gap-2.5 p-3.5 bg-[var(--warning-bg)] border border-[var(--warning-fg)]/25 rounded-control text-caption text-[var(--warning-fg)]">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{largeFileWarning}</span>
             </div>
           )}
 
-          {/* Target Size Unreachable Error */}
           {targetSizeError && (
-            <div className="flex items-start gap-2.5 p-3 bg-amber-500/10 border border-amber-500/30 rounded-[8px] text-xs text-mac-text">
-              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-              <div>
-                <strong className="block font-semibold mb-0.5 text-amber-500">Target Size Notice</strong>
-                {targetSizeError}
-              </div>
+            <div className="flex items-start gap-2.5 p-3.5 bg-[var(--warning-bg)] border border-[var(--warning-fg)]/25 rounded-control text-caption text-[var(--warning-fg)]">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{targetSizeError}</span>
             </div>
           )}
 
-          {/* Auto-Suggestion: Text-Heavy Document Detected */}
           {isTextHeavy && (
-            <div className="flex items-start gap-2.5 p-3 bg-amber-500/10 border border-amber-500/20 rounded-[8px] text-xs text-mac-text">
-              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-              <div className="flex-1">
-                <strong className="block font-semibold mb-0.5 text-amber-500">Text-Heavy Document Detected</strong>
-                This PDF contains real selectable typography. Choosing &ldquo;Keep text selectable&rdquo; mode preserves text searchability and clarity.
+            <div className="flex items-start justify-between gap-3 p-3.5 bg-[var(--bg-inset)] border border-[var(--border)] rounded-control text-caption text-[var(--text-2)]">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <Info className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-0.5" />
+                <span>
+                  This PDF has selectable text. Use <strong className="text-[var(--text-1)] font-medium">Keep text selectable</strong> to preserve searchability.
+                </span>
               </div>
               {mode === 'raster' && (
                 <button
                   type="button"
                   onClick={() => setMode('keep_text')}
-                  className="text-xs font-semibold text-mac-accent hover:underline shrink-0"
+                  className="text-xs font-semibold text-[var(--accent-text)] hover:underline shrink-0"
                 >
-                  Switch to Keep Text
+                  Switch
                 </button>
               )}
             </div>
           )}
 
-          {/* Capacity Guardrail: Weak / Low Memory Device Notice */}
           {capacityNotice && (
-            <div data-testid="capacity-guardrail-notice" className="flex items-start gap-2.5 p-3 bg-blue-500/10 border border-blue-500/25 rounded-[8px] text-xs text-mac-text">
-              <Info className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
-              <div className="flex-1">
-                <strong className="block font-semibold mb-0.5 text-blue-600 dark:text-blue-400">Device Optimization</strong>
-                {capacityNotice}
-              </div>
+            <div data-testid="capacity-guardrail-notice" className="flex items-start gap-2.5 p-3.5 bg-[var(--bg-inset)] border border-[var(--border)] rounded-control text-caption text-[var(--text-2)]">
+              <Info className="w-4 h-4 text-[var(--text-3)] shrink-0 mt-0.5" />
+              <span>{capacityNotice}</span>
             </div>
           )}
 
@@ -656,7 +645,7 @@ export const CompressPDF: React.FC = () => {
                   ? 'Object streams and embedded images recompressed; selectable text preserved.' 
                   : `Pages rendered at ${COMPRESSION_PRESETS[preset].dpi} DPI with auto-levels background noise flattening.`}
               </span>
-              <span className="text-caption font-medium text-text-3">100% on device</span>
+              <span className="font-mono text-xs text-[var(--text-3)]">Processed locally</span>
             </div>
           </div>
 

@@ -1,21 +1,21 @@
 import React, { useState } from 'react';
-import { 
-  AlertCircle, 
-  RefreshCw, 
-  Unlock, 
-  ArrowRight, 
-  Copy, 
-  Check, 
+import {
+  AlertCircle,
+  RefreshCw,
+  Unlock,
+  ArrowRight,
+  Copy,
+  Check,
   ExternalLink,
   X,
   HelpCircle
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../common/Button';
-import { 
-  categorizeError, 
-  formatDiagnosticDetails, 
-  generateGitHubIssueUrl 
+import {
+  categorizeError,
+  formatDiagnosticDetails,
+  generateGitHubIssueUrl
 } from '../../utils/friendlyErrors';
 
 interface ProcessingErrorProps {
@@ -61,10 +61,10 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
         document.body.removeChild(textarea);
       }
       setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      setTimeout(() => setCopied(false), 1800);
     } catch {
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => setCopied(false), 1800);
     }
   };
 
@@ -81,68 +81,65 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
     <div
       role="alert"
       aria-live="assertive"
-      className="rounded-card bg-[var(--bg-card)] p-6 text-center max-w-lg mx-auto shadow-sm border border-[var(--border)] animate-in slide-in-from-top-4 duration-150 space-y-4"
+      className="crop-mark-sheet paper-sheet-shadow p-6 sm:p-7 text-center max-w-lg mx-auto space-y-4"
     >
-      <div className="w-14 h-14 rounded-full bg-[var(--danger-bg)] text-[var(--danger-fg)] flex items-center justify-center mx-auto mb-2">
-        <AlertCircle className="w-7 h-7 stroke-[2]" />
+      <span className="crop-marks-bottom" aria-hidden="true" />
+
+      <div className="w-11 h-11 rounded-control bg-[var(--danger-bg)] text-[var(--danger-fg)] flex items-center justify-center mx-auto">
+        <AlertCircle className="w-5 h-5 stroke-[2]" />
       </div>
 
       <div>
-        <div className="flex items-center justify-center gap-2 mb-1.5">
-          <span 
-            data-testid="error-code-badge" 
-            className="px-2.5 py-0.5 rounded-chip bg-[var(--danger-bg)] text-[var(--danger-fg)] font-mono text-mono-sm border border-[var(--danger-fg)]/30"
+        <div className="flex items-center justify-center gap-2 mb-2">
+          <span
+            data-testid="error-code-badge"
+            className="px-2 py-0.5 rounded bg-[var(--danger-bg)] text-[var(--danger-fg)] font-mono text-xs border border-[var(--danger-fg)]/25"
           >
             {displayCode}
           </span>
         </div>
-        {/* Title: 17px / 600 (Section 4.E) */}
-        <h2 className="text-[1.0625rem] font-semibold text-text-1">
+        <h2 className="font-headline text-headline-md font-semibold text-[var(--text-1)]">
           {errorInfo.title}
         </h2>
       </div>
 
-      {/* One sentence description / What happened (Section 4.E) */}
-      <p className="text-base font-sans text-text-2 max-w-md mx-auto leading-relaxed">
+      <p className="text-body-sm text-[var(--text-2)] max-w-md mx-auto leading-relaxed">
         <span className="sr-only">What happened: </span>
         {errorInfo.whatHappened || message}
       </p>
 
-      {/* What to do next paragraph */}
       {errorInfo.whatToDoNext && (
-        <div className="text-sm text-left bg-bg-inset border border-border rounded-control p-3.5 space-y-1">
-          <span className="font-semibold text-text-1 block text-xs text-text-2 mb-0.5">
-            What to do next:
+        <div className="text-body-sm text-left bg-[var(--bg-window)] border border-[var(--border)] rounded-control p-3.5 space-y-1">
+          <span className="font-mono text-xs uppercase tracking-[0.06em] text-[var(--text-3)] block">
+            What to do next
           </span>
-          <p className="text-text-2 leading-relaxed">
+          <p className="text-[var(--text-2)] leading-relaxed">
             {errorInfo.whatToDoNext}
           </p>
         </div>
       )}
 
-      {/* Details Disclosure (Section 4.E: content may use mono 13px) */}
-      <details className="text-left w-full pt-1 border-t border-border">
-        <summary className="text-caption font-medium text-text-3 cursor-pointer hover:text-text-1 py-1 select-none">
+      <details className="text-left w-full pt-2 border-t border-[var(--border-subtle)]">
+        <summary className="font-mono text-xs text-[var(--text-3)] cursor-pointer hover:text-[var(--text-1)] py-1 select-none">
           Details
         </summary>
-        <pre className="text-caption font-mono bg-bg-inset p-3 rounded-control border border-border overflow-x-auto whitespace-pre-wrap text-text-1 max-h-48 leading-tight select-text mt-1.5">
+        <pre className="text-caption font-mono bg-[var(--bg-inset)] p-3 rounded-control border border-[var(--border)] overflow-x-auto whitespace-pre-wrap text-[var(--text-1)] max-h-48 leading-tight select-text mt-2">
           {diagnosticText}
         </pre>
       </details>
 
-      {/* Utility Actions: Copy Details & Report Problem */}
       <div className="flex items-center justify-center gap-2 pt-1 text-xs">
         <button
           type="button"
           onClick={handleCopyDetails}
           data-testid="copy-details-button"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border border-border text-text-2 hover:text-text-1 hover:bg-bg-inset transition-colors font-medium text-xs"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control border border-[var(--border)] text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--bg-hover)] transition-colors font-medium text-xs"
           title="Copies sanitized diagnostic info (no file names or contents)"
         >
           {copied ? (
             <>
-              <Check className="w-3.5 h-3.5 text-success" />
-              <span className="text-success font-semibold">Copied details!</span>
+              <Check className="w-3.5 h-3.5 text-[var(--success-fg)]" />
+              <span className="text-[var(--success-fg)] font-semibold">Copied</span>
             </>
           ) : (
             <>
@@ -156,15 +153,14 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
           type="button"
           onClick={() => setShowReportModal(true)}
           data-testid="report-problem-button"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border border-border text-text-2 hover:text-text-1 hover:bg-bg-inset transition-colors font-medium text-xs"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control border border-[var(--border)] text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--bg-hover)] transition-colors font-medium text-xs"
         >
           <HelpCircle className="w-3.5 h-3.5" />
           <span>Report a problem</span>
         </button>
       </div>
 
-      {/* Main Resolution Actions (Section 4.E: "Try again" / "Choose another file") */}
-      <div className="flex items-center justify-center gap-2 pt-2 border-t border-border">
+      <div className="flex items-center justify-center gap-2 pt-3 border-t border-[var(--border-subtle)]">
         {isEncrypted ? (
           <Button
             onClick={handleGoToUnlock}
@@ -191,43 +187,45 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
         </Button>
       </div>
 
-      {/* Sanitized Report Preview Modal */}
       {showReportModal && (
-        <div 
-          className="fixed inset-0 z-50 bg-[var(--bg-canvas)]/80 flex items-center justify-center p-4 animate-in fade-in duration-150"
+        <div
+          className="fixed inset-0 z-50 bg-[var(--bg-overlay)] flex items-center justify-center p-4"
           onClick={() => setShowReportModal(false)}
         >
-          <div 
-            className="rounded-card bg-[var(--bg-card)] p-5 max-w-md w-full shadow-elevated border border-[var(--border)] text-left space-y-3.5"
+          <div
+            className="crop-mark-sheet paper-sheet-shadow p-6 max-w-md w-full text-left space-y-4"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-labelledby="report-modal-title"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-border">
-              <h3 id="report-modal-title" className="text-sm font-semibold text-text-1">
-                Report a Problem
+            <span className="crop-marks-bottom" aria-hidden="true" />
+
+            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border)]">
+              <h3 id="report-modal-title" className="font-headline text-base font-semibold text-[var(--text-1)]">
+                Report a problem
               </h3>
-              <button 
+              <button
                 onClick={() => setShowReportModal(false)}
-                className="w-6 h-6 rounded flex items-center justify-center text-text-2 hover:text-text-1"
+                aria-label="Close"
+                className="w-8 h-8 rounded-control flex items-center justify-center text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--bg-hover)]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-caption text-text-2 leading-relaxed">
+            <p className="text-caption text-[var(--text-2)] leading-relaxed">
               We never collect your files or personal data. Below is the exact diagnostic information that will be prefilled:
             </p>
 
-            <pre className="text-caption font-mono bg-bg-inset p-2.5 rounded-[6px] border border-border overflow-x-auto whitespace-pre-wrap text-text-1 max-h-48 leading-tight select-text">
+            <pre className="text-caption font-mono bg-[var(--bg-inset)] p-3 rounded-control border border-[var(--border)] overflow-x-auto whitespace-pre-wrap text-[var(--text-1)] max-h-48 leading-tight select-text">
               {diagnosticText}
             </pre>
 
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <Button 
-                variant="secondary" 
-                size="sm" 
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => setShowReportModal(false)}
               >
                 Cancel
@@ -237,7 +235,7 @@ export const ProcessingError: React.FC<ProcessingErrorProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setShowReportModal(false)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-accent text-white font-medium text-xs hover:brightness-105 transition-all shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3.5 h-8 rounded-control bg-[var(--primary)] text-[var(--primary-fg)] font-semibold text-xs hover:bg-[var(--primary-hover)] transition-colors"
               >
                 <span>Open GitHub Issue</span>
                 <ExternalLink className="w-3.5 h-3.5" />

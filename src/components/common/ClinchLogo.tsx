@@ -8,7 +8,7 @@ export interface ClinchLogoProps {
 
 /**
  * Clinch Brand Mark & Header Component
- * Precision-cut "C" mark paired with 16px semibold (-0.02em tracking) "Clinch" wordmark.
+ * Precision-cut "C" stamp paired with Space Grotesk "Clinch" wordmark.
  */
 export const ClinchLogo: React.FC<ClinchLogoProps> = ({
   className = '',
@@ -16,7 +16,7 @@ export const ClinchLogo: React.FC<ClinchLogoProps> = ({
 }) => {
   const icon = (
     <span
-      className="w-6 h-6 rounded-control bg-light-text-1 dark:bg-dark-text-1 text-light-surface dark:text-dark-surface flex items-center justify-center shrink-0"
+      className="w-6 h-6 rounded-control bg-[var(--primary)] text-[var(--primary-fg)] flex items-center justify-center shrink-0"
       aria-hidden="true"
     >
       <svg
@@ -42,9 +42,9 @@ export const ClinchLogo: React.FC<ClinchLogoProps> = ({
   }
 
   return (
-    <span className={`inline-flex items-center gap-gutter-sm select-none ${className}`}>
+    <span className={`inline-flex items-center gap-2 select-none ${className}`}>
       {icon}
-      <span className="font-headline text-headline-sm text-light-text-1 dark:text-dark-text-1">
+      <span className="font-headline text-[1.0625rem] font-bold tracking-[-0.03em] text-[var(--text-1)] leading-none">
         Clinch
       </span>
     </span>
@@ -55,7 +55,7 @@ export const ClinchIconOnly: React.FC<{ size?: number; className?: string }> = (
   className = '',
 }) => (
   <span
-    className={`w-6 h-6 rounded-control bg-light-text-1 dark:bg-dark-text-1 text-light-surface dark:text-dark-surface flex items-center justify-center shrink-0 ${className}`}
+    className={`w-6 h-6 rounded-control bg-[var(--primary)] text-[var(--primary-fg)] flex items-center justify-center shrink-0 ${className}`}
     aria-hidden="true"
   >
     <svg
@@ -71,4 +71,3 @@ export const ClinchIconOnly: React.FC<{ size?: number; className?: string }> = (
     </svg>
   </span>
 );
-

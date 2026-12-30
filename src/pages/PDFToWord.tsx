@@ -1,19 +1,15 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   FileText,
   AlertTriangle,
   Info,
   ChevronDown,
-  ChevronRight,
   Scan,
   CheckCircle2,
-  Table,
-  Columns,
-  Image,
-  ArrowRight,
   ShieldCheck,
-  FileCheck,
+  Columns2,
+  Table2,
 } from 'lucide-react';
 import { ToolLayout } from '../components/tools/ToolLayout';
 import { FileDropzone } from '../components/upload/FileDropzone';
@@ -21,12 +17,20 @@ import { Button } from '../components/common/Button';
 import { ProcessingIndicator } from '../components/processing/ProcessingIndicator';
 import { ProcessingSuccess } from '../components/processing/ProcessingSuccess';
 import { ProcessingError } from '../components/processing/ProcessingError';
-import { SqueezeProgress } from '../components/processing/SqueezeProgress';
 import { validatePDFFile, SuggestedTool } from '../utils/fileValidation';
 import { SuggestedToolNotice } from '../components/common/SuggestedToolNotice';
-import { convertPDFToWord, PDFToWordResult } from '../services/pdf/pdfToWord';
+import {
+  convertPDFToWord,
+  buildDocxFilename,
+  formatPDFToWordError,
+  PDFToWordResult,
+} from '../services/pdf/pdfToWord';
 import { downloadFile } from '../utils/download';
 import { formatFileSize } from '../utils/formatFileSize';
+
+const LARGE_FILE_THRESHOLD = 50 * 1024 * 1024;
+const DOCX_MIME =
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
 export const PDFToWord: React.FC = () => {
   const navigate = useNavigate();
@@ -38,23 +42,40 @@ export const PDFToWord: React.FC = () => {
   const [statusText, setStatusText] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [suggestedTool, setSuggestedTool] = useState<SuggestedTool | null>(null);
+  const [sizeWarning, setSizeWarning] = useState<string | null>(null);
 
-  // Conversion options
+  // Conversion options wired straight to the worker layout engine
   const [detectTables, setDetectTables] = useState(true);
   const [detectColumns, setDetectColumns] = useState(true);
   const [isLimitationsOpen, setIsLimitationsOpen] = useState(false);
 
-  // Result
   const [result, setResult] = useState<PDFToWordResult | null>(null);
-
-  // Cancel handle
   const cancelRef = useRef<(() => void) | null>(null);
+  const handledInitialRef = useRef<unknown>(null);
 
-  const handleFileSelected = async (files: File[]) => {
+  // Always terminate any in-flight Web Worker if the user navigates away
+  useEffect(() => {
+    return () => {
+      if (cancelRef.current) {
+        cancelRef.current();
+        cancelRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleFileSelected = useCallback(async (files: File[]) => {
     if (files.length === 0) return;
     const selected = files[0];
     setSuggestedTool(null);
     setResult(null);
+    setSizeWarning(null);
+
+    if (selected.size === 0) {
+      setFile(null);
+      setErrorMessage('The selected PDF file is empty (0 bytes). Choose another file and try again.');
+      setStatus('error');
+      return;
+    }
 
     const validation = await validatePDFFile(selected);
     if (!validation.valid) {
@@ -64,36 +85,45 @@ export const PDFToWord: React.FC = () => {
         setFile(null);
         return;
       }
+      // Keep file reference when encrypted so ProcessingError can hand it to /unlock-pdf
+      setFile(validation.isEncrypted ? selected : null);
       setErrorMessage(validation.error || 'Invalid PDF file.');
       setStatus('error');
       return;
     }
 
+    if (validation.warning) {
+      setSizeWarning(validation.warning);
+    }
+
     setFile(selected);
     setStatus('idle');
     setErrorMessage('');
-  };
+  }, []);
 
   useEffect(() => {
-    if (location.state && (location.state as any).initialFiles) {
-      handleFileSelected((location.state as any).initialFiles);
+    const state = location.state as { initialFiles?: File[] } | null;
+    if (state?.initialFiles && state.initialFiles.length > 0 && handledInitialRef.current !== state.initialFiles) {
+      handledInitialRef.current = state.initialFiles;
+      void handleFileSelected(state.initialFiles);
     }
-  }, [location.state]);
+  }, [location.state, handleFileSelected]);
 
   const handleConvert = async () => {
     if (!file) return;
 
     setStatus('processing');
     setProgress(5);
-    setStatusText('Initializing PDF text engine...');
+    setStatusText('Opening PDF document...');
+    setErrorMessage('');
 
     try {
       const conversionResult = await convertPDFToWord(file, {
         detectTables,
         detectColumns,
-        onProgress: (_curr, _tot, percent, status) => {
+        onProgress: (_curr, _tot, percent, text) => {
           setProgress(percent);
-          setStatusText(status);
+          setStatusText(text);
         },
         onCancel: (cancelFn) => {
           cancelRef.current = cancelFn;
@@ -102,11 +132,14 @@ export const PDFToWord: React.FC = () => {
 
       setResult(conversionResult);
       setStatus('success');
-    } catch (err: any) {
-      if (err.message?.includes('cancelled')) {
+    } catch (err: unknown) {
+      const message = formatPDFToWordError(err);
+      if (/cancelled|abort/i.test(message)) {
         setStatus('idle');
+        setProgress(0);
+        setStatusText('');
       } else {
-        setErrorMessage(err.message || 'Failed to extract text and build DOCX document.');
+        setErrorMessage(message);
         setStatus('error');
       }
     } finally {
@@ -123,31 +156,31 @@ export const PDFToWord: React.FC = () => {
 
   const handleDownload = () => {
     if (!result || !file) return;
-    const baseName = file.name.replace(/\.pdf$/i, '');
-    downloadFile(
-      result.docxBlob,
-      `${baseName}.docx`,
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-    );
+    downloadFile(result.docxBlob, buildDocxFilename(file.name), DOCX_MIME);
   };
 
   const handleReset = () => {
+    handleCancel();
     setFile(null);
     setResult(null);
     setStatus('idle');
+    setProgress(0);
+    setStatusText('');
     setErrorMessage('');
     setSuggestedTool(null);
+    setSizeWarning(null);
   };
 
-  const is50MBPlus = file && file.size > 50 * 1024 * 1024;
+  const isLargeFile = Boolean(file && file.size > LARGE_FILE_THRESHOLD);
+  const outputFilename = file ? buildDocxFilename(file.name) : 'document.docx';
 
   return (
     <ToolLayout
       title="PDF to Word"
-      description="Convert PDF text, tables, columns, and figures into an editable Microsoft Word (.docx) document 100% in your browser."
+      description="Convert PDF text, tables, columns, and figures into an editable Microsoft Word (.docx) document locally in your browser."
       iconName="FileEdit"
     >
-      {/* Suggested Tool Notice if user picked wrong format */}
+      {/* Suggested Tool Notice if user dropped a different office format */}
       {suggestedTool && (
         <div className="mb-6">
           <SuggestedToolNotice
@@ -161,79 +194,101 @@ export const PDFToWord: React.FC = () => {
 
       {/* Processing State */}
       {status === 'processing' && (
-        <div className="space-y-4">
-          <SqueezeProgress
-            progress={progress}
-            fileName={file?.name}
-            originalSize={file?.size}
-            statusText={statusText}
-            onCancel={handleCancel}
-          />
-        </div>
+        <ProcessingIndicator
+          progress={progress}
+          statusText={statusText || 'Converting PDF to Word...'}
+          subText="Reconstructing paragraphs, tables, and embedded images in a background worker."
+          countText={file ? file.name : undefined}
+          onCancel={handleCancel}
+          cancelLabel="Cancel conversion"
+        />
       )}
 
       {/* Success State */}
       {status === 'success' && result && (
-        <div className="space-y-6">
-          {/* Scan Notice if PDF had zero text layer */}
+        <div className="space-y-5">
+          {/* Scanned or Blank PDF Notice */}
           {result.summary.isScan && (
-            <div className="p-4 rounded-mac bg-amber-500/10 border border-amber-500/30 text-amber-300 text-sm flex items-start gap-3 shadow-sm">
-              <Scan className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-              <div className="space-y-2">
-                <p className="font-semibold text-amber-200">
-                  Scanned Document Detected (No Text Layer)
+            <div
+              role="status"
+              className="rounded-card bg-[var(--warning-bg)] border border-[var(--warning-fg)]/25 p-4 sm:p-5 flex items-start gap-3 text-[var(--warning-fg)]"
+            >
+              <Scan className="w-5 h-5 shrink-0 mt-0.5 stroke-[1.75]" />
+              <div className="space-y-2 min-w-0">
+                <p className="font-headline text-body-md font-semibold text-[var(--warning-fg)]">
+                  {result.summary.imageCount > 0
+                    ? 'Scanned PDF detected — no text layer found'
+                    : 'No extractable text or images found'}
                 </p>
-                <p className="text-xs text-amber-300/90 leading-relaxed">
-                  This PDF contains scanned images or photos with no extractable computer text. While
-                  embedded images have been placed in the Word document, characters cannot be edited
-                  directly. Would you like to run optical character recognition (OCR) first?
+                <p className="text-body-sm leading-relaxed">
+                  {result.summary.imageCount > 0
+                    ? `This file contains ${result.summary.imageCount} embedded image${result.summary.imageCount === 1 ? '' : 's'} without selectable text. Images were placed in the Word file, but run OCR first if you need editable text.`
+                    : 'This PDF appears blank or contains vector outlines instead of selectable text. Try running OCR if the pages contain rendered text.'}
                 </p>
                 <Button
                   variant="secondary"
                   size="sm"
                   onClick={() => navigate('/ocr-pdf', { state: { initialFiles: file ? [file] : [] } })}
                   leftIcon={<Scan className="w-3.5 h-3.5" />}
-                  className="mt-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border-amber-500/40"
                 >
-                  Open in OCR Tool
+                  Open in OCR PDF
                 </Button>
               </div>
             </div>
           )}
 
           <ProcessingSuccess
-            filename={`${file?.name.replace(/\.pdf$/i, '')}.docx`}
+            filename={outputFilename}
             outputSize={result.docxBlob.size}
             onDownload={handleDownload}
             onReset={handleReset}
-            downloadLabel="Download Word (.docx) Document"
+            downloadLabel="Download Word (.docx)"
+            resetLabel="Convert another PDF"
           />
 
-          {/* Conversion Metrics Summary */}
-          <div className="bg-[var(--bg-card)] rounded-card p-5 border border-[var(--border)] space-y-3">
-            <h4 className="text-xs font-semibold text-text-3 capitalize tracking-normal">
-              Document Reconstruction Summary
-            </h4>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-              <div className="bg-[var(--bg-inset)] rounded-lg p-3 border border-[var(--border)]">
-                <p className="text-xl font-bold text-text-1 tabular-nums">{result.summary.pageCount}</p>
-                <p className="text-caption text-text-2 mt-0.5">Pages Processed</p>
+          {/* Hairline-divided reconstruction metrics */}
+          <div className="bg-[var(--bg-card)] rounded-card border border-[var(--border)] px-5 py-4 max-w-md mx-auto">
+            <h3 className="font-mono text-xs uppercase tracking-[0.06em] text-[var(--text-3)] mb-3">
+              Reconstruction summary
+            </h3>
+            <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-3 font-mono text-xs">
+              <div>
+                <dt className="text-[var(--text-3)]">Pages</dt>
+                <dd className="text-lg font-semibold text-[var(--text-1)] tabular-nums mt-0.5">
+                  {result.summary.pageCount}
+                </dd>
               </div>
-              <div className="bg-[var(--bg-inset)] rounded-lg p-3 border border-[var(--border)]">
-                <p className="text-xl font-bold text-text-1 tabular-nums">{result.summary.wordCount.toLocaleString()}</p>
-                <p className="text-caption text-text-2 mt-0.5">Words Extracted</p>
+              <div>
+                <dt className="text-[var(--text-3)]">Words</dt>
+                <dd className="text-lg font-semibold text-[var(--text-1)] tabular-nums mt-0.5">
+                  {result.summary.wordCount.toLocaleString()}
+                </dd>
               </div>
-              <div className="bg-[var(--bg-inset)] rounded-lg p-3 border border-[var(--border)]">
-                <p className="text-xl font-bold text-text-1 tabular-nums">{result.summary.tableCount}</p>
-                <p className="text-caption text-text-2 mt-0.5">Tables Formatted</p>
+              <div>
+                <dt className="text-[var(--text-3)]">Tables</dt>
+                <dd className="text-lg font-semibold text-[var(--text-1)] tabular-nums mt-0.5">
+                  {result.summary.tableCount}
+                </dd>
               </div>
-              <div className="bg-[var(--bg-inset)] rounded-lg p-3 border border-[var(--border)]">
-                <p className="text-xl font-bold text-text-1 tabular-nums">
+              <div>
+                <dt className="text-[var(--text-3)]">Images</dt>
+                <dd className="text-lg font-semibold text-[var(--text-1)] tabular-nums mt-0.5">
+                  {result.summary.imageCount}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[var(--text-3)]">Paragraphs</dt>
+                <dd className="text-lg font-semibold text-[var(--text-1)] tabular-nums mt-0.5">
+                  {result.summary.paragraphCount}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[var(--text-3)]">Duration</dt>
+                <dd className="text-lg font-semibold text-[var(--text-1)] tabular-nums mt-0.5">
                   {(result.summary.durationMs / 1000).toFixed(1)}s
-                </p>
-                <p className="text-caption text-text-2 mt-0.5">Processing Time</p>
+                </dd>
               </div>
-            </div>
+            </dl>
           </div>
         </div>
       )}
@@ -242,7 +297,9 @@ export const PDFToWord: React.FC = () => {
       {status === 'error' && (
         <ProcessingError
           message={errorMessage}
-          onRetry={handleConvert}
+          file={file}
+          toolName="PDF to Word"
+          onRetry={file ? handleConvert : undefined}
           onReset={handleReset}
         />
       )}
@@ -253,72 +310,67 @@ export const PDFToWord: React.FC = () => {
           <FileDropzone
             onFilesSelected={handleFileSelected}
             multiple={false}
-            title="Drop PDF file here to convert"
-            description="or choose a PDF from your computer"
-            accept=".pdf"
+            title="Select a PDF to convert"
+            accept=".pdf,application/pdf"
+            acceptedSentence="PDF up to 150 MB · Local only"
           />
 
-          {/* Plain Statement of Flowing Document */}
-          <div className="bg-[var(--bg-card)] rounded-card p-4 border border-[var(--border)] flex items-start gap-3 text-xs text-[var(--text-2)] leading-relaxed">
-            <Info className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-0.5" />
-            <div>
-              <strong className="text-[var(--text-1)] block mb-0.5">
-                Flowing, Editable Document Notice:
-              </strong>
-              Clinch reconstructs clean, flowing Microsoft Word (.docx) documents with headings,
-              multi-column reading flow, and editable tables. The output is optimized for editing in Word,
-              Pages, or Google Docs, rather than creating an uneditable pixel-exact drawing.
-            </div>
+          <div className="flex items-start gap-3 px-1 text-body-sm text-[var(--text-2)] leading-relaxed">
+            <Info className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-0.5 stroke-[1.75]" />
+            <p>
+              <strong className="font-semibold text-[var(--text-1)]">Editable reflowable output.</strong>{' '}
+              Headings, multi-column text, lists, links, and tables are rebuilt using standard Word
+              styles so you can edit smoothly in Word, Pages, Google Docs, or LibreOffice.
+            </p>
           </div>
 
-          {/* Collapsible Supported & Not Supported */}
-          <div className="bg-[var(--bg-card)] rounded-card border border-[var(--border)] overflow-hidden">
+          <div className="border-t border-[var(--border)] pt-2">
             <button
               type="button"
-              onClick={() => setIsLimitationsOpen(!isLimitationsOpen)}
-              className="w-full px-5 py-3.5 flex items-center justify-between text-left text-xs font-semibold text-[var(--text-1)] hover:bg-[var(--bg-hover)] transition-colors"
+              onClick={() => setIsLimitationsOpen((prev) => !prev)}
+              aria-expanded={isLimitationsOpen}
+              className="w-full py-3 flex items-center justify-between text-left text-body-sm font-medium text-[var(--text-1)] hover:text-[var(--accent-text)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded"
             >
               <span className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[var(--success-fg)]" />
-                Supported features & limitations
+                <ShieldCheck className="w-4 h-4 text-[var(--success-fg)] stroke-[1.75]" />
+                Supported features and limitations
               </span>
-              {isLimitationsOpen ? (
-                <ChevronDown className="w-4 h-4 text-[var(--text-2)]" />
-              ) : (
-                <ChevronRight className="w-4 h-4 text-[var(--text-2)]" />
-              )}
+              <ChevronDown
+                className={`w-4 h-4 text-[var(--text-3)] transition-transform duration-150 ${
+                  isLimitationsOpen ? 'rotate-180' : ''
+                }`}
+              />
             </button>
 
             {isLimitationsOpen && (
-              <div className="px-5 pb-5 pt-1 text-xs text-[var(--text-2)] space-y-4 border-t border-[var(--border)] animate-in fade-in duration-150">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                  <div className="space-y-2">
-                    <h5 className="font-semibold text-emerald-400 flex items-center gap-1.5">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Supported Features
-                    </h5>
-                    <ul className="list-disc list-inside space-y-1 text-mac-secondary pl-1">
-                      <li>Headings (H1, H2, H3) based on relative font scale</li>
-                      <li>Two-column & multi-column reading flow (no line interleaving)</li>
-                      <li>Grid-aligned tables converted to editable Word tables</li>
-                      <li>Bulleted lists and numbered procedural steps</li>
-                      <li>Bold, italic, and monospace font formatting</li>
-                      <li>Embedded raster images and figures (PNG/JPEG)</li>
-                      <li>Clickable hyperlinks (web URLs)</li>
-                      <li>Clean page breaks preserving continuous document flow</li>
-                    </ul>
-                  </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2 pb-4 text-body-sm text-[var(--text-2)]">
+                <div className="space-y-2">
+                  <h3 className="font-mono text-xs uppercase tracking-[0.06em] text-[var(--success-fg)] flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 stroke-[2]" />
+                    Supported
+                  </h3>
+                  <ul className="space-y-1.5 leading-relaxed">
+                    <li>Headings (H1–H3) scaled from body typography</li>
+                    <li>Two-column reading order without line interleaving</li>
+                    <li>Aligned grids rebuilt as editable Word tables</li>
+                    <li>Bulleted and numbered lists with clean indentation</li>
+                    <li>Bold, italic, monospace, and clickable web links</li>
+                    <li>Embedded PNG and JPEG figures placed on their page</li>
+                    <li>Line-wrap de-hyphenation and page breaks</li>
+                  </ul>
+                </div>
 
-                  <div className="space-y-2">
-                    <h5 className="font-semibold text-amber-400 flex items-center gap-1.5">
-                      <AlertTriangle className="w-3.5 h-3.5" /> Current Limitations
-                    </h5>
-                    <ul className="list-disc list-inside space-y-1 text-mac-secondary pl-1">
-                      <li>Pure scanned documents require OCR first to extract text</li>
-                      <li>Complex magazine layered artwork with overlapping cutouts</li>
-                      <li>Mathematical equations in LaTeX formulas</li>
-                      <li>Fillable interactive AcroForm widgets</li>
-                    </ul>
-                  </div>
+                <div className="space-y-2">
+                  <h3 className="font-mono text-xs uppercase tracking-[0.06em] text-[var(--warning-fg)] flex items-center gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5 stroke-[2]" />
+                    Limitations
+                  </h3>
+                  <ul className="space-y-1.5 leading-relaxed">
+                    <li>Scanned image PDFs need OCR first to extract text</li>
+                    <li>Layered magazine graphics or overlapping cutouts</li>
+                    <li>Complex mathematical equations and LaTeX symbols</li>
+                    <li>Interactive fillable AcroForm fields</li>
+                  </ul>
                 </div>
               </div>
             )}
@@ -326,100 +378,106 @@ export const PDFToWord: React.FC = () => {
         </div>
       )}
 
-      {/* Selected File Pre-conversion Settings */}
+      {/* File Selected — Pre-conversion Sheet */}
       {status === 'idle' && file && (
-        <div className="space-y-6">
-          {/* 50MB Size Warning */}
-          {is50MBPlus && (
-            <div className="p-4 rounded-mac bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-3">
-              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+        <div className="space-y-5">
+          {(isLargeFile || sizeWarning) && (
+            <div
+              role="status"
+              className="p-4 rounded-card bg-[var(--warning-bg)] border border-[var(--warning-fg)]/25 text-[var(--warning-fg)] text-body-sm flex items-start gap-3"
+            >
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 stroke-[2]" />
               <span>
-                <strong>Large File Notice ({formatFileSize(file.size)}):</strong> Documents over
-                50MB require more browser memory. Conversion will process off the main thread in a
-                Web Worker and can be cancelled at any time.
+                <strong>Large file ({formatFileSize(file.size)}).</strong>{' '}
+                {sizeWarning ||
+                  'Conversion runs off the main thread in a Web Worker and can be cancelled at any time.'}
               </span>
             </div>
           )}
 
-          {/* File Card */}
-          <div className="bg-[var(--bg-card)] rounded-card p-6 border border-[var(--border)] space-y-5 shadow-elevated">
-            <div className="flex items-center justify-between pb-4 border-b border-[var(--border)]">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[var(--cat-convert-bg)] border border-[var(--border)] flex items-center justify-center text-[var(--cat-convert)]">
-                  <FileText className="w-5 h-5" />
+          <div className="crop-mark-sheet paper-sheet-shadow p-6 sm:p-7 space-y-6">
+            <span className="crop-marks-bottom" aria-hidden="true" />
+
+            {/* File header */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[var(--border)]">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-control bg-[var(--cat-convert-bg)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--cat-convert)] shrink-0">
+                  <FileText className="w-5 h-5 stroke-[1.75]" />
                 </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-[var(--text-1)]">{file.name}</h3>
-                  <p className="text-xs text-[var(--text-2)] mt-0.5">
-                    {formatFileSize(file.size)} • Ready for client-side Word compilation
+                <div className="min-w-0">
+                  <h2 className="font-headline text-headline-sm font-semibold text-[var(--text-1)] truncate" title={file.name}>
+                    {file.name}
+                  </h2>
+                  <p className="font-mono text-xs text-[var(--text-3)] mt-0.5 tabular-nums">
+                    {formatFileSize(file.size)} · Output: {outputFilename}
                   </p>
                 </div>
               </div>
 
               <Button variant="ghost" size="sm" onClick={() => setFile(null)}>
-                Change File
+                Change file
               </Button>
             </div>
 
-            {/* Layout Options */}
-            <div className="space-y-3">
-              <h4 className="text-xs font-semibold text-[var(--text-3)] uppercase tracking-wider">
-                Reconstruction Options
-              </h4>
+            {/* Layout Reconstruction Options */}
+            <fieldset className="space-y-3">
+              <legend className="font-mono text-xs uppercase tracking-[0.06em] text-[var(--text-3)] mb-1">
+                Layout options
+              </legend>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="flex items-center gap-3 p-3 rounded-card bg-[var(--bg-inset)] border border-[var(--border)] cursor-pointer hover:bg-[var(--bg-hover)] transition-colors">
+                <label className="flex items-start gap-3 p-3.5 rounded-control bg-[var(--bg-window)] border border-[var(--border)] cursor-pointer hover:bg-[var(--bg-hover)] transition-colors has-[:checked]:border-[var(--primary)] has-[:checked]:bg-[var(--accent-tint)]">
                   <input
                     type="checkbox"
                     checked={detectColumns}
                     onChange={(e) => setDetectColumns(e.target.checked)}
-                    className="rounded border-[var(--border)] text-[var(--primary)] focus:ring-[var(--accent-text)]"
+                    className="mt-0.5 rounded border-[var(--border-strong)] accent-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   />
-                  <div className="text-xs">
-                    <span className="font-semibold text-[var(--text-1)] block">Multi-Column Detection</span>
-                    <span className="text-[var(--text-2)]">Preserve left-to-right academic column flow</span>
+                  <div className="min-w-0">
+                    <span className="text-body-sm font-semibold text-[var(--text-1)] flex items-center gap-1.5">
+                      <Columns2 className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" />
+                      Multi-column reading flow
+                    </span>
+                    <span className="block text-caption text-[var(--text-2)] mt-0.5 leading-snug">
+                      Reads left column before right on academic and newsletter pages.
+                    </span>
                   </div>
                 </label>
 
-                <label className="flex items-center gap-3 p-3 rounded-card bg-[var(--bg-inset)] border border-[var(--border)] cursor-pointer hover:bg-[var(--bg-hover)] transition-colors">
+                <label className="flex items-start gap-3 p-3.5 rounded-control bg-[var(--bg-window)] border border-[var(--border)] cursor-pointer hover:bg-[var(--bg-hover)] transition-colors has-[:checked]:border-[var(--primary)] has-[:checked]:bg-[var(--accent-tint)]">
                   <input
                     type="checkbox"
                     checked={detectTables}
                     onChange={(e) => setDetectTables(e.target.checked)}
-                    className="rounded border-[var(--border)] text-[var(--primary)] focus:ring-[var(--accent-text)]"
+                    className="mt-0.5 rounded border-[var(--border-strong)] accent-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   />
-                  <div className="text-xs">
-                    <span className="font-semibold text-[var(--text-1)] block">Table & Grid Detection</span>
-                    <span className="text-[var(--text-2)]">Convert aligned columns into Word tables</span>
+                  <div className="min-w-0">
+                    <span className="text-body-sm font-semibold text-[var(--text-1)] flex items-center gap-1.5">
+                      <Table2 className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" />
+                      Table &amp; grid detection
+                    </span>
+                    <span className="block text-caption text-[var(--text-2)] mt-0.5 leading-snug">
+                      Groups aligned columns into editable Word tables with header rows.
+                    </span>
                   </div>
                 </label>
               </div>
-            </div>
+            </fieldset>
 
-            {/* Flowing Document Notice */}
-            <div className="p-4 rounded-card bg-[var(--bg-inset)] border border-[var(--border)] flex items-start gap-3 text-xs text-[var(--text-2)] leading-relaxed">
-              <Info className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-0.5" />
-              <div>
-                <strong className="text-[var(--text-1)] block mb-0.5">Reflowable Document Notice:</strong>
-                Output is generated as an editable, reflowable Word (.docx) document with standard Word
-                styles. Text flows smoothly for editing in Microsoft Word, Apple Pages, and LibreOffice.
-              </div>
+            {/* Footer Actions */}
+            <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
+              <Button variant="ghost" size="md" onClick={handleReset}>
+                Remove
+              </Button>
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={handleConvert}
+                leftIcon={<FileText className="w-4 h-4" />}
+              >
+                Convert to Word (.docx)
+              </Button>
             </div>
-          </div>
-
-          {/* Action Footer */}
-          <div className="pt-2 flex items-center justify-between">
-            <Button variant="ghost" size="sm" onClick={handleReset}>
-              Cancel
-            </Button>
-            <Button
-              variant="primary"
-              size="lg"
-              onClick={handleConvert}
-              leftIcon={<FileText className="w-4 h-4" />}
-            >
-              Convert to Word (.docx)
-            </Button>
           </div>
         </div>
       )}

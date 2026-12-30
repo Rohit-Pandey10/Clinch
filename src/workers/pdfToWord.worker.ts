@@ -1,5 +1,5 @@
 import * as pdfjsLib from 'pdfjs-dist';
-import { PDFDocument, PDFName, PDFStream } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFStream } from 'pdf-lib';
 import {
   Document,
   Paragraph,
@@ -13,693 +13,753 @@ import {
   ImageRun,
   ExternalHyperlink,
   PageBreak,
+  PageOrientation,
   Packer,
 } from 'docx';
+import {
+  type RawFragment,
+  type PDFToWordSummary,
+  type HeadingLevelKey,
+  sanitizeXmlText,
+  isValidHyperlinkUrl,
+  detectFontStyle,
+  clampHalfPoints,
+  groupFragmentsIntoLines,
+  filterRunningHeadersAndFooters,
+  segmentLinesIntoBlocks,
+  groupLinesIntoParagraphs,
+  buildPngFromZlibScanlines,
+  isValidJpeg,
+  computeImageDisplaySize,
+  formatPDFToWordError,
+  shouldInsertSpaceBetween,
+} from '../services/pdf/pdfToWord';
 
-// In web worker or browser environment
-const ctx: Worker = self as any;
+const ctx: Worker = self as unknown as Worker;
 
+// Resolve versioned PDF.js worker URL safely inside module Web Workers
 if (typeof self !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = `/pdf.worker-${pdfjsLib.version}.mjs`;
+  const rel = `/pdf.worker-${pdfjsLib.version}.mjs`;
+  const origin = self.location?.origin;
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    origin && origin !== 'null' ? new URL(rel, origin).href : rel;
 }
 
-/**
- * CRC-32 Checksum for PNG chunks
- */
-function crc32(buf: Uint8Array): number {
-  let crc = 0xffffffff;
-  for (let i = 0; i < buf.length; i++) {
-    let byte = buf[i];
-    for (let j = 0; j < 8; j++) {
-      const bit = (crc ^ byte) & 1;
-      crc = (crc >>> 1) ^ (bit ? 0xedb88320 : 0);
-      byte = byte >>> 1;
-    }
-  }
-  return (crc ^ 0xffffffff) >>> 0;
-}
+const HEADING_MAP: Record<HeadingLevelKey, (typeof HeadingLevel)[keyof typeof HeadingLevel]> = {
+  H1: HeadingLevel.HEADING_1,
+  H2: HeadingLevel.HEADING_2,
+  H3: HeadingLevel.HEADING_3,
+};
 
-/**
- * Wraps FlateDecode image stream bytes into a valid PNG file
- */
-function makePngFromFlate(width: number, height: number, flateContents: Uint8Array, isRgb: boolean): Uint8Array {
-  const signature = [137, 80, 78, 71, 13, 10, 26, 10];
-  const ihdr = new Uint8Array(13);
-  ihdr[0] = (width >>> 24) & 0xff;
-  ihdr[1] = (width >>> 16) & 0xff;
-  ihdr[2] = (width >>> 8) & 0xff;
-  ihdr[3] = width & 0xff;
-  ihdr[4] = (height >>> 24) & 0xff;
-  ihdr[5] = (height >>> 16) & 0xff;
-  ihdr[6] = (height >>> 8) & 0xff;
-  ihdr[7] = height & 0xff;
-  ihdr[8] = 8;
-  ihdr[9] = isRgb ? 2 : 6;
-  ihdr[10] = 0;
-  ihdr[11] = 0;
-  ihdr[12] = 0;
+const MAX_EXTRACTED_IMAGES = 60;
+const MAX_SINGLE_IMAGE_BYTES = 8 * 1024 * 1024; // 8 MB compressed limit per image
 
-  const makeChunk = (type: string, data: Uint8Array) => {
-    const c = new Uint8Array(12 + data.length);
-    const len = data.length;
-    c[0] = (len >>> 24) & 0xff;
-    c[1] = (len >>> 16) & 0xff;
-    c[2] = (len >>> 8) & 0xff;
-    c[3] = len & 0xff;
-    for (let i = 0; i < 4; i++) c[4 + i] = type.charCodeAt(i);
-    c.set(data, 8);
-    const crc = crc32(c.subarray(4, 8 + len));
-    const off = 8 + len;
-    c[off] = (crc >>> 24) & 0xff;
-    c[off + 1] = (crc >>> 16) & 0xff;
-    c[off + 2] = (crc >>> 8) & 0xff;
-    c[off + 3] = crc & 0xff;
-    return c;
-  };
-
-  const ihdrC = makeChunk('IHDR', ihdr);
-  const idatC = makeChunk('IDAT', flateContents);
-  const iendC = makeChunk('IEND', new Uint8Array(0));
-
-  const res = new Uint8Array(signature.length + ihdrC.length + idatC.length + iendC.length);
-  let p = 0;
-  res.set(signature, p);
-  p += signature.length;
-  res.set(ihdrC, p);
-  p += ihdrC.length;
-  res.set(idatC, p);
-  p += idatC.length;
-  res.set(iendC, p);
-  return res;
-}
-
-interface RawFragment {
-  str: string;
-  x: number;
-  y: number;
-  top: number;
-  bottom: number;
+interface ExtractedImage {
+  data: Uint8Array;
+  type: 'png' | 'jpg';
   width: number;
   height: number;
-  fontSize: number;
-  fontName: string;
-  bold: boolean;
-  italic: boolean;
-  isMono: boolean;
-  linkUrl?: string;
 }
 
-export interface PDFToWordOptions {
-  detectTables?: boolean;
-  detectColumns?: boolean;
+function getFilterNames(dict: PDFDict): string[] {
+  const filterObj = dict.get(PDFName.of('Filter'));
+  if (!filterObj) return [];
+  if (filterObj instanceof PDFName) {
+    return [filterObj.decodeText()];
+  }
+  if (filterObj instanceof PDFArray) {
+    const names: string[] = [];
+    for (let i = 0; i < filterObj.size(); i++) {
+      const item = filterObj.get(i);
+      if (item instanceof PDFName) names.push(item.decodeText());
+    }
+    return names;
+  }
+  return [];
 }
 
-export interface PDFToWordSummary {
-  pageCount: number;
-  wordCount: number;
-  paragraphCount: number;
-  tableCount: number;
-  imageCount: number;
-  isScan: boolean;
-  durationMs: number;
+function getColorSpaceName(dict: PDFDict, pdfLibDoc: PDFDocument): string {
+  const cs = pdfLibDoc.context.lookup(dict.get(PDFName.of('ColorSpace')));
+  if (cs instanceof PDFName) return cs.decodeText();
+  if (cs instanceof PDFArray && cs.size() > 0) {
+    const first = cs.get(0);
+    if (first instanceof PDFName) return first.decodeText();
+  }
+  return '';
+}
+
+async function runStreamTransform(
+  input: Uint8Array,
+  stream: DecompressionStream | CompressionStream
+): Promise<Uint8Array> {
+  const writer = stream.writable.getWriter();
+  const ab = new ArrayBuffer(input.byteLength);
+  new Uint8Array(ab).set(input);
+  writer.write(ab);
+  writer.close();
+
+  const reader = stream.readable.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  const maxOutput = 32 * 1024 * 1024; // 32 MB safety cap against zip bombs
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxOutput) {
+      await reader.cancel();
+      throw new Error('Image exceeds safe decompression limit.');
+    }
+    chunks.push(value);
+  }
+
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const c of chunks) {
+    out.set(c, offset);
+    offset += c.byteLength;
+  }
+  return out;
+}
+
+/**
+ * Decodes a single PDF FlateDecode image stream into a spec-compliant PNG file.
+ * Returns null for unsupported color spaces, predictors, or bit depths so we never
+ * embed a corrupt PNG that would cause Word to reject the .docx file.
+ */
+async function decodeFlateImageToPng(
+  width: number,
+  height: number,
+  contents: Uint8Array,
+  colorSpace: string,
+  bitsPerComponent: number,
+  decodeParms: PDFDict | null
+): Promise<Uint8Array | null> {
+  if (typeof DecompressionStream === 'undefined' || typeof CompressionStream === 'undefined') {
+    return null;
+  }
+  if (bitsPerComponent !== 8 || width <= 0 || height <= 0 || width > 8000 || height > 8000) {
+    return null;
+  }
+
+  let channels: number;
+  let pngColorType: 0 | 2;
+  if (colorSpace === 'DeviceRGB') {
+    channels = 3;
+    pngColorType = 2;
+  } else if (colorSpace === 'DeviceGray') {
+    channels = 1;
+    pngColorType = 0;
+  } else {
+    return null;
+  }
+
+  // Only handle raw unpredicted streams (1) or PNG-predicted streams (10–15)
+  let predictor = 1;
+  if (decodeParms) {
+    const predObj = decodeParms.get(PDFName.of('Predictor'));
+    if (predObj instanceof PDFNumber) {
+      predictor = predObj.asNumber();
+    }
+  }
+  if (predictor !== 1 && (predictor < 10 || predictor > 15)) {
+    return null;
+  }
+
+  const rowBytes = width * channels;
+  const expectedRaw = rowBytes * height;
+  const expectedPngFiltered = (rowBytes + 1) * height;
+
+  const inflated = await runStreamTransform(contents, new DecompressionStream('deflate'));
+
+  if (predictor >= 10 && inflated.length === expectedPngFiltered) {
+    // Already PNG scanline-filtered — original Flate stream is directly valid as IDAT!
+    return buildPngFromZlibScanlines(width, height, contents, pngColorType);
+  }
+
+  if (inflated.length !== expectedRaw) {
+    return null;
+  }
+
+  // Prepend PNG filter byte 0x00 (None) to every scanline
+  const withFilters = new Uint8Array(expectedPngFiltered);
+  for (let y = 0; y < height; y++) {
+    const dstOffset = y * (rowBytes + 1);
+    withFilters[dstOffset] = 0;
+    withFilters.set(inflated.subarray(y * rowBytes, (y + 1) * rowBytes), dstOffset + 1);
+  }
+
+  const recompressed = await runStreamTransform(withFilters, new CompressionStream('deflate'));
+  return buildPngFromZlibScanlines(width, height, recompressed, pngColorType);
+}
+
+/**
+ * Extracts valid embedded images mapped to their respective 0-based page indices.
+ * Deduplicates repeated XObject references (e.g. watermarks/logos) across the document.
+ */
+async function extractImagesByPage(fileBytes: Uint8Array): Promise<Map<number, ExtractedImage[]>> {
+  const pageImages = new Map<number, ExtractedImage[]>();
+  const seenRefs = new Set<string>();
+  let totalImages = 0;
+
+  let pdfLibDoc: PDFDocument;
+  try {
+    pdfLibDoc = await PDFDocument.load(fileBytes, { ignoreEncryption: true });
+  } catch {
+    return pageImages;
+  }
+
+  const pages = pdfLibDoc.getPages();
+
+  const visitResources = async (
+    resourcesObj: unknown,
+    pageIdx: number,
+    visitedForms: Set<string>,
+    depth: number
+  ) => {
+    if (depth > 3 || totalImages >= MAX_EXTRACTED_IMAGES || !resourcesObj) return;
+    const resources = pdfLibDoc.context.lookup(resourcesObj as Parameters<typeof pdfLibDoc.context.lookup>[0]);
+    if (!(resources instanceof PDFDict)) return;
+
+    const xObjects = pdfLibDoc.context.lookup(resources.get(PDFName.of('XObject')));
+    if (!(xObjects instanceof PDFDict)) return;
+
+    for (const [, rawRef] of xObjects.entries()) {
+      if (totalImages >= MAX_EXTRACTED_IMAGES) break;
+      const refKey = rawRef?.toString?.() || '';
+      if (refKey && seenRefs.has(refKey)) continue;
+
+      const obj = pdfLibDoc.context.lookup(rawRef);
+      if (!(obj instanceof PDFStream)) continue;
+
+      const subtype = obj.dict.get(PDFName.of('Subtype'));
+      if (subtype === PDFName.of('Form')) {
+        if (refKey && visitedForms.has(refKey)) continue;
+        if (refKey) visitedForms.add(refKey);
+        await visitResources(obj.dict.get(PDFName.of('Resources')), pageIdx, visitedForms, depth + 1);
+        continue;
+      }
+
+      if (subtype !== PDFName.of('Image')) continue;
+
+      const filters = getFilterNames(obj.dict);
+      if (filters.length !== 1) continue; // Skip multi-stage or unencoded complex filters
+
+      const wObj = obj.dict.get(PDFName.of('Width'));
+      const hObj = obj.dict.get(PDFName.of('Height'));
+      const width = wObj instanceof PDFNumber ? wObj.asNumber() : 0;
+      const height = hObj instanceof PDFNumber ? hObj.asNumber() : 0;
+      if (width < 8 || height < 8) continue;
+
+      const colorSpace = getColorSpaceName(obj.dict, pdfLibDoc);
+      const bpcObj = obj.dict.get(PDFName.of('BitsPerComponent'));
+      const bitsPerComponent = bpcObj instanceof PDFNumber ? bpcObj.asNumber() : 8;
+      const contents = obj.getContents();
+      if (!contents || contents.length < 24 || contents.length > MAX_SINGLE_IMAGE_BYTES) continue;
+
+      let extracted: ExtractedImage | null = null;
+      try {
+        if (filters[0] === 'DCTDecode') {
+          // Skip CMYK JPEGs (color inversion / unsupported in many DOCX viewers)
+          if (colorSpace !== 'DeviceCMYK' && isValidJpeg(contents)) {
+            extracted = { data: contents, type: 'jpg', width, height };
+          }
+        } else if (filters[0] === 'FlateDecode') {
+          const dpLookup = pdfLibDoc.context.lookup(obj.dict.get(PDFName.of('DecodeParms')));
+          const decodeParms = dpLookup instanceof PDFDict ? dpLookup : null;
+          const pngBytes = await decodeFlateImageToPng(
+            width,
+            height,
+            contents,
+            colorSpace,
+            bitsPerComponent,
+            decodeParms
+          );
+          if (pngBytes) {
+            extracted = { data: pngBytes, type: 'png', width, height };
+          }
+        }
+      } catch {
+        extracted = null;
+      }
+
+      if (extracted) {
+        if (refKey) seenRefs.add(refKey);
+        const list = pageImages.get(pageIdx) || [];
+        list.push(extracted);
+        pageImages.set(pageIdx, list);
+        totalImages++;
+      }
+    }
+  };
+
+  for (let i = 0; i < pages.length; i++) {
+    if (totalImages >= MAX_EXTRACTED_IMAGES) break;
+    const res = pages[i].node.get(PDFName.of('Resources'));
+    await visitResources(res, i, new Set<string>(), 0);
+  }
+
+  return pageImages;
+}
+
+function makeParagraphFromData(
+  data: {
+    runs: Array<{ text: string; bold: boolean; italic: boolean; isMono: boolean; fontSize: number; linkUrl?: string }>;
+    heading?: HeadingLevelKey;
+    listType?: 'bullet' | 'numbered';
+    listMarker?: string;
+  },
+  medianFontSize: number
+): Paragraph {
+  const children: Array<TextRun | ExternalHyperlink> = [];
+
+  // Preserve original numbering cleanly without attaching a conflicting Word bullet
+  if (data.listType === 'numbered' && data.listMarker) {
+    children.push(
+      new TextRun({
+        text: `${data.listMarker}\t`,
+        font: 'Calibri',
+        size: clampHalfPoints(data.runs[0]?.fontSize || medianFontSize, medianFontSize),
+      })
+    );
+  }
+
+  for (const run of data.runs) {
+    const cleanText = sanitizeXmlText(run.text);
+    if (!cleanText) continue;
+
+    if (run.linkUrl) {
+      children.push(
+        new ExternalHyperlink({
+          children: [
+            new TextRun({
+              text: cleanText,
+              bold: run.bold,
+              italics: run.italic,
+              font: run.isMono ? 'Courier New' : 'Calibri',
+              color: '0066CC',
+              underline: {},
+              size: clampHalfPoints(run.fontSize, medianFontSize),
+            }),
+          ],
+          link: run.linkUrl,
+        })
+      );
+    } else {
+      children.push(
+        new TextRun({
+          text: cleanText,
+          bold: run.bold,
+          italics: run.italic,
+          font: run.isMono ? 'Courier New' : 'Calibri',
+          size: clampHalfPoints(run.fontSize, medianFontSize),
+        })
+      );
+    }
+  }
+
+  return new Paragraph({
+    children,
+    heading: data.heading ? HEADING_MAP[data.heading] : undefined,
+    bullet: data.listType === 'bullet' ? { level: 0 } : undefined,
+    indent: data.listType === 'numbered' ? { left: 360, hanging: 240 } : undefined,
+    spacing: {
+      before: data.heading ? 200 : data.listType ? 50 : 90,
+      after: data.heading ? 90 : data.listType ? 50 : 120,
+    },
+  });
 }
 
 ctx.onmessage = async (e: MessageEvent) => {
-  const { id, fileBytes, options = {} } = e.data;
+  const { id, fileBytes, options = {} } = e.data || {};
+  const detectTables = options.detectTables !== false;
+  const detectColumns = options.detectColumns !== false;
   const startTime = Date.now();
 
+  let doc: pdfjsLib.PDFDocumentProxy | null = null;
+
   try {
+    if (!(fileBytes instanceof Uint8Array) || fileBytes.length === 0) {
+      throw new Error('The selected PDF file is empty.');
+    }
+
     ctx.postMessage({
       type: 'progress',
+      id,
       current: 0,
       total: 100,
       percent: 5,
-      statusText: 'Opening PDF document and parsing object streams...',
+      statusText: 'Opening PDF document and reading page structure...',
     });
 
-    // Clone buffer before PDF.js transfers/detaches it
+    // Clone buffer before PDF.js consumes/transfers it
     const fileBytesForImages = fileBytes.slice();
 
-    const loadingTask = (pdfjsLib as any).getDocument({
+    const loadingTask = pdfjsLib.getDocument({
       data: fileBytes,
-      disableWorker: true,
       cMapPacked: true,
+      isEvalSupported: false,
+      stopAtErrors: false,
     });
 
-    const doc = await loadingTask.promise;
+    doc = await loadingTask.promise;
     const numPages = doc.numPages;
 
     if (numPages === 0) {
       throw new Error('The PDF document contains no pages.');
     }
 
-    // Extract embedded images directly from PDF object streams via pdf-lib
-    const extractedImages: Array<{ data: Uint8Array; type: 'png' | 'jpg'; width: number; height: number }> = [];
-    try {
-      const pdfLibDoc = await PDFDocument.load(fileBytesForImages);
-      for (const [ref, obj] of pdfLibDoc.context.enumerateIndirectObjects()) {
-        if (obj instanceof PDFStream) {
-          const subtype = obj.dict.get(PDFName.of('Subtype'));
-          if (subtype === PDFName.of('Image')) {
-            const filter = obj.dict.get(PDFName.of('Filter'))?.toString() || '';
-            const w = Number(obj.dict.get(PDFName.of('Width'))) || 350;
-            const h = Number(obj.dict.get(PDFName.of('Height'))) || 250;
-            const contents = obj.getContents();
-
-            if (filter.includes('DCTDecode')) {
-              extractedImages.push({ data: contents, type: 'jpg', width: w, height: h });
-            } else if (filter.includes('FlateDecode') && contents.length > 50) {
-              const pngBytes = makePngFromFlate(w, h, contents, true);
-              extractedImages.push({ data: pngBytes, type: 'png', width: w, height: h });
-            }
-          }
-        }
-      }
-    } catch {
-      // Continue if indirect object enumeration encounters non-standard structure
+    // Extract per-page embedded images safely
+    const imagesByPage = await extractImagesByPage(fileBytesForImages);
+    let totalImageCount = 0;
+    for (const imgs of imagesByPage.values()) {
+      totalImageCount += imgs.length;
     }
 
     const allFontSizes: number[] = [];
     let totalExtractedChars = 0;
     let totalWordCount = 0;
-    let totalParagraphCount = 0;
-    let totalTableCount = 0;
-    const totalImageCount = extractedImages.length;
 
-    const pagesData = [];
+    const pagesRaw: Array<{
+      pageNum: number;
+      pageWidth: number;
+      pageHeight: number;
+      lines: ReturnType<typeof groupFragmentsIntoLines>;
+    }> = [];
 
-    // Pass 1: Extract text and annotations from each page
+    // Pass 1: Extract text items, font styles, and link annotations per page
     for (let pageNum = 1; pageNum <= numPages; pageNum++) {
       const page = await doc.getPage(pageNum);
-      const viewport = page.getViewport({ scale: 1.0 });
-      const { width: pageWidth, height: pageHeight } = viewport;
+      try {
+        const viewport = page.getViewport({ scale: 1.0 });
+        const { width: pageWidth, height: pageHeight } = viewport;
 
-      const percent = 5 + Math.round((pageNum / (numPages * 2)) * 60);
-      ctx.postMessage({
-        type: 'progress',
-        current: pageNum,
-        total: numPages,
-        percent,
-        statusText: `Extracting text and vector structures from page ${pageNum} of ${numPages}...`,
-      });
-
-      const textContent = await page.getTextContent();
-      const annotations = await page.getAnnotations({ intent: 'display' });
-
-      // Links
-      const links: Array<{ x1: number; y1: number; x2: number; y2: number; url: string }> = [];
-      for (const ann of annotations) {
-        if (ann.subtype === 'Link' && (ann.url || ann.unsafeUrl)) {
-          const r = ann.rect;
-          if (r && r.length === 4) {
-            links.push({
-              x1: Math.min(r[0], r[2]),
-              x2: Math.max(r[0], r[2]),
-              y1: Math.min(pageHeight - r[3], pageHeight - r[1]),
-              y2: Math.max(pageHeight - r[3], pageHeight - r[1]),
-              url: ann.url || ann.unsafeUrl,
-            });
-          }
-        }
-      }
-
-      // Font style lookup
-      const fontMetaCache = new Map<string, { bold: boolean; italic: boolean; isMono: boolean }>();
-      const getFontMeta = (fontName: string) => {
-        if (fontMetaCache.has(fontName)) return fontMetaCache.get(fontName)!;
-        let bold = false;
-        let italic = false;
-        let isMono = false;
-
-        try {
-          const fObj = page.commonObjs.get(fontName);
-          if (fObj) {
-            bold = Boolean(fObj.bold);
-            italic = Boolean(fObj.italic);
-            const nameLower = (fObj.name || fObj.loadedName || '').toLowerCase();
-            if (nameLower.includes('bold') || nameLower.includes('heavy') || nameLower.includes('black')) bold = true;
-            if (nameLower.includes('italic') || nameLower.includes('oblique')) italic = true;
-            if (nameLower.includes('mono') || nameLower.includes('courier')) isMono = true;
-          }
-        } catch {
-          // Heuristic fallback
-        }
-
-        const rawLower = fontName.toLowerCase();
-        if (rawLower.includes('bold') || rawLower.includes('heavy') || rawLower.includes('b0') || rawLower.includes('f1')) {
-          bold = true;
-        }
-        if (rawLower.includes('italic') || rawLower.includes('oblique')) {
-          italic = true;
-        }
-        if (rawLower.includes('mono') || rawLower.includes('courier')) {
-          isMono = true;
-        }
-
-        const meta = { bold, italic, isMono };
-        fontMetaCache.set(fontName, meta);
-        return meta;
-      };
-
-      const fragments: RawFragment[] = [];
-      for (const it of textContent.items) {
-        if (!('str' in it) || !it.str) continue;
-        const str = it.str;
-        const x = Math.round(it.transform[4] * 100) / 100;
-        const y = Math.round(it.transform[5] * 100) / 100;
-        const top = Math.round((pageHeight - y) * 100) / 100;
-        const fontSize = Math.round(Math.hypot(it.transform[0], it.transform[1]) * 10) / 10;
-        const width = Math.round((it.width || 0) * 100) / 100;
-        const height = Math.round((it.height || fontSize) * 100) / 100;
-        const bottom = top + height;
-
-        const trimmed = str.trim();
-        if (trimmed.length > 0) {
-          totalExtractedChars += trimmed.length;
-          const words = trimmed.split(/\s+/).filter(Boolean);
-          totalWordCount += words.length;
-
-          for (let c = 0; c < trimmed.length; c++) {
-            allFontSizes.push(fontSize);
-          }
-        }
-
-        const fontMeta = getFontMeta(it.fontName);
-
-        // Check if inside any hyperlink rect
-        let linkUrl: string | undefined;
-        for (const lnk of links) {
-          if (x >= lnk.x1 - 2 && x + width <= lnk.x2 + 2 && top >= lnk.y1 - 2 && bottom <= lnk.y2 + 2) {
-            linkUrl = lnk.url;
-            break;
-          }
-        }
-
-        fragments.push({
-          str,
-          x,
-          y,
-          top,
-          bottom,
-          width,
-          height,
-          fontSize,
-          fontName: it.fontName,
-          bold: fontMeta.bold,
-          italic: fontMeta.italic,
-          isMono: fontMeta.isMono,
-          linkUrl,
+        const percent = 8 + Math.round((pageNum / numPages) * 52);
+        ctx.postMessage({
+          type: 'progress',
+          id,
+          current: pageNum,
+          total: numPages,
+          percent,
+          statusText: `Reading text and links from page ${pageNum} of ${numPages}...`,
         });
-      }
 
-      pagesData.push({
-        pageNum,
-        pageWidth,
-        pageHeight,
-        fragments,
-      });
-    }
-
-    const isScan = totalExtractedChars < 15 && numPages > 0;
-
-    // Pass 2: Reconstruct document structure and assemble DOCX
-    allFontSizes.sort((a, b) => a - b);
-    const medianFontSize = allFontSizes.length > 0 ? allFontSizes[Math.floor(allFontSizes.length / 2)] : 11;
-
-    const docxChildren: any[] = [];
-
-    for (let pIdx = 0; pIdx < pagesData.length; pIdx++) {
-      const pData = pagesData[pIdx];
-      const { pageWidth, pageHeight, fragments } = pData;
-
-      const percent = 65 + Math.round((pIdx / pagesData.length) * 30);
-      ctx.postMessage({
-        type: 'progress',
-        current: pIdx + 1,
-        total: numPages,
-        percent,
-        statusText: `Reconstructing document styles and formatting for page ${pIdx + 1}...`,
-      });
-
-      if (pIdx > 0) {
-        docxChildren.push(
-          new Paragraph({
-            children: [new PageBreak()],
-          })
-        );
-      }
-
-      if (fragments.length === 0) {
-        // Scanned page or empty
-        if (pIdx === 0 && extractedImages.length > 0) {
-          for (const img of extractedImages) {
-            const displayWidth = Math.min(460, img.width * 0.75);
-            const displayHeight = Math.min(600, (displayWidth / img.width) * img.height);
-            docxChildren.push(
-              new Paragraph({
-                children: [
-                  new ImageRun({
-                    type: img.type,
-                    data: img.data,
-                    transformation: { width: Math.round(displayWidth), height: Math.round(displayHeight) },
-                  }),
-                ],
-                spacing: { before: 120, after: 120 },
-              })
-            );
-          }
+        const textContent = await page.getTextContent();
+        let annotations: Array<{ subtype?: string; url?: string; unsafeUrl?: string; rect?: number[] }> = [];
+        try {
+          annotations = (await page.getAnnotations({ intent: 'display' })) as Array<{
+            subtype?: string;
+            url?: string;
+            unsafeUrl?: string;
+            rect?: number[];
+          }>;
+        } catch {
+          annotations = [];
         }
-        continue;
-      }
 
-      // Group fragments into physical lines
-      fragments.sort((a, b) => a.top - b.top || a.x - b.x);
+        // Convert link annotation rects into viewport space (handles rotation & CropBox!)
+        const links: Array<{ x1: number; y1: number; x2: number; y2: number; url: string }> = [];
+        for (const ann of annotations) {
+          if (ann?.subtype !== 'Link') continue;
+          const validUrl = isValidHyperlinkUrl(ann.url || ann.unsafeUrl);
+          if (!validUrl || !Array.isArray(ann.rect) || ann.rect.length !== 4) continue;
 
-      const lines: Array<{ top: number; bottom: number; left: number; right: number; fragments: RawFragment[]; text: string }> = [];
-      let curLineFrags: RawFragment[] = [];
-      let curLineTop: number | null = null;
+          const rect = viewport.convertToViewportRectangle(ann.rect);
+          links.push({
+            x1: Math.min(rect[0], rect[2]),
+            x2: Math.max(rect[0], rect[2]),
+            y1: Math.min(rect[1], rect[3]),
+            y2: Math.max(rect[1], rect[3]),
+            url: validUrl,
+          });
+        }
 
-      for (const f of fragments) {
-        if (curLineTop === null || Math.abs(f.top - curLineTop) > 4) {
-          if (curLineFrags.length > 0) {
-            curLineFrags.sort((a, b) => a.x - b.x);
-            const left = curLineFrags[0].x;
-            const right = curLineFrags[curLineFrags.length - 1].x + curLineFrags[curLineFrags.length - 1].width;
-            const top = Math.min(...curLineFrags.map((it) => it.top));
-            const bottom = Math.max(...curLineFrags.map((it) => it.bottom));
-            const text = curLineFrags.map((it) => it.str).join(' ').trim();
-            if (text) {
-              lines.push({ top, bottom, left, right, fragments: curLineFrags, text });
+        const fontMetaCache = new Map<string, { bold: boolean; italic: boolean; isMono: boolean }>();
+        const getFontMeta = (fontName: string) => {
+          const cached = fontMetaCache.get(fontName);
+          if (cached) return cached;
+
+          let fObj: { bold?: boolean; italic?: boolean; name?: string; loadedName?: string } | undefined;
+          try {
+            fObj = page.commonObjs.get(fontName) as
+              | { bold?: boolean; italic?: boolean; name?: string; loadedName?: string }
+              | undefined;
+          } catch {
+            fObj = undefined;
+          }
+
+          const meta = detectFontStyle(fontName, fObj);
+          fontMetaCache.set(fontName, meta);
+          return meta;
+        };
+
+        const fragments: RawFragment[] = [];
+        for (const it of textContent.items) {
+          if (!('str' in it) || !it.str) continue;
+          const cleanStr = sanitizeXmlText(it.str);
+          if (!cleanStr) continue;
+
+          // Transform text matrix into viewport coordinates (fixes rotated/cropped PDFs)
+          const tx = pdfjsLib.Util.transform(viewport.transform, it.transform);
+          const fontSize = Math.round(Math.hypot(tx[0], tx[1]) * 10) / 10;
+          const safeFontSize = Number.isFinite(fontSize) && fontSize > 0 ? fontSize : 11;
+          const x = Math.round(tx[4] * 100) / 100;
+          const baselineTop = Math.round(tx[5] * 100) / 100;
+          const width = Math.round(Math.max(0, it.width || 0) * 100) / 100;
+          const height = Math.round((it.height || safeFontSize) * 100) / 100;
+          const top = Math.round((baselineTop - height) * 100) / 100;
+          const bottom = top + height;
+
+          const trimmed = cleanStr.trim();
+          if (trimmed.length > 0) {
+            totalExtractedChars += trimmed.length;
+            totalWordCount += trimmed.split(/\s+/).filter(Boolean).length;
+            // Sample font size weighted by char count (capped per fragment to avoid giant arrays)
+            const weight = Math.min(20, trimmed.length);
+            for (let c = 0; c < weight; c++) {
+              allFontSizes.push(safeFontSize);
             }
           }
-          curLineFrags = [f];
-          curLineTop = f.top;
-        } else {
-          curLineFrags.push(f);
-        }
-      }
-      if (curLineFrags.length > 0) {
-        curLineFrags.sort((a, b) => a.x - b.x);
-        const left = curLineFrags[0].x;
-        const right = curLineFrags[curLineFrags.length - 1].x + curLineFrags[curLineFrags.length - 1].width;
-        const top = Math.min(...curLineFrags.map((it) => it.top));
-        const bottom = Math.max(...curLineFrags.map((it) => it.bottom));
-        const text = curLineFrags.map((it) => it.str).join(' ').trim();
-        if (text) {
-          lines.push({ top, bottom, left, right, fragments: curLineFrags, text });
-        }
-      }
 
-      // Separate running headers and running footers
-      const contentLines: typeof lines = [];
-      for (const l of lines) {
-        const isHeader = l.top < 45 && (l.text.toLowerCase().includes('page') || l.text.includes('—') || l.text.toUpperCase() === l.text);
-        const isFooter = l.top > pageHeight - 45 && (l.text.toLowerCase().includes('page') || l.text.toLowerCase().includes('confidential') || /^\d+$/.test(l.text));
+          const fontMeta = getFontMeta(it.fontName);
 
-        if (!isHeader && !isFooter) {
-          contentLines.push(l);
-        }
-      }
-
-      // Detect tables vs paragraphs
-      const lineBlocks: Array<{ type: 'table'; rows: Array<RawFragment[]> } | { type: 'lines'; lines: typeof contentLines }> = [];
-      let i = 0;
-
-      while (i < contentLines.length) {
-        const line = contentLines[i];
-        const nonBlankFrags = line.fragments.filter((f) => f.str.trim().length > 0);
-
-        if (nonBlankFrags.length >= 2) {
-          // Lookahead for table rows
-          const tableCandidateRows: Array<RawFragment[]> = [nonBlankFrags];
-          let j = i + 1;
-          while (j < contentLines.length) {
-            const nextLine = contentLines[j];
-            const nextFrags = nextLine.fragments.filter((f) => f.str.trim().length > 0);
-            if (nextFrags.length >= 2 && Math.abs(nextLine.top - contentLines[j - 1].bottom) < 35) {
-              tableCandidateRows.push(nextFrags);
-              j++;
-            } else {
+          let linkUrl: string | undefined;
+          const centerX = x + width / 2;
+          const centerY = top + height / 2;
+          for (const lnk of links) {
+            if (centerX >= lnk.x1 - 2 && centerX <= lnk.x2 + 2 && centerY >= lnk.y1 - 2 && centerY <= lnk.y2 + 2) {
+              linkUrl = lnk.url;
               break;
             }
           }
 
-          if (tableCandidateRows.length >= 2) {
-            lineBlocks.push({ type: 'table', rows: tableCandidateRows });
-            totalTableCount++;
-            i = j;
-            continue;
-          }
+          fragments.push({
+            str: cleanStr,
+            x,
+            y: baselineTop,
+            top,
+            bottom,
+            width,
+            height,
+            fontSize: safeFontSize,
+            fontName: it.fontName,
+            bold: fontMeta.bold,
+            italic: fontMeta.italic,
+            isMono: fontMeta.isMono,
+            linkUrl,
+          });
         }
 
-        if (lineBlocks.length > 0 && lineBlocks[lineBlocks.length - 1].type === 'lines') {
-          (lineBlocks[lineBlocks.length - 1] as any).lines.push(line);
-        } else {
-          lineBlocks.push({ type: 'lines', lines: [line] });
-        }
-        i++;
+        const lines = groupFragmentsIntoLines(fragments);
+        pagesRaw.push({ pageNum, pageWidth, pageHeight, lines });
+      } finally {
+        page.cleanup();
+      }
+    }
+
+    const isScan = totalExtractedChars < 15 && numPages > 0;
+
+    allFontSizes.sort((a, b) => a - b);
+    const medianFontSize =
+      allFontSizes.length > 0 ? allFontSizes[Math.floor(allFontSizes.length / 2)] : 11;
+
+    // Conservative multi-page running header/footer filtering
+    const filteredPagesLines = filterRunningHeadersAndFooters(
+      pagesRaw.map((p) => ({ pageHeight: p.pageHeight, lines: p.lines }))
+    );
+
+    const firstPage = pagesRaw[0];
+    const isLandscape = firstPage.pageWidth > firstPage.pageHeight;
+    const maxImageWidth = isLandscape ? 640 : 468;
+    const maxImageHeight = isLandscape ? 420 : 580;
+
+    let totalParagraphCount = 0;
+    let totalTableCount = 0;
+    const docxChildren: Array<Paragraph | Table> = [];
+
+    // Pass 2: Reconstruct layout blocks and assemble OOXML elements
+    for (let pIdx = 0; pIdx < pagesRaw.length; pIdx++) {
+      const pData = pagesRaw[pIdx];
+      const contentLines = filteredPagesLines[pIdx];
+      const pageImgs = imagesByPage.get(pIdx) || [];
+
+      const percent = 62 + Math.round(((pIdx + 1) / pagesRaw.length) * 30);
+      ctx.postMessage({
+        type: 'progress',
+        id,
+        current: pIdx + 1,
+        total: numPages,
+        percent,
+        statusText: `Reconstructing layout for page ${pIdx + 1} of ${numPages}...`,
+      });
+
+      const hasContentOnPage = contentLines.length > 0 || pageImgs.length > 0;
+      if (pIdx > 0 && hasContentOnPage && docxChildren.length > 0) {
+        docxChildren.push(new Paragraph({ children: [new PageBreak()] }));
       }
 
-      // Render line blocks
-      for (const block of lineBlocks) {
-        if (block.type === 'table') {
-          const rows = block.rows;
-          const maxCols = Math.max(...rows.map((r) => r.length));
+      if (contentLines.length > 0) {
+        const blocks = segmentLinesIntoBlocks(contentLines, {
+          detectTables,
+          detectColumns,
+          pageWidth: pData.pageWidth,
+        });
 
-          const tableRows: TableRow[] = rows.map((rFrags, rowIdx) => {
-            const cells: TableCell[] = [];
-            for (let c = 0; c < maxCols; c++) {
-              const frag = rFrags[c];
-              const cellText = frag ? frag.str.trim() : '';
+        for (const block of blocks) {
+          if (block.type === 'table') {
+            totalTableCount++;
+            const tableRows: TableRow[] = block.alignedRows.map((rowCells, rowIdx) => {
               const isHeaderRow = rowIdx === 0;
+              const cells = rowCells.map((cellFrags) => {
+                const cellRuns: Array<TextRun | ExternalHyperlink> = [];
+                let prevCellFrag: RawFragment | null = null;
+                for (const frag of cellFrags) {
+                  const clean = sanitizeXmlText(frag.str);
+                  if (!clean) continue;
 
-              cells.push(
-                new TableCell({
+                  const needsSpace =
+                    prevCellFrag !== null &&
+                    shouldInsertSpaceBetween(prevCellFrag, { ...frag, str: clean });
+
+                  if (needsSpace) {
+                    cellRuns.push(
+                      new TextRun({
+                        text: ' ',
+                        size: Math.min(22, clampHalfPoints(frag.fontSize, medianFontSize)),
+                      })
+                    );
+                  }
+
+                  const textRun = new TextRun({
+                    text: clean,
+                    bold: isHeaderRow || frag.bold,
+                    italics: frag.italic,
+                    font: frag.isMono ? 'Courier New' : 'Calibri',
+                    color: frag.linkUrl ? '0066CC' : undefined,
+                    underline: frag.linkUrl ? {} : undefined,
+                    size: Math.min(22, clampHalfPoints(frag.fontSize, medianFontSize)),
+                  });
+
+                  if (frag.linkUrl) {
+                    cellRuns.push(new ExternalHyperlink({ children: [textRun], link: frag.linkUrl }));
+                  } else {
+                    cellRuns.push(textRun);
+                  }
+                  prevCellFrag = { ...frag, str: clean };
+                }
+
+                return new TableCell({
                   children: [
                     new Paragraph({
-                      children: [
-                        new TextRun({
-                          text: cellText,
-                          bold: isHeaderRow || (frag ? frag.bold : false),
-                          size: 19,
-                        }),
-                      ],
-                      spacing: { before: 80, after: 80 },
+                      children: cellRuns.length > 0 ? cellRuns : [new TextRun('')],
+                      spacing: { before: 70, after: 70 },
                     }),
                   ],
                   shading: isHeaderRow
-                    ? { fill: 'EBF1F5' }
+                    ? { fill: 'F0ECE2' }
                     : rowIdx % 2 === 1
-                    ? { fill: 'F8FAFC' }
+                    ? { fill: 'FAF8F3' }
                     : undefined,
                   borders: {
-                    top: { style: BorderStyle.SINGLE, size: 1, color: 'D0D7DE' },
-                    bottom: { style: BorderStyle.SINGLE, size: 1, color: 'D0D7DE' },
-                    left: { style: BorderStyle.SINGLE, size: 1, color: 'D0D7DE' },
-                    right: { style: BorderStyle.SINGLE, size: 1, color: 'D0D7DE' },
+                    top: { style: BorderStyle.SINGLE, size: 1, color: 'D6CFC2' },
+                    bottom: { style: BorderStyle.SINGLE, size: 1, color: 'D6CFC2' },
+                    left: { style: BorderStyle.SINGLE, size: 1, color: 'D6CFC2' },
+                    right: { style: BorderStyle.SINGLE, size: 1, color: 'D6CFC2' },
                   },
-                })
-              );
-            }
-            return new TableRow({ children: cells });
-          });
+                });
+              });
 
-          docxChildren.push(
-            new Table({
-              rows: tableRows,
-              width: { size: 100, type: WidthType.PERCENTAGE },
-            })
-          );
-          docxChildren.push(new Paragraph({ spacing: { after: 140 } }));
-        } else {
-          // Normal lines - check for two-column reading order
-          const curLines = block.lines;
-          const midPage = pageWidth / 2;
-          const gutter = 20;
+              return new TableRow({
+                children: cells,
+                tableHeader: isHeaderRow,
+                cantSplit: true,
+              });
+            });
 
-          const leftColLines: typeof curLines = [];
-          const rightColLines: typeof curLines = [];
-          const fullSpanLines: typeof curLines = [];
-
-          for (const l of curLines) {
-            const spansFull = l.left < midPage - gutter && l.right > midPage + gutter;
-            if (spansFull) {
-              fullSpanLines.push(l);
-            } else if (l.right <= midPage + 10) {
-              leftColLines.push(l);
-            } else if (l.left >= midPage - 10) {
-              rightColLines.push(l);
-            } else {
-              fullSpanLines.push(l);
-            }
-          }
-
-          const isTwoColumn =
-            leftColLines.length >= 3 &&
-            rightColLines.length >= 3 &&
-            fullSpanLines.length < curLines.length * 0.4;
-
-          let orderedLines: typeof curLines = [];
-          if (isTwoColumn) {
-            const topHeaders = fullSpanLines.filter((l) => l.top < Math.min(leftColLines[0].top, rightColLines[0].top));
-            const bottomFooters = fullSpanLines.filter((l) => l.top > Math.max(leftColLines[leftColLines.length - 1].top, rightColLines[rightColLines.length - 1].top));
-
-            leftColLines.sort((a, b) => a.top - b.top);
-            rightColLines.sort((a, b) => a.top - b.top);
-
-            orderedLines = [...topHeaders, ...leftColLines, ...rightColLines, ...bottomFooters];
+            docxChildren.push(
+              new Table({
+                rows: tableRows,
+                width: { size: 100, type: WidthType.PERCENTAGE },
+              })
+            );
+            docxChildren.push(new Paragraph({ spacing: { after: 120 } }));
           } else {
-            orderedLines = curLines;
-          }
-
-          // Typeset paragraphs
-          let curParaRuns: any[] = [];
-          let curHeading: (typeof HeadingLevel)[keyof typeof HeadingLevel] | undefined = undefined;
-          let isBullet = false;
-          let lastLineBottom: number | null = null;
-
-          const flushPara = () => {
-            if (curParaRuns.length > 0) {
+            const paras = groupLinesIntoParagraphs(block.lines, medianFontSize);
+            for (const p of paras) {
               totalParagraphCount++;
-              docxChildren.push(
-                new Paragraph({
-                  children: curParaRuns,
-                  heading: curHeading,
-                  bullet: isBullet ? { level: 0 } : undefined,
-                  spacing: {
-                    before: curHeading ? 200 : isBullet ? 60 : 100,
-                    after: curHeading ? 100 : isBullet ? 60 : 120,
-                  },
-                })
-              );
-              curParaRuns = [];
-              curHeading = undefined;
-              isBullet = false;
+              docxChildren.push(makeParagraphFromData(p, medianFontSize));
             }
-          };
-
-          for (const l of orderedLines) {
-            const lineText = l.text;
-            const avgFontSize = l.fragments.reduce((acc, f) => acc + f.fontSize, 0) / l.fragments.length;
-            const isLarge = avgFontSize >= medianFontSize * 1.4;
-            const isMediumHeading = avgFontSize >= medianFontSize * 1.15 && (l.fragments[0].bold || isLarge);
-
-            const bulletMatch = /^[•–—*▪▫○\u2022\u25E6\u25AA\u2013]\s*(.*)/.exec(lineText);
-            const numberedMatch = /^(\d+|[a-zA-Z]|[ivxIVX]+)[.)]\s+(.*)/.exec(lineText);
-
-            const isNewParagraph =
-              lastLineBottom !== null &&
-              (l.top - lastLineBottom > avgFontSize * 1.6 || isLarge || isMediumHeading || bulletMatch || numberedMatch);
-
-            if (isNewParagraph) {
-              flushPara();
-            }
-
-            if (isLarge) {
-              curHeading = avgFontSize >= medianFontSize * 1.7 ? HeadingLevel.HEADING_1 : HeadingLevel.HEADING_2;
-            } else if (isMediumHeading && !bulletMatch && !numberedMatch) {
-              curHeading = HeadingLevel.HEADING_3;
-            } else if (bulletMatch || numberedMatch) {
-              isBullet = true;
-            }
-
-            const remainingFrags = [...l.fragments];
-            if (bulletMatch && remainingFrags.length > 0) {
-              remainingFrags[0] = {
-                ...remainingFrags[0],
-                str: remainingFrags[0].str.replace(/^[•–—*▪▫○\u2022\u25E6\u25AA\u2013]\s*/, ''),
-              };
-            }
-
-            for (let fIdx = 0; fIdx < remainingFrags.length; fIdx++) {
-              const frag = remainingFrags[fIdx];
-              if (!frag.str) continue;
-
-              const textWithSpace = fIdx < remainingFrags.length - 1 ? `${frag.str} ` : frag.str;
-
-              if (frag.linkUrl) {
-                curParaRuns.push(
-                  new ExternalHyperlink({
-                    children: [
-                      new TextRun({
-                        text: textWithSpace,
-                        bold: frag.bold,
-                        italics: frag.italic,
-                        color: '0066CC',
-                        underline: {},
-                        size: Math.round(frag.fontSize * 2),
-                      }),
-                    ],
-                    link: frag.linkUrl,
-                  })
-                );
-              } else {
-                curParaRuns.push(
-                  new TextRun({
-                    text: textWithSpace,
-                    bold: frag.bold,
-                    italics: frag.italic,
-                    font: frag.isMono ? 'Courier New' : 'Calibri',
-                    size: Math.round(frag.fontSize * 2),
-                  })
-                );
-              }
-            }
-
-            if (!curHeading && !isBullet && !/[.:!?]$/.test(lineText)) {
-              curParaRuns.push(new TextRun(' '));
-            }
-
-            lastLineBottom = l.bottom;
           }
-
-          flushPara();
         }
       }
 
-      // Render embedded images on this page if present
-      if (pIdx === 0 && extractedImages.length > 0 && !isScan) {
-        for (const img of extractedImages) {
-          const displayWidth = Math.min(460, img.width * 0.75);
-          const displayHeight = Math.min(600, (displayWidth / img.width) * img.height);
-          docxChildren.push(
-            new Paragraph({
-              children: [
-                new ImageRun({
-                  type: img.type,
-                  data: img.data,
-                  transformation: { width: Math.round(displayWidth), height: Math.round(displayHeight) },
-                }),
-              ],
-              spacing: { before: 120, after: 120 },
-            })
-          );
-        }
+      // Append validated embedded images belonging to this exact page
+      for (const img of pageImgs) {
+        const displaySize = computeImageDisplaySize(img.width, img.height, maxImageWidth, maxImageHeight);
+        if (!displaySize) continue;
+        docxChildren.push(
+          new Paragraph({
+            children: [
+              new ImageRun({
+                type: img.type,
+                data: img.data,
+                transformation: displaySize,
+              }),
+            ],
+            spacing: { before: 120, after: 120 },
+          })
+        );
       }
     }
 
     ctx.postMessage({
       type: 'progress',
+      id,
       current: numPages,
       total: numPages,
       percent: 96,
-      statusText: 'Assembling OpenXML Word package (.docx)...',
+      statusText: 'Packaging Word (.docx) document...',
     });
+
+    const pageWidthTwips = isLandscape ? 15840 : 12240;
+    const pageHeightTwips = isLandscape ? 12240 : 15840;
+    const marginTwips = isLandscape ? 1080 : 1440;
 
     const docx = new Document({
       sections: [
         {
           properties: {
             page: {
+              size: {
+                width: pageWidthTwips,
+                height: pageHeightTwips,
+                orientation: isLandscape ? PageOrientation.LANDSCAPE : PageOrientation.PORTRAIT,
+              },
               margin: {
-                top: 1440,
-                right: 1440,
-                bottom: 1440,
-                left: 1440,
+                top: marginTwips,
+                right: marginTwips,
+                bottom: marginTwips,
+                left: marginTwips,
               },
             },
           },
-          children: docxChildren.length > 0 ? docxChildren : [new Paragraph('Document content could not be rendered.')],
+          children:
+            docxChildren.length > 0
+              ? docxChildren
+              : [
+                  new Paragraph({
+                    children: [
+                      new TextRun({
+                        text: isScan
+                          ? 'No extractable text layer was found in this PDF. Run OCR on the document first to generate editable text.'
+                          : 'This PDF document appears to be blank.',
+                        italics: true,
+                        color: '686259',
+                      }),
+                    ],
+                  }),
+                ],
         },
       ],
     });
@@ -708,8 +768,6 @@ ctx.onmessage = async (e: MessageEvent) => {
     const docxArrayBuffer = await blob.arrayBuffer();
     const docxBytes = new Uint8Array(docxArrayBuffer);
 
-    const durationMs = Date.now() - startTime;
-
     const summary: PDFToWordSummary = {
       pageCount: numPages,
       wordCount: totalWordCount,
@@ -717,7 +775,7 @@ ctx.onmessage = async (e: MessageEvent) => {
       tableCount: totalTableCount,
       imageCount: totalImageCount,
       isScan,
-      durationMs,
+      durationMs: Date.now() - startTime,
     };
 
     ctx.postMessage(
@@ -729,11 +787,19 @@ ctx.onmessage = async (e: MessageEvent) => {
       },
       [docxBytes.buffer]
     );
-  } catch (err: any) {
+  } catch (err: unknown) {
     ctx.postMessage({
       type: 'error',
       id,
-      error: err.message || 'Failed to convert PDF to Word document.',
+      error: formatPDFToWordError(err),
     });
+  } finally {
+    if (doc) {
+      try {
+        await doc.destroy();
+      } catch {
+        // Ignore teardown errors
+      }
+    }
   }
 };
