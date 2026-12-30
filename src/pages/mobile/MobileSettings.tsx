@@ -16,7 +16,7 @@ export const MobileSettings: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-6 pt-2">
-      <h1 className="font-display text-[1.875rem] font-bold leading-tight tracking-[-0.025em] text-[var(--text-1)]">
+      <h1 className="font-display text-3xl font-bold leading-tight tracking-[-0.025em] text-[var(--text-1)]">
         Settings
       </h1>
 

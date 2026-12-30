@@ -9,7 +9,6 @@ import {
   FormatCardRow,
   ClinchTopHitRow,
   ClinchFileRow,
-  QuickActionsBlock,
 } from './SpotlightRow';
 import {
   NewsThumbnailIcon,
@@ -90,7 +89,7 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
   onSelectTool,
   onResetFilters,
   onNavigateToCompress,
-  onNavigateToMerge,
+  onNavigateToMerge: _onNavigateToMerge,
 }) => {
   const filePickerRef = useRef<HTMLInputElement>(null);
 
@@ -369,30 +368,6 @@ export const SpotlightPanel: React.FC<SpotlightPanelProps> = ({
                   if (topHit) onSelectTool(topHit);
                 }}
               />
-            )}
-
-            {/* Quick Actions */}
-            {query.trim().length > 0 && (
-              <>
-                <input
-                  ref={filePickerRef}
-                  type="file"
-                  className="hidden"
-                  onChange={(e) => {
-                    if (e.target.files && e.target.files.length > 0) {
-                      if (topHit) {
-                        onSelectTool(topHit);
-                      } else {
-                        onNavigateToMerge();
-                      }
-                    }
-                  }}
-                />
-                <QuickActionsBlock
-                  query={query}
-                  onFinderClick={() => filePickerRef.current?.click()}
-                />
-              </>
             )}
           </div>
         )}

@@ -23,7 +23,7 @@ export const MobileHome: React.FC = () => {
     <div className="flex flex-col gap-7 pt-2">
       {/* Editorial Lead Headline */}
       <div className="flex flex-col gap-1.5">
-        <h1 className="font-display text-[2rem] font-bold leading-[1.06] tracking-[-0.03em] text-[var(--text-1)]">
+        <h1 className="font-display text-4xl font-bold leading-[1.06] tracking-[-0.03em] text-[var(--text-1)]">
           Document &amp; image tools.
         </h1>
         <p className="font-body text-body-sm text-[var(--text-2)]">
@@ -105,7 +105,7 @@ export const MobileHome: React.FC = () => {
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-headline text-[0.9375rem] font-semibold text-[var(--text-1)]">
+                      <span className="font-headline text-base font-semibold text-[var(--text-1)]">
                         {tool.name}
                       </span>
                       {tool.isExperimental && (

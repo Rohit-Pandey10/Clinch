@@ -30,6 +30,7 @@ import {
   ImageDown,
   ArrowLeftRight,
   SlidersHorizontal,
+  Film,
   LucideIcon,
 } from 'lucide-react';
 
@@ -82,6 +83,7 @@ export const TOOL_ICON_MAP: Record<string, LucideIcon> = {
   ImageDown,
   ArrowLeftRight,
   SlidersHorizontal,
+  Film,
 };
 
 export function getToolIcon(iconNameOrToolId: string): LucideIcon {
@@ -196,6 +198,28 @@ export const TOOLS_REGISTRY: ToolItem[] = [
     category: 'convert',
     keywords: ['jpg to pdf', 'image to pdf', 'photo to pdf', 'camera', 'scan', 'png to pdf'],
     iconName: 'Image',
+    isPopular: false,
+  },
+  {
+    id: 'mac-files',
+    name: 'Mac Files',
+    path: '/mac-files',
+    description: 'Convert HEIC, HEIF, TIFF, Pages, Numbers, Keynote, and ICNS files to standard formats.',
+    mobileSubtitle: 'HEIC, TIFF, Pages, Key, ICNS',
+    category: 'convert',
+    keywords: ['mac', 'apple', 'iphone', 'heic', 'heif', 'tiff', 'tif', 'pages', 'numbers', 'keynote', 'key', 'icns', 'iwork'],
+    iconName: 'FileSymlink',
+    isPopular: false,
+  },
+  {
+    id: 'video-converter',
+    name: 'Video Converter',
+    path: '/video-converter',
+    description: 'Convert, compress, trim, or extract audio from MP4, MOV, WebM, MKV, and GIF.',
+    mobileSubtitle: 'MP4, MOV, WebM, GIF & MP3',
+    category: 'convert',
+    keywords: ['video', 'mp4', 'mov', 'webm', 'mkv', 'avi', 'gif', 'mp3', 'wav', 'm4a', 'compress video', 'trim', 'mute', 'extract audio'],
+    iconName: 'Film',
     isPopular: false,
   },
   {

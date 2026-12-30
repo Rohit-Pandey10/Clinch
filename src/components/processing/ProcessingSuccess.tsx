@@ -51,7 +51,7 @@ export const ProcessingSuccess: React.FC<ProcessingSuccessProps> = ({
         <CheckCircle2 className="w-6 h-6 stroke-[2]" />
       </div>
 
-      <h2 className="font-headline text-[1.375rem] font-bold text-[var(--text-1)] mb-1 tracking-[-0.02em]">
+      <h2 className="font-headline text-2xl font-bold text-[var(--text-1)] mb-1 tracking-[-0.02em]">
         Document ready
       </h2>
       <p className="text-body-sm text-[var(--text-2)] mb-5">

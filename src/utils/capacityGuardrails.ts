@@ -1,3 +1,5 @@
+import { LOCAL_LIMITS } from '../config/limits';
+
 /**
  * Capacity Guardrails for weak devices, mobile devices, and Safari canvas memory limits.
  * Protects against OOM crashes on weak hardware and silent canvas failures on iOS/Safari.
@@ -140,11 +142,18 @@ export function evaluateCapacityGuardrail(options: {
   const estimatedMemoryBytes = Math.round(perCanvasBytes * pageCount);
 
   // Memory limits based on device profile:
-  // Low memory / mobile devices: threshold is 120MB total or >10 pages at high DPI
-  // Standard devices: threshold is 350MB
-  const memoryThreshold = deviceInfo.isLowMemoryDevice ? 120 * 1024 * 1024 : 350 * 1024 * 1024;
+  // Low memory / mobile devices: 256 MB total or >25 pages at high DPI
+  // Standard desktop devices: 1 GB total
+  const memoryThreshold = deviceInfo.isLowMemoryDevice
+    ? LOCAL_LIMITS.rasterMemoryLowBytes
+    : LOCAL_LIMITS.rasterMemoryStandardBytes;
 
-  if (estimatedMemoryBytes > memoryThreshold || (deviceInfo.isLowMemoryDevice && pageCount > 15 && requestedPreset !== 'maximum')) {
+  if (
+    estimatedMemoryBytes > memoryThreshold ||
+    (deviceInfo.isLowMemoryDevice &&
+      pageCount > LOCAL_LIMITS.rasterLowMemoryPageThreshold &&
+      requestedPreset !== 'maximum')
+  ) {
     isRisky = true;
     if (requestedPreset === 'light' || requestedPreset === 'recommended') {
       recommendedPreset = deviceInfo.isLowMemoryDevice ? 'maximum' : 'strong';

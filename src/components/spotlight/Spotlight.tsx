@@ -24,10 +24,13 @@ export interface SpotlightProps {
 const CATEGORIES = [
   { id: 'all', label: 'All' },
   { id: 'recent', label: 'Recent' },
+  { id: 'images', label: 'Images' },
+  { id: 'video', label: 'Video' },
+  { id: 'mac', label: 'Mac' },
   { id: 'organize', label: 'Organize' },
   { id: 'convert', label: 'Convert' },
   { id: 'edit', label: 'Edit' },
-  { id: 'optimize-secure', label: 'Optimize & Secure' },
+  { id: 'optimize-secure', label: 'Security' },
 ];
 
 const FORMAT_CARDS = [
@@ -54,6 +57,24 @@ const FORMAT_CARDS = [
     title: 'PowerPoint Presentation',
     subtitle: 'Microsoft PowerPoint presentation format (.pptx)',
     badge: 'PPTX',
+  },
+  {
+    matchKeywords: ['heic', 'heif', 'pages', 'keynote', 'numbers', 'icns', 'tiff'],
+    title: 'Apple / Mac Formats',
+    subtitle: 'HEIC, HEIF, TIFF, Pages, Numbers, Keynote & ICNS',
+    badge: 'MAC',
+  },
+  {
+    matchKeywords: ['mp4', 'mov', 'webm', 'mkv', 'avi', 'm4v', 'wmv', 'flv', 'gif', 'video'],
+    title: 'Video & Audio Conversion',
+    subtitle: 'Local FFmpeg transcoding for MP4, MOV, WebM, MKV, GIF & MP3',
+    badge: 'VIDEO',
+  },
+  {
+    matchKeywords: ['avif', 'webp', 'bmp', 'ico', 'favicon', 'exif'],
+    title: 'Image Studio',
+    subtitle: 'Resize, compress, convert & crop JPG, PNG, WebP, AVIF, BMP, ICO & SVG',
+    badge: 'IMAGE',
   },
 ];
 

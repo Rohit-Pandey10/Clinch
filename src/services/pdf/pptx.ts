@@ -1,5 +1,6 @@
 import JSZip from 'jszip';
 import { readFileBytes } from '../../utils/readFile';
+import { LOCAL_LIMITS } from '../../config/limits';
 
 export const EMU_PER_POINT = 12700;
 
@@ -609,7 +610,7 @@ export function wrapStyledTokens(
  * and slide dimensions before conversion starts. Returns null if unreadable.
  */
 export async function inspectPptxFile(file: File): Promise<PptxInspectMeta | null> {
-  if (file.size === 0 || file.size > 40 * 1024 * 1024) return null;
+  if (file.size === 0 || file.size > LOCAL_LIMITS.pptxInspectMaxBytes) return null;
   try {
     const zip = await JSZip.loadAsync(file);
     const presFile = zip.file('ppt/presentation.xml');

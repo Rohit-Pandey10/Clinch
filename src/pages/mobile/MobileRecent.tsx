@@ -25,7 +25,7 @@ export const MobileRecent: React.FC = () => {
   return (
     <div className="flex flex-col gap-5 pt-2">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-[1.875rem] font-bold leading-tight tracking-[-0.025em] text-[var(--text-1)]">
+        <h1 className="font-display text-3xl font-bold leading-tight tracking-[-0.025em] text-[var(--text-1)]">
           Recent
         </h1>
         {operations.length > 0 && (
@@ -62,7 +62,7 @@ export const MobileRecent: React.FC = () => {
                       {ext}
                     </span>
                     <div className="flex flex-col min-w-0">
-                      <span className="font-headline text-[0.9375rem] font-semibold text-[var(--text-1)] truncate">
+                      <span className="font-headline text-base font-semibold text-[var(--text-1)] truncate">
                         {op.fileName}
                       </span>
                       <span className="font-caption text-caption text-[var(--text-2)] truncate flex items-center gap-1.5 tabular-nums">

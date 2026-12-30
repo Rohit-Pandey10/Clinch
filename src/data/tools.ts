@@ -47,7 +47,7 @@ export const TOOLS: ToolDefinition[] = [
     iconName: 'Combine',
     isPopular: true,
     status: 'ready',
-    guidanceParagraph: 'Combines multiple PDF files into a single unified document with custom page ordering. Supports standard PDF files up to 200MB (recommended 50MB per file for best mobile browser performance). Form fields, bookmarks, and document outlines from input files may be unified or flattened, but selectable text and vector graphics are fully preserved.',
+    guidanceParagraph: 'Combines multiple PDF files into a single unified document with custom page ordering. Supports standard PDF files up to 1 GB total using local browser memory. Form fields, bookmarks, and document outlines from input files may be unified or flattened, but selectable text and vector graphics are fully preserved.',
     seo: {
       title: 'Merge PDF Files Online Free & Private — Clinch',
       description: 'Merge PDF files offline into one document in your exact order without uploading to a server. Fast, free, and private client-side PDF binder tool.',
@@ -93,7 +93,7 @@ export const TOOLS: ToolDefinition[] = [
     iconName: 'Scissors',
     isPopular: true,
     status: 'ready',
-    guidanceParagraph: 'Extracts individual pages or custom page ranges into distinct standalone PDF documents. Supports standard PDF files up to 150MB. Interactive JavaScript scripts or dynamic forms embedded in parent pages may not carry over to split child files, while text fonts and embedded images are fully preserved.',
+    guidanceParagraph: 'Extracts individual pages or custom page ranges into distinct standalone PDF documents. Supports standard PDF files up to 500 MB. Interactive JavaScript scripts or dynamic forms embedded in parent pages may not carry over to split child files, while text fonts and embedded images are fully preserved.',
     seo: {
       title: 'Split PDF Pages Online Free (No Upload) — Clinch',
       description: 'Split PDF pages into separate documents or extract page ranges offline in your browser. Free, private, and fast with zero file uploads to the cloud.',
@@ -133,7 +133,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'organize',
     iconName: 'RotateCw',
     status: 'ready',
-    guidanceParagraph: 'Rotates select or all pages clockwise by 90°, 180°, or 270° and updates page viewing orientation. Supports PDF files up to 150MB. Modifies viewport display geometry without re-encoding page content; original unrotated crop coordinates and non-standard print trim boxes may be normalized, while page text and vector graphics are fully preserved.',
+    guidanceParagraph: 'Rotates select or all pages clockwise by 90°, 180°, or 270° and updates page viewing orientation. Supports PDF files up to 500 MB. Modifies viewport display geometry without re-encoding page content; original unrotated crop coordinates and non-standard print trim boxes may be normalized, while page text and vector graphics are fully preserved.',
     seo: {
       title: 'Rotate PDF Pages Permanently Online — Clinch',
       description: 'Rotate PDF pages 90, 180, or 270 degrees clockwise and save permanently offline. Free in-browser rotation with zero cloud uploads and full privacy.',
@@ -169,7 +169,7 @@ export const TOOLS: ToolDefinition[] = [
     iconName: 'LayoutGrid',
     isPopular: true,
     status: 'ready',
-    guidanceParagraph: 'Reorders, duplicates, or rotates individual pages visually via drag-and-drop. Supports standard PDF files up to 100MB and up to 250 pages in browser memory. Document outline trees and bookmarks might not automatically mirror custom page reordering, though all page visual elements and typography are preserved.',
+    guidanceParagraph: 'Reorders, duplicates, or rotates individual pages visually via drag-and-drop. Supports standard PDF files up to 500 MB and up to 1,000 pages in browser memory. Document outline trees and bookmarks might not automatically mirror custom page reordering, though all page visual elements and typography are preserved.',
     seo: {
       title: 'Organize & Rearrange PDF Pages Free — Clinch',
       description: 'Reorder, duplicate, rotate, and delete PDF pages visually with drag-and-drop. Free and private in-browser page organizer with zero file uploads.',
@@ -204,7 +204,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'organize',
     iconName: 'Trash2',
     status: 'ready',
-    guidanceParagraph: 'Permanently deletes unwanted pages from a PDF document to create a lean new file. Supports PDF files up to 150MB. Discarded pages and their associated private metadata are permanently stripped and cannot be recovered, while retained page contents and fonts are preserved.',
+    guidanceParagraph: 'Permanently deletes unwanted pages from a PDF document to create a lean new file. Supports PDF files up to 500 MB. Discarded pages and their associated private metadata are permanently stripped and cannot be recovered, while retained page contents and fonts are preserved.',
     seo: {
       title: 'Delete Pages from PDF Online Free — Clinch',
       description: 'Delete unwanted pages from PDF files and save a clean document locally. Fast, free in-browser page remover with zero server uploads and full privacy.',
@@ -239,7 +239,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'organize',
     iconName: 'FileSymlink',
     status: 'ready',
-    guidanceParagraph: 'Pulls specific pages or page intervals from an existing PDF into a new targeted document. Supports PDF files up to 150MB. Parent document level attachments and global outline bookmarks are not transferred, but extracted page text and embedded graphics are fully preserved.',
+    guidanceParagraph: 'Pulls specific pages or page intervals from an existing PDF into a new targeted document. Supports PDF files up to 500 MB. Parent document level attachments and global outline bookmarks are not transferred, but extracted page text and embedded graphics are fully preserved.',
     seo: {
       title: 'Extract Pages from PDF Online Free — Clinch',
       description: 'Extract specific PDF pages or page ranges into a new document offline. 100% free and private in-browser tool with zero file uploads to any server.',
@@ -274,7 +274,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'organize',
     iconName: 'Hash',
     status: 'ready',
-    guidanceParagraph: 'Stamps customizable page numbers (e.g. Page 1 of 10) across pages with configurable placement and format. Supports PDF files up to 150MB. Page typography and layout geometry are fully preserved; stamps are positioned using the page visible media box, though existing content directly underneath the numbering stamp area may be obscured if page margins are small.',
+    guidanceParagraph: 'Stamps customizable page numbers (e.g. Page 1 of 10) across pages with configurable placement and format. Supports PDF files up to 500 MB. Page typography and layout geometry are fully preserved; stamps are positioned using the page visible media box, though existing content directly underneath the numbering stamp area may be obscured if page margins are small.',
     seo: {
       title: 'Add Page Numbers to PDF Online Free — Clinch',
       description: 'Add customizable page numbers, header stamps, or footer counters to PDF documents offline. Free, private in-browser tool with zero server uploads.',
@@ -311,7 +311,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'convert',
     iconName: 'FileEdit',
     status: 'ready',
-    guidanceParagraph: 'Converts searchable PDF documents into editable Microsoft Word (.docx) files. Supports documents up to 150 MB. Text content and paragraph flow are preserved, while complex magazine layouts or decorative vector masks may reflow into standard Word paragraphs.',
+    guidanceParagraph: 'Converts searchable PDF documents into editable Microsoft Word (.docx) files. Supports documents up to 500 MB. Text content and paragraph flow are preserved, while complex magazine layouts or decorative vector masks may reflow into standard Word paragraphs.',
     seo: {
       title: 'Convert PDF to Word DOCX Free (Offline) — Clinch',
       description: 'Convert PDF documents to editable Microsoft Word DOCX files offline in your browser. Reconstruct headings, tables, and text with zero file uploads.',
@@ -350,7 +350,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'convert',
     iconName: 'FileType2',
     status: 'ready',
-    guidanceParagraph: 'Converts modern Microsoft Word (.docx) documents into viewable and printable PDF files. Supports .docx files up to 50MB. Document body text, tables, and standard headings are preserved; legacy binary .doc files (Word 97-2003) and dynamic Word macro scripts (.docm) are not supported; proprietary Word-specific drawing canvas smart art may render with simplified styling.',
+    guidanceParagraph: 'Converts modern Microsoft Word (.docx) documents into viewable and printable PDF files. Supports .docx files up to 250 MB. Document body text, tables, and standard headings are preserved; legacy binary .doc files (Word 97-2003) and dynamic Word macro scripts (.docm) are not supported; proprietary Word-specific drawing canvas smart art may render with simplified styling.',
     seo: {
       title: 'Convert Word DOCX to PDF Online Free — Clinch',
       description: 'Convert modern Word DOCX files to clean PDF documents directly on your device. Fast, private in-browser converter with zero server uploads or fees.',
@@ -386,7 +386,7 @@ export const TOOLS: ToolDefinition[] = [
     iconName: 'FileImage',
     isPopular: true,
     status: 'ready',
-    guidanceParagraph: 'Renders each PDF page into high-resolution JPG or PNG images with customizable scale and quality. Supports standard PDF files up to 100MB and up to 100 pages. Output is pure raster imagery, so selectable vector typography, searchable text strings, hyperlinks, and interactive form fields are not preserved.',
+    guidanceParagraph: 'Renders each PDF page into high-resolution JPG or PNG images with customizable scale and quality. Supports standard PDF files up to 500 MB and up to 500 pages. Output is pure raster imagery, so selectable vector typography, searchable text strings, hyperlinks, and interactive form fields are not preserved.',
     seo: {
       title: 'Convert PDF to JPG Images Online Free — Clinch',
       description: 'Convert PDF pages to high-resolution JPG images directly in your browser. Fast, free, and completely private with zero file uploads or server limits.',
@@ -423,7 +423,7 @@ export const TOOLS: ToolDefinition[] = [
     iconName: 'Image',
     isPopular: true,
     status: 'ready',
-    guidanceParagraph: 'Packages multiple images (JPG, PNG, WebP, GIF) into a multi-page PDF with configurable margins and orientations. Supports image collections up to 100MB total. Original image resolution and aspect ratio are preserved; generates an image-backed PDF without an optical text layer, so text inside images is not searchable until processed with OCR.',
+    guidanceParagraph: 'Packages multiple images (JPG, PNG, WebP, GIF) into a multi-page PDF with configurable margins and orientations. Supports image collections up to 500 MB total. Original image resolution and aspect ratio are preserved; generates an image-backed PDF without an optical text layer, so text inside images is not searchable until processed with OCR.',
     seo: {
       title: 'Convert JPG Images to PDF Online Free — Clinch',
       description: 'Convert JPG and PNG images into a clean PDF document locally in your browser. Adjust orientation, margins, and order with zero server file uploads.',
@@ -459,7 +459,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'convert',
     iconName: 'FileSpreadsheet',
     status: 'ready',
-    guidanceParagraph: 'Renders Excel (.xlsx, .xls) and CSV spreadsheets into printable PDF tables. Supports files up to 50 MB. Cell values, formula results, and tabular grids are preserved; dynamic macros, live external links, and complex 3D charts render with simplified static styling.',
+    guidanceParagraph: 'Renders Excel (.xlsx, .xls) and CSV spreadsheets into printable PDF tables. Supports files up to 250 MB. Cell values, formula results, and tabular grids are preserved; dynamic macros, live external links, and complex 3D charts render with simplified static styling.',
     seo: {
       title: 'Convert Excel Sheets to PDF Free — Clinch',
       description: 'Convert Excel XLSX spreadsheets to clean PDF tables directly in your browser. Format columns and layout offline with zero file uploads or data leaks.',
@@ -494,7 +494,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'convert',
     iconName: 'Presentation',
     status: 'ready',
-    guidanceParagraph: 'Converts PowerPoint presentations (.pptx) into clean PDF slideshow handouts. Supports .pptx files up to 50MB. Legacy binary .ppt files and dynamic presentation animations, slide transitions, audio, and embedded video clips are not preserved in the static PDF output.',
+    guidanceParagraph: 'Converts PowerPoint presentations (.pptx) into clean PDF slideshow handouts. Supports .pptx files up to 500 MB. Legacy binary .ppt files and dynamic presentation animations, slide transitions, audio, and embedded video clips are not preserved in the static PDF output.',
     seo: {
       title: 'Convert PowerPoint PPTX to PDF Free — Clinch',
       description: 'Convert PowerPoint PPTX slide decks to PDF documents directly in your browser. Clean, private slide converter running locally with zero file uploads.',
@@ -521,6 +521,58 @@ export const TOOLS: ToolDefinition[] = [
     }
   },
 
+  {
+    id: 'mac-files',
+    name: 'Mac Files',
+    description: 'Convert HEIC, HEIF, TIFF, Pages, Numbers, Keynote, and ICNS files into JPG, PNG, WebP, PDF, or ICO.',
+    shortSubtitle: 'HEIC, Pages, Keynote, Numbers, TIFF, ICNS',
+    path: '/mac-files',
+    category: 'convert',
+    iconName: 'FileSymlink',
+    status: 'ready',
+    guidanceParagraph: 'Converts Apple/Mac file formats locally in your browser. HEIC/HEIF and multi-page TIFF decode directly on-device, .icns extracts all embedded icon sizes, and Pages/Numbers/Keynote export their embedded QuickLook PDF preview when present.',
+    seo: {
+      title: 'Convert Mac Files (HEIC, Pages, Numbers, Keynote, TIFF, ICNS) — Clinch',
+      description: 'Convert HEIC to JPG/PNG/PDF, TIFF to JPG/PDF, Apple Pages/Numbers/Keynote to PDF, and macOS ICNS to PNG/ICO locally in your browser.',
+      keywords: ['heic to jpg', 'heic to png', 'heic to pdf', 'pages to pdf', 'keynote to pdf', 'numbers to pdf', 'tiff to jpg', 'icns to png', 'mac file converter'],
+      howToTitle: 'How to Convert Mac Files to Standard Formats',
+      howToSteps: [
+        { name: 'Select Files', text: 'Drop HEIC, HEIF, TIFF, Pages, Numbers, Keynote, or ICNS files.' },
+        { name: 'Pick Output Format', text: 'Choose JPG, PNG, WebP, PDF, or ICO.' },
+        { name: 'Convert & Download', text: 'Download converted files individually or as a ZIP archive.' }
+      ],
+      faqs: [
+        { question: 'Why did my Pages, Numbers, or Keynote file say no preview was found?', answer: 'Older or stripped iWork files may not include an embedded QuickLook preview. Open the file in Pages/Numbers/Keynote and choose File → Export To → PDF.' },
+        { question: 'Does HEIC conversion work in Chrome and Firefox?', answer: 'Yes. Clinch uses native decoding on Safari and automatically falls back to a bundled local libheif decoder on other browsers.' }
+      ]
+    }
+  },
+  {
+    id: 'video-converter',
+    name: 'Video Converter',
+    description: 'Convert, compress, trim, mute, or extract audio from MP4, MOV, WebM, MKV, AVI, and GIF in your browser.',
+    shortSubtitle: 'MP4, MOV, WebM, MKV, GIF & MP3',
+    path: '/video-converter',
+    category: 'convert',
+    iconName: 'Film',
+    status: 'ready',
+    guidanceParagraph: 'Transcodes video and extracts audio locally using single-threaded FFmpeg WASM. Supports MP4, MOV, WebM, MKV, AVI, M4V, WMV, FLV, and animated GIF exports, plus MP3/M4A/WAV audio extraction. Best for clips under 500 MB (32-bit WebAssembly memory limit).',
+    seo: {
+      title: 'Video Converter Online Free (MP4, MOV, WebM, GIF, MP3) — Clinch',
+      description: 'Convert MOV to MP4, compress video, make animated GIFs, or extract MP3 audio locally in your browser with zero uploads.',
+      keywords: ['video converter', 'mov to mp4', 'mp4 to gif', 'mp4 to mp3', 'compress video', 'webm converter', 'offline video converter'],
+      howToTitle: 'How to Convert Videos Offline',
+      howToSteps: [
+        { name: 'Select Video', text: 'Drop an MP4, MOV, WebM, MKV, or AVI file.' },
+        { name: 'Choose Format & Settings', text: 'Pick MP4, WebM, MOV, MKV, GIF, MP3, M4A, or WAV and adjust quality, resolution, or trim.' },
+        { name: 'Convert & Download', text: 'FFmpeg runs locally in your browser and lets you preview and save immediately.' }
+      ],
+      faqs: [
+        { question: 'Is my video uploaded to any server?', answer: 'No. FFmpeg runs locally inside your browser tab with zero server uploads.' },
+        { question: 'Why does the first conversion take a moment to start?', answer: 'The first run downloads the local ~31 MB FFmpeg engine once and caches it in your browser.' }
+      ]
+    }
+  },
   // Edit
   {
     id: 'watermark',
@@ -531,7 +583,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'edit',
     iconName: 'Stamp',
     status: 'ready',
-    guidanceParagraph: 'Overlays custom text watermarks across PDF pages with full control over angle, opacity, font size, and centering. Supports PDF files up to 150MB and Latin, Devanagari, Arabic, and CJK text. Overlays are drawn onto existing pages; existing vector artwork is preserved beneath the watermark layer.',
+    guidanceParagraph: 'Overlays custom text watermarks across PDF pages with full control over angle, opacity, font size, and centering. Supports PDF files up to 500 MB and Latin, Devanagari, Arabic, and CJK text. Overlays are drawn onto existing pages; existing vector artwork is preserved beneath the watermark layer.',
     seo: {
       title: 'Add Watermark to PDF Online Free — Clinch',
       description: 'Add text or image watermarks across PDF pages with custom opacity and rotation. Fast, free in-browser watermark tool with zero cloud file uploads.',
@@ -566,7 +618,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'edit',
     iconName: 'Type',
     status: 'ready',
-    guidanceParagraph: 'Inserts custom typography, annotations, or labels onto existing PDF pages. Supports PDF files up to 150MB and multilingual Unicode text. Existing background vector artwork and text are fully preserved beneath your annotations; underlying font program files are subsetted, but existing text underneath your insertion is not replaced or reflowed.',
+    guidanceParagraph: 'Inserts custom typography, annotations, or labels onto existing PDF pages. Supports PDF files up to 500 MB and multilingual Unicode text. Existing background vector artwork and text are fully preserved beneath your annotations; underlying font program files are subsetted, but existing text underneath your insertion is not replaced or reflowed.',
     seo: {
       title: 'Add Text and Annotations to PDF Free — Clinch',
       description: 'Add text, annotations, signatures, and dates anywhere on your PDF document offline. Free, private in-browser PDF writer with zero server file uploads.',
@@ -601,7 +653,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'edit',
     iconName: 'Crop',
     status: 'ready',
-    guidanceParagraph: 'Trims page margins or adjusts visible viewing boundaries across PDF pages. Supports PDF files up to 150MB. Modifies the PDF CropBox boundary without destroying underlying vector content outside the box; page typography and elements inside the crop box are preserved.',
+    guidanceParagraph: 'Trims page margins or adjusts visible viewing boundaries across PDF pages. Supports PDF files up to 500 MB. Modifies the PDF CropBox boundary without destroying underlying vector content outside the box; page typography and elements inside the crop box are preserved.',
     seo: {
       title: 'Crop PDF Margins & Pages Online Free — Clinch',
       description: 'Crop PDF margins and trim unwanted borders visually in your browser. Fast, private client-side document cropping tool with zero cloud file uploads.',
@@ -636,7 +688,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'edit',
     iconName: 'Info',
     status: 'ready',
-    guidanceParagraph: 'Views and edits PDF document metadata including Title, Author, Subject, Keywords, Creator, and Producer tags. Supports standard PDF files up to 150MB. Updates standard document catalog metadata; all page text and graphics are preserved, though proprietary custom third-party XMP schemas may be stripped or normalized.',
+    guidanceParagraph: 'Views and edits PDF document metadata including Title, Author, Subject, Keywords, Creator, and Producer tags. Supports standard PDF files up to 500 MB. Updates standard document catalog metadata; all page text and graphics are preserved, though proprietary custom third-party XMP schemas may be stripped or normalized.',
     seo: {
       title: 'Edit PDF Metadata & Document Info — Clinch',
       description: 'View, edit, and strip PDF metadata including title, author, subject, and keywords offline. Clean PDF document properties with zero server uploads.',
@@ -674,7 +726,7 @@ export const TOOLS: ToolDefinition[] = [
     iconName: 'Minimize2',
     isPopular: true,
     status: 'ready',
-    guidanceParagraph: 'Reduces file size using scan-aware raster downsampling or lossless image stream recompression. Supports PDF files up to 100MB. In raster mode, vector text and fonts are converted to optimized high-DPI images to achieve maximum compression; choose Keep text selectable mode so searchable typography is preserved.',
+    guidanceParagraph: 'Reduces file size using scan-aware raster downsampling or lossless image stream recompression. Supports PDF files up to 500 MB. In raster mode, vector text and fonts are converted to optimized high-DPI images to achieve maximum compression; choose Keep text selectable mode so searchable typography is preserved.',
     seo: {
       title: 'Compress PDF Online Free (No Upload) — Clinch',
       description: 'Compress PDF under 200 KB or reduce document file size offline without uploading files. Fast, private in-browser compression with zero server storage.',
@@ -720,7 +772,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'optimize-secure',
     iconName: 'ScanText',
     status: 'ready',
-    guidanceParagraph: 'Extracts searchable text from scanned PDFs and image documents locally in your browser. Supports PDF files up to 50 MB and up to 30 pages at a time. Generates plain text transcripts; original visual layout is not preserved in plain text output.',
+    guidanceParagraph: 'Extracts searchable text from scanned PDFs and image documents locally in your browser. Supports PDF files up to 250 MB and up to 100 pages at a time. Generates plain text transcripts; original visual layout is not preserved in plain text output.',
     seo: {
       title: 'OCR PDF Extract Text Online Free — Clinch',
       description: 'Extract text from scanned PDFs locally using in-browser neural net OCR. Copy searchable text offline with zero server uploads and complete privacy.',
@@ -755,7 +807,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'optimize-secure',
     iconName: 'Lock',
     status: 'ready',
-    guidanceParagraph: 'Encrypts PDF documents with 128-bit or 256-bit AES encryption and user/owner passwords. Supports standard PDF files up to 150MB. Document vector graphics and typography are preserved, though existing digital signatures may be invalidated when encryption envelopes are applied, and passwords cannot be recovered if forgotten.',
+    guidanceParagraph: 'Encrypts PDF documents with 128-bit or 256-bit AES encryption and user/owner passwords. Supports standard PDF files up to 500 MB. Document vector graphics and typography are preserved, though existing digital signatures may be invalidated when encryption envelopes are applied, and passwords cannot be recovered if forgotten.',
     seo: {
       title: 'Password Protect PDF with AES-256 — Clinch',
       description: 'Protect PDF documents with strong AES-256 password encryption in your browser. Set user and permissions passwords offline with zero server uploads.',
@@ -790,7 +842,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'optimize-secure',
     iconName: 'Unlock',
     status: 'ready',
-    guidanceParagraph: 'Removes password protection and usage restrictions from encrypted PDF documents when you provide the valid password. Supports standard PDF files up to 150MB. Original page vectors and fonts are fully preserved; proprietary enterprise DRM protections (e.g. Adobe LiveCycle Policy Server) are not supported.',
+    guidanceParagraph: 'Removes password protection and usage restrictions from encrypted PDF documents when you provide the valid password. Supports standard PDF files up to 500 MB. Original page vectors and fonts are fully preserved; proprietary enterprise DRM protections (e.g. Adobe LiveCycle Policy Server) are not supported.',
     seo: {
       title: 'Unlock Password-Protected PDF Locally — Clinch',
       description: 'Unlock password-protected PDF locally in your browser memory. Remove owner passwords and restrictions offline with zero file uploads to any server.',

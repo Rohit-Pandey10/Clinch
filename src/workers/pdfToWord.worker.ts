@@ -1,5 +1,6 @@
 import * as pdfjsLib from 'pdfjs-dist';
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFStream } from 'pdf-lib';
+import { LOCAL_LIMITS } from '../config/limits';
 import {
   Document,
   Paragraph,
@@ -51,8 +52,8 @@ const HEADING_MAP: Record<HeadingLevelKey, (typeof HeadingLevel)[keyof typeof He
   H3: HeadingLevel.HEADING_3,
 };
 
-const MAX_EXTRACTED_IMAGES = 60;
-const MAX_SINGLE_IMAGE_BYTES = 8 * 1024 * 1024; // 8 MB compressed limit per image
+const MAX_EXTRACTED_IMAGES = LOCAL_LIMITS.pdfToWordMaxExtractedImages;
+const MAX_SINGLE_IMAGE_BYTES = LOCAL_LIMITS.pdfToWordMaxSingleImageBytes;
 
 interface ExtractedImage {
   data: Uint8Array;
@@ -101,7 +102,7 @@ async function runStreamTransform(
   const reader = stream.readable.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
-  const maxOutput = 32 * 1024 * 1024; // 32 MB safety cap against zip bombs
+  const maxOutput = LOCAL_LIMITS.pdfToWordMaxDecompressBytes; // safety cap against zip bombs
 
   while (true) {
     const { done, value } = await reader.read();

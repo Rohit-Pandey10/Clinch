@@ -23,15 +23,19 @@
     "test": "vitest run",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
-    "postinstall": "mkdir -p public/fonts && cp node_modules/pdfjs-dist/build/pdf.worker.min.mjs public/pdf.worker.min.mjs && cp node_modules/pdfstudio/dist/wasm/qpdf.wasm public/qpdf.wasm && node scripts/copy-fonts.mjs"
+    "postinstall": "mkdir -p public/fonts public/ffmpeg && cp node_modules/pdfjs-dist/build/pdf.worker.min.mjs public/pdf.worker.min.mjs && cp node_modules/pdfstudio/dist/wasm/qpdf.wasm public/qpdf.wasm && cp node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.js node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.wasm public/ffmpeg/ && node scripts/copy-fonts.mjs"
   },
   "dependencies": {
+    "@ffmpeg/core": "^0.12.6",
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/util": "^0.12.2",
     "@pdf-lib/fontkit": "^1.1.1",
     "@pdfsmaller/pdf-encrypt": "1.2.0",
     "@xmldom/xmldom": "^0.9.12",
     "docx": "^9.1.1",
     "docx-preview": "^0.4.1",
     "exceljs": "^4.4.0",
+    "heic2any": "^0.0.4",
     "jszip": "^3.10.1",
     "lucide-react": "^1.16.0",
     "mammoth": "^1.9.1",
@@ -43,6 +47,7 @@
     "react-router-dom": "^6.28.1",
     "regenerator-runtime": "^0.14.1",
     "tesseract.js": "^5.1.1",
+    "utif2": "^4.1.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {

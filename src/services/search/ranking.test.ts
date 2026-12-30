@@ -51,5 +51,41 @@ describe('Ranking Module', () => {
     const organizeTools = filterByCategory(TOOLS, 'organize');
     expect(organizeTools.length).toBeGreaterThan(0);
     expect(organizeTools.every(t => t.category === 'organize')).toBe(true);
+
+    expect(filterByCategory(TOOLS, 'images').length).toBeGreaterThanOrEqual(4);
+    expect(filterByCategory(TOOLS, 'video').map(t => t.id)).toEqual(['video-converter']);
+    expect(filterByCategory(TOOLS, 'mac').map(t => t.id)).toEqual(['mac-files']);
+  });
+
+  it('finds all newly added Mac, Video, and Image Studio features by task & format', () => {
+    expect(searchTools('heic').topHit?.id).toBe('mac-files');
+    expect(searchTools('pages to pdf').topHit?.id).toBe('mac-files');
+    expect(searchTools('icns').topHit?.id).toBe('mac-files');
+    expect(searchTools('mp4').topHit?.id).toBe('video-converter');
+    expect(searchTools('mov to mp4').topHit?.id).toBe('video-converter');
+    expect(searchTools('extract audio').topHit?.id).toBe('video-converter');
+    expect(searchTools('gif').topHit?.id).toBe('video-converter');
+    expect(searchTools('resize').topHit?.id).toBe('resize-image');
+    expect(searchTools('png to jpg').topHit?.id).toBe('convert-image');
+    expect(searchTools('favicon').topHit?.id).toBe('convert-image');
+    expect(searchTools('strip exif').topHit?.id).toBe('compress-image');
+    expect(searchTools('crop image').topHit?.id).toBe('edit-image');
+  });
+
+  it('tolerates typos in format synonyms', () => {
+    expect(searchTools('heci').allMatchingTools.some(t => t.id === 'mac-files')).toBe(true);
+    expect(searchTools('vidio').allMatchingTools.some(t => t.id === 'video-converter')).toBe(true);
+  });
+
+  it('includes all tools including new features when search query is empty', () => {
+    const emptyRes = searchTools('');
+    expect(emptyRes.allMatchingTools.length).toBe(TOOLS.length);
+    const ids = emptyRes.allMatchingTools.map(t => t.id);
+    expect(ids).toContain('video-converter');
+    expect(ids).toContain('mac-files');
+    expect(ids).toContain('convert-image');
+    expect(ids).toContain('resize-image');
+    expect(ids).toContain('compress-image');
+    expect(ids).toContain('edit-image');
   });
 });

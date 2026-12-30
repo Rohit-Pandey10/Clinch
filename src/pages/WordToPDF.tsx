@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
+import { LOCAL_LIMITS } from '../config/limits';
 import { FileType2, FileText, AlertTriangle, Info } from 'lucide-react';
 import { ToolLayout } from '../components/tools/ToolLayout';
 import { FileDropzone } from '../components/upload/FileDropzone';
@@ -415,7 +416,7 @@ export const WordToPDF: React.FC = () => {
               </fieldset>
             </div>
 
-            {file.size > 15 * 1024 * 1024 && (
+            {file.size > LOCAL_LIMITS.docxWarnBytes && (
               <div className="p-3 rounded-control bg-[var(--warning-bg)] border border-[var(--warning-fg)]/25 flex items-start gap-2.5 text-xs text-[var(--warning-fg)] leading-relaxed">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>Large document detected. Conversion may take extra time and browser memory while embedded images are processed.</span>

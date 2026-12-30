@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { LOCAL_LIMITS } from '../config/limits';
 import { 
   Minimize2, 
   Download, 
@@ -92,8 +93,8 @@ export const CompressPDF: React.FC = () => {
     setTargetSizeError(null);
 
     // Large file check
-    if (selected.size > 100 * 1024 * 1024) {
-      setLargeFileWarning('Large file detected (>100MB). Browser compression will take additional memory.');
+    if (selected.size > LOCAL_LIMITS.pdfWarnBytes) {
+      setLargeFileWarning(`Large file detected (>${LOCAL_LIMITS.pdfWarnMB} MB). Browser compression will take additional memory.`);
     } else {
       setLargeFileWarning(null);
     }
@@ -392,7 +393,7 @@ export const CompressPDF: React.FC = () => {
           multiple={false}
           title="Select a PDF to compress"
           description="Drop any document to reduce its file size locally on your device."
-          acceptedSentence="PDF up to 100 MB · Local only"
+          acceptedSentence={`PDF up to ${LOCAL_LIMITS.pdfWarnMB} MB · Local only`}
         />
       )}
 

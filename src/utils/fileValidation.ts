@@ -1,4 +1,5 @@
 import JSZip from 'jszip';
+import { LOCAL_LIMITS } from '../config/limits';
 
 export interface SuggestedTool {
   name: string;
@@ -114,9 +115,9 @@ export async function validatePDFFile(file: File): Promise<ValidationResult> {
     };
   }
 
-  // Large file warning (e.g. > 100MB) - doesn't block, just informs
-  const warning = file.size > 100 * 1024 * 1024
-    ? 'Large file detected (>100MB). Browser processing may take extra memory and time.'
+  // Large file warning - doesn't block, just informs
+  const warning = file.size > LOCAL_LIMITS.pdfWarnBytes
+    ? `Large file detected (>${LOCAL_LIMITS.pdfWarnMB} MB). Browser processing may take extra memory and time.`
     : undefined;
 
   let bytes: Uint8Array;
@@ -236,11 +237,11 @@ export async function validateDocxFile(file: File): Promise<ValidationResult> {
     };
   }
 
-  // File size limit (50MB)
-  if (file.size > 50 * 1024 * 1024) {
+  // File size limit (local browser memory guard)
+  if (file.size > LOCAL_LIMITS.docxMaxBytes) {
     return {
       valid: false,
-      error: 'Word document exceeds 50MB browser limit. Please reduce image sizes or split the document.',
+      error: `Word document exceeds ${LOCAL_LIMITS.docxMaxMB} MB browser limit. Please reduce image sizes or split the document.`,
     };
   }
 
@@ -296,7 +297,12 @@ export async function validateDocxFile(file: File): Promise<ValidationResult> {
     };
   }
 
-  return { valid: true };
+  const warning =
+    file.size > LOCAL_LIMITS.docxWarnBytes
+      ? `Large document detected (>${LOCAL_LIMITS.docxWarnMB} MB). Processing embedded images may take extra memory and time.`
+      : undefined;
+
+  return { valid: true, warning };
 }
 
 export async function validateSpreadsheetFile(file: File): Promise<ValidationResult> {
@@ -403,17 +409,17 @@ export async function validateSpreadsheetFile(file: File): Promise<ValidationRes
     };
   }
 
-  // File size limit: 50MB
-  if (file.size > 50 * 1024 * 1024) {
+  // File size limit (local browser memory guard)
+  if (file.size > LOCAL_LIMITS.sheetMaxBytes) {
     return {
       valid: false,
-      error: 'Spreadsheet exceeds 50MB browser limit. Please split the file.',
+      error: `Spreadsheet exceeds ${LOCAL_LIMITS.sheetMaxMB} MB browser limit. Please split the file.`,
     };
   }
 
   const warning =
-    file.size > 15 * 1024 * 1024
-      ? 'Large spreadsheet detected (>15MB). Processing may take a few moments.'
+    file.size > LOCAL_LIMITS.sheetWarnBytes
+      ? `Large spreadsheet detected (>${LOCAL_LIMITS.sheetWarnMB} MB). Processing may take a few moments.`
       : undefined;
 
   return { valid: true, warning };
@@ -488,11 +494,11 @@ export async function validatePptxFile(file: File): Promise<ValidationResult> {
     };
   }
 
-  // Check file size limit (100MB)
-  if (file.size > 100 * 1024 * 1024) {
+  // File size limit (local browser memory guard)
+  if (file.size > LOCAL_LIMITS.pptxMaxBytes) {
     return {
       valid: false,
-      error: 'Presentation exceeds 100MB browser limit. Please reduce image sizes or split the deck.',
+      error: `Presentation exceeds ${LOCAL_LIMITS.pptxMaxMB} MB browser limit. Please reduce image sizes or split the deck.`,
     };
   }
 
@@ -551,8 +557,8 @@ export async function validatePptxFile(file: File): Promise<ValidationResult> {
   }
 
   const warning =
-    file.size > 25 * 1024 * 1024
-      ? 'Large presentation detected (>25MB). Processing embedded media may take extra memory.'
+    file.size > LOCAL_LIMITS.pptxWarnBytes
+      ? `Large presentation detected (>${LOCAL_LIMITS.pptxWarnMB} MB). Processing embedded media may take extra memory.`
       : undefined;
 
   return { valid: true, warning };

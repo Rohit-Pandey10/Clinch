@@ -261,31 +261,40 @@ export default {
         mono: ['"Red Hat Mono"', '"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       fontSize: {
-        // Editorial + Technical Toolcraft scale
-        'display-lg': ['28px', { lineHeight: '1.08', letterSpacing: '-0.025em', fontWeight: '700' }],
-        'headline-lg': ['28px', { lineHeight: '1.08', letterSpacing: '-0.025em', fontWeight: '700' }],
-        'headline-md': ['20px', { lineHeight: '1.2', letterSpacing: '-0.02em', fontWeight: '600' }],
-        'headline-sm': ['16px', { lineHeight: '1.25', letterSpacing: '-0.015em', fontWeight: '600' }],
-        'body-lg': ['16px', { lineHeight: '1.5', letterSpacing: '0px', fontWeight: '400' }],
-        'body-md': ['14px', { lineHeight: '1.5', letterSpacing: '0px', fontWeight: '400' }],
-        'body-sm': ['14px', { lineHeight: '1.45', letterSpacing: '0px', fontWeight: '400' }],
-        'caption': ['13px', { lineHeight: '1.4', letterSpacing: '0px', fontWeight: '400' }],
-        'label-lg': ['14px', { lineHeight: '1.25', letterSpacing: '-0.005em', fontWeight: '600' }],
-        'label-md': ['13px', { lineHeight: '1.25', letterSpacing: '0px', fontWeight: '500' }],
-        'label-sm': ['12px', { lineHeight: '1.25', letterSpacing: '0px', fontWeight: '500' }],
-        'badge': ['12px', { lineHeight: '1.2', letterSpacing: '0.02em', fontWeight: '500' }],
-        'mono-sm': ['12px', { lineHeight: '1.2', letterSpacing: '0.02em', fontWeight: '500' }],
+        // Unified Editorial + Technical Toolcraft scale
+        // Micro (12px): badges, keycaps, chips only
+        'badge': ['0.75rem', { lineHeight: '1.3', letterSpacing: '0.02em', fontWeight: '500' }],
+        'label-sm': ['0.75rem', { lineHeight: '1.3', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-sm': ['0.75rem', { lineHeight: '1.3', letterSpacing: '0.02em', fontWeight: '500' }],
 
-        // Rem-based scale
-        xs: ['0.75rem', { lineHeight: '1' }],            // 12px: badges / chips
-        sm: ['0.875rem', { lineHeight: '1.3' }],         // 14px: labels, sidebar items
-        base: ['0.9375rem', { lineHeight: '1.55' }],     // 15px: body/helper desktop, UI control
-        md: ['1rem', { lineHeight: '1.5' }],             // 16px: body/helper mobile
-        lg: ['1.125rem', { lineHeight: '1.3' }],         // 18px: section heading h2
-        xl: ['1.25rem', { lineHeight: '1.3' }],          // 20px: title
-        '2xl': ['1.5rem', { lineHeight: '1.15' }],       // 24px
-        '3xl': ['1.75rem', { lineHeight: '1.15' }],      // 28px
-        '4xl': ['2rem', { lineHeight: '1.2' }],          // 32px
+        // Meta (13px): helper text, small labels, mono metadata
+        xs: ['0.8125rem', { lineHeight: '1.4' }],
+
+        // UI (14px): nav, sidebar, captions, tables, secondary controls
+        sm: ['0.875rem', { lineHeight: '1.45' }],
+        'caption': ['0.875rem', { lineHeight: '1.45', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['0.875rem', { lineHeight: '1.35', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['0.875rem', { lineHeight: '1.35', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'body-sm': ['0.875rem', { lineHeight: '1.5', letterSpacing: '0px', fontWeight: '400' }],
+
+        // Body (15px): primary body text, inputs, buttons
+        base: ['0.9375rem', { lineHeight: '1.5' }],
+        'body-md': ['0.9375rem', { lineHeight: '1.5', letterSpacing: '0px', fontWeight: '400' }],
+
+        // Lead / Subhead (16px)
+        md: ['1rem', { lineHeight: '1.5' }],
+        'body-lg': ['1rem', { lineHeight: '1.55', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-sm': ['1rem', { lineHeight: '1.3', letterSpacing: '-0.015em', fontWeight: '600' }],
+
+        // Section / Card / Page Headings
+        lg: ['1.125rem', { lineHeight: '1.3' }],              // 18px
+        xl: ['1.25rem', { lineHeight: '1.25' }],              // 20px
+        'headline-md': ['1.25rem', { lineHeight: '1.25', letterSpacing: '-0.02em', fontWeight: '600' }],
+        '2xl': ['1.5rem', { lineHeight: '1.2' }],             // 24px
+        '3xl': ['1.75rem', { lineHeight: '1.15' }],           // 28px
+        'headline-lg': ['1.75rem', { lineHeight: '1.12', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'display-lg': ['1.75rem', { lineHeight: '1.12', letterSpacing: '-0.025em', fontWeight: '700' }],
+        '4xl': ['2rem', { lineHeight: '1.1' }],               // 32px
       },
       boxShadow: {
         subtle: '0 1px 2px 0 rgba(0, 0, 0, 0.04)',

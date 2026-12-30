@@ -32,7 +32,14 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
   const { theme, toggleTheme } = useTheme();
-  const isImageRoute = IMAGE_PATHS.has(location.pathname);
+  const p = location.pathname;
+  const activeKey = IMAGE_PATHS.has(p)
+    ? 'images'
+    : p === '/video-converter'
+      ? 'video'
+      : p === '/mac-files'
+        ? 'mac'
+        : 'pdf';
 
   const handleBack = () => {
     if (onBack) {
@@ -68,17 +75,10 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
               </h1>
             </div>
           </div>
-          {headerRightSlot ? (
+          {headerRightSlot && (
             <div className="flex items-center shrink-0">
               {headerRightSlot}
             </div>
-          ) : (
-            <Link
-              to={isImageRoute ? '/' : '/resize-image'}
-              className="shrink-0 h-8 px-2.5 rounded-control border border-[var(--border)] bg-[var(--bg-card)] text-xs font-medium text-[var(--text-2)] hover:text-[var(--text-1)] flex items-center"
-            >
-              {isImageRoute ? 'PDF' : 'Images'}
-            </Link>
           )}
         </div>
       </header>
@@ -86,37 +86,13 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
   }
 
   return (
-    <header className="sticky top-0 z-30 bg-[var(--bg-sidebar)] border-b border-[var(--border)] px-5 py-2 flex flex-col">
-      <div className="flex items-center justify-between min-h-[44px] gap-2">
+    <header className="sticky top-0 z-30 bg-[var(--bg-sidebar)] border-b border-[var(--border)] px-4 py-2 flex flex-col gap-2">
+      <div className="flex items-center justify-between min-h-[40px] gap-2">
         <Link to="/" className="flex items-center active:opacity-80 transition-opacity shrink-0" aria-label="Clinch home">
           <ClinchLogo showWordmark={true} />
         </Link>
 
         <div className="flex items-center gap-1">
-          {/* Quick PDF / Images section switcher */}
-          <div className="hidden min-[360px]:flex items-center p-0.5 rounded-control bg-[var(--bg-inset)] border border-[var(--border)] mr-1">
-            <Link
-              to="/"
-              className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
-                !isImageRoute
-                  ? 'bg-[var(--bg-card)] text-[var(--text-1)] font-semibold'
-                  : 'text-[var(--text-2)]'
-              }`}
-            >
-              PDF
-            </Link>
-            <Link
-              to="/resize-image"
-              className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
-                isImageRoute
-                  ? 'bg-[var(--bg-card)] text-[var(--text-1)] font-semibold'
-                  : 'text-[var(--text-2)]'
-              }`}
-            >
-              Images
-            </Link>
-          </div>
-
           <button
             type="button"
             onClick={toggleTheme}
@@ -134,7 +110,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
             onClick={() => navigate('/settings')}
             aria-label="Settings"
             className={`min-w-[40px] min-h-[40px] rounded-control flex items-center justify-center hover:bg-[var(--bg-hover)] active:scale-[0.97] transition-all ${
-              location.pathname === '/settings'
+              p === '/settings'
                 ? 'text-[var(--accent-text)]'
                 : 'text-[var(--text-2)] hover:text-[var(--text-1)]'
             }`}
@@ -143,6 +119,28 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Clean standalone section row: PDF | Images | Video | Mac */}
+      <nav aria-label="Sections" className="grid grid-cols-4 gap-1 p-0.5 rounded-control bg-[var(--bg-inset)] border border-[var(--border)]">
+        {[
+          { key: 'pdf', label: 'PDF', to: '/' },
+          { key: 'images', label: 'Images', to: '/resize-image' },
+          { key: 'video', label: 'Video', to: '/video-converter' },
+          { key: 'mac', label: 'Mac', to: '/mac-files' },
+        ].map((item) => (
+          <Link
+            key={item.key}
+            to={item.to}
+            className={`h-8 rounded-sm text-xs font-medium flex items-center justify-center transition-colors ${
+              activeKey === item.key
+                ? 'bg-[var(--bg-card)] text-[var(--text-1)] font-semibold'
+                : 'text-[var(--text-2)]'
+            }`}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 };

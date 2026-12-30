@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ScanText, Copy, Download, Check, RefreshCw } from 'lucide-react';
+import { LOCAL_LIMITS } from '../config/limits';
 import { ToolLayout } from '../components/tools/ToolLayout';
 import { FileDropzone } from '../components/upload/FileDropzone';
 import { Button } from '../components/common/Button';
@@ -92,6 +93,7 @@ export const OCRPDF: React.FC = () => {
             multiple={false}
             title="Select a scanned PDF"
             description="Drop a scanned or image-based PDF to extract text."
+            acceptedSentence={`PDF up to ${LOCAL_LIMITS.ocrMaxLabelMB} MB · Local only`}
           />
           <p data-testid="ocr-engine-notice" className="font-mono text-xs text-[var(--text-3)] text-center tabular-nums">
             English OCR · downloads ~15 MB language data once for offline use

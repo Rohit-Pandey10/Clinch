@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { UploadCloud, AlertCircle } from 'lucide-react';
+import { LOCAL_LIMITS } from '../../config/limits';
 
 interface FileDropzoneProps {
   onFilesSelected: (files: File[]) => void;
@@ -34,12 +35,12 @@ function parseAcceptChips(accept?: string): string[] {
 
 function getAcceptedSentence(accept?: string, customSentence?: string): string {
   if (customSentence) return customSentence;
-  if (!accept) return 'PDF up to 150 MB · Local only';
-  if (accept.includes('image')) return 'JPG, PNG, WebP up to 100 MB · Local only';
-  if (accept.includes('word') || accept.includes('docx')) return 'DOCX up to 50 MB · Local only';
-  if (accept.includes('presentation') || accept.includes('powerpoint')) return 'PPTX up to 50 MB · Local only';
-  if (accept.includes('sheet') || accept.includes('excel') || accept.includes('csv')) return 'XLSX, XLS, CSV up to 50 MB · Local only';
-  return 'PDF up to 150 MB · Local only';
+  if (!accept) return `PDF up to ${LOCAL_LIMITS.pdfWarnMB} MB · Local only`;
+  if (accept.includes('image')) return `JPG, PNG, WebP up to ${LOCAL_LIMITS.imageLabelMB} MB · Local only`;
+  if (accept.includes('word') || accept.includes('docx')) return `DOCX up to ${LOCAL_LIMITS.docxMaxMB} MB · Local only`;
+  if (accept.includes('presentation') || accept.includes('powerpoint')) return `PPTX up to ${LOCAL_LIMITS.pptxMaxMB} MB · Local only`;
+  if (accept.includes('sheet') || accept.includes('excel') || accept.includes('csv')) return `XLSX, XLS, CSV up to ${LOCAL_LIMITS.sheetMaxMB} MB · Local only`;
+  return `PDF up to ${LOCAL_LIMITS.pdfWarnMB} MB · Local only`;
 }
 
 function isFileAccepted(file: File, acceptedChips: string[], accept?: string): boolean {
@@ -221,7 +222,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
         <UploadCloud className="w-5 h-5 stroke-[1.75]" />
       </div>
 
-      <h2 className="font-headline text-[1.25rem] font-semibold text-[var(--text-1)] mb-4 tracking-[-0.02em]">
+      <h2 className="font-headline text-xl font-semibold text-[var(--text-1)] mb-4 tracking-[-0.02em]">
         {isDragging ? 'Release to add' : title}
       </h2>
 

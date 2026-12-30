@@ -13,6 +13,7 @@ import { getToolByPath } from '../../data/tools';
 import { Button } from '../common/Button';
 import { SEO_DATA } from '../../data/seoData';
 import { useWindowContext } from '../../context/WindowContext';
+import { LOCAL_LIMITS } from '../../config/limits';
 
 export interface ToolLayoutProps {
   title: string;
@@ -33,7 +34,7 @@ function getGoodToKnowBullets(paragraph?: string): [string, string, string] {
   if (!paragraph) {
     return [
       'Processed locally in your browser.',
-      'Supports standard PDF documents up to 150 MB.',
+      `Supports standard PDF documents up to ${LOCAL_LIMITS.pdfWarnMB} MB.`,
       'Original formatting, vectors, and fonts are preserved.'
     ];
   }
@@ -49,7 +50,7 @@ function getGoodToKnowBullets(paragraph?: string): [string, string, string] {
   } else {
     return [
       paragraph,
-      'Supports standard documents up to 150 MB.',
+      `Supports standard documents up to ${LOCAL_LIMITS.pdfWarnMB} MB.`,
       'Processed locally in your browser.'
     ];
   }
@@ -99,7 +100,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
               <AlertCircle className="w-5 h-5 stroke-[2]" />
             </div>
             <div className="space-y-1">
-              <h2 className="font-headline text-[1.0625rem] font-semibold text-[var(--text-1)] leading-snug">
+              <h2 className="font-headline text-lg font-semibold text-[var(--text-1)] leading-snug">
                 Operation could not complete
               </h2>
               <p className="text-body-sm text-[var(--text-2)] max-w-md leading-relaxed">
@@ -141,7 +142,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
           <span>Workbench</span>
         </Link>
 
-        <h1 className="font-display text-[2rem] sm:text-[2.25rem] font-bold text-[var(--text-1)] leading-[1.06] tracking-[-0.025em] mb-2.5 break-words">
+        <h1 className="font-display text-4xl font-bold text-[var(--text-1)] leading-[1.08] tracking-[-0.025em] mb-2.5 break-words">
           {canonicalName}
         </h1>
 
@@ -186,7 +187,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
             <div className="divide-y divide-[var(--border-subtle)] border-b border-[var(--border-subtle)]">
               {seoInfo.faqs.map((faq, idx) => (
                 <details key={idx} className="group py-4">
-                  <summary className="cursor-pointer font-headline font-semibold text-[0.9375rem] text-[var(--text-1)] flex items-center justify-between gap-4 outline-none select-none list-none">
+                  <summary className="cursor-pointer font-headline font-semibold text-base text-[var(--text-1)] flex items-center justify-between gap-4 outline-none select-none list-none">
                     <span>{faq.question}</span>
                     <ChevronDown className="w-4 h-4 text-[var(--text-3)] transition-transform duration-150 group-open:rotate-180 shrink-0" />
                   </summary>

@@ -175,12 +175,8 @@ test.describe('Mobile Phone First-Class Experience', () => {
     await expect(page.getByText(/iOS Safari does not support the PWA Share Target standard/)).toBeVisible();
   });
 
-  test('Offline indicator and Airplane mode hint are present', async ({ page }) => {
+  test('Airplane mode hint is present on privacy page', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/');
-
-    await expect(page.getByTestId('offline-ready-indicator')).toBeVisible();
-
     await page.goto('/privacy');
     await expect(page.getByTestId('airplane-mode-proof-card')).toBeVisible();
     await expect(page.getByText(/Try Airplane Mode/)).toBeVisible();

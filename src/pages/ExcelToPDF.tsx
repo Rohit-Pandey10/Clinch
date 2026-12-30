@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
+import { LOCAL_LIMITS } from '../config/limits';
 import {
   FileSpreadsheet,
   Layers,
@@ -294,7 +295,7 @@ export const ExcelToPDF: React.FC = () => {
             multiple={false}
             title="Drop a spreadsheet (.xlsx, .xls, .csv) here"
             acceptedChips={['.xlsx', '.xls', '.csv']}
-            acceptedSentence="XLSX, XLS, CSV up to 50 MB · Local only"
+            acceptedSentence={`XLSX, XLS, CSV up to ${LOCAL_LIMITS.sheetMaxMB} MB · Local only`}
           />
         </div>
       )}

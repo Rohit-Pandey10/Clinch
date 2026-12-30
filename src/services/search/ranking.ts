@@ -30,6 +30,84 @@ export const DEFAULT_TASK_INTENTS: TaskIntent[] = [
   { phrase: 'Convert DOCX documents into clean PDF', toolId: 'word-to-pdf', synonyms: ['word to pdf', 'docx to pdf', 'convert docx', 'word document'] },
   { phrase: 'Crop document viewports and trim margins', toolId: 'crop-pdf', synonyms: ['crop', 'margins', 'trim', 'cut edges'] },
   { phrase: 'Inspect and edit document title, author, metadata', toolId: 'metadata', synonyms: ['metadata', 'author', 'title', 'keywords', 'properties'] },
+  // Mac / Apple file formats
+  {
+    phrase: 'Convert Apple and Mac files (HEIC, HEIF, TIFF, Pages, Numbers, Keynote, ICNS)',
+    toolId: 'mac-files',
+    synonyms: [
+      'mac', 'apple', 'heic', 'heif', 'iphone', 'iphone photo', 'tiff', 'tif',
+      'pages', 'numbers', 'keynote', 'iwork', 'icns', 'mac icon', 'quicklook',
+      'heic to jpg', 'heic to png', 'heic to webp', 'heic to pdf',
+      'pages to pdf', 'numbers to pdf', 'keynote to pdf', 'tiff to jpg', 'tiff to pdf',
+      'icns to png', 'icns to ico', 'mac files', 'mac converter'
+    ],
+  },
+  // Video & audio conversion
+  {
+    phrase: 'Convert, compress, trim, mute or extract audio from video files',
+    toolId: 'video-converter',
+    synonyms: [
+      'video', 'movie', 'clip', 'ffmpeg', 'transcode', 'mp4', 'mov', 'webm', 'mkv', 'avi',
+      'm4v', 'wmv', 'flv', '3gp', 'ogv', 'mpeg', 'gif', 'animated gif',
+      'mp3', 'm4a', 'wav', 'audio', 'extract audio', 'mute', 'remove audio', 'trim video', 'cut video',
+      'mov to mp4', 'mp4 to webm', 'mp4 to gif', 'video to gif', 'video to mp3', 'mp4 to mp3',
+      'webm to mp4', 'mkv to mp4', 'compress video', 'shrink video', 'convert video'
+    ],
+  },
+  // Image Studio tools
+  {
+    phrase: 'Resize JPG, PNG, WebP, AVIF, BMP and SVG images by pixels or percent',
+    toolId: 'resize-image',
+    synonyms: [
+      'resize', 'resize image', 'resize photo', 'image resizer', 'scale image',
+      'dimensions', 'width', 'height', 'pixels', 'aspect ratio', 'instagram', 'youtube thumbnail',
+      'resize jpg', 'resize png', 'resize webp', 'batch resize', 'downscale'
+    ],
+  },
+  {
+    phrase: 'Compress JPG, PNG and WebP images to target KB and strip EXIF metadata',
+    toolId: 'compress-image',
+    synonyms: [
+      'compress image', 'compress photo', 'image compressor', 'compress jpg', 'compress png',
+      'compress webp', 'reduce image size', 'target kb', 'smaller image', 'shrink photo',
+      'strip exif', 'exif', 'remove metadata', 'gps', 'optimize image', 'image size'
+    ],
+  },
+  {
+    phrase: 'Convert between JPG, JPEG, PNG, WebP, AVIF, BMP, ICO and SVG',
+    toolId: 'convert-image',
+    synonyms: [
+      'convert image', 'image converter', 'format converter', 'jpg', 'jpeg', 'png', 'webp',
+      'avif', 'bmp', 'ico', 'icon', 'favicon', 'svg', 'png to jpg', 'jpg to png',
+      'jpg to webp', 'webp to png', 'webp to jpg', 'png to webp', 'avif to jpg', 'avif to png',
+      'svg to png', 'png to ico', 'bmp to png', 'jpeg to png', 'image format'
+    ],
+  },
+  {
+    phrase: 'Crop, rotate, flip, adjust brightness or watermark images',
+    toolId: 'edit-image',
+    synonyms: [
+      'edit image', 'photo editor', 'image editor', 'crop image', 'crop photo',
+      'rotate image', 'flip image', 'mirror image', 'brightness', 'contrast',
+      'grayscale', 'black and white', 'watermark image', 'auto trim', 'trim border'
+    ],
+  },
+];
+
+const FEATURED_SPOTLIGHT_ORDER = [
+  'compress-pdf',
+  'merge-pdf',
+  'video-converter',
+  'mac-files',
+  'convert-image',
+  'resize-image',
+  'compress-image',
+  'edit-image',
+  'pdf-to-word',
+  'split-pdf',
+  'pdf-to-jpg',
+  'jpg-to-pdf',
+  'organize-pdf',
 ];
 
 export interface GhostCompletion {
@@ -48,7 +126,8 @@ export interface RankedSearchResult {
 }
 
 /**
- * Computes Levenshtein distance between two strings
+ * Computes optimal string alignment (Damerau-Levenshtein) distance between two strings,
+ * counting adjacent transpositions like "heci" <-> "heic" as a single edit.
  */
 function levenshtein(a: string, b: string): number {
   const m = a.length;
@@ -56,19 +135,31 @@ function levenshtein(a: string, b: string): number {
   if (m === 0) return n;
   if (n === 0) return m;
 
-  const row = Array.from({ length: n + 1 }, (_, i) => i);
+  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
 
   for (let i = 1; i <= m; i++) {
-    let prev = i;
     for (let j = 1; j <= n; j++) {
-      const val = a[i - 1] === b[j - 1] ? row[j - 1] : Math.min(row[j - 1], prev, row[j]) + 1;
-      row[j - 1] = prev;
-      prev = val;
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let val = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        val = Math.min(val, dp[i - 2][j - 2] + 1);
+      }
+      dp[i][j] = val;
     }
-    row[n] = prev;
   }
 
-  return row[n];
+  return dp[m][n];
+}
+
+function tokenize(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9+.\s-]/g, ' ')
+    .split(/[\s\-_/]+/)
+    .map((t) => t.replace(/^\.+|\.+$/g, ''))
+    .filter(Boolean);
 }
 
 /**
@@ -79,38 +170,41 @@ export function scoreTool(
   query: string,
   taskIntents: TaskIntent[] = DEFAULT_TASK_INTENTS
 ): number {
-  const q = query.trim().toLowerCase();
+  const q = query.trim().toLowerCase().replace(/^\.+/, '');
   if (!q) return 0;
 
   const toolName = tool.name.toLowerCase();
   const toolId = tool.id.toLowerCase();
   const toolCategory = tool.category.toLowerCase();
   const toolDesc = tool.description.toLowerCase();
+  const toolSubtitle = (tool.shortSubtitle || '').toLowerCase();
+  const toolPath = tool.path.toLowerCase();
+  const seoKeywords = (tool.seo?.keywords || []).map((k) => k.toLowerCase());
 
-  // 1. Exact tool name match (score 100)
+  // 1. Exact tool name or id match (score 100)
   if (toolName === q || toolId === q) {
     return 100;
   }
 
-  // 2. Tool name prefix match (score 80)
+  // 2. Tool name or id prefix match (score 80)
   if (toolName.startsWith(q) || toolId.startsWith(q)) {
     return 80;
   }
 
   // 3. Word-in-name prefix match (score 60)
-  const words = toolName.split(/[\s-]+/);
-  if (words.some((w) => w.startsWith(q))) {
+  const nameWords = tokenize(toolName);
+  if (nameWords.some((w) => w.startsWith(q))) {
     return 60;
   }
 
   // 4. Task-phrase synonym match (score 45)
-  const qWords = q.split(/\s+/);
+  const qWords = tokenize(q);
   const matchingIntent = taskIntents.find((intent) => {
     if (intent.toolId !== tool.id) return false;
     return (
       intent.synonyms.some((syn) => {
         const s = syn.toLowerCase();
-        return s === q || s.startsWith(q) || qWords.includes(s);
+        return s === q || s.startsWith(q) || (q.includes(' ') && s.includes(q)) || (qWords.length > 0 && qWords.every((w) => s.split(/\s+/).some((sw) => sw.startsWith(w))));
       }) ||
       intent.phrase.toLowerCase().includes(q)
     );
@@ -119,26 +213,55 @@ export function scoreTool(
     return 45;
   }
 
-  // Description word prefix match (score 35)
-  if (toolDesc.split(/\s+/).some((w) => w.startsWith(q))) {
+  // 5. SEO keywords match (score 42)
+  if (
+    seoKeywords.some((kw) => {
+      if (kw === q || kw.startsWith(q) || kw.includes(q)) return true;
+      const kwWords = tokenize(kw);
+      return qWords.length > 1 && qWords.every((w) => kwWords.some((k) => k.startsWith(w)));
+    })
+  ) {
+    return 42;
+  }
+
+  // 6. Short subtitle, description, or path word/phrase match (score 35)
+  if (toolSubtitle.includes(q) || toolPath.includes(q)) {
+    return 35;
+  }
+  const descWords = tokenize(`${toolSubtitle} ${toolDesc}`);
+  if (descWords.some((w) => w.startsWith(q))) {
+    return 35;
+  }
+  if (qWords.length > 1 && qWords.every((w) => descWords.some((dw) => dw.startsWith(w)))) {
     return 35;
   }
 
-  // Category match (score 30)
+  // 7. Category match (score 30)
   if (toolCategory.startsWith(q)) {
     return 30;
   }
 
-  // 5. Typo-tolerant fuzzy match (max 2 edits for query length >= 4, score 20)
+  // 8. Typo-tolerant fuzzy match (max 2 edits for query length >= 4, score 20)
   if (q.length >= 4) {
-    // Check tool name
     if (levenshtein(q, toolName.slice(0, Math.min(toolName.length, q.length + 1))) <= 2) {
       return 20;
     }
-    // Check words
-    for (const w of words) {
+    for (const w of nameWords) {
       if (w.length >= 4 && levenshtein(q, w.slice(0, Math.min(w.length, q.length + 1))) <= 1) {
         return 20;
+      }
+    }
+    // Also tolerate single-character typos on single-word synonyms (e.g. "heci", "convet", "vidio")
+    if (qWords.length === 1) {
+      for (const intent of taskIntents) {
+        if (intent.toolId !== tool.id) continue;
+        if (
+          intent.synonyms.some(
+            (syn) => !syn.includes(' ') && syn.length >= 4 && Math.abs(syn.length - q.length) <= 1 && levenshtein(q, syn) <= 1
+          )
+        ) {
+          return 20;
+        }
       }
     }
   }
@@ -238,6 +361,12 @@ export function filterByCategory(
   if (category === 'popular') {
     return tools.filter((t) => t.isPopular);
   }
+  if (category === 'video') {
+    return tools.filter((t) => t.id === 'video-converter');
+  }
+  if (category === 'mac') {
+    return tools.filter((t) => t.id === 'mac-files');
+  }
   return tools.filter((t) => t.category === category);
 }
 
@@ -256,16 +385,16 @@ export function searchTools(
   if (!cleanQuery) {
     let pool: ToolDefinition[];
     if (category === 'all') {
-      // If we have recents, prioritize recents followed by popular
-      if (recentIds.length > 0) {
-        const recents = recentIds
-          .map((id) => tools.find((t) => t.id === id))
-          .filter((t): t is ToolDefinition => !!t);
-        const popular = tools.filter((t) => t.isPopular && !recentIds.includes(t.id));
-        pool = [...recents, ...popular];
-      } else {
-        pool = tools.filter((t) => t.isPopular);
-      }
+      // Show recents first, then featured tools across PDF/Image/Video/Mac, then all remaining tools
+      const recents = recentIds
+        .map((id) => tools.find((t) => t.id === id))
+        .filter((t): t is ToolDefinition => !!t);
+      const featured = FEATURED_SPOTLIGHT_ORDER
+        .map((id) => tools.find((t) => t.id === id))
+        .filter((t): t is ToolDefinition => !!t && !recentIds.includes(t.id));
+      const seen = new Set([...recents.map((t) => t.id), ...featured.map((t) => t.id)]);
+      const rest = tools.filter((t) => !seen.has(t.id));
+      pool = [...recents, ...featured, ...rest];
     } else {
       pool = filterByCategory(tools, category, recentIds);
     }

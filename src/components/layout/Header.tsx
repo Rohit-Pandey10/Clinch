@@ -19,7 +19,8 @@ import { ShortcutsModal } from './ShortcutsModal';
 import { REPO_URL } from '../../constants/app';
 import { getToolsByCategory } from '../../data/tools';
 
-type MenuKey = 'pdf' | 'images' | 'convert' | 'compress' | 'more' | null;
+type MenuKey = 'pdf' | 'images' | 'compress' | 'more' | null;
+type ActiveSection = 'pdf' | 'images' | 'video' | 'mac' | 'compress' | null;
 
 const IMAGE_PATHS = new Set([
   '/resize-image',
@@ -27,15 +28,6 @@ const IMAGE_PATHS = new Set([
   '/convert-image',
   '/edit-image',
   '/image-studio',
-]);
-
-const CONVERT_PATHS = new Set([
-  '/pdf-to-word',
-  '/word-to-pdf',
-  '/excel-to-pdf',
-  '/powerpoint-to-pdf',
-  '/pdf-to-jpg',
-  '/jpg-to-pdf',
 ]);
 
 export const Header: React.FC = () => {
@@ -48,24 +40,26 @@ export const Header: React.FC = () => {
   const navContainerRef = useRef<HTMLDivElement>(null);
 
   const organizeTools = useMemo(() => getToolsByCategory('organize'), []);
+  const pdfConvertTools = useMemo(
+    () => getToolsByCategory('convert').filter((t) => t.id !== 'mac-files' && t.id !== 'video-converter'),
+    []
+  );
   const editTools = useMemo(() => getToolsByCategory('edit'), []);
   const optimizeTools = useMemo(() => getToolsByCategory('optimize-secure'), []);
-  const convertTools = useMemo(() => getToolsByCategory('convert'), []);
   const imageTools = useMemo(() => getToolsByCategory('images'), []);
 
-  // Determine which top-level section is currently active
-  const activeSection = useMemo(() => {
+  const activeSection: ActiveSection = useMemo(() => {
     const p = location.pathname;
     const h = location.hash;
-    if (IMAGE_PATHS.has(p) || (p === '/' && h === '#images')) return 'images';
+    if (p === '/video-converter') return 'video';
+    if (p === '/mac-files') return 'mac';
     if (p === '/compress-pdf' || p === '/compress-image') return 'compress';
-    if (CONVERT_PATHS.has(p) || (p === '/' && h === '#convert')) return 'convert';
+    if (IMAGE_PATHS.has(p) || (p === '/' && h === '#images')) return 'images';
     if (p !== '/' && p !== '/privacy' && p !== '/terms' && p !== '/licenses') return 'pdf';
-    if (p === '/' && (h === '#organize' || h === '#edit' || h === '#optimize-secure')) return 'pdf';
+    if (p === '/' && (h === '#organize' || h === '#convert' || h === '#edit' || h === '#optimize-secure')) return 'pdf';
     return null;
   }, [location.pathname, location.hash]);
 
-  // Close menus when clicking outside or pressing Escape
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (navContainerRef.current && !navContainerRef.current.contains(e.target as Node)) {
@@ -83,12 +77,10 @@ export const Header: React.FC = () => {
     };
   }, []);
 
-  // Close menu on route change
   useEffect(() => {
     setOpenMenu(null);
   }, [location.pathname, location.hash]);
 
-  // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.altKey && e.key.toLowerCase() === 's') {
@@ -108,9 +100,8 @@ export const Header: React.FC = () => {
     setOpenMenu((prev) => (prev === key ? null : key));
   };
 
-  const navBtnClass = (section: Exclude<MenuKey, 'more' | null>) => {
+  const navItemClass = (section: Exclude<ActiveSection, null>, isOpen = false) => {
     const isActive = activeSection === section;
-    const isOpen = openMenu === section;
     return `relative h-[48px] px-2.5 inline-flex items-center gap-1 text-caption font-medium transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)] ${
       isActive || isOpen
         ? 'text-[var(--text-1)] font-semibold'
@@ -118,7 +109,7 @@ export const Header: React.FC = () => {
     }`;
   };
 
-  const activeBar = (section: Exclude<MenuKey, 'more' | null>) =>
+  const activeBar = (section: Exclude<ActiveSection, null>) =>
     activeSection === section ? (
       <span
         className="absolute bottom-0 left-2 right-2 h-[2px] bg-[var(--primary)]"
@@ -131,10 +122,24 @@ export const Header: React.FC = () => {
       <header
         ref={navContainerRef}
         data-testid="app-header"
-        className="sticky top-0 z-40 h-[48px] w-full bg-[var(--bg-sidebar)] border-b border-[var(--border)] flex items-center justify-between px-4 sm:px-6 select-none transition-colors"
+        className="sticky top-0 z-40 h-[48px] w-full bg-[var(--bg-sidebar)] border-b border-[var(--border)] flex min-[1440px]:grid min-[1440px]:grid-cols-[1fr_auto_1fr] items-center justify-between gap-3 px-3 sm:px-5 select-none transition-colors"
       >
-        {/* Left: Wordmark + Primary Sections */}
-        <div className="flex items-center gap-3 sm:gap-5 min-w-0">
+        {/* Left: Sidebar Toggle + Wordmark + Dedicated Sections (PDF, Images, Video, Mac, Compress) */}
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0 min-[1440px]:justify-self-start">
+          <button
+            type="button"
+            onClick={() => setIsSidebarOpen((prev) => !prev)}
+            aria-label="Toggle Sidebar"
+            title={`Toggle Sidebar (${typeof navigator !== 'undefined' && navigator.platform.includes('Mac') ? '⌘⌥S' : 'Ctrl+Alt+S'})`}
+            className={`hidden min-[901px]:flex w-8 h-8 rounded-control items-center justify-center shrink-0 transition-colors border active:scale-[0.97] ${
+              isSidebarOpen
+                ? 'bg-[var(--bg-hover)] text-[var(--text-1)] border-[var(--border)]'
+                : 'text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--bg-hover)] border-transparent'
+            } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]`}
+          >
+            <PanelLeft className="w-4 h-4 stroke-[1.75]" />
+          </button>
+
           <Link
             to="/"
             className="flex items-center rounded-control px-1 py-1 text-[var(--text-1)] hover:opacity-85 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] shrink-0"
@@ -145,16 +150,15 @@ export const Header: React.FC = () => {
 
           <span className="hidden sm:block h-4 w-px bg-[var(--border)] shrink-0" aria-hidden="true" />
 
-          {/* Primary Navigation Sections */}
           <nav aria-label="Primary navigation" className="hidden sm:flex items-center gap-0.5">
-            {/* PDF Section */}
+            {/* PDF Section (Organize, Convert PDF/Office, Edit, Optimize) */}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => toggleMenu('pdf')}
                 aria-expanded={openMenu === 'pdf'}
                 aria-haspopup="menu"
-                className={navBtnClass('pdf')}
+                className={navItemClass('pdf', openMenu === 'pdf')}
               >
                 <span>PDF</span>
                 <ChevronDown
@@ -168,9 +172,9 @@ export const Header: React.FC = () => {
               {openMenu === 'pdf' && (
                 <div
                   role="menu"
-                  className="absolute top-full left-0 mt-px w-[560px] max-w-[calc(100vw-32px)] rounded-b-card rounded-tr-card bg-[var(--bg-card)] border border-[var(--border)] p-4 shadow-elevated z-50"
+                  className="absolute top-full left-0 mt-px w-[680px] max-w-[calc(100vw-32px)] rounded-b-card rounded-tr-card bg-[var(--bg-card)] border border-[var(--border)] p-4 shadow-elevated z-50"
                 >
-                  <div className="grid grid-cols-3 gap-5">
+                  <div className="grid grid-cols-4 gap-4">
                     <div>
                       <div className="font-mono text-xs uppercase tracking-[0.06em] text-[var(--text-3)] mb-2 px-1.5">
                         Organize
@@ -185,6 +189,25 @@ export const Header: React.FC = () => {
                           >
                             <DynamicIcon name={tool.iconName} className="w-3.5 h-3.5 text-[var(--text-3)] shrink-0" />
                             <span className="truncate">{tool.name.replace('Add Page Numbers', 'Page Numbers').replace(' PDF', '')}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="font-mono text-xs uppercase tracking-[0.06em] text-[var(--text-3)] mb-2 px-1.5">
+                        Convert PDF
+                      </div>
+                      <div className="space-y-0.5">
+                        {pdfConvertTools.map((tool) => (
+                          <Link
+                            key={tool.id}
+                            to={tool.path}
+                            role="menuitem"
+                            className="flex items-center gap-2 px-1.5 py-1.5 rounded-control text-caption text-[var(--text-1)] hover:bg-[var(--bg-hover)] transition-colors"
+                          >
+                            <DynamicIcon name={tool.iconName} className="w-3.5 h-3.5 text-[var(--text-3)] shrink-0" />
+                            <span className="truncate">{tool.name}</span>
                           </Link>
                         ))}
                       </div>
@@ -249,14 +272,14 @@ export const Header: React.FC = () => {
               )}
             </div>
 
-            {/* Images Section */}
+            {/* Images Section (Standalone) */}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => toggleMenu('images')}
                 aria-expanded={openMenu === 'images'}
                 aria-haspopup="menu"
-                className={navBtnClass('images')}
+                className={navItemClass('images', openMenu === 'images')}
               >
                 <span>Images</span>
                 <ChevronDown
@@ -270,7 +293,7 @@ export const Header: React.FC = () => {
               {openMenu === 'images' && (
                 <div
                   role="menu"
-                  className="absolute top-full left-0 mt-px w-[300px] rounded-b-card rounded-tr-card bg-[var(--bg-card)] border border-[var(--border)] p-2 shadow-elevated z-50"
+                  className="absolute top-full left-0 mt-px w-[310px] rounded-b-card rounded-tr-card bg-[var(--bg-card)] border border-[var(--border)] p-2 shadow-elevated z-50"
                 >
                   <div className="px-2 pt-1 pb-1.5 font-mono text-xs uppercase tracking-[0.06em] text-[var(--text-3)]">
                     JPG · PNG · WebP · AVIF · BMP · ICO · SVG
@@ -321,66 +344,17 @@ export const Header: React.FC = () => {
               )}
             </div>
 
-            {/* Convert Section */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => toggleMenu('convert')}
-                aria-expanded={openMenu === 'convert'}
-                aria-haspopup="menu"
-                className={navBtnClass('convert')}
-              >
-                <span>Convert</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 text-[var(--text-3)] transition-transform duration-150 ${
-                    openMenu === 'convert' ? 'rotate-180' : ''
-                  }`}
-                />
-                {activeBar('convert')}
-              </button>
+            {/* Video Converter (Standalone) */}
+            <Link to="/video-converter" className={navItemClass('video')}>
+              <span>Video</span>
+              {activeBar('video')}
+            </Link>
 
-              {openMenu === 'convert' && (
-                <div
-                  role="menu"
-                  className="absolute top-full left-0 mt-px w-[280px] rounded-b-card rounded-tr-card bg-[var(--bg-card)] border border-[var(--border)] p-2 shadow-elevated z-50"
-                >
-                  <div className="px-2 pt-1 pb-1.5 font-mono text-xs uppercase tracking-[0.06em] text-[var(--text-3)]">
-                    PDF &amp; Office
-                  </div>
-                  <div className="space-y-0.5">
-                    {convertTools.map((tool) => (
-                      <Link
-                        key={tool.id}
-                        to={tool.path}
-                        role="menuitem"
-                        className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-control text-caption text-[var(--text-1)] hover:bg-[var(--bg-hover)] transition-colors"
-                      >
-                        <span className="flex items-center gap-2 min-w-0">
-                          <DynamicIcon name={tool.iconName} className="w-3.5 h-3.5 text-[var(--cat-convert)] shrink-0" />
-                          <span className="truncate">{tool.name}</span>
-                        </span>
-                        {tool.badge === 'Beta' && (
-                          <span className="font-mono text-xs px-1.5 py-0.5 rounded bg-[var(--warning-bg)] text-[var(--warning-fg)] leading-none">
-                            Beta
-                          </span>
-                        )}
-                      </Link>
-                    ))}
-                  </div>
-
-                  <div className="my-1.5 border-t border-[var(--border-subtle)]" />
-
-                  <Link
-                    to="/convert-image"
-                    role="menuitem"
-                    className="flex items-center gap-2 px-2 py-1.5 rounded-control text-caption text-[var(--text-1)] hover:bg-[var(--bg-hover)] transition-colors"
-                  >
-                    <DynamicIcon name="ArrowLeftRight" className="w-3.5 h-3.5 text-[var(--cat-images)] shrink-0" />
-                    <span>Convert Image (JPG / PNG / WebP)</span>
-                  </Link>
-                </div>
-              )}
-            </div>
+            {/* Mac Files (Standalone) */}
+            <Link to="/mac-files" className={navItemClass('mac')}>
+              <span>Mac</span>
+              {activeBar('mac')}
+            </Link>
 
             {/* Compress Quick Section */}
             <div className="relative">
@@ -389,7 +363,7 @@ export const Header: React.FC = () => {
                 onClick={() => toggleMenu('compress')}
                 aria-expanded={openMenu === 'compress'}
                 aria-haspopup="menu"
-                className={navBtnClass('compress')}
+                className={navItemClass('compress', openMenu === 'compress')}
               >
                 <span>Compress</span>
                 <ChevronDown
@@ -433,34 +407,27 @@ export const Header: React.FC = () => {
           </nav>
         </div>
 
-        {/* Right: Global Search, Quiet Local Status, Controls & More Menu */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Desktop Search Button (works from ANY page) */}
+        {/* Center: Global Search */}
+        <div className="hidden min-[901px]:flex items-center justify-center flex-1 min-[1440px]:flex-none min-w-0 px-1">
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('open-global-spotlight'))}
             aria-label="Search tools"
             title="Jump to any tool (⌘K)"
-            className="hidden min-[901px]:inline-flex items-center gap-2 h-8 px-2.5 rounded-control bg-[var(--bg-card)] border border-[var(--border)] hover:border-[var(--border-strong)] text-caption text-[var(--text-3)] hover:text-[var(--text-1)] transition-colors active:scale-[0.98]"
+            className="w-full max-w-[280px] min-[1440px]:w-[280px] inline-flex items-center justify-between gap-2 h-8 px-2.5 rounded-control bg-[var(--bg-card)] border border-[var(--border)] hover:border-[var(--border-strong)] text-caption text-[var(--text-3)] hover:text-[var(--text-1)] transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
-            <Search className="w-3.5 h-3.5 shrink-0" />
-            <span className="hidden lg:inline whitespace-nowrap pr-2">Search tools…</span>
-            <kbd className="hidden lg:inline font-mono text-xs px-1 py-0.5 rounded bg-[var(--bg-inset)] border border-[var(--border)] leading-none text-[var(--text-3)]">
+            <span className="flex items-center gap-2 min-w-0">
+              <Search className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate whitespace-nowrap">Search tools…</span>
+            </span>
+            <kbd className="hidden min-[1000px]:inline font-mono text-xs px-1 py-0.5 rounded bg-[var(--bg-inset)] border border-[var(--border)] leading-none text-[var(--text-3)] shrink-0">
               ⌘K
             </kbd>
           </button>
+        </div>
 
-          {/* Compact local privacy dot */}
-          <div
-            data-testid="offline-ready-indicator"
-            title="Works offline — files stay in browser memory, 0 KB uploaded"
-            className="hidden md:flex items-center gap-1.5 px-2 text-[var(--text-2)]"
-          >
-            <span className="w-2 h-2 rounded-full bg-[var(--success-fg)] shrink-0" aria-hidden="true" />
-            <span className="font-mono text-xs whitespace-nowrap">Local</span>
-          </div>
-
-          {/* Mobile / Tablet Tool Picker (< 900px) */}
+        {/* Right: Controls & More Menu */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 min-[1440px]:justify-self-end">
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('open-mobile-tool-picker'))}
@@ -471,7 +438,6 @@ export const Header: React.FC = () => {
             <Grid className="w-4 h-4 stroke-[1.8]" />
           </button>
 
-          {/* Mobile / Tablet Search (< 900px) */}
           <button
             type="button"
             data-testid="mobile-search-button"
@@ -483,22 +449,6 @@ export const Header: React.FC = () => {
             <Search className="w-4 h-4 stroke-[2]" />
           </button>
 
-          {/* Sidebar Toggle (>= 900px) */}
-          <button
-            type="button"
-            onClick={() => setIsSidebarOpen((prev) => !prev)}
-            aria-label="Toggle Sidebar"
-            title={`Toggle Sidebar (${typeof navigator !== 'undefined' && navigator.platform.includes('Mac') ? '⌘⌥S' : 'Ctrl+Alt+S'})`}
-            className={`hidden min-[901px]:flex w-8 h-8 rounded-control items-center justify-center transition-colors border active:scale-[0.97] ${
-              isSidebarOpen
-                ? 'bg-[var(--bg-hover)] text-[var(--text-1)] border-[var(--border)]'
-                : 'text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--bg-hover)] border-transparent'
-            } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]`}
-          >
-            <PanelLeft className="w-4 h-4 stroke-[1.75]" />
-          </button>
-
-          {/* Theme Toggle */}
           <button
             type="button"
             onClick={toggleTheme}
@@ -513,7 +463,6 @@ export const Header: React.FC = () => {
             )}
           </button>
 
-          {/* More Menu (Theme Mode, Shortcuts, Legal, GitHub) */}
           <div className="relative hidden sm:block">
             <button
               type="button"

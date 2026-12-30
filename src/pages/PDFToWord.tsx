@@ -17,6 +17,7 @@ import { Button } from '../components/common/Button';
 import { ProcessingIndicator } from '../components/processing/ProcessingIndicator';
 import { ProcessingSuccess } from '../components/processing/ProcessingSuccess';
 import { ProcessingError } from '../components/processing/ProcessingError';
+import { LOCAL_LIMITS } from '../config/limits';
 import { validatePDFFile, SuggestedTool } from '../utils/fileValidation';
 import { SuggestedToolNotice } from '../components/common/SuggestedToolNotice';
 import {
@@ -28,7 +29,7 @@ import {
 import { downloadFile } from '../utils/download';
 import { formatFileSize } from '../utils/formatFileSize';
 
-const LARGE_FILE_THRESHOLD = 50 * 1024 * 1024;
+const LARGE_FILE_THRESHOLD = LOCAL_LIMITS.pdfWarnBytes;
 const DOCX_MIME =
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
@@ -312,7 +313,7 @@ export const PDFToWord: React.FC = () => {
             multiple={false}
             title="Select a PDF to convert"
             accept=".pdf,application/pdf"
-            acceptedSentence="PDF up to 150 MB · Local only"
+            acceptedSentence={`PDF up to ${LOCAL_LIMITS.pdfWarnMB} MB · Local only`}
           />
 
           <div className="flex items-start gap-3 px-1 text-body-sm text-[var(--text-2)] leading-relaxed">

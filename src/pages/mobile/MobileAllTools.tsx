@@ -33,7 +33,7 @@ export const MobileAllTools: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-5 pt-2">
-      <h1 className="font-display text-[1.875rem] font-bold leading-tight tracking-[-0.025em] text-[var(--text-1)]">
+      <h1 className="font-display text-3xl font-bold leading-tight tracking-[-0.025em] text-[var(--text-1)]">
         All Tools
       </h1>
 
@@ -90,7 +90,7 @@ export const MobileAllTools: React.FC = () => {
                   >
                     <div className="flex flex-col min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-headline text-[0.9375rem] font-semibold text-[var(--text-1)]">
+                        <span className="font-headline text-base font-semibold text-[var(--text-1)]">
                           {tool.name}
                         </span>
                         {tool.isExperimental && (

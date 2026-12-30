@@ -41,6 +41,7 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
+    exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util'],
     esbuildOptions: {
       target: 'es2022',
     },

@@ -16,6 +16,7 @@ import {
 import { CATEGORIES as REGISTRY_CATEGORIES, TOOLS, getToolsByCategory } from '../data/tools';
 import { DynamicIcon } from '../components/common/DynamicIcon';
 import { Spotlight } from '../components/spotlight/Spotlight';
+import { scoreTool } from '../services/search/ranking';
 
 const CATEGORY_TABS = [
   { id: 'all', label: 'All', roleName: 'All' },
@@ -122,11 +123,11 @@ export const Home: React.FC = () => {
       .map(cat => {
         let tools = getToolsByCategory(cat.id);
         if (query) {
-          tools = tools.filter(t =>
-            t.name.toLowerCase().includes(query) ||
-            t.description.toLowerCase().includes(query) ||
-            t.path.toLowerCase().includes(query)
-          );
+          tools = tools
+            .map((t) => ({ tool: t, score: scoreTool(t, query) }))
+            .filter((item) => item.score > 0)
+            .sort((a, b) => b.score - a.score)
+            .map((item) => item.tool);
         }
         return {
           id: cat.id,
@@ -157,6 +158,30 @@ export const Home: React.FC = () => {
       navigate('/powerpoint-to-pdf', { state: { initialFiles: files } });
     } else if (fileName.endsWith('.docx')) {
       navigate('/word-to-pdf', { state: { initialFiles: files } });
+    } else if (
+      fileName.endsWith('.mp4') ||
+      fileName.endsWith('.mov') ||
+      fileName.endsWith('.m4v') ||
+      fileName.endsWith('.webm') ||
+      fileName.endsWith('.mkv') ||
+      fileName.endsWith('.avi') ||
+      fileName.endsWith('.wmv') ||
+      fileName.endsWith('.flv') ||
+      fileName.endsWith('.3gp') ||
+      fileName.endsWith('.ogv')
+    ) {
+      navigate('/video-converter', { state: { initialFiles: files } });
+    } else if (
+      fileName.endsWith('.heic') ||
+      fileName.endsWith('.heif') ||
+      fileName.endsWith('.tiff') ||
+      fileName.endsWith('.tif') ||
+      fileName.endsWith('.pages') ||
+      fileName.endsWith('.numbers') ||
+      fileName.endsWith('.key') ||
+      fileName.endsWith('.icns')
+    ) {
+      navigate('/mac-files', { state: { initialFiles: files } });
     } else if (
       fileName.endsWith('.jpg') ||
       fileName.endsWith('.jpeg') ||
@@ -191,7 +216,7 @@ export const Home: React.FC = () => {
           type="file"
           multiple
           className="hidden"
-          accept=".pdf,.docx,.xlsx,.xls,.csv,.pptx,.jpg,.jpeg,.png,.webp,.avif,.svg,.ico,.bmp,.gif"
+          accept=".pdf,.docx,.xlsx,.xls,.csv,.pptx,.jpg,.jpeg,.png,.webp,.avif,.svg,.ico,.bmp,.gif,.heic,.heif,.tiff,.tif,.pages,.numbers,.key,.icns,.mp4,.mov,.m4v,.webm,.mkv,.avi,.wmv,.flv,.3gp,.ogv"
           onChange={(e) => {
             if (e.target.files && e.target.files.length > 0) {
               handleQuickUpload(Array.from(e.target.files));
@@ -202,7 +227,7 @@ export const Home: React.FC = () => {
         {/* 1. Workbench Lead: Headline + Signature Crop-Mark Dropzone */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center pb-8 border-b border-[var(--border)]">
           <div className="lg:col-span-6 flex flex-col gap-4">
-            <h1 className="font-display text-[2.25rem] sm:text-[2.625rem] font-bold leading-[1.04] tracking-[-0.03em] text-[var(--text-1)]">
+            <h1 className="font-display text-4xl sm:text-[2.5rem] font-bold leading-[1.05] tracking-[-0.03em] text-[var(--text-1)]">
               Document &amp; image tools.
               <br />
               Runs locally.
@@ -242,7 +267,7 @@ export const Home: React.FC = () => {
                       }
                     }
                   }}
-                  placeholder="Jump to a tool (merge, ocr, lock…)"
+                  placeholder="Jump to a tool (heic, mp4, resize, merge…)"
                   className="w-full bg-transparent border-0 p-0 font-body text-body-md text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:ring-0"
                 />
               </div>
@@ -298,7 +323,7 @@ export const Home: React.FC = () => {
 
               <div className="flex items-start justify-between gap-4">
                 <div className="flex flex-col gap-1">
-                  <h2 className="font-headline text-[1.375rem] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-1)]">
+                  <h2 className="font-headline text-2xl font-semibold leading-tight tracking-[-0.02em] text-[var(--text-1)]">
                     {isDropzoneDragging ? 'Release to open' : 'Drop a file'}
                   </h2>
                   <span className="font-body text-caption text-[var(--text-2)]">
@@ -318,7 +343,7 @@ export const Home: React.FC = () => {
 
               <div className="pt-8 flex flex-wrap items-end justify-between gap-4">
                 <span className="font-mono text-xs text-[var(--text-3)] tabular-nums whitespace-nowrap">
-                  PDF · Office · Images
+                  PDF · Office · Images · Mac · Video
                 </span>
 
                 <button
@@ -465,7 +490,7 @@ export const Home: React.FC = () => {
 
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-headline text-[0.9375rem] font-semibold text-[var(--text-1)]">
+                                <span className="font-headline text-base font-semibold text-[var(--text-1)]">
                                   {tool.name}
                                 </span>
                                 {isBeta && (
