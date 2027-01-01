@@ -48,3 +48,16 @@ Clinch is an in-browser personal PDF workstation running 100% client-side with W
 - `ToolDefinition`: Tool metadata, routes, categories, icons, and status
 - `UploadedFile`: File object, blob URLs, page count, and ArrayBuffer caches
 - `WindowContext`: `isSidebarOpen`, `isMaximized`, `isMinimized`, `customTitle`, `toolbarActions`
+
+## Search indexing
+
+- `src/data/seoData.ts` and `src/data/tools.ts` define route metadata and tool descriptions.
+- `scripts/prerender-seo.mjs` generates readable route HTML and the production sitemap after the Vite build.
+- `src/utils/seo.ts` updates metadata during navigation. Tool directory and related tool links use real URLs.
+- `https://clinch-file.vercel.app` is the canonical production host. Monitor indexing and search queries in Google Search Console.
+
+## PDF editor
+
+- src/pages/PDFEditor.tsx owns the workspace and history.
+- src/components/editor/ contains the toolbar, page rail, properties and signature dialog.
+- src/services/pdf/editorEngine.ts exports edits locally with pdf-lib. Whiteout and text replacement are visual overlays.

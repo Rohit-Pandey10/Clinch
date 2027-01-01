@@ -9,7 +9,7 @@ import {
   CheckCircle2,
   ShieldCheck
 } from 'lucide-react';
-import { getToolByPath } from '../../data/tools';
+import { getToolByPath, TOOLS } from '../../data/tools';
 import { Button } from '../common/Button';
 import { SEO_DATA } from '../../data/seoData';
 import { useWindowContext } from '../../context/WindowContext';
@@ -71,6 +71,9 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
     return getToolByPath(location.pathname);
   }, [location.pathname]);
 
+  const relatedTools = currentTool
+    ? TOOLS.filter(tool => tool.category === currentTool.category && tool.path !== currentTool.path)
+    : [];
   const canonicalName = currentTool?.name || title;
 
   useEffect(() => {
@@ -198,6 +201,22 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
               ))}
             </div>
           </section>
+        )}
+        {relatedTools.length > 0 && (
+          <nav aria-label="Related tools" className="mt-10 pt-7 border-t border-[var(--border)]">
+            <h2 className="font-mono text-xs uppercase tracking-[0.06em] text-[var(--text-3)] mb-3">
+              Related tools
+            </h2>
+            <ul className="flex flex-wrap gap-x-5 gap-y-3">
+              {relatedTools.map(tool => (
+                <li key={tool.id}>
+                  <Link to={tool.path} className="text-body-sm text-[var(--accent-text)] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]">
+                    {tool.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         )}
       </div>
     </div>

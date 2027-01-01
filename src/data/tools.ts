@@ -575,6 +575,52 @@ export const TOOLS: ToolDefinition[] = [
   },
   // Edit
   {
+    id: 'edit-pdf',
+    name: 'PDF Editor',
+    description: 'Full in-browser PDF workspace: edit text, highlight, draw, shapes, whiteout, sign, insert images, sticky notes, stamps, crop, and manage pages.',
+    shortSubtitle: 'Edit text, annotate, sign, crop & manage pages',
+    path: '/edit-pdf',
+    category: 'edit',
+    iconName: 'FilePenLine',
+    status: 'ready',
+    guidanceParagraph: 'Full local-first PDF editing workspace built on pdf-lib and PDF.js. Edit existing text lines, add text, highlight, draw freehand, insert shapes/images/signatures/stamps/sticky notes, whiteout areas, crop visually, and reorder, rotate, duplicate, insert, or delete pages with Undo/Redo. Supports PDF files up to 500 MB.',
+    seo: {
+      title: 'Free In-Browser PDF Editor — Annotate, Sign, Crop & Edit PDF',
+      description: 'Edit PDFs locally like a desktop app: edit text, highlight, draw, whiteout, sign, insert images, add sticky notes, crop, and reorder/delete pages with zero uploads.',
+      keywords: [
+        'pdf editor',
+        'edit pdf online free',
+        'in-browser pdf editor',
+        'free adobe acrobat alternative',
+        'annotate pdf',
+        'sign pdf online free',
+        'highlight pdf',
+        'whiteout pdf',
+                'draw on pdf',
+        'insert image into pdf',
+        'sticky notes pdf',
+        'crop pdf visually',
+        'private pdf editor'
+      ],
+      howToTitle: 'How to Edit a PDF in Clinch Workspace',
+      howToSteps: [
+        { name: 'Open or Create PDF', text: 'Drop any PDF up to 500 MB or click Start with a blank PDF.' },
+        { name: 'Edit, Annotate & Organize', text: 'Use the toolbar to edit text, highlight, draw, whiteout, sign, insert images/shapes/notes, crop margins, or reorder/rotate/delete pages.' },
+        { name: 'Export PDF', text: 'Click Export PDF to write your changes locally into a downloadable PDF with zero server uploads.' }
+      ],
+      faqs: [
+        {
+          question: 'Can I edit existing text inside a PDF?',
+          answer: 'Select Edit PDF Text (E) and click a detected line to place editable text over it. The original text remains in the file. Whiteout also covers content visually and does not securely remove it.'
+        },
+        {
+          question: 'Are edits saved privately?',
+          answer: 'Yes. Every edit, signature, annotation, crop, and page change happens entirely in browser memory with zero cloud uploads.'
+        }
+      ]
+    }
+  },
+  {
     id: 'watermark',
     name: 'Add Watermark',
     description: 'Apply custom text watermarks with opacity, rotation, and color controls.',

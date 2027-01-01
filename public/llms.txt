@@ -42,6 +42,7 @@
 - [Edit & Crop Image](https://clinch-file.vercel.app/edit-image): Crop, rotate, flip, adjust brightness/contrast, grayscale, watermark, and auto-trim images.
 
 ## PDF — Edit & Annotate
+- [PDF Editor](https://clinch-file.vercel.app/edit-pdf): Full in-browser workspace to overlay text on detected lines, highlight, draw, whiteout, sign, insert images, add stamps & sticky notes, crop, and reorder/rotate/insert/delete pages.
 - [Add Watermark](https://clinch-file.vercel.app/watermark): Stamp Unicode text watermarks across PDF pages.
 - [Add Text](https://clinch-file.vercel.app/add-text): Insert multilingual Unicode text onto PDF pages.
 - [Crop PDF](https://clinch-file.vercel.app/crop-pdf): Trim margins using PDF CropBox boundaries.
@@ -52,3 +53,5 @@
 - [OCR Scanned PDF](https://clinch-file.vercel.app/ocr-pdf): Extract searchable text locally via Tesseract.js.
 - [Protect PDF](https://clinch-file.vercel.app/protect-pdf): Encrypt PDFs with AES-128 or AES-256 passwords.
 - [Unlock PDF](https://clinch-file.vercel.app/unlock-pdf): Remove PDF passwords using QPDF WASM.
+
+PDF Editor whiteout and text overlays do not securely remove original content.

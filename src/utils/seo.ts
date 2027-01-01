@@ -11,6 +11,7 @@ export function updateRouteSEO(pathname: string): RouteSEOInfo {
     keywords: ['404', 'not found', 'pdf tools'],
     canonical: `${SITE_URL}${pathname}`,
     category: 'General',
+    noindex: true,
   };
 
   // 1. Title
@@ -28,11 +29,10 @@ export function updateRouteSEO(pathname: string): RouteSEOInfo {
   };
 
   // 3. Primary Meta Tags
+  setMeta('name', 'robots', seo.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
   setMeta('name', 'description', seo.description);
   setMeta('name', 'title', seo.title);
-  if (seo.keywords && seo.keywords.length > 0) {
-    setMeta('name', 'keywords', seo.keywords.join(', '));
-  }
+  setMeta('name', 'keywords', seo.keywords.join(', '));
 
   // 4. Canonical Link
   let canonicalEl = document.querySelector('link[rel="canonical"]');

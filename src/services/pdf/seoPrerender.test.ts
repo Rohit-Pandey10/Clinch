@@ -5,7 +5,6 @@ import { SEO_DATA } from '../../data/seoData';
 
 describe('SEO Prerendering and Clean Sitemap Generation', () => {
   const distDir = path.resolve(process.cwd(), 'dist');
-  const today = new Date().toISOString().split('T')[0];
   const hasDist = fs.existsSync(distDir);
 
   it.skipIf(!hasDist)('verifies that each route in SEO_DATA is prerendered with custom meta tags', () => {
@@ -23,17 +22,18 @@ describe('SEO Prerendering and Clean Sitemap Generation', () => {
       expect(html).toContain(`property="og:title" content="${escapedTitle}"`);
       expect(html).toContain(`name="twitter:title" content="${escapedTitle}"`);
       expect(html).toContain('id="route-ld-json"');
+      expect(html).toContain('<main>');
+      if (seo.noindex) expect(html).toContain('content="noindex, follow"');
     }
   });
 
-  it.skipIf(!hasDist)('verifies sitemap.xml uses real build date and drops changefreq/priority', () => {
+  it.skipIf(!hasDist)('verifies sitemap.xml excludes private routes and avoids invented timestamps', () => {
     const sitemapPath = path.join(distDir, 'sitemap.xml');
     expect(fs.existsSync(sitemapPath)).toBe(true);
 
     const xml = fs.readFileSync(sitemapPath, 'utf-8');
 
-    // Real build date check
-    expect(xml).toContain(`<lastmod>${today}</lastmod>`);
+    expect(xml).not.toContain('<lastmod>');
 
     // Drops changefreq and priority
     expect(xml).not.toContain('<changefreq>');
@@ -43,7 +43,8 @@ describe('SEO Prerendering and Clean Sitemap Generation', () => {
 
     // Contains all route URLs
     for (const seo of Object.values(SEO_DATA)) {
-      expect(xml).toContain(`<loc>${seo.canonical}</loc>`);
+      if (seo.noindex) expect(xml).not.toContain(`<loc>${seo.canonical}</loc>`);
+      else expect(xml).toContain(`<loc>${seo.canonical}</loc>`);
     }
   });
 });

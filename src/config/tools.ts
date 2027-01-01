@@ -31,6 +31,7 @@ import {
   ArrowLeftRight,
   SlidersHorizontal,
   Film,
+  FilePenLine,
   LucideIcon,
 } from 'lucide-react';
 
@@ -84,6 +85,7 @@ export const TOOL_ICON_MAP: Record<string, LucideIcon> = {
   ArrowLeftRight,
   SlidersHorizontal,
   Film,
+  FilePenLine,
 };
 
 export function getToolIcon(iconNameOrToolId: string): LucideIcon {
@@ -300,6 +302,17 @@ export const TOOLS_REGISTRY: ToolItem[] = [
     keywords: ['crop', 'trim', 'margins', 'cut margins', 'cut borders'],
     iconName: 'Crop',
     isPopular: false,
+  },
+  {
+    id: 'edit-pdf',
+    name: 'PDF Editor',
+    path: '/edit-pdf',
+    description: 'Full editing workspace to edit text, highlight, draw, sign, whiteout, crop, insert images, and manage pages.',
+    mobileSubtitle: 'Edit text, annotate, sign, crop & organize',
+    category: 'optimize',
+    keywords: ['edit pdf', 'pdf editor', 'adobe', 'annotate', 'sign', 'highlight', 'draw', 'whiteout', 'stamp', 'note'],
+    iconName: 'FilePenLine',
+    isPopular: true,
   },
   {
     id: 'watermark',

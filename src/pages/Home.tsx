@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   FileText,
   Search,
@@ -11,7 +11,7 @@ import {
   Minimize2,
   Image,
   Lock,
-  RotateCw
+  FilePenLine,
 } from 'lucide-react';
 import { CATEGORIES as REGISTRY_CATEGORIES, TOOLS, getToolsByCategory } from '../data/tools';
 import { DynamicIcon } from '../components/common/DynamicIcon';
@@ -64,12 +64,12 @@ interface PopularShortcut {
 }
 
 const POPULAR_SHORTCUTS: PopularShortcut[] = [
+  { id: 'edit-pdf', name: 'PDF Editor', hint: 'Edit, sign & crop', path: '/edit-pdf', icon: <FilePenLine className="w-4 h-4" strokeWidth={1.75} /> },
   { id: 'compress-pdf', name: 'Compress', hint: 'Shrink size', path: '/compress-pdf', icon: <Minimize2 className="w-4 h-4" strokeWidth={1.75} /> },
   { id: 'merge-pdf', name: 'Merge', hint: 'Combine files', path: '/merge-pdf', icon: <Combine className="w-4 h-4" strokeWidth={1.75} /> },
   { id: 'split-pdf', name: 'Split', hint: 'Pick pages', path: '/split-pdf', icon: <Scissors className="w-4 h-4" strokeWidth={1.75} /> },
   { id: 'pdf-to-jpg', name: 'PDF to JPG', hint: 'Export images', path: '/pdf-to-jpg', icon: <Image className="w-4 h-4" strokeWidth={1.75} /> },
   { id: 'protect-pdf', name: 'Protect', hint: 'AES-256 lock', path: '/protect-pdf', icon: <Lock className="w-4 h-4" strokeWidth={1.75} /> },
-  { id: 'rotate-pdf', name: 'Rotate', hint: 'Fix angles', path: '/rotate-pdf', icon: <RotateCw className="w-4 h-4" strokeWidth={1.75} /> },
 ];
 
 export const Home: React.FC = () => {
@@ -472,13 +472,12 @@ export const Home: React.FC = () => {
                       const isBeta = tool.badge === 'Beta';
 
                       return (
-                        <button
+                        <Link
                           key={tool.id}
                           id={`tool-opt-${tool.id}`}
                           data-tool-id={tool.id}
                           data-testid="tool-card"
-                          type="button"
-                          onClick={() => navigate(tool.path)}
+                          to={tool.path}
                           className="group w-full py-3.5 px-2 border-b border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]/60 flex items-center justify-between gap-4 text-left transition-colors cursor-pointer"
                         >
                           <div className="flex items-start gap-3.5 min-w-0 flex-1">
@@ -510,7 +509,7 @@ export const Home: React.FC = () => {
                             strokeWidth={1.75}
                             aria-hidden="true"
                           />
-                        </button>
+                        </Link>
                       );
                     })}
                   </div>
@@ -560,6 +559,7 @@ export const Home: React.FC = () => {
                     { label: 'JPG to PDF', desc: 'Combine image(s) into a single PDF', path: '/jpg-to-pdf' },
                   ]
                 : [
+                    { label: 'Open in PDF Editor', desc: 'Edit text, annotate, sign, draw, crop & manage pages', path: '/edit-pdf' },
                     { label: 'Compress PDF', desc: 'Reduce file size for email or upload', path: '/compress-pdf' },
                     { label: 'Split PDF', desc: 'Extract individual pages or ranges', path: '/split-pdf' },
                     { label: 'Organize PDF', desc: 'Reorder, rotate, or delete pages', path: '/organize-pdf' },

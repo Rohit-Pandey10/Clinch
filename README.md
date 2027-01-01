@@ -8,7 +8,8 @@
 [![Offline First](https://img.shields.io/badge/PWA-Offline%20First-176E40)](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps)
 [![Zero Uploads](https://img.shields.io/badge/Privacy-100%25%20On--Device-181715)](#zero-upload-privacy-architecture)
 
-**27 fast, free document and media tools running directly in your browser.**  
+**28 fast, free document and media tools running directly in your browser.**
+
 Zero cloud uploads · Zero accounts · Zero watermarks · Higher local-compute limits · Offline-ready PWA
 
 [**Open Live App → clinch-file.vercel.app**](https://clinch-file.vercel.app)
@@ -30,7 +31,7 @@ Most online converters upload your private PDFs, contracts, photos, and videos t
 
 ---
 
-## Complete Tool Directory (27 Tools)
+## Complete Tool Directory (28 Tools)
 
 ### PDF — Organize
 | Tool | Route | Engine |
@@ -74,6 +75,7 @@ Most online converters upload your private PDFs, contracts, photos, and videos t
 ### PDF — Edit & Annotate
 | Tool | Route | Engine |
 | :--- | :--- | :--- |
+| **PDF Editor** | `/edit-pdf` | Full workspace: overlay text on detected lines, highlight, draw, shapes, whiteout, sign, insert images, stamps, sticky notes, visual crop, reorder/rotate/duplicate/insert/delete pages, Undo/Redo (`pdf-lib` + `pdfjs-dist`) |
 | **Add Watermark** | `/watermark` | `pdf-lib` + Noto Sans Unicode (Latin, Devanagari, Arabic, CJK) |
 | **Add Text** | `/add-text` | `pdf-lib` + `@pdf-lib/fontkit` multilingual Unicode |
 | **Crop PDF** | `/crop-pdf` | `pdf-lib` `/CropBox` boundary editing |
@@ -167,3 +169,5 @@ npm run test:e2e
 Contributions, bug reports, and pull requests are welcome at [github.com/Rohit-Pandey10/Clinch](https://github.com/Rohit-Pandey10/Clinch).
 
 Licensed under the [MIT License](LICENSE).
+
+PDF Editor whiteout and text overlays are visual only. Original PDF content remains in the file.

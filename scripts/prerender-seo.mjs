@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DIST_DIR = path.resolve(ROOT_DIR, 'dist');
-const PUBLIC_DIR = path.resolve(ROOT_DIR, 'public');
 
 function escapeAttr(str) {
   return String(str)
@@ -48,8 +47,8 @@ async function run() {
   }
 
   const HOME_SEO = {
-    title: 'Clinch — Free, Private PDF, Image, Video & Mac File Tools',
-    description: 'Merge, compress, convert, and edit PDF, Word, Excel, PowerPoint, images, HEIC/Pages/Keynote, and video locally in your browser. Free, offline-ready, zero uploads.',
+    title: 'Free PDF Tools Online, Private and Offline | Clinch',
+    description: 'Merge, split, compress and edit PDFs in your browser with Clinch. Free tools for documents, images and video, with no file uploads.',
     keywords: [
       'pdf tools',
       'free pdf editor',
@@ -112,8 +111,8 @@ async function run() {
 
   const INFO_SEO = {
     '/all-tools': {
-      title: 'All PDF Tools — Clinch',
-      description: 'Explore all private, in-browser PDF tools. Merge, split, compress, convert, edit, and protect documents with zero server uploads.',
+      title: 'All PDF and File Tools — Clinch',
+      description: 'Browse Clinch PDF, document, image and video tools. Process files privately in your browser without uploading them.',
       keywords: ['all pdf tools', 'clinch tools', 'pdf toolkit directory'],
       canonical: `${APP_URL}/all-tools`,
       category: 'General',
@@ -127,7 +126,7 @@ async function run() {
       noindex: true,
     },
     '/settings': {
-      title: 'Settings & Appearance — Clinch',
+      title: 'Settings and Appearance — Clinch',
       description: 'Customize theme appearance, manage local storage, and view privacy guarantees.',
       keywords: ['clinch settings', 'theme mode'],
       canonical: `${APP_URL}/settings`,
@@ -205,6 +204,32 @@ async function run() {
     ...INFO_SEO,
   };
 
+  const toolByPath = new Map(TOOLS.map((tool) => [tool.path, tool]));
+
+  // Provide readable HTML before the client application starts. The content
+  // mirrors the tool headings, guidance and FAQs shown by the application.
+  function renderSearchContent(routePath, seo) {
+    const tool = toolByPath.get(routePath);
+    const link = (item) => `<li><a href="${escapeAttr(item.path)}">${escapeAttr(item.name)}</a></li>`;
+    if (routePath === '/' || routePath === '/all-tools') {
+      return `<main><h1>${routePath === '/' ? 'Document &amp; image tools. Runs locally.' : 'All PDF tools'}</h1>
+        <p>Explore Clinch tools for PDFs, documents, images and video. Files are processed in your browser.</p>
+        <nav aria-label="File tools"><ul>${TOOLS.map(link).join('')}</ul></nav></main>`;
+    }
+    if (!tool) {
+      return `<main><h1>${escapeAttr(seo.title)}</h1><p>${escapeAttr(seo.description)}</p><a href="/">Clinch home</a></main>`;
+    }
+    const faqs = (tool.seo?.faqs || []).map((faq) =>
+      `<details><summary>${escapeAttr(faq.question)}</summary><p>${escapeAttr(faq.answer)}</p></details>`
+    ).join('');
+    const related = TOOLS.filter((item) => item.category === tool.category && item.path !== routePath);
+    return `<main><a href="/">Clinch home</a><h1>${escapeAttr(tool.name)}</h1>
+      <p>${escapeAttr(tool.description)}</p>
+      ${tool.guidanceParagraph ? `<section><h2>Good to know</h2><p>${escapeAttr(tool.guidanceParagraph)}</p></section>` : ''}
+      ${faqs ? `<section><h2>Frequently asked questions</h2>${faqs}</section>` : ''}
+      ${related.length ? `<nav aria-label="Related tools"><h2>Related tools</h2><ul>${related.map(link).join('')}</ul></nav>` : ''}</main>`;
+  }
+
   const baseHtml = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf-8');
 
   // 2. Prerender routes into dist/<route>/index.html
@@ -212,6 +237,8 @@ async function run() {
 
   for (const [routePath, seo] of Object.entries(SEO_DATA)) {
     let html = baseHtml;
+
+    html = html.replace('<div id="root"></div>', `<div id="root">${renderSearchContent(routePath, seo)}</div>`);
 
     // Update <title>
     html = html.replace(/<title>.*?<\/title>/s, `<title>${escapeAttr(seo.title)}</title>`);
@@ -334,20 +361,18 @@ async function run() {
   console.log('✓ Successfully prerendered all routes with dedicated titles, meta tags, and JSON-LD.');
 
   // 3. Generate clean sitemap.xml with real build date and NO changefreq/priority
-  const today = new Date().toISOString().split('T')[0];
-  console.log(`Generating sitemap.xml with real build date ${today} (dropping changefreq and priority)...`);
+  console.log('Generating sitemap.xml...');
 
   const sitemapUrls = Object.values(SEO_DATA)
     .filter((seo) => !seo.noindex)
     .map((seo) => {
-      return `  <url>\n    <loc>${seo.canonical}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`;
+      return `  <url>\n    <loc>${seo.canonical}</loc>\n  </url>`;
     }).join('\n');
 
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`;
 
   fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml, 'utf-8');
-  fs.writeFileSync(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemapXml, 'utf-8');
-  console.log('✓ Successfully generated dist/sitemap.xml and public/sitemap.xml');
+  console.log('✓ Successfully generated dist/sitemap.xml');
 
   // 4. Update Safety: Versioned worker & Service Worker Build Hash Injection
   const pdfjsPkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'node_modules/pdfjs-dist/package.json'), 'utf-8'));
@@ -357,9 +382,8 @@ async function run() {
 
   console.log(`Ensuring versioned PDF.js worker ${versionedWorkerName} is present...`);
   if (fs.existsSync(srcWorker)) {
-    fs.copyFileSync(srcWorker, path.join(PUBLIC_DIR, versionedWorkerName));
     fs.copyFileSync(srcWorker, path.join(DIST_DIR, versionedWorkerName));
-    console.log(`✓ Copied ${versionedWorkerName} to public/ and dist/`);
+    console.log(`✓ Copied ${versionedWorkerName} to dist/`);
   }
 
   // Inject dynamic build hash into service worker

@@ -28,6 +28,17 @@ export const DEFAULT_TASK_INTENTS: TaskIntent[] = [
   { phrase: 'Convert PowerPoint presentations (PPTX) to paginated PDF', toolId: 'powerpoint-to-pdf', synonyms: ['powerpoint', 'pptx', 'ppt', 'slides', 'presentation', 'deck', 'powerpoint to pdf'] },
   { phrase: 'Convert PDF text into editable Word DOCX', toolId: 'pdf-to-word', synonyms: ['pdf to word', 'docx', 'word', 'editable text', 'convert to word'] },
   { phrase: 'Convert DOCX documents into clean PDF', toolId: 'word-to-pdf', synonyms: ['word to pdf', 'docx to pdf', 'convert docx', 'word document'] },
+  {
+    phrase: 'Full PDF editor workspace to edit text, annotate, highlight, draw, whiteout, sign, insert images, crop and manage pages',
+    toolId: 'edit-pdf',
+    synonyms: [
+      'edit pdf', 'pdf editor', 'editor', 'workspace', 'adobe', 'acrobat', 'annotate',
+      'annotation', 'sign', 'signature', 'sign pdf', 'highlight', 'highlighter', 'draw',
+      'pen', 'freehand', 'whiteout', 'cover', 'shape', 'rectangle', 'ellipse',
+      'circle', 'arrow', 'line', 'sticky note', 'comment', 'note', 'insert image',
+      'add image', 'blank pdf', 'create pdf', 'fill form', 'stamp', 'edit text'
+    ],
+  },
   { phrase: 'Crop document viewports and trim margins', toolId: 'crop-pdf', synonyms: ['crop', 'margins', 'trim', 'cut edges'] },
   { phrase: 'Inspect and edit document title, author, metadata', toolId: 'metadata', synonyms: ['metadata', 'author', 'title', 'keywords', 'properties'] },
   // Mac / Apple file formats
@@ -95,6 +106,7 @@ export const DEFAULT_TASK_INTENTS: TaskIntent[] = [
 ];
 
 const FEATURED_SPOTLIGHT_ORDER = [
+  'edit-pdf',
   'compress-pdf',
   'merge-pdf',
   'video-converter',

@@ -10,7 +10,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { UnsupportedBrowserBanner } from './components/common/UnsupportedBrowserBanner';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 import { useIsMobile } from './hooks/useIsMobile';
-import { Loader2 } from 'lucide-react';
+import { ArrowLeft, Loader2 } from 'lucide-react';
 import { GlobalSpotlightModal } from './components/spotlight/GlobalSpotlightModal';
 import { updateRouteSEO } from './utils/seo';
 
@@ -27,6 +27,7 @@ const DeletePages = lazyWithRetry(() => import('./pages/DeletePages').then(m => 
 const ExtractPages = lazyWithRetry(() => import('./pages/ExtractPages').then(m => ({ default: m.ExtractPages })));
 const AddPageNumbers = lazyWithRetry(() => import('./pages/AddPageNumbers').then(m => ({ default: m.AddPageNumbers })));
 const WatermarkPDF = lazyWithRetry(() => import('./pages/WatermarkPDF').then(m => ({ default: m.WatermarkPDF })));
+const PDFEditor = lazyWithRetry(() => import('./pages/PDFEditor').then(m => ({ default: m.PDFEditor })));
 const PDFToWord = lazyWithRetry(() => import('./pages/PDFToWord').then(m => ({ default: m.PDFToWord })));
 const WordToPDF = lazyWithRetry(() => import('./pages/WordToPDF').then(m => ({ default: m.WordToPDF })));
 const AddTextPDF = lazyWithRetry(() => import('./pages/AddTextPDF').then(m => ({ default: m.AddTextPDF })));
@@ -125,6 +126,26 @@ function TestCrash(): JSX.Element {
 function AppShell() {
   const location = useLocation();
   const isMobile = useIsMobile();
+
+  // Keep the editor mounted across viewport changes so in-memory edits survive resizing.
+  if (location.pathname === '/edit-pdf') {
+    return (
+      <div className="h-[100dvh] w-full flex flex-col overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-1)]">
+        <header className="h-12 shrink-0 flex items-center gap-3 px-3 sm:px-5 border-b border-[var(--border)] bg-[var(--bg-sidebar)]">
+          <a href="/" aria-label="Back to Clinch home" className="inline-flex items-center gap-2 rounded-control px-2 py-1.5 text-label-md text-[var(--text-2)] hover:bg-[var(--bg-hover)] focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]">
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Clinch
+          </a>
+          <span className="h-4 w-px bg-[var(--border)]" aria-hidden="true" />
+          <span className="font-headline text-label-md font-semibold">PDF Editor</span>
+        </header>
+        <main id="main-content" className="flex-1 min-h-0 flex flex-col">
+          <ErrorBoundary resetKey={location.pathname}>
+            <Suspense fallback={<PageLoader />}><PDFEditor /></Suspense>
+          </ErrorBoundary>
+        </main>
+      </div>
+    );
+  }
 
   // Mobile Phone Experience (< 768px)
   if (isMobile) {

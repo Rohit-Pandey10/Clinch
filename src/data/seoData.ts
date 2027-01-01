@@ -20,6 +20,7 @@ export interface RouteSEOInfo {
   howToTitle?: string;
   howToSteps?: SEOHowToStep[];
   faqs?: SEOFAQ[];
+  noindex?: boolean;
 }
 
 export const SITE_URL = APP_URL;
@@ -45,8 +46,8 @@ function mapCategory(category: string): RouteSEOInfo['category'] {
 
 // 1. Home Route
 const HOME_SEO: RouteSEOInfo = {
-  title: 'Clinch — Free, Private PDF, Image, Video & Mac File Tools',
-  description: 'Merge, compress, convert, and edit PDF, Word, Excel, PowerPoint, images, HEIC/Pages/Keynote, and video locally in your browser. Free, offline-ready, zero uploads.',
+  title: 'Free PDF Tools Online, Private and Offline | Clinch',
+  description: 'Merge, split, compress and edit PDFs in your browser with Clinch. Free tools for documents, images and video, with no file uploads.',
   keywords: [
     'pdf tools',
     'free pdf editor',
@@ -109,6 +110,29 @@ const HOME_SEO: RouteSEOInfo = {
 
 // 2. Info and Legal Routes
 const INFO_SEO: Record<string, RouteSEOInfo> = {
+  '/all-tools': {
+    title: 'All PDF and File Tools — Clinch',
+    description: 'Browse Clinch PDF, document, image and video tools. Process files privately in your browser without uploading them.',
+    keywords: ['pdf tools', 'file tools', 'clinch tools'],
+    canonical: `${APP_URL}/all-tools`,
+    category: 'General',
+  },
+  '/recent': {
+    title: 'Recent Operations — Clinch',
+    description: 'View operations saved on this device.',
+    keywords: [],
+    canonical: `${APP_URL}/recent`,
+    category: 'General',
+    noindex: true,
+  },
+  '/settings': {
+    title: 'Settings and Appearance — Clinch',
+    description: 'Manage Clinch appearance and local settings.',
+    keywords: [],
+    canonical: `${APP_URL}/settings`,
+    category: 'General',
+    noindex: true,
+  },
   '/privacy': {
     title: 'Privacy Policy & Zero-Upload Guarantee — Clinch',
     description: 'Learn how Clinch protects your confidential documents, photos, and videos with 100% in-browser processing, strict CSP, and zero cloud uploads.',
