@@ -360,7 +360,7 @@ async function run() {
 
   console.log('✓ Successfully prerendered all routes with dedicated titles, meta tags, and JSON-LD.');
 
-  // 3. Generate clean sitemap.xml with real build date and NO changefreq/priority
+  // 3. Generate clean sitemap.xml with NO invented lastmod, changefreq, or priority
   console.log('Generating sitemap.xml...');
 
   const sitemapUrls = Object.values(SEO_DATA)

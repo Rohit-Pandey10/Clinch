@@ -291,8 +291,7 @@ export const Home: React.FC = () => {
           {/* Signature Dropzone Sheet with Print Registration Crop Marks */}
           <div className="lg:col-span-6">
             <div
-              role="button"
-              tabIndex={0}
+              role="region"
               aria-label="Drop PDF files"
               data-dragging={isDropzoneDragging ? 'true' : 'false'}
               onDragOver={(e) => {
@@ -311,13 +310,7 @@ export const Home: React.FC = () => {
                 }
               }}
               onClick={() => fileDropInputRef.current?.click()}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  fileDropInputRef.current?.click();
-                }
-              }}
-              className="crop-mark-sheet paper-sheet-shadow p-7 sm:p-8 flex flex-col justify-between min-h-[212px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] select-none"
+              className="crop-mark-sheet paper-sheet-shadow p-7 sm:p-8 flex flex-col justify-between min-h-[212px] cursor-pointer select-none"
             >
               <span className="crop-marks-bottom" aria-hidden="true" />
 

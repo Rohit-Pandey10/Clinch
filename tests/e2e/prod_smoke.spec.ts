@@ -97,7 +97,7 @@ test.describe('Production Smoke Test Suite', () => {
     await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
 
     // Client-side navigate to /ocr-pdf
-    const link = page.locator('a[href="/ocr-pdf"]');
+    const link = page.locator('main a[href="/ocr-pdf"]').first();
     await link.click();
 
     // After retry/reload, page recovers cleanly and loads OCR tool

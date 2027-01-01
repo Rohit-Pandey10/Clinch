@@ -49,12 +49,11 @@ test.describe('Correctness, PWA & SEO Suite', () => {
     expect(text).toContain('id="route-ld-json"');
   });
 
-  test('Sitemap.xml contains current build date and drops changefreq/priority', async ({ request }) => {
+  test('Sitemap.xml omits invented lastmod and drops changefreq/priority', async ({ request }) => {
     const res = await request.get('/sitemap.xml');
     expect(res.status()).toBe(200);
     const text = await res.text();
-    const today = new Date().toISOString().split('T')[0];
-    expect(text).toContain(`<lastmod>${today}</lastmod>`);
+    expect(text).not.toContain('<lastmod>');
     expect(text).not.toContain('<changefreq>');
     expect(text).not.toContain('<priority>');
   });
